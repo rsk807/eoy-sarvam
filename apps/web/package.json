@@ -1,0 +1,10 @@
+{
+  "name": "@playcosi/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --port=4000 ./index.html",
+    "build": "bun build ./index.html --minify --outdir=dist"
+  }
+}

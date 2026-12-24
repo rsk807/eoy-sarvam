@@ -1,0 +1,25 @@
+node_modules/
+dist/
+target/
+.turbo/
+.expo/
+*.tsbuildinfo
+expo-env.d.ts
+uniwind-types.d.ts
+
+# Expo generates these folders from app.json
+apps/app/android/
+apps/app/ios/
+apps/app/targets/
+*.apk
+*.aab
+
+# Secrets: this repo will be public
+.env
+.env.*
+!.env.example
+google-services.json
+*service-account*.json
+*.jks
+*.keystore
+credentials.json

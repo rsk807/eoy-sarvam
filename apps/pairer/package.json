@@ -1,0 +1,12 @@
+{
+  "name": "@playcosi/pairer",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "./with-rust.sh cargo run",
+    "build": "./with-rust.sh cargo build --release",
+    "typecheck": "./with-rust.sh cargo clippy --all-targets -- -D warnings",
+    "test": "./with-rust.sh cargo test",
+    "format": "./with-rust.sh cargo fmt"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalDependencies": ["packages/typescript-config/*.json"],
+  "tasks": {
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
+    "@playcosi/pairer#build": { "outputs": ["target/release/pairer"], "passThroughEnv": ["*"] },
+    "typecheck": { "dependsOn": ["^build"] },
+    "@playcosi/pairer#typecheck": { "passThroughEnv": ["*"] },
+    "test": { "dependsOn": ["^build"] },
+    "@playcosi/pairer#test": { "passThroughEnv": ["*"] },
+    "dev": { "dependsOn": ["^build"], "cache": false, "persistent": true, "passThroughEnv": ["*"] }
+  }
+}

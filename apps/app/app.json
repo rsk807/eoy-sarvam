@@ -1,0 +1,142 @@
+{
+  "expo": {
+    "name": "Stop Procrastinating",
+    "slug": "stop-procrastinating",
+    "owner": "playcosi",
+    "scheme": "stopprocrastinating",
+    "version": "0.1.0",
+    "platforms": ["android"],
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#CFD8FF",
+    "icon": "./assets/icon.png",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "android": {
+      "package": "com.playcosi.stopprocrastinating",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png",
+        "backgroundColor": "#CFD8FF"
+      },
+      "permissions": [
+        "android.permission.READ_CALL_LOG",
+        "android.permission.READ_CONTACTS",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.VIBRATE",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.WRITE_CALL_LOG",
+        "android.permission.WRITE_CONTACTS",
+        "android.permission.READ_PHONE_STATE",
+        "android.permission.READ_PHONE_NUMBERS"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-dev-client",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#CFD8FF"
+        }
+      ],
+      [
+        "expo-app-blocker",
+        {
+          "android": {
+            "notificationTitle": "Stop Procrastinating",
+            "notificationText": "{appName} is blocked. Earn some time first.",
+            "overlay": {
+              "icon": "./assets/splash-icon.png"
+            }
+          }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#FF5A3C"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Scan the pairing code on your laptop.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Take a photo of your workout."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "recordAudioAndroid": true,
+          "enableBackgroundRecording": false
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Choose family members to call."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "granularPermissions": ["photo"]
+        }
+      ],
+      "expo-location",
+      "expo-local-authentication",
+      "expo-secure-store",
+      "expo-font",
+      "expo-asset",
+      "expo-image",
+      "expo-sqlite",
+      "expo-video",
+      "expo-localization",
+      "expo-status-bar",
+      "expo-navigation-bar",
+      "expo-system-ui",
+      "expo-task-manager",
+      "expo-background-task",
+      "expo-web-browser",
+      "expo-sharing",
+      "expo-sensors",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": ["arm64-v8a"]
+          }
+        }
+      ]
+    ],
+    "updates": {
+      "url": "https://u.expo.dev/25ae9d8f-43df-460d-a175-257db990b547"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "25ae9d8f-43df-460d-a175-257db990b547"
+      }
+    }
+  }
+}

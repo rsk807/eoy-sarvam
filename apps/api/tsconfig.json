@@ -1,0 +1,5 @@
+{
+  "extends": "@playcosi/typescript-config/base.json",
+  "compilerOptions": { "types": ["bun"] },
+  "include": ["src", "test", "*.ts"]
+}

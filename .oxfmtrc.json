@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 110,
+  "sortImports": {
+    "groups": [["builtin", "external"], "internal", ["parent", "sibling", "index"]],
+    "newlinesBetween": true
+  },
+  "ignorePatterns": [
+    "**/drizzle/**",
+    "**/dist/**",
+    "**/target/**",
+    "**/*.md",
+    "**/targets/**",
+    "**/uniwind-types.d.ts",
+    "**/expo-env.d.ts"
+  ]
+}

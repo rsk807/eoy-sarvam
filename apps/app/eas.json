@@ -1,0 +1,38 @@
+{
+  "cli": {
+    "version": ">=20.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "base": {
+      "bun": "1.4.4",
+      "node": "24.11.0",
+      "distribution": "internal"
+    },
+    "development": {
+      "extends": "base",
+      "developmentClient": true,
+      "channel": "development",
+      "environment": "development",
+      "env": {
+        "APP_VARIANT": "development"
+      },
+      "android": {
+        "buildType": "apk",
+        "gradleCommand": ":app:assembleDebug --no-parallel --max-workers=2"
+      }
+    },
+    "main": {
+      "extends": "base",
+      "channel": "main",
+      "environment": "production",
+      "env": {
+        "APP_VARIANT": "main"
+      },
+      "android": {
+        "buildType": "apk",
+        "gradleCommand": ":app:assembleRelease --no-parallel --max-workers=2"
+      }
+    }
+  }
+}

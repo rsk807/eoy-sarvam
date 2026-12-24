@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/target
+**/.turbo
+**/.expo
+**/.env*
+apps/app/src
+apps/app/assets
+apps/web/assets
