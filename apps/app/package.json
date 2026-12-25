@@ -4,7 +4,7 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "dev": "APP_VARIANT=development expo start --dev-client",
+    "dev": "APP_VARIANT=development EXPO_NO_TYPESCRIPT_SETUP=1 expo start --dev-client",
     "android": "APP_VARIANT=development expo run:android",
     "doctor": "expo-doctor",
     "build:dev": "EAS_NO_VCS=1 EAS_PROJECT_ROOT=../.. bunx eas-cli build --profile development --platform android",
@@ -13,6 +13,10 @@
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
+    "@expo-google-fonts/bricolage-grotesque": "^0.4.2",
+    "@expo-google-fonts/dm-sans": "^0.4.2",
+    "@expo-google-fonts/jetbrains-mono": "^0.4.1",
+    "@expo-google-fonts/newsreader": "^0.4.1",
     "@expo/ui": "~58.2.1",
     "@expo/vector-icons": "^15.0.2",
     "@hookform/resolvers": "^7.0.27",
