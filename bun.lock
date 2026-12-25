@@ -108,6 +108,7 @@
         "i18next": "^27.2.16",
         "libphonenumber-js": "^1.13.19",
         "lottie-react-native": "~7.5.0",
+        "lucide-react-native": "^1.96.0",
         "number-flow-react-native": "^0.5.1",
         "react": "19.3.0",
         "react-dom": "19.3.0",
@@ -1290,6 +1291,8 @@
     "lottie-react-native": ["lottie-react-native@7.5.3", "", { "peerDependencies": { "@lottiefiles/dotlottie-react": "^0.13.5", "react": ">=19.2", "react-native": ">=0.84", "react-native-windows": ">=0.63.x" }, "optionalPeers": ["@lottiefiles/dotlottie-react", "react-native-windows"] }, "sha512-i782JgJX16Oizfrt3uYopsiq8656gyST8SNcxQEvOSfviSx8VHkGlBBSVeYFrNpO2/dOklJIugCfX/7PC5CmwA=="],
 
     "lru-cache": ["lru-cache@5.1.1", "", { "dependencies": { "yallist": "^3.0.2" } }, "sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w=="],
+
+    "lucide-react-native": ["lucide-react-native@1.96.0", "", { "peerDependencies": { "@types/react": "*", "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0", "react-native": "*", "react-native-svg": "^12.0.0 || ^13.0.0 || ^14.0.0 || ^15.0.0" }, "optionalPeers": ["@types/react"] }, "sha512-suYedcRK0kMiEdMdBZXC0xfMQu3Ewxjn+Q8Px9itlphgppkLIM5FIpOsCPMk6RZa9MUUlZ+aJ9jHUttqlUyGpQ=="],
 
     "magic-string": ["magic-string@0.30.21", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.5" } }, "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ=="],
 

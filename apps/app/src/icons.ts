@@ -1,0 +1,88 @@
+// One import per icon, because Metro would bundle all of Lucide from its main entry.
+import AlarmClockIcon from "lucide-react-native/icons/alarm-clock";
+import AlarmClockPlusIcon from "lucide-react-native/icons/alarm-clock-plus";
+import ArrowLeftIcon from "lucide-react-native/icons/arrow-left";
+import ArrowRightIcon from "lucide-react-native/icons/arrow-right";
+import AtSignIcon from "lucide-react-native/icons/at-sign";
+import BadgeCheckIcon from "lucide-react-native/icons/badge-check";
+import BatteryPlusIcon from "lucide-react-native/icons/battery-plus";
+import BellRingIcon from "lucide-react-native/icons/bell-ring";
+import BookOpenIcon from "lucide-react-native/icons/book-open";
+import ChartNoAxesCombinedIcon from "lucide-react-native/icons/chart-no-axes-combined";
+import CheckIcon from "lucide-react-native/icons/check";
+import CircleCheckIcon from "lucide-react-native/icons/circle-check";
+import CircleQuestionMarkIcon from "lucide-react-native/icons/circle-question-mark";
+import CircleXIcon from "lucide-react-native/icons/circle-x";
+import CopyIcon from "lucide-react-native/icons/copy";
+import DropletIcon from "lucide-react-native/icons/droplet";
+import DumbbellIcon from "lucide-react-native/icons/dumbbell";
+import FingerprintPatternIcon from "lucide-react-native/icons/fingerprint-pattern";
+import FlameIcon from "lucide-react-native/icons/flame";
+import GlassWaterIcon from "lucide-react-native/icons/glass-water";
+import GraduationCapIcon from "lucide-react-native/icons/graduation-cap";
+import HouseIcon from "lucide-react-native/icons/house";
+import LaptopIcon from "lucide-react-native/icons/laptop";
+import LayersIcon from "lucide-react-native/icons/layers";
+import ListTodoIcon from "lucide-react-native/icons/list-todo";
+import LockIcon from "lucide-react-native/icons/lock";
+import LockOpenIcon from "lucide-react-native/icons/lock-open";
+import MinusIcon from "lucide-react-native/icons/minus";
+import PauseIcon from "lucide-react-native/icons/pause";
+import PhoneIcon from "lucide-react-native/icons/phone";
+import PlayIcon from "lucide-react-native/icons/play";
+import PlusIcon from "lucide-react-native/icons/plus";
+import SearchIcon from "lucide-react-native/icons/search";
+import ShieldIcon from "lucide-react-native/icons/shield";
+import ShieldCheckIcon from "lucide-react-native/icons/shield-check";
+import ShieldOffIcon from "lucide-react-native/icons/shield-off";
+import ShieldUserIcon from "lucide-react-native/icons/shield-user";
+import UserIcon from "lucide-react-native/icons/user";
+import UserRoundKeyIcon from "lucide-react-native/icons/user-round-key";
+import XIcon from "lucide-react-native/icons/x";
+import ZapIcon from "lucide-react-native/icons/zap";
+
+export const ICONS = {
+  "alarm-clock": AlarmClockIcon,
+  "alarm-clock-plus": AlarmClockPlusIcon,
+  "arrow-left": ArrowLeftIcon,
+  "arrow-right": ArrowRightIcon,
+  "at-sign": AtSignIcon,
+  "badge-check": BadgeCheckIcon,
+  "battery-plus": BatteryPlusIcon,
+  "bell-ring": BellRingIcon,
+  "book-open": BookOpenIcon,
+  "chart-no-axes-combined": ChartNoAxesCombinedIcon,
+  check: CheckIcon,
+  "circle-check": CircleCheckIcon,
+  "circle-question-mark": CircleQuestionMarkIcon,
+  "circle-x": CircleXIcon,
+  copy: CopyIcon,
+  droplet: DropletIcon,
+  dumbbell: DumbbellIcon,
+  "fingerprint-pattern": FingerprintPatternIcon,
+  flame: FlameIcon,
+  "glass-water": GlassWaterIcon,
+  "graduation-cap": GraduationCapIcon,
+  house: HouseIcon,
+  laptop: LaptopIcon,
+  layers: LayersIcon,
+  "list-todo": ListTodoIcon,
+  lock: LockIcon,
+  "lock-open": LockOpenIcon,
+  minus: MinusIcon,
+  pause: PauseIcon,
+  phone: PhoneIcon,
+  play: PlayIcon,
+  plus: PlusIcon,
+  search: SearchIcon,
+  shield: ShieldIcon,
+  "shield-check": ShieldCheckIcon,
+  "shield-off": ShieldOffIcon,
+  "shield-user": ShieldUserIcon,
+  user: UserIcon,
+  "user-round-key": UserRoundKeyIcon,
+  x: XIcon,
+  zap: ZapIcon,
+};
+
+export type IconName = keyof typeof ICONS;

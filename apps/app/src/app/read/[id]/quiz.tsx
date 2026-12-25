@@ -59,7 +59,7 @@ export default function QuizScreen() {
             return (
               <Card key={item.question} className="gap-1">
                 <View className="flex-row items-start gap-2">
-                  <Icon name={right ? "check-circle" : "cancel"} color={right ? "#15803D" : "#DC2626"} />
+                  <Icon name={right ? "circle-check" : "circle-x"} color={right ? "#15803D" : "#DC2626"} />
                   <Text className="flex-1 font-strong text-base text-ink">{item.question}</Text>
                 </View>
                 {passed && result ? (

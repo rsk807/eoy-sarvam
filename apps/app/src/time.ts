@@ -10,10 +10,8 @@ export const clockText = (seconds: number) => {
   return hours > 0 ? `${hours}:${pad(minutes)}:${pad(whole % 60)}` : `${minutes}:${pad(whole % 60)}`;
 };
 
-export const minutesText = (seconds: number) => {
-  const minutes = Math.round(seconds / 60);
-  return minutes < 1 ? "under a minute" : `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
-};
+/** 09:42, for a clock that keeps its width. */
+export const countdownText = (seconds: number) => clockText(seconds).padStart(5, "0");
 
 /** Reads a value again every second. */
 export const useEverySecond = <Value>(read: () => Value) => {

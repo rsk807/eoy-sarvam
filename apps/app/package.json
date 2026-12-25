@@ -84,6 +84,7 @@
     "i18next": "^27.2.16",
     "libphonenumber-js": "^1.13.19",
     "lottie-react-native": "~7.5.0",
+    "lucide-react-native": "^1.96.0",
     "number-flow-react-native": "^0.5.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",

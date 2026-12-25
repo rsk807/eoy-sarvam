@@ -12,7 +12,10 @@
   --color-line: #e5e2da;
   --color-ink: #111318;
   --color-ink-soft: #5a6070;
+  --color-line-deep: #d6d2c7;
   --color-night: #090b10;
+  --color-night-card: #13161f;
+  --color-night-text: #f8fafc;
   --color-mind: #2f54eb;
   --color-mind-soft: #eef2ff;
   --color-health: #0d9488;
@@ -26,8 +29,13 @@
   --color-bad: #dc2626;
 
   --font-headline: "BricolageGrotesque_700Bold";
+  --font-title: "BricolageGrotesque_600SemiBold";
   --font-body: "DMSans_400Regular";
+  --font-note: "DMSans_500Medium";
   --font-strong: "DMSans_600SemiBold";
+  --font-label: "DMSans_700Bold";
   --font-reader: "Newsreader_400Regular";
+  --font-reader-strong: "Newsreader_700Bold";
   --font-code: "JetBrainsMono_700Bold";
+  --font-code-soft: "JetBrainsMono_500Medium";
 }
