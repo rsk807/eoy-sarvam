@@ -39,12 +39,6 @@ const ROWS: Array<Permission> = [
     icon: "bell-ring",
   },
   {
-    id: "alarms",
-    title: "Alarms & Exact Reminders",
-    text: "Exact timing for task alerts",
-    icon: "alarm-clock",
-  },
-  {
     id: "battery",
     title: "Battery Optimization",
     text: "Keeps shield alive in background",
@@ -66,9 +60,7 @@ function PermissionCard({
     ? { soft: "bg-good-soft", color: "#15803D" }
     : row.recommended
       ? { soft: "bg-strength-soft", color: "#B45309" }
-      : row.id === "alarms"
-        ? { soft: "bg-mind-soft", color: "#2F54EB" }
-        : { soft: "bg-sand", color: "#111318" };
+      : { soft: "bg-sand", color: "#111318" };
   return (
     <View className={`flex-row items-center justify-between gap-3 px-4 py-3 ${RAISED}`}>
       <View className="flex-1 flex-row items-center gap-3">

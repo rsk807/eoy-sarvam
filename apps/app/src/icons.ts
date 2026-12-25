@@ -1,5 +1,4 @@
 // One import per icon, because Metro would bundle all of Lucide from its main entry.
-import AlarmClockIcon from "lucide-react-native/icons/alarm-clock";
 import AlarmClockPlusIcon from "lucide-react-native/icons/alarm-clock-plus";
 import ArrowLeftIcon from "lucide-react-native/icons/arrow-left";
 import ArrowRightIcon from "lucide-react-native/icons/arrow-right";
@@ -42,7 +41,6 @@ import XIcon from "lucide-react-native/icons/x";
 import ZapIcon from "lucide-react-native/icons/zap";
 
 export const ICONS = {
-  "alarm-clock": AlarmClockIcon,
   "alarm-clock-plus": AlarmClockPlusIcon,
   "arrow-left": ArrowLeftIcon,
   "arrow-right": ArrowRightIcon,
