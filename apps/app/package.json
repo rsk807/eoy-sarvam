@@ -4,7 +4,7 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "dev": "APP_VARIANT=development expo start --dev-client",
+    "dev": "APP_VARIANT=development EXPO_NO_TYPESCRIPT_SETUP=1 expo start --dev-client",
     "android": "APP_VARIANT=development expo run:android",
     "doctor": "expo-doctor",
     "build:dev": "EAS_NO_VCS=1 EAS_PROJECT_ROOT=../.. bunx eas-cli build --profile development --platform android",

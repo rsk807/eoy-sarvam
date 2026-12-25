@@ -86,11 +86,12 @@ Expo Go will not work, because the blocker is native code. Install a development
 
 ```bash
 cp apps/app/.env.example apps/app/.env   # set your computer's network address
-bun run --cwd=apps/app android           # builds here and installs on a phone connected by USB
+bunx eas-cli login                       # an Expo account with access to the playcosi project
+bun run --cwd=apps/app build:dev         # Expo builds the APK and gives you an install link
 bun run dev:app                          # then open the installed app
 ```
 
-Building here needs Java 17, and the Android SDK with `platforms;android-37.0`, `build-tools;37.0.0` and `ndk;27.1.12297006`. Members of the playcosi Expo team can run `build:dev` instead, which builds in the cloud.
+We always build through Expo, so nobody needs Java or the Android SDK.
 
 The phone and the computer must be on the same network. The `main` build needs an API with an `https` address, because Android refuses plain `http` in release builds.
 
