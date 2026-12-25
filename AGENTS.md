@@ -115,6 +115,7 @@ Never say something was tested when it was only type-checked, built or previewed
 ## Builds and OTA updates
 
 - **Do not run `build:dev`, `build:main` or `ota` unless Yashraj asks.** Free builds are limited, and `ota` goes straight to every phone with the Main app.
+- **Merging app changes to `main` sends an OTA automatically**, through `.github/workflows/ota.yml`. It stops if a check fails or a new APK is needed.
 - These break OTA for installed apps until there is a new APK: a native package, `app.json`, `app.config.ts` or `eas.json`. Say so clearly in the PR.
 - Everything on Expo belongs to the `playcosi` account. If a command shows another owner, stop.
 

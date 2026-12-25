@@ -1,0 +1,67 @@
+name: OTA
+
+# Sends the app on `main` to every phone that has the Main APK.
+# To pause it, for example before a demo, disable this workflow in the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/app/**"
+      - "packages/**"
+      - "bun.lock"
+      - ".github/workflows/ota.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time, so an older commit never lands on top of a newer one.
+concurrency:
+  group: ota
+
+jobs:
+  ota:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - run: bun install --frozen-lockfile
+
+      - name: Check formatting, lint, types and tests
+        run: |
+          bun run format:check
+          bun run lint
+          bunx turbo run typecheck test --filter='!@playcosi/pairer'
+
+      - name: Check that installed apps can take this update
+        working-directory: apps/app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          APP_VARIANT: main
+          EAS_NO_VCS: 1
+          EAS_PROJECT_ROOT: ../..
+        run: |
+          project=$(bunx expo config --json | jq -r '"\(.owner)/\(.slug)"')
+          if [ "$project" != "playcosi/stop-procrastinating" ]; then
+            echo "::error::Wrong Expo project: $project"
+            exit 1
+          fi
+          code=$(bunx expo-updates fingerprint:generate --platform android | jq -er .hash)
+          apk=$(bunx eas-cli build:list --platform android --channel main --status finished --limit 1 --json --non-interactive | jq -er '.[0].runtime.version')
+          echo "Code: $code"
+          echo "Latest Main APK: $apk"
+          if [ "$code" != "$apk" ]; then
+            echo "::error::Something native changed, so installed apps cannot take this update. Build and install a new Main APK, then run this workflow again."
+            exit 1
+          fi
+
+      - name: Send the update
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: bun run --cwd apps/app ota --message "$(git log -1 --format='%h %s')" --non-interactive
