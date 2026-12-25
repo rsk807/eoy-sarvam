@@ -7,7 +7,7 @@ import { CARD, TYPE } from "@/design";
 import { messageOf } from "@/me";
 import type { Currency, Me } from "@/me";
 import { MeGate } from "@/me-gate";
-import { useChapters } from "@/reading";
+import { useShelf } from "@/reading";
 import { CALL_MINUTES, CALL_REWARD, GYM_REWARD, READING_REWARD, SKILL_REWARD, WATER_REWARD } from "@/rewards";
 import { TabPage } from "@/tab-bar";
 import { COINS, ErrorText, Icon } from "@/ui";
@@ -95,8 +95,7 @@ function HabitCard({ title, icon, currency, points, note, to }: Habit) {
 }
 
 function Habits({ water }: { water: Me["water"] }) {
-  const { data: chapters } = useChapters();
-  const read = chapters?.filter(({ readToday }) => readToday).length;
+  const read = useShelf().data?.chaptersToday;
   return (
     <>
       <View className="gap-1">
@@ -111,7 +110,7 @@ function Habits({ water }: { water: Me["water"] }) {
         icon="book-open"
         currency="mind"
         points={READING_REWARD}
-        note={chapters && `${read} of ${chapters.length} today`}
+        note={read ? `${read} ${read === 1 ? "chapter" : "chapters"} today` : undefined}
         to="/read"
       />
       <HabitCard

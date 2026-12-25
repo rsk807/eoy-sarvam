@@ -1,30 +1,114 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { NotificationFeedbackType, notificationAsync } from "expo-haptics";
+import { createMMKV } from "react-native-mmkv";
+import { z } from "zod";
+import { create } from "zustand";
 
 import { API_URL, api } from "@/api";
 import { FriendlyError } from "@/me";
 import { useSession } from "@/session";
 
-export const useChapters = () =>
+const storage = createMMKV({ id: "reading" });
+const scrolledSchema = z.record(z.string(), z.number());
+
+type ReadingProgress = {
+  /** How far each unfinished chapter was scrolled, from 0 to 1. Kept on this phone. */
+  scrolled: z.infer<typeof scrolledSchema>;
+  save: (chapterId: string, scrolled: number) => void;
+  forget: (chapterId: string) => void;
+  reset: () => void;
+};
+
+export const useReadingProgress = create<ReadingProgress>((set, get) => {
+  const keep = (scrolled: ReadingProgress["scrolled"]) => {
+    storage.set("scrolled", JSON.stringify(scrolled));
+    set({ scrolled });
+  };
+  return {
+    scrolled: scrolledSchema.parse(JSON.parse(storage.getString("scrolled") ?? "{}")),
+    save: (chapterId, scrolled) => keep({ ...get().scrolled, [chapterId]: scrolled }),
+    forget: (chapterId) => {
+      const { [chapterId]: _, ...others } = get().scrolled;
+      keep(others);
+    },
+    reset: () => keep({}),
+  };
+});
+
+/** Making something new can take longer than other requests. */
+const SLOW: { init: RequestInit & { timeout: number } } = { init: { timeout: 60_000 } };
+
+/** The genres, the books in progress and how many chapters were read today. */
+export const useShelf = () =>
   useQuery({
-    queryKey: ["chapters"],
+    queryKey: ["shelf"],
     queryFn: async () => {
-      const response = await api.chapters.$get();
+      const response = await api.shelf.$get();
       if (!response.ok) {
-        throw new Error("/chapters failed");
+        throw new Error("/shelf failed");
       }
       return response.json();
     },
+  });
+type Shelf = NonNullable<ReturnType<typeof useShelf>["data"]>;
+export type Genre = Shelf["genres"][number];
+export type BookInProgress = Shelf["reading"][number];
+
+/** Popular books, or whatever matches the genre and the search. */
+export const useBooks = (genre: Genre | undefined, search: string) =>
+  useInfiniteQuery({
+    queryKey: ["books", genre, search],
+    queryFn: async ({ pageParam }) => {
+      const query = { page: String(pageParam), ...(genre && { genre }), ...(search && { query: search }) };
+      const response = await api.books.$get({ query });
+      if (response.status !== 200) {
+        throw new Error("/books failed");
+      }
+      return response.json();
+    },
+    initialPageParam: 0,
+    getNextPageParam: ({ nextPage }) => nextPage,
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+  });
+export type BookCard = NonNullable<ReturnType<typeof useBooks>["data"]>["pages"][number]["books"][number];
+
+export const useBook = (id: string) =>
+  useQuery({
+    queryKey: ["book", id],
+    queryFn: async () => {
+      const response = await api.books[":id"].$get({ param: { id } }, SLOW);
+      if (response.status === 429) {
+        throw new FriendlyError("That's a lot of new books for one day. Carry on with one you started.");
+      }
+      if (response.status === 503 || response.status === 404) {
+        throw new FriendlyError("This book isn't available right now. Try again later, or pick another one.");
+      }
+      if (response.status !== 200) {
+        throw new Error("/books/:id failed");
+      }
+      return response.json();
+    },
+    retry: false,
   });
 
 export const useChapter = (id: string) =>
   useQuery({
     queryKey: ["chapter", id],
-    queryFn: async () => {
+    queryFn: async ({ client }) => {
       const response = await api.chapters[":id"].$get({ param: { id } });
       if (response.status !== 200) {
         throw new Error("/chapters/:id failed");
       }
+      // Opening it moved the bookmark.
+      void client.invalidateQueries({ queryKey: ["shelf"] });
+      void client.invalidateQueries({ queryKey: ["book"] });
       return response.json();
     },
     staleTime: Infinity,
@@ -32,17 +116,14 @@ export const useChapter = (id: string) =>
     gcTime: 0,
   });
 
-const useRefreshCoins = () => {
+const useRefreshReading = () => {
   const client = useQueryClient();
   return () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: ["me"] }),
-      client.invalidateQueries({ queryKey: ["chapters"] }),
-    ]);
+    Promise.all(["me", "shelf", "book"].map((key) => client.invalidateQueries({ queryKey: [key] })));
 };
 
 export const useFinishChapter = (id: string) => {
-  const refresh = useRefreshCoins();
+  const refresh = useRefreshReading();
   return useMutation({
     mutationFn: async () => {
       const response = await api.chapters[":id"].finish.$post({ param: { id } });
@@ -64,9 +145,10 @@ export const useQuiz = (id: string) =>
   useQuery({
     queryKey: ["quiz", id],
     queryFn: async () => {
-      // Writing and checking new questions can take longer than other requests.
-      const init: RequestInit & { timeout: number } = { timeout: 60_000 };
-      const response = await api.chapters[":id"].quiz.$get({ param: { id } }, { init });
+      const response = await api.chapters[":id"].quiz.$get({ param: { id } }, SLOW);
+      if (response.status === 429) {
+        throw new FriendlyError("That's all the new quizzes for today. Come back tomorrow for this one.");
+      }
       if (response.status !== 200) {
         throw new FriendlyError("The quiz isn't ready. Try again in a moment.");
       }
@@ -77,7 +159,7 @@ export const useQuiz = (id: string) =>
   });
 
 export const useAnswerQuiz = (id: string) => {
-  const refresh = useRefreshCoins();
+  const refresh = useRefreshReading();
   return useMutation({
     mutationFn: async (answers: Array<number>) => {
       const response = await api.chapters[":id"].quiz.$post({ param: { id }, json: { answers } });
@@ -92,7 +174,23 @@ export const useAnswerQuiz = (id: string) => {
   });
 };
 
-export const audioSource = (id: string, part: number) => ({
-  uri: `${API_URL}/chapters/${id}/audio/${part}`,
+const signedIn = (path: string) => ({
+  uri: `${API_URL}${path}`,
   headers: { Authorization: `Bearer ${useSession.getState().token ?? ""}` },
 });
+export const audioSource = (id: string, part: number) => signedIn(`/chapters/${id}/audio/${part}`);
+export const coverSource = (bookId: number) => signedIn(`/books/${bookId}/cover`);
+
+/** Makes the server record this part if nobody has listened to it yet, without downloading it. */
+export const prepareAudio = async (id: string, part: number) => {
+  const response = await api.chapters[":id"].audio[":part"].$get(
+    { param: { id, part: String(part) } },
+    { init: { ...SLOW.init, method: "HEAD" } },
+  );
+  if (response.status === 429) {
+    throw new FriendlyError("That's all the new audio for today. You can still read the chapter.");
+  }
+  if (response.status !== 200) {
+    throw new FriendlyError("The audio isn't ready. Tap play to try again.");
+  }
+};

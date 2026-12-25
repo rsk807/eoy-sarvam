@@ -7,6 +7,7 @@ import { stopBlocker } from "@/blocker";
 import { messageOf, useUnpair } from "@/me";
 import { MeGate } from "@/me-gate";
 import { signOut } from "@/passkeys";
+import { useReadingProgress } from "@/reading";
 import { APPS, useSettings } from "@/settings";
 import { TabPage } from "@/tab-bar";
 import { Button, Card, ErrorText, Heading, Icon } from "@/ui";
@@ -26,6 +27,7 @@ export default function ProfileScreen() {
         onPress: async () => {
           stopBlocker();
           reset();
+          useReadingProgress.getState().reset();
           client.clear();
           await signOut();
         },

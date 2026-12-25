@@ -8,12 +8,21 @@ import { z } from "zod";
 import { getAgent, recordStatus } from "./agent";
 import { ASSET_LINKS } from "./android-apps";
 import { createAuth, endSession, findSession, signInResponse, signUpResponse } from "./auth";
+import type { createBookshelf } from "./bookshelf";
+import { GENRES } from "./catalogue";
 import type { Database } from "./db";
 import { laptops, pairingCodes } from "./db/schema";
 import { BASE_PRICES, CURRENCIES, WATER_DAILY_CAP, WORKING_MULTIPLIER, dayOf, streakOf } from "./economy";
 import { packLaptopTool } from "./laptop-tool";
 import { rateLimit } from "./rate-limit";
-import { createLibrary, findChapter, finishChapter, listChapters, openChapter } from "./reading";
+import {
+  createLibrary,
+  findChapter,
+  finishChapter,
+  listFirstChapters,
+  openChapter,
+  withinLimit,
+} from "./reading";
 import type { Ai } from "./sarvam";
 import { createPairingCode, createToken, hashToken } from "./tokens";
 import {
@@ -39,6 +48,13 @@ const username = z
 const key = z.uuid();
 const pairingCode = z.string().regex(/^\d{6}$/);
 
+const bookId = z.object({ id: z.coerce.number().int().positive().max(99_999_999) });
+
+const reportBookError = (error: unknown) => {
+  console.error("Could not get a book:", error instanceof Error ? error.message : error);
+  return undefined;
+};
+
 const reportAiError = (error: unknown) => {
   console.error("Sarvam request failed:", error instanceof Error ? error.message : error);
   return undefined;
@@ -46,9 +62,17 @@ const reportAiError = (error: unknown) => {
 
 const bearerToken = (header: string | undefined) => header?.match(/^Bearer (\S+)$/)?.[1];
 
-type Options = { passkeyDomain: string; ai?: Ai | undefined; clock?: () => Date };
+type Options = {
+  passkeyDomain: string;
+  bookshelf: ReturnType<typeof createBookshelf>;
+  ai?: Ai | undefined;
+  clock?: () => Date;
+};
 
-export const createApp = (db: Database, { passkeyDomain, ai, clock = () => new Date() }: Options) => {
+export const createApp = (
+  db: Database,
+  { passkeyDomain, bookshelf, ai, clock = () => new Date() }: Options,
+) => {
   const auth = createAuth(db, passkeyDomain);
   const library = createLibrary(db, ai);
   const limitSignIn = rateLimit(30, clock);
@@ -206,17 +230,62 @@ export const createApp = (db: Database, { passkeyDomain, ai, clock = () => new D
         return pass ? c.json(pass, 200) : c.json({ error: "already_used" } as const, 409);
       })
 
-      .get("/chapters", phone, async (c) => c.json(await listChapters(db, c.get("user").id, clock())))
+      .get("/shelf", phone, async (c) => c.json(await bookshelf.getShelf(c.get("user").id, clock())))
+
+      .get(
+        "/books",
+        phone,
+        zValidator(
+          "query",
+          z.object({
+            genre: z.enum(GENRES).optional(),
+            query: z.string().max(80).optional(),
+            page: z.coerce.number().int().min(0).max(5000).default(0),
+          }),
+        ),
+        async (c) => c.json(await bookshelf.browse(c.req.valid("query"))),
+      )
+
+      .get("/books/:id", phone, zValidator("param", bookId), async (c) => {
+        const { id } = c.req.valid("param");
+        const userId = c.get("user").id;
+        const found = await bookshelf.findBook(id);
+        if (!found) {
+          return c.json({ error: "not_found" } as const, 404);
+        }
+        if (!found.ready) {
+          const download = () => bookshelf.download(id, found.title);
+          const result = await withinLimit(db, userId, "book", clock(), download).catch(reportBookError);
+          if (result === "limit") {
+            return c.json({ error: "daily_limit" } as const, 429);
+          }
+        }
+        const book = await bookshelf.getBook(userId, id, clock());
+        return book ? c.json(book, 200) : c.json({ error: "book_unavailable" } as const, 503);
+      })
+
+      .get("/books/:id/cover", phone, zValidator("param", bookId), async (c) => {
+        const webp = await bookshelf.getCover(c.req.valid("param").id).catch(reportBookError);
+        if (!webp) {
+          return c.json({ error: "no_cover" } as const, 404);
+        }
+        return c.body(new Uint8Array(webp), 200, {
+          "Content-Type": "image/webp",
+          "Cache-Control": "private, max-age=2592000",
+        });
+      })
+
+      .get("/chapters", phone, async (c) => c.json(await listFirstChapters(db, c.get("user").id, clock())))
 
       .get("/chapters/:id", phone, async (c) => {
-        const chapter = findChapter(c.req.param("id"));
+        const chapter = await findChapter(db, c.req.param("id"));
         return chapter
           ? c.json(await openChapter(db, c.get("user").id, chapter, clock()), 200)
           : c.json({ error: "not_found" } as const, 404);
       })
 
       .post("/chapters/:id/finish", phone, async (c) => {
-        const chapter = findChapter(c.req.param("id"));
+        const chapter = await findChapter(db, c.req.param("id"));
         if (!chapter) {
           return c.json({ error: "not_found" } as const, 404);
         }
@@ -227,10 +296,14 @@ export const createApp = (db: Database, { passkeyDomain, ai, clock = () => new D
       })
 
       .get("/chapters/:id/audio/:part", phone, async (c) => {
-        const chapter = findChapter(c.req.param("id"));
+        const chapter = await findChapter(db, c.req.param("id"));
+        const part = Number(c.req.param("part"));
         const mp3 = chapter
-          ? await library.getAudio(chapter, Number(c.req.param("part"))).catch(reportAiError)
+          ? await library.getAudio(c.get("user").id, chapter, part, clock()).catch(reportAiError)
           : undefined;
+        if (mp3 === "limit") {
+          return c.json({ error: "daily_limit" } as const, 429);
+        }
         if (!mp3) {
           return c.json({ error: "no_audio" } as const, 503);
         }
@@ -241,8 +314,13 @@ export const createApp = (db: Database, { passkeyDomain, ai, clock = () => new D
       })
 
       .get("/chapters/:id/quiz", phone, async (c) => {
-        const chapter = findChapter(c.req.param("id"));
-        const quiz = chapter ? await library.getQuiz(chapter).catch(reportAiError) : undefined;
+        const chapter = await findChapter(db, c.req.param("id"));
+        const quiz = chapter
+          ? await library.getQuiz(c.get("user").id, chapter, clock()).catch(reportAiError)
+          : undefined;
+        if (quiz === "limit") {
+          return c.json({ error: "daily_limit" } as const, 429);
+        }
         if (!quiz) {
           return c.json({ error: "no_quiz" } as const, 503);
         }
@@ -256,7 +334,7 @@ export const createApp = (db: Database, { passkeyDomain, ai, clock = () => new D
         phone,
         zValidator("json", z.object({ answers: z.array(z.number().int().min(0).max(3)).length(4) })),
         async (c) => {
-          const chapter = findChapter(c.req.param("id"));
+          const chapter = await findChapter(db, c.req.param("id"));
           const result = chapter
             ? await library.answerQuiz(c.get("user").id, chapter, c.req.valid("json").answers, clock())
             : undefined;

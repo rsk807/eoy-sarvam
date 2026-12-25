@@ -112,6 +112,7 @@ export default function RootLayout() {
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="quick-add" options={SHEET} />
                 <Stack.Screen name="read/index" />
+                <Stack.Screen name="read/book/[bookId]" />
                 <Stack.Screen name="read/[id]/index" />
                 <Stack.Screen name="read/[id]/quiz" />
                 <Stack.Screen name="blocked" options={{ animation: "fade" }} />

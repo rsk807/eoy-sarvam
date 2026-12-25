@@ -32,6 +32,8 @@ Prices double while Claude is working. If the laptop goes quiet for 15 minutes, 
 
 Sarvam does the AI parts: Bulbul reads the chapters aloud and Sarvam 105B writes the quizzes.
 
+The books come from [Project Gutenberg](https://www.gutenberg.org), about 61,000 of them in English. The API loads the catalogue once a week, and downloads a book the first time someone opens it. After that the book comes from our own database.
+
 ## Pairing a laptop
 
 The app shows an `npx` command with a six-digit code in it. Run it on your laptop, which needs Node 20.11 or newer. It asks first, then adds hooks to your Claude Code settings.

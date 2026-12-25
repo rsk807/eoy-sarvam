@@ -9,12 +9,14 @@ import { APP_ORIGINS } from "../src/android-apps";
 import type { AppType } from "../src/app";
 import { createApp } from "../src/app";
 import { SESSION_MS } from "../src/auth";
-import { challenges, chapterAudio, quizzes, users } from "../src/db/schema";
-import { AGENT_TIMEOUT_MS, streakOf } from "../src/economy";
-import { audioParts, findChapter } from "../src/reading";
+import { createBookshelf } from "../src/bookshelf";
+import { books, challenges, chapterAudio, quizzes, users } from "../src/db/schema";
+import { AGENT_TIMEOUT_MS, DAILY_LIMITS, streakOf } from "../src/economy";
+import { audioParts } from "../src/reading";
 import { pickFair } from "../src/sarvam";
 import type { Ai } from "../src/sarvam";
 import { createPasskey } from "./authenticator";
+import { createBookSource } from "./book-source";
 
 const MINUTE = 60_000;
 const newKey = () => crypto.randomUUID();
@@ -24,6 +26,8 @@ let app: AppType;
 let now: Date;
 let spoken: Array<string>;
 let quizzesWritten: number;
+let source: ReturnType<typeof createBookSource>;
+let bookshelf: ReturnType<typeof createBookshelf>;
 const ai: Ai = {
   speak: async (text) => {
     spoken.push(text);
@@ -50,11 +54,13 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await db.execute(sql`truncate ${users}, ${challenges}, ${chapterAudio}, ${quizzes} cascade`);
+  await db.execute(sql`truncate ${users}, ${challenges}, ${chapterAudio}, ${quizzes}, ${books} cascade`);
   now = new Date("2026-12-25T06:00:00Z");
   spoken = [];
   quizzesWritten = 0;
-  app = createApp(db, { passkeyDomain: "localhost", ai, clock: () => now });
+  source = createBookSource();
+  bookshelf = createBookshelf(db, source);
+  app = createApp(db, { passkeyDomain: "localhost", bookshelf, ai, clock: () => now });
 });
 
 type Passkey = ReturnType<typeof createPasskey>;
@@ -455,8 +461,106 @@ describe("laptop and agent", () => {
   });
 });
 
+type BookQuery = { genre?: "Mystery"; query?: string };
+const listBooks = async (phone: ReturnType<typeof bearer>, query: BookQuery) => {
+  const response = await api().books.$get({ query }, phone);
+  if (response.status !== 200) {
+    throw new Error(`/books failed: ${response.status}`);
+  }
+  return (await response.json()).books.map(({ title }) => title);
+};
+const openBook = (phone: ReturnType<typeof bearer>, id: number) =>
+  api().books[":id"].$get({ param: { id: String(id) } }, phone);
+
+describe("library", () => {
+  test("shows the featured books, and finds others by title, author or genre", async () => {
+    const phone = await signUp();
+    await bookshelf.stock(now, 0);
+    expect(await listBooks(phone, {})).toEqual(["Pride and Prejudice", "Dracula"]);
+    expect(await listBooks(phone, { query: "bronte" })).toEqual(["Shirley"]);
+    expect(await listBooks(phone, { query: "PREJUDICE austen" })).toEqual(["Pride and Prejudice"]);
+    expect(await listBooks(phone, { genre: "Mystery" })).toEqual(["Dracula", "The Red House"]);
+    expect(await listBooks(phone, { query: "vorurteil" })).toEqual([]);
+    expect(await listBooks(phone, { query: "%" })).toHaveLength(2);
+  });
+
+  test("the catalogue is loaded once a week, and keeps what was downloaded", async () => {
+    await bookshelf.stock(now, 0);
+    await bookshelf.stock(now, 0);
+    expect(source.calls.catalogue).toBe(1);
+    advance(8 * 24 * 60 * MINUTE);
+    await bookshelf.stock(now, 0);
+    expect(source.calls.catalogue).toBe(2);
+    expect(source.calls.pages).toEqual([1342, 345]);
+  });
+
+  test("a book is downloaded once, even when two people open it together", async () => {
+    const phone = await signUp();
+    await bookshelf.stock(now, 0);
+    const both = await Promise.all([openBook(phone, 30), openBook(phone, 30)]);
+    expect(both.map(({ status }) => status)).toEqual([200, 200]);
+    await openBook(phone, 30);
+    expect(source.calls.pages.filter((id) => id === 30)).toHaveLength(1);
+    const found = await openBook(phone, 1342);
+    expect(await found.json()).toMatchObject({
+      title: "Pride and Prejudice",
+      author: "Jane Austen",
+      genre: "Romance",
+      summary: "About book 1342.",
+      started: false,
+      nextChapterId: "1342-1",
+      contents: [{ title: "Chapter I" }, { title: "Chapter II" }, { title: "Chapter III" }],
+    });
+  });
+
+  test("a failed download can be tried again, and does not use up the limit", async () => {
+    const phone = await signUp();
+    await bookshelf.stock(now, 0);
+    source.fail = true;
+    for (let attempt = 0; attempt <= DAILY_LIMITS.book; attempt += 1) {
+      expect((await openBook(phone, 30)).status).toBe(503);
+    }
+    source.fail = false;
+    expect((await openBook(phone, 30)).status).toBe(200);
+    expect((await openBook(phone, 999)).status).toBe(404);
+  });
+
+  test("covers are fetched once, also when there is none", async () => {
+    const phone = await signUp();
+    await bookshelf.stock(now, 0);
+    const cover = (id: string) => api().books[":id"].cover.$get({ param: { id } }, phone);
+    expect(await (await cover("1342")).text()).toBe("webp");
+    expect((await cover("30")).status).toBe(404);
+    expect((await cover("30")).status).toBe(404);
+    expect(source.calls.covers.filter((id) => id === 30)).toHaveLength(1);
+  });
+
+  test("the shelf remembers the chapter, and drops a finished book", async () => {
+    const phone = await signUp();
+    await bookshelf.stock(now, 0);
+    const shelf = async () => (await api().shelf.$get({}, phone)).json();
+    const read = async (id: string) => {
+      await api().chapters[":id"].$get({ param: { id } }, phone);
+      advance(5 * MINUTE);
+      return (await api().chapters[":id"].finish.$post({ param: { id } }, phone)).status;
+    };
+    expect((await shelf()).reading).toEqual([]);
+    expect(await read("1342-1")).toBe(200);
+    await api().chapters[":id"].$get({ param: { id: "345-2" } }, phone);
+    const { reading, chaptersToday } = await shelf();
+    expect(chaptersToday).toBe(1);
+    expect(reading).toMatchObject([
+      { title: "Dracula", chapterId: "345-2", done: 0 },
+      { title: "Pride and Prejudice", chapterId: "1342-2", chapter: "Chapter II", done: 1, chapters: 3 },
+    ]);
+    expect([await read("1342-2"), await read("1342-3")]).toEqual([200, 200]);
+    expect((await shelf()).reading.map(({ id }) => id)).toEqual([345]);
+  });
+});
+
 describe("reading", () => {
-  const param = { id: "pride-1" };
+  const param = { id: "1342-1" };
+  beforeEach(() => bookshelf.stock(now, 0));
 
   test("a chapter pays once a day, and only after enough time to read it", async () => {
     const phone = await signUp();
@@ -472,29 +576,53 @@ describe("reading", () => {
     expect((await me(phone)).balances.mind).toBe(2);
     const shelf = await (await api().chapters.$get({}, phone)).json();
     expect(shelf).toContainEqual(
-      expect.objectContaining({ id: "pride-1", readToday: true, quizToday: false }),
+      expect.objectContaining({ id: "1342-1", readToday: true, quizToday: false }),
     );
+  });
+
+  test("the same minutes cannot pay for two chapters", async () => {
+    const phone = await signUp();
+    for (const id of ["1342-1", "1342-2"]) {
+      await api().chapters[":id"].$get({ param: { id } }, phone);
+    }
+    advance(5 * MINUTE);
+    const finish = async (id: string) =>
+      (await api().chapters[":id"].finish.$post({ param: { id } }, phone)).status;
+    expect([await finish("1342-1"), await finish("1342-2")]).toEqual([200, 409]);
+    advance(5 * MINUTE);
+    expect(await finish("1342-2")).toBe(200);
   });
 
   test("audio is made once, even when two people ask together", async () => {
     const phone = await signUp();
-    const listen = () =>
-      api().chapters[":id"].audio[":part"].$get({ param: { id: "pride-1", part: "0" } }, phone);
+    const listen = (part = "0") =>
+      api().chapters[":id"].audio[":part"].$get({ param: { ...param, part } }, phone);
     const both = await Promise.all([listen(), listen()]);
     expect(both.map((response) => response.status)).toEqual([200, 200]);
     expect(await (await listen()).text()).toBe("mp3");
     expect(spoken).toHaveLength(1);
-    const missing = { param: { id: "pride-1", part: "99" } };
-    expect((await api().chapters[":id"].audio[":part"].$get(missing, phone)).status).toBe(503);
+    expect((await listen("99")).status).toBe(503);
+  });
+
+  test("new quizzes stop at the daily limit, and saved ones stay open", async () => {
+    const phone = await signUp();
+    await db.execute(
+      sql`insert into daily_usage select id, '2026-12-25', 'quiz', ${DAILY_LIMITS.quiz - 1} from ${users}`,
+    );
+    const quiz = async (id: string) =>
+      (await api().chapters[":id"].quiz.$get({ param: { id } }, phone)).status;
+    expect([await quiz("1342-1"), await quiz("1342-2"), await quiz("1342-1")]).toEqual([200, 429, 200]);
+    advance(24 * 60 * MINUTE);
+    expect(await quiz("1342-2")).toBe(200);
   });
 
   test("audio parts fit Bulbul's limit and lose no text", () => {
-    for (const id of ["pride-1", "oz-1", "alice-1", "time-1", "meditations-2"]) {
-      const chapter = findChapter(id);
-      const parts = chapter ? audioParts(chapter) : [];
-      expect(Math.max(...parts.map((part) => part.length))).toBeLessThanOrEqual(2500);
-      expect(parts.join("\n")).toBe(chapter?.paragraphs.join("\n") ?? "");
-    }
+    const sentence = "It is a truth universally acknowledged, that a man must be in want of a wife. ";
+    const paragraphs = ["Short.", sentence.repeat(90).trim(), "word ".repeat(900).trim(), "x".repeat(5000)];
+    const parts = audioParts(paragraphs);
+    expect(Math.max(...parts.map((part) => part.length))).toBeLessThanOrEqual(2500);
+    expect(parts.join("").replaceAll(/\s/g, "")).toBe(paragraphs.join("").replaceAll(/\s/g, ""));
+    expect(parts[0]?.endsWith("in want of a wife.")).toBe(true);
   });
 
   test("only questions with one defensible answer are kept", () => {

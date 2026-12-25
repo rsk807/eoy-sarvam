@@ -1,16 +1,17 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
+import { CARD, TYPE, useGoBack } from "@/design";
 import { messageOf } from "@/me";
+import { Answers, QuestionCard, QuizLoading, QuizPage } from "@/quiz";
 import { useAnswerQuiz, useQuiz } from "@/reading";
-import { TopBar } from "@/top-bar";
-import { Button, Card, ErrorText, Heading, Icon, SafeArea } from "@/ui";
-
-const LETTERS = ["A", "B", "C", "D"];
+import { QUIZ_PASS } from "@/rewards";
+import { Button, ErrorText, Icon } from "@/ui";
 
 export default function QuizScreen() {
   const router = useRouter();
+  const goBack = useGoBack();
   const { id } = useLocalSearchParams<{ id: string }>();
   const quiz = useQuiz(id);
   const hand = useAnswerQuiz(id);
@@ -40,124 +41,90 @@ export default function QuizScreen() {
   if (hand.data) {
     const { correct, passed, earned, results } = hand.data;
     return (
-      <SafeArea className="flex-1 bg-canvas">
-        <TopBar />
-        <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 16, gap: 12 }}>
-          <Heading>
+      <QuizPage label="AI Quiz" total={questions.length}>
+        <View className="flex-1 gap-3 pt-2">
+          <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
             {correct} of {questions.length} right
-          </Heading>
-          <Text className="font-body text-base text-ink-soft">
+          </Text>
+          <Text className={`text-ink-soft ${TYPE.body}`}>
             {earned > 0
               ? `You earned ${earned} Mind.`
               : passed
                 ? "You already earned Mind for this quiz today."
-                : "You need 3 to earn Mind. Have another look at the chapter and try again."}
+                : `You need ${QUIZ_PASS} to earn Mind. Have another look at the chapter and try again.`}
           </Text>
           {questions.map((item, index) => {
             const result = results[index];
             const right = result?.answer === answers[index];
             return (
-              <Card key={item.question} className="gap-1">
+              <View key={item.question} className={`gap-1 p-4 ${CARD}`}>
                 <View className="flex-row items-start gap-2">
                   <Icon name={right ? "circle-check" : "circle-x"} color={right ? "#15803D" : "#DC2626"} />
-                  <Text className="flex-1 font-strong text-base text-ink">{item.question}</Text>
+                  <Text className={`flex-1 text-ink ${TYPE.title}`}>{item.question}</Text>
                 </View>
                 {passed && result ? (
                   <>
-                    <Text className="font-strong text-sm text-good">{item.options[result.answer]}</Text>
-                    <Text className="font-body text-sm text-ink-soft">{result.why}</Text>
+                    <Text className={`text-good ${TYPE.label}`}>{item.options[result.answer]}</Text>
+                    <Text className={`text-ink-soft ${TYPE.note}`}>{result.why}</Text>
                   </>
                 ) : null}
-              </Card>
+              </View>
             );
           })}
-          <View className="flex-1 justify-end gap-3 pt-4">
-            {passed ? null : <Button title="Try again" onPress={restart} />}
+        </View>
+        <View className="gap-3">
+          {passed ? (
+            <Button title="Back to the Book" onPress={goBack} />
+          ) : (
+            <Button title="Try Again" onPress={restart} />
+          )}
+          <Button title="Back to Dashboard" kind="secondary" onPress={() => router.dismissTo("/")} />
+        </View>
+      </QuizPage>
+    );
+  }
+
+  if (!question) {
+    const failed = quiz.isError || hand.isError;
+    return (
+      <QuizPage label="AI Quiz" total={questions.length}>
+        {failed ? (
+          <View className="flex-1 justify-center gap-4 px-3">
+            <ErrorText>{messageOf(quiz.error ?? hand.error)}</ErrorText>
             <Button
-              title="Go to dashboard"
-              kind={passed ? "primary" : "secondary"}
-              onPress={() => router.dismissTo("/")}
+              title="Try again"
+              kind="secondary"
+              busy={quiz.isFetching}
+              onPress={() => (hand.isError ? hand.mutate(answers) : void quiz.refetch())}
             />
           </View>
-        </ScrollView>
-      </SafeArea>
+        ) : (
+          <QuizLoading text={hand.isIdle ? "Writing your questions" : "Marking your answers"} />
+        )}
+      </QuizPage>
     );
   }
 
   return (
-    <SafeArea className="flex-1 bg-canvas">
-      <TopBar>
-        {question ? (
-          <View
-            className="flex-row gap-1.5"
-            accessible
-            accessibilityLabel={`Question ${answers.length + 1} of ${questions.length}`}
-          >
-            {questions.map((item, index) => (
-              <View
-                key={item.question}
-                className={`h-1.5 flex-1 rounded-full ${index <= answers.length ? "bg-ink" : "bg-line"}`}
-              />
-            ))}
-          </View>
-        ) : null}
-      </TopBar>
-      {question ? (
-        <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 16, gap: 12 }}>
-          <Heading className="pb-2 text-2xl">{question.question}</Heading>
-          {question.options.map((option, index) => {
-            const selected = chosen === index;
-            return (
-              <Pressable
-                key={option}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
-                onPress={() => setChosen(index)}
-                className={`flex-row items-center gap-3 rounded-[20px] border-2 bg-card p-4 ${selected ? "border-ink" : "border-line"}`}
-              >
-                <View
-                  className={`h-8 w-8 items-center justify-center rounded-full ${selected ? "bg-ink" : "bg-sand"}`}
-                >
-                  <Text className={`font-code text-sm ${selected ? "text-white" : "text-ink"}`}>
-                    {LETTERS[index]}
-                  </Text>
-                </View>
-                <Text className="flex-1 font-strong text-base text-ink">{option}</Text>
-              </Pressable>
-            );
-          })}
-          <View className="flex-1 justify-end gap-3 pt-4">
-            <Button
-              title={answers.length + 1 === questions.length ? "See the result" : "Next"}
-              disabled={chosen === undefined}
-              onPress={next}
-            />
-            <Text className="text-center font-body text-xs text-ink-soft">
-              Written by Sarvam 105B from the chapter
-            </Text>
-          </View>
-        </ScrollView>
-      ) : (
-        <View className="flex-1 justify-center gap-4 p-8">
-          {quiz.isError || hand.isError ? (
-            <>
-              <ErrorText>{messageOf(quiz.error ?? hand.error)}</ErrorText>
-              <Button
-                title="Try again"
-                kind="secondary"
-                onPress={() => (hand.isError ? hand.mutate(answers) : void quiz.refetch())}
-              />
-            </>
-          ) : (
-            <>
-              <ActivityIndicator color="#111318" size="large" />
-              <Text className="text-center font-body text-base text-ink-soft">
-                {hand.isPending ? "Marking your answers" : "Writing your questions"}
-              </Text>
-            </>
-          )}
-        </View>
-      )}
-    </SafeArea>
+    <QuizPage
+      label="AI Quiz"
+      step={answers.length + 1}
+      total={questions.length}
+      footer={
+        <Button
+          title={answers.length + 1 === questions.length ? "See the Result" : "Continue"}
+          disabled={chosen === undefined}
+          onPress={next}
+        />
+      }
+    >
+      <QuestionCard question={question.question} />
+      <View className="gap-3">
+        <Answers options={question.options} chosen={chosen} onChoose={setChosen} />
+        <Text className={`text-center text-ink-soft ${TYPE.note}`}>
+          Written by Sarvam 105B from the chapter
+        </Text>
+      </View>
+    </QuizPage>
   );
 }

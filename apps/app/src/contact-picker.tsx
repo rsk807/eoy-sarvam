@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getPermissionsAsync, requestPermissionsAsync } from "expo-contacts";
-import { ActivityIndicator, FlatList, Linking, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, Linking, Pressable, Text, View } from "react-native";
 
 import { RAISED, TYPE } from "@/design";
 import { maskPhone, readContacts } from "@/family";
@@ -18,23 +18,6 @@ const useContacts = () => {
   const { data: permission } = useQuery({ queryKey: ["contacts-permission"], queryFn: getPermissionsAsync });
   return useQuery({ queryKey: ["contacts"], queryFn: readContacts, enabled: permission?.granted === true });
 };
-
-export function ContactSearch({ value, onChange }: { value: string; onChange: (text: string) => void }) {
-  return (
-    <View className="min-h-[48px] flex-row items-center gap-2 rounded-full border-2 border-line bg-card px-4">
-      <Icon name="search" color="#5A6070" />
-      <TextInput
-        value={value}
-        onChangeText={onChange}
-        placeholder="Search contacts..."
-        placeholderTextColor="#5A6070"
-        autoCorrect={false}
-        accessibilityLabel="Search contacts"
-        className="flex-1 p-0 font-body text-[15px] text-ink"
-      />
-    </View>
-  );
-}
 
 function ContactRow({
   person,

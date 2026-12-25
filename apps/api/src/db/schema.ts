@@ -136,7 +136,64 @@ export const agentSessions = pgTable(
   (table) => [index().on(table.userId, table.startedAt)],
 );
 
-/** When a user first opened a chapter that day. */
+/** Every English book in Project Gutenberg's catalogue. */
+export const books = pgTable(
+  "books",
+  {
+    /** Project Gutenberg's number for the book. */
+    id: integer().primaryKey(),
+    title: text().notNull(),
+    author: text().notNull(),
+    genres: text().array().notNull(),
+    /** Title, author and subjects in plain lowercase letters. */
+    search: text().notNull(),
+    /** These three stay empty until the text is downloaded. */
+    summary: text(),
+    chapterCount: integer("chapter_count"),
+    words: integer(),
+    /** When the catalogue last listed it. */
+    listedAt: timestamp("listed_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index().using("gin", table.genres), index().on(table.listedAt)],
+);
+
+const bookId = () =>
+  integer("book_id")
+    .notNull()
+    .references(() => books.id, { onDelete: "cascade" });
+
+/** The text, saved the first time someone opens the book. Positions start at 1. */
+export const bookChapters = pgTable(
+  "book_chapters",
+  {
+    bookId: bookId(),
+    position: integer().notNull(),
+    title: text().notNull(),
+    paragraphs: jsonb().$type<Array<string>>().notNull(),
+    words: integer().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.bookId, table.position] })],
+);
+
+export const bookCovers = pgTable("book_covers", {
+  bookId: bookId().primaryKey(),
+  /** Null when the book has no cover, so nobody keeps asking for it. */
+  webp: bytes(),
+});
+
+/** How much each person made the server fetch or pay for that day. */
+export const dailyUsage = pgTable(
+  "daily_usage",
+  {
+    userId: userId(),
+    day: text().notNull(),
+    kind: text({ enum: ["audio", "quiz", "book"] }).notNull(),
+    used: integer().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.day, table.kind] })],
+);
+
+/** When a user first opened a chapter that day. A chapter's id is its book's id and its position: "1342-1". */
 export const readings = pgTable(
   "readings",
   {
