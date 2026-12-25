@@ -1,6 +1,8 @@
-import { chmod, mkdir, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
+import { once } from "node:events";
+import { chmod, mkdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { homedir, hostname } from "node:os";
 import path from "node:path";
+import { createInterface } from "node:readline/promises";
 import { z } from "zod";
 
 import { addHooks, parseSettings, removeHooks } from "./hooks";
@@ -11,6 +13,8 @@ const REQUEST_TIMEOUT_MS = 3000;
 const home = process.env["STOP_PROCRASTINATING_HOME"] ?? path.join(homedir(), ".stop-procrastinating");
 const configFile = path.join(home, "config.json");
 const heartbeatFile = path.join(home, "last-working");
+/** npx runs us from a cache that can be emptied, so the hooks use this copy. */
+const installedFile = path.join(home, "cli.mjs");
 const settingsFile = path.join(
   process.env["CLAUDE_CONFIG_DIR"] ?? path.join(homedir(), ".claude"),
   "settings.json",
@@ -20,18 +24,41 @@ const configSchema = z.object({ api: z.url(), token: z.string() });
 
 const HELP = `Tells your phone when your AI agent is working.
 
-  bun run pair <code> --api <url>   Pair with the code shown in the app
-  bun run unpair                    Remove the hooks and forget the phone
+  pair <code> --api <url>   Pair with the code shown in the app
+  unpair                    Remove the hooks and forget the phone
 
 Add --yes to skip the question.`;
 
-const readText = async (file: string) => ((await Bun.file(file).exists()) ? Bun.file(file).text() : "");
+const isMissing = (error: unknown) => error instanceof Error && "code" in error && error.code === "ENOENT";
+
+/** Undefined when the file does not exist. Any other problem is an error. */
+const ifExists = async <Value>(value: Promise<Value>) => {
+  try {
+    return await value;
+  } catch (error) {
+    if (isMissing(error)) {
+      return undefined;
+    }
+    throw error;
+  }
+};
+
+const readText = async (file: string) => (await ifExists(readFile(file, "utf8"))) ?? "";
+
+const confirm = async (question: string) => {
+  const terminal = createInterface({ input: process.stdin, output: process.stdout });
+  // Without this, closing the input would leave the question open for ever.
+  const closed = once(terminal, "close").then(() => "");
+  const answer = await Promise.race([terminal.question(question), closed]);
+  terminal.close();
+  return /^y(es)?$/i.test(answer.trim());
+};
 
 /** Written beside the target and moved into place, so a crash cannot leave half a file. */
 const writeSafely = async (target: string, content: string, mode: number) => {
   await mkdir(path.dirname(target), { recursive: true });
   // Some people link their settings to a dotfiles folder. Follow the link instead of replacing it.
-  const file = (await Bun.file(target).exists()) ? await realpath(target) : target;
+  const file = (await ifExists(realpath(target))) ?? target;
   const temporary = `${file}.${process.pid}.tmp`;
   await writeFile(temporary, content, { mode });
   await chmod(temporary, mode);
@@ -60,7 +87,7 @@ const pair = async (code: string, api: string, skipQuestion: boolean) => {
   parseSettings(await readText(settingsFile));
   console.log(`This adds hooks to ${settingsFile}.`);
   console.log('They send only the word "working" or "idle", never your prompts, code or file names.');
-  if (!skipQuestion && !confirm("Continue?")) {
+  if (!skipQuestion && !(await confirm("Continue? [y/N] "))) {
     console.log("Nothing was changed.");
     return 1;
   }
@@ -81,8 +108,10 @@ const pair = async (code: string, api: string, skipQuestion: boolean) => {
   }
   const { token } = z.object({ token: z.string() }).parse(await response.json());
   await writeSafely(configFile, JSON.stringify({ api, token }), 0o600);
-  await updateSettings((settings) => addHooks(settings, process.execPath, import.meta.path));
+  await writeSafely(installedFile, await readFile(import.meta.filename, "utf8"), 0o600);
+  await updateSettings((settings) => addHooks(settings, process.execPath, installedFile));
   console.log("Paired. Restart any open Claude Code session, then give it a task.");
+  console.log(`To undo this, run: node "${installedFile}" unpair`);
   return 0;
 };
 
@@ -107,7 +136,7 @@ const hook = async (status: "working" | "idle") => {
     if (status === "working" && (await wasJustReported())) {
       return 0;
     }
-    const { api, token } = configSchema.parse(await Bun.file(configFile).json());
+    const { api, token } = configSchema.parse(JSON.parse(await readFile(configFile, "utf8")));
     const response = await post(api, "/agent/status", { status }, token);
     if (status === "working" && response.ok) {
       await writeFile(heartbeatFile, "");

@@ -11,6 +11,7 @@ import { createAuth, endSession, findSession, signInResponse, signUpResponse } f
 import type { Database } from "./db";
 import { laptops, pairingCodes } from "./db/schema";
 import { BASE_PRICES, CURRENCIES, WATER_DAILY_CAP, WORKING_MULTIPLIER, dayOf, streakOf } from "./economy";
+import { packLaptopTool } from "./laptop-tool";
 import { rateLimit } from "./rate-limit";
 import { createLibrary, findChapter, finishChapter, listChapters, openChapter } from "./reading";
 import type { Ai } from "./sarvam";
@@ -36,6 +37,7 @@ const username = z
   .toLowerCase()
   .regex(/^[a-z0-9_]{3,20}$/, "Use 3 to 20 letters, numbers or underscores.");
 const key = z.uuid();
+const pairingCode = z.string().regex(/^\d{6}$/);
 
 const reportAiError = (error: unknown) => {
   console.error("Sarvam request failed:", error instanceof Error ? error.message : error);
@@ -84,246 +86,252 @@ export const createApp = (db: Database, { passkeyDomain, ai, clock = () => new D
   );
 
   // Keep routes chained: the mobile app gets its types from this value.
-  return new Hono()
-    .use(bodyLimit({ maxSize: 64 * 1024 }))
+  return (
+    new Hono()
+      .use(bodyLimit({ maxSize: 64 * 1024 }))
 
-    .get("/health", (c) => c.json({ ok: true }))
+      .get("/health", (c) => c.json({ ok: true }))
 
-    .get("/.well-known/assetlinks.json", (c) => c.json(ASSET_LINKS))
+      .get("/.well-known/assetlinks.json", (c) => c.json(ASSET_LINKS))
 
-    .post("/sign-up/start", limitSignIn, zValidator("json", z.object({ username })), async (c) => {
-      const started = await auth.startSignUp(c.req.valid("json").username, clock());
-      return started ? c.json(started, 200) : c.json({ error: "username_taken" } as const, 409);
-    })
+      .post("/sign-up/start", limitSignIn, zValidator("json", z.object({ username })), async (c) => {
+        const started = await auth.startSignUp(c.req.valid("json").username, clock());
+        return started ? c.json(started, 200) : c.json({ error: "username_taken" } as const, 409);
+      })
 
-    .post(
-      "/sign-up/finish",
-      limitSignIn,
-      zValidator("json", z.object({ challengeId: z.uuid(), response: signUpResponse })),
-      async (c) => {
-        const { challengeId, response } = c.req.valid("json");
-        const result = await auth.finishSignUp(challengeId, response, clock());
-        if (result.ok) {
-          return c.json({ token: result.token }, 201);
-        }
-        return result.error === "username_taken"
-          ? c.json({ error: result.error }, 409)
-          : c.json({ error: result.error }, 401);
-      },
-    )
-
-    .post("/sign-in/start", limitSignIn, async (c) => c.json(await auth.startSignIn(clock()), 200))
-
-    .post(
-      "/sign-in/finish",
-      limitSignIn,
-      zValidator("json", z.object({ challengeId: z.uuid(), response: signInResponse })),
-      async (c) => {
-        const { challengeId, response } = c.req.valid("json");
-        const token = await auth.finishSignIn(challengeId, response, clock());
-        return token ? c.json({ token }, 200) : c.json({ error: "refused" } as const, 401);
-      },
-    )
-
-    .post("/sign-out", phone, async (c) => {
-      await endSession(db, c.get("sessionId"));
-      return c.json({ ok: true });
-    })
-
-    .get("/me", phone, async (c) => {
-      const user = c.get("user");
-      const now = clock();
-      const [balances, glasses, activeDays, recent, agent, emergencyPass, paired] = await Promise.all([
-        getBalances(db, user.id),
-        countGlasses(db, user.id, dayOf(now)),
-        getActiveDays(db, user.id),
-        getRecentEarnings(db, user.id),
-        getAgent(db, user.id, now),
-        hasEmergencyPass(db, user.id, now),
-        db
-          .select({ id: laptops.id, name: laptops.name })
-          .from(laptops)
-          .where(eq(laptops.userId, user.id))
-          .orderBy(laptops.createdAt),
-      ]);
-      const { lastSession, ...current } = agent;
-      return c.json({
-        username: user.username,
-        balances,
-        prices: BASE_PRICES,
-        priceMultiplier: current.working ? WORKING_MULTIPLIER : 1,
-        water: { glasses, cap: WATER_DAILY_CAP },
-        streak: streakOf(activeDays, now),
-        activeDays: activeDays.slice(0, 7),
-        today: dayOf(now),
-        recent,
-        agent: current,
-        recap: lastSession
-          ? {
-              laptop: lastSession.laptop,
-              endedAt: lastSession.endedAt.toISOString(),
-              seconds: lastSession.seconds,
-              earned: await getEarnedBetween(db, user.id, lastSession.startedAt, lastSession.endedAt),
-            }
-          : null,
-        emergencyPass,
-        laptops: paired,
-      });
-    })
-
-    .post("/water", phone, zValidator("json", z.object({ key })), async (c) =>
-      c.json(await logWater(db, c.get("user").id, c.req.valid("json").key, clock())),
-    )
-
-    .post(
-      "/unlocks",
-      phone,
-      zValidator(
-        "json",
-        z.object({
-          key,
-          currency: z.enum(CURRENCIES),
-          minutes: z.union([z.literal(5), z.literal(10)]),
-          expectedCost: z.number().int().positive(),
-        }),
-      ),
-      async (c) => {
-        const result = await buyUnlock(db, c.get("user").id, c.req.valid("json"), clock());
-        return result.ok ? c.json(result.unlock, 200) : c.json({ error: result.error }, 409);
-      },
-    )
-
-    .get("/unlocks/:key", phone, zValidator("param", z.object({ key })), async (c) => {
-      const unlock = await findUnlock(db, c.get("user").id, c.req.valid("param").key);
-      return unlock ? c.json(unlock, 200) : c.json({ error: "not_found" } as const, 404);
-    })
-
-    .post("/emergency-pass", phone, async (c) => {
-      const pass = await takeEmergencyPass(db, c.get("user").id, clock());
-      return pass ? c.json(pass, 200) : c.json({ error: "already_used" } as const, 409);
-    })
-
-    .get("/chapters", phone, async (c) => c.json(await listChapters(db, c.get("user").id, clock())))
-
-    .get("/chapters/:id", phone, async (c) => {
-      const chapter = findChapter(c.req.param("id"));
-      return chapter
-        ? c.json(await openChapter(db, c.get("user").id, chapter, clock()), 200)
-        : c.json({ error: "not_found" } as const, 404);
-    })
-
-    .post("/chapters/:id/finish", phone, async (c) => {
-      const chapter = findChapter(c.req.param("id"));
-      if (!chapter) {
-        return c.json({ error: "not_found" } as const, 404);
-      }
-      const result = await finishChapter(db, c.get("user").id, chapter, clock());
-      return result.ok
-        ? c.json({ earned: result.earned }, 200)
-        : c.json({ error: "too_fast", secondsLeft: result.secondsLeft } as const, 409);
-    })
-
-    .get("/chapters/:id/audio/:part", phone, async (c) => {
-      const chapter = findChapter(c.req.param("id"));
-      const mp3 = chapter
-        ? await library.getAudio(chapter, Number(c.req.param("part"))).catch(reportAiError)
-        : undefined;
-      if (!mp3) {
-        return c.json({ error: "no_audio" } as const, 503);
-      }
-      return c.body(new Uint8Array(mp3), 200, {
-        "Content-Type": "audio/mpeg",
-        "Cache-Control": "private, max-age=604800",
-      });
-    })
-
-    .get("/chapters/:id/quiz", phone, async (c) => {
-      const chapter = findChapter(c.req.param("id"));
-      const quiz = chapter ? await library.getQuiz(chapter).catch(reportAiError) : undefined;
-      if (!quiz) {
-        return c.json({ error: "no_quiz" } as const, 503);
-      }
-      // The answers stay on the server until the quiz is handed in.
-      const questions = quiz.map(({ question, options }) => ({ question, options }));
-      return c.json(questions, 200);
-    })
-
-    .post(
-      "/chapters/:id/quiz",
-      phone,
-      zValidator("json", z.object({ answers: z.array(z.number().int().min(0).max(3)).length(4) })),
-      async (c) => {
-        const chapter = findChapter(c.req.param("id"));
-        const result = chapter
-          ? await library.answerQuiz(c.get("user").id, chapter, c.req.valid("json").answers, clock())
-          : undefined;
-        return result ? c.json(result, 200) : c.json({ error: "not_found" } as const, 404);
-      },
-    )
-
-    .post("/pairing-codes", phone, async (c) => {
-      const userId = c.get("user").id;
-      const expiresAt = new Date(clock().getTime() + PAIRING_CODE_MS);
-      // Old codes go too, so an expired one never blocks a new one.
-      await db
-        .delete(pairingCodes)
-        .where(or(eq(pairingCodes.userId, userId), lte(pairingCodes.expiresAt, clock())));
-      for (let attempt = 0; attempt < 5; attempt += 1) {
-        const [created] = await db
-          .insert(pairingCodes)
-          .values({ code: createPairingCode(), userId, expiresAt })
-          .onConflictDoNothing()
-          .returning({ code: pairingCodes.code });
-        if (created) {
-          return c.json({ code: created.code, expiresAt: expiresAt.toISOString() }, 201);
-        }
-      }
-      return c.json({ error: "try_again" } as const, 503);
-    })
-
-    .post(
-      "/laptops",
-      limitPairing,
-      zValidator(
-        "json",
-        z.object({ code: z.string().regex(/^\d{6}$/), name: z.string().trim().min(1).max(60) }),
-      ),
-      async (c) => {
-        const { code, name } = c.req.valid("json");
-        const token = createToken();
-        const paired = await db.transaction(async (tx) => {
-          // Deleting the code is what claims it, so it only works once.
-          const [claimed] = await tx
-            .delete(pairingCodes)
-            .where(and(eq(pairingCodes.code, code), gt(pairingCodes.expiresAt, clock())))
-            .returning({ userId: pairingCodes.userId });
-          if (!claimed) {
-            return false;
+      .post(
+        "/sign-up/finish",
+        limitSignIn,
+        zValidator("json", z.object({ challengeId: z.uuid(), response: signUpResponse })),
+        async (c) => {
+          const { challengeId, response } = c.req.valid("json");
+          const result = await auth.finishSignUp(challengeId, response, clock());
+          if (result.ok) {
+            return c.json({ token: result.token }, 201);
           }
-          await tx.insert(laptops).values({ userId: claimed.userId, name, tokenHash: hashToken(token) });
-          return true;
-        });
-        return paired ? c.json({ token }, 201) : c.json({ error: "invalid_code" } as const, 404);
-      },
-    )
+          return result.error === "username_taken"
+            ? c.json({ error: result.error }, 409)
+            : c.json({ error: result.error }, 401);
+        },
+      )
 
-    .delete("/laptops/:id", phone, zValidator("param", z.object({ id: z.uuid() })), async (c) => {
-      await db
-        .delete(laptops)
-        .where(and(eq(laptops.id, c.req.valid("param").id), eq(laptops.userId, c.get("user").id)));
-      return c.json({ ok: true });
-    })
+      .post("/sign-in/start", limitSignIn, async (c) => c.json(await auth.startSignIn(clock()), 200))
 
-    .post(
-      "/agent/status",
-      laptop,
-      // Strict: a laptop that sends anything more, such as prompt text, is refused.
-      zValidator("json", z.strictObject({ status: z.enum(["working", "idle"]) })),
-      async (c) => {
-        await recordStatus(db, c.get("laptop"), c.req.valid("json").status, clock());
+      .post(
+        "/sign-in/finish",
+        limitSignIn,
+        zValidator("json", z.object({ challengeId: z.uuid(), response: signInResponse })),
+        async (c) => {
+          const { challengeId, response } = c.req.valid("json");
+          const token = await auth.finishSignIn(challengeId, response, clock());
+          return token ? c.json({ token }, 200) : c.json({ error: "refused" } as const, 401);
+        },
+      )
+
+      .post("/sign-out", phone, async (c) => {
+        await endSession(db, c.get("sessionId"));
         return c.json({ ok: true });
-      },
-    );
+      })
+
+      .get("/me", phone, async (c) => {
+        const user = c.get("user");
+        const now = clock();
+        const [balances, glasses, activeDays, recent, agent, emergencyPass, paired] = await Promise.all([
+          getBalances(db, user.id),
+          countGlasses(db, user.id, dayOf(now)),
+          getActiveDays(db, user.id),
+          getRecentEarnings(db, user.id),
+          getAgent(db, user.id, now),
+          hasEmergencyPass(db, user.id, now),
+          db
+            .select({ id: laptops.id, name: laptops.name })
+            .from(laptops)
+            .where(eq(laptops.userId, user.id))
+            .orderBy(laptops.createdAt),
+        ]);
+        const { lastSession, ...current } = agent;
+        return c.json({
+          username: user.username,
+          balances,
+          prices: BASE_PRICES,
+          priceMultiplier: current.working ? WORKING_MULTIPLIER : 1,
+          water: { glasses, cap: WATER_DAILY_CAP },
+          streak: streakOf(activeDays, now),
+          activeDays: activeDays.slice(0, 7),
+          today: dayOf(now),
+          recent,
+          agent: current,
+          recap: lastSession
+            ? {
+                laptop: lastSession.laptop,
+                endedAt: lastSession.endedAt.toISOString(),
+                seconds: lastSession.seconds,
+                earned: await getEarnedBetween(db, user.id, lastSession.startedAt, lastSession.endedAt),
+              }
+            : null,
+          emergencyPass,
+          laptops: paired,
+        });
+      })
+
+      .post("/water", phone, zValidator("json", z.object({ key })), async (c) =>
+        c.json(await logWater(db, c.get("user").id, c.req.valid("json").key, clock())),
+      )
+
+      .post(
+        "/unlocks",
+        phone,
+        zValidator(
+          "json",
+          z.object({
+            key,
+            currency: z.enum(CURRENCIES),
+            minutes: z.union([z.literal(5), z.literal(10)]),
+            expectedCost: z.number().int().positive(),
+          }),
+        ),
+        async (c) => {
+          const result = await buyUnlock(db, c.get("user").id, c.req.valid("json"), clock());
+          return result.ok ? c.json(result.unlock, 200) : c.json({ error: result.error }, 409);
+        },
+      )
+
+      .get("/unlocks/:key", phone, zValidator("param", z.object({ key })), async (c) => {
+        const unlock = await findUnlock(db, c.get("user").id, c.req.valid("param").key);
+        return unlock ? c.json(unlock, 200) : c.json({ error: "not_found" } as const, 404);
+      })
+
+      .post("/emergency-pass", phone, async (c) => {
+        const pass = await takeEmergencyPass(db, c.get("user").id, clock());
+        return pass ? c.json(pass, 200) : c.json({ error: "already_used" } as const, 409);
+      })
+
+      .get("/chapters", phone, async (c) => c.json(await listChapters(db, c.get("user").id, clock())))
+
+      .get("/chapters/:id", phone, async (c) => {
+        const chapter = findChapter(c.req.param("id"));
+        return chapter
+          ? c.json(await openChapter(db, c.get("user").id, chapter, clock()), 200)
+          : c.json({ error: "not_found" } as const, 404);
+      })
+
+      .post("/chapters/:id/finish", phone, async (c) => {
+        const chapter = findChapter(c.req.param("id"));
+        if (!chapter) {
+          return c.json({ error: "not_found" } as const, 404);
+        }
+        const result = await finishChapter(db, c.get("user").id, chapter, clock());
+        return result.ok
+          ? c.json({ earned: result.earned }, 200)
+          : c.json({ error: "too_fast", secondsLeft: result.secondsLeft } as const, 409);
+      })
+
+      .get("/chapters/:id/audio/:part", phone, async (c) => {
+        const chapter = findChapter(c.req.param("id"));
+        const mp3 = chapter
+          ? await library.getAudio(chapter, Number(c.req.param("part"))).catch(reportAiError)
+          : undefined;
+        if (!mp3) {
+          return c.json({ error: "no_audio" } as const, 503);
+        }
+        return c.body(new Uint8Array(mp3), 200, {
+          "Content-Type": "audio/mpeg",
+          "Cache-Control": "private, max-age=604800",
+        });
+      })
+
+      .get("/chapters/:id/quiz", phone, async (c) => {
+        const chapter = findChapter(c.req.param("id"));
+        const quiz = chapter ? await library.getQuiz(chapter).catch(reportAiError) : undefined;
+        if (!quiz) {
+          return c.json({ error: "no_quiz" } as const, 503);
+        }
+        // The answers stay on the server until the quiz is handed in.
+        const questions = quiz.map(({ question, options }) => ({ question, options }));
+        return c.json(questions, 200);
+      })
+
+      .post(
+        "/chapters/:id/quiz",
+        phone,
+        zValidator("json", z.object({ answers: z.array(z.number().int().min(0).max(3)).length(4) })),
+        async (c) => {
+          const chapter = findChapter(c.req.param("id"));
+          const result = chapter
+            ? await library.answerQuiz(c.get("user").id, chapter, c.req.valid("json").answers, clock())
+            : undefined;
+          return result ? c.json(result, 200) : c.json({ error: "not_found" } as const, 404);
+        },
+      )
+
+      .post("/pairing-codes", phone, async (c) => {
+        const userId = c.get("user").id;
+        const expiresAt = new Date(clock().getTime() + PAIRING_CODE_MS);
+        // Old codes go too, so an expired one never blocks a new one.
+        await db
+          .delete(pairingCodes)
+          .where(or(eq(pairingCodes.userId, userId), lte(pairingCodes.expiresAt, clock())));
+        for (let attempt = 0; attempt < 5; attempt += 1) {
+          const [created] = await db
+            .insert(pairingCodes)
+            .values({ code: createPairingCode(), userId, expiresAt })
+            .onConflictDoNothing()
+            .returning({ code: pairingCodes.code });
+          if (created) {
+            return c.json({ code: created.code, expiresAt: expiresAt.toISOString() }, 201);
+          }
+        }
+        return c.json({ error: "try_again" } as const, 503);
+      })
+
+      // `npx -y <this address>` downloads the laptop tool and pairs with the code.
+      .get("/h/:code", zValidator("param", z.object({ code: pairingCode })), async (c) => {
+        const api = passkeyDomain === "localhost" ? new URL(c.req.url).origin : `https://${passkeyDomain}`;
+        const archive = await packLaptopTool(c.req.valid("param").code, api);
+        return c.body(archive, 200, { "Content-Type": "application/gzip", "Cache-Control": "no-store" });
+      })
+
+      .post(
+        "/laptops",
+        limitPairing,
+        zValidator("json", z.object({ code: pairingCode, name: z.string().trim().min(1).max(60) })),
+        async (c) => {
+          const { code, name } = c.req.valid("json");
+          const token = createToken();
+          const paired = await db.transaction(async (tx) => {
+            // Deleting the code is what claims it, so it only works once.
+            const [claimed] = await tx
+              .delete(pairingCodes)
+              .where(and(eq(pairingCodes.code, code), gt(pairingCodes.expiresAt, clock())))
+              .returning({ userId: pairingCodes.userId });
+            if (!claimed) {
+              return false;
+            }
+            await tx.insert(laptops).values({ userId: claimed.userId, name, tokenHash: hashToken(token) });
+            return true;
+          });
+          return paired ? c.json({ token }, 201) : c.json({ error: "invalid_code" } as const, 404);
+        },
+      )
+
+      .delete("/laptops/:id", phone, zValidator("param", z.object({ id: z.uuid() })), async (c) => {
+        await db
+          .delete(laptops)
+          .where(and(eq(laptops.id, c.req.valid("param").id), eq(laptops.userId, c.get("user").id)));
+        return c.json({ ok: true });
+      })
+
+      .post(
+        "/agent/status",
+        laptop,
+        // Strict: a laptop that sends anything more, such as prompt text, is refused.
+        zValidator("json", z.strictObject({ status: z.enum(["working", "idle"]) })),
+        async (c) => {
+          await recordStatus(db, c.get("laptop"), c.req.valid("json").status, clock());
+          return c.json({ ok: true });
+        },
+      )
+  );
 };
 
 export type AppType = ReturnType<typeof createApp>;

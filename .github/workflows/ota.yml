@@ -37,7 +37,8 @@ jobs:
         run: |
           bun run format:check
           bun run lint
-          bunx turbo run typecheck test --filter='!@playcosi/pairer'
+          bun run typecheck
+          bun run test
 
       - name: Check that installed apps can take this update
         working-directory: apps/app

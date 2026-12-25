@@ -1,14 +1,31 @@
-import { afterEach, beforeEach, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from "bun:test";
 import { lstat, mkdir, mkdtemp, rm, stat, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { addHooks, parseSettings, removeHooks } from "../src/hooks";
 
-const cli = path.join(import.meta.dir, "../src/cli.ts");
+let build: string;
+let cli: string;
 let directory: string;
 let requests: Array<{ path: string; body: string; auth: string | null }>;
 let server: ReturnType<typeof Bun.serve>;
+
+// People run the bundle with Node, so that is what these tests run.
+beforeAll(async () => {
+  build = await mkdtemp(path.join(tmpdir(), "sp-build-"));
+  cli = path.join(build, "cli.js");
+  await Bun.write(path.join(build, "package.json"), '{"type":"module"}');
+  await Bun.build({
+    entrypoints: [path.join(import.meta.dir, "../src/cli.ts")],
+    target: "node",
+    outdir: build,
+  });
+});
+
+afterAll(async () => {
+  await rm(build, { recursive: true, force: true });
+});
 
 beforeEach(async () => {
   directory = await mkdtemp(path.join(tmpdir(), "sp-laptop-"));
@@ -35,7 +52,7 @@ afterEach(async () => {
 });
 
 const run = async (args: Array<string>, stdin = "") => {
-  const child = Bun.spawn([process.execPath, cli, ...args], {
+  const child = Bun.spawn(["node", cli, ...args], {
     // Never the real ~/.claude.
     env: {
       ...process.env,
@@ -80,6 +97,29 @@ test("pairing keeps existing settings and hooks", async () => {
   await run(["unpair"]);
   expect(await Bun.file(settingsPath()).json()).toEqual(mine);
   expect(await Bun.file(path.join(directory, "home/config.json")).exists()).toBe(false);
+});
+
+test("the hooks keep working after the npx cache is emptied", async () => {
+  await pairNow();
+  const { hooks } = parseSettings(await Bun.file(settingsPath()).text());
+  const command = String(hooks?.["Stop"]?.[0]?.hooks?.[0]?.["command"]);
+  expect(command).toContain(path.join(directory, "home/cli.mjs"));
+  expect(command).not.toContain(build);
+
+  const child = Bun.spawn(["sh", "-c", command], {
+    env: { ...process.env, STOP_PROCRASTINATING_HOME: path.join(directory, "home") },
+  });
+  expect(await child.exited).toBe(0);
+  expect(requests.at(-1)?.body).toBe('{"status":"idle"}');
+});
+
+test("it asks first, and anything but yes changes nothing", async () => {
+  const pairArgs = ["pair", "482910", "--api", server.url.href];
+  for (const answer of ["", "\n", "n\n"]) {
+    expect((await run(pairArgs, answer)).exitCode).toBe(1);
+  }
+  expect(requests).toEqual([]);
+  expect((await run(pairArgs, "y\n")).exitCode).toBe(0);
 });
 
 test("a hook sends only the status, even when Claude passes it a prompt", async () => {
