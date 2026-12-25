@@ -17,9 +17,9 @@ import type { IconName } from "@/ui";
 
 const SIZE = 200;
 const CONFETTI = ["#D97706", "#2F54EB", "#0D9488", "#6D28D9", "#FBBF24"];
-const PIECES = Array.from({ length: 16 }, (_, index) => ({
-  angle: (index / 16) * 2 * Math.PI,
-  distance: index % 2 === 0 ? 124 : 98,
+const PIECES = Array.from({ length: 8 }, (_, index) => ({
+  angle: (index / 8) * 2 * Math.PI,
+  distance: index % 2 === 0 ? 98 : 84,
   color: CONFETTI[index % CONFETTI.length],
   long: index % 3 === 0,
 }));
@@ -37,8 +37,8 @@ function Piece({
       opacity: interpolate(thrown.get(), [0, 0.1, 0.7, 1], [0, 1, 1, 0]),
       transform: [
         { translateX: Math.cos(angle) * far },
-        { translateY: Math.sin(angle) * far + 28 * thrown.get() ** 2 },
-        { rotate: `${angle + thrown.get() * 4}rad` },
+        { translateY: Math.sin(angle) * far },
+        { rotate: `${angle + thrown.get()}rad` },
       ],
     };
   });
@@ -49,21 +49,21 @@ function Piece({
   );
 }
 
-/** The badge at the top of a reward, with one burst of confetti. */
+/** The badge at the top of a reward, with one short burst of confetti. */
 export function RewardBurst({ icon, color, soft }: { icon: IconName; color: string; soft: string }) {
   const thrown = useSharedValue(0);
   useEffect(() => {
-    thrown.set(withDelay(250, withTiming(1, { duration: 1500, easing: Easing.out(Easing.cubic) })));
+    thrown.set(withDelay(100, withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) })));
   }, [thrown]);
   return (
     <View className="items-center justify-center" style={{ width: SIZE, height: SIZE }}>
-      <Animated.View entering={FadeIn.delay(200).duration(400)} style={{ position: "absolute" }}>
+      <Animated.View entering={FadeIn.duration(200)} style={{ position: "absolute" }}>
         <View className={`h-[176px] w-[176px] rounded-full ${soft}`} />
       </Animated.View>
       {PIECES.map((piece) => (
         <Piece key={piece.angle} piece={piece} thrown={thrown} />
       ))}
-      <Animated.View entering={ZoomIn.springify().damping(12)}>
+      <Animated.View entering={ZoomIn.duration(220)}>
         <View
           className="h-[120px] w-[120px] items-center justify-center rounded-full border-4 border-white"
           style={{ backgroundColor: color }}

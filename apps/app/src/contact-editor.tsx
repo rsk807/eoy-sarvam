@@ -1,9 +1,10 @@
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 
+import { ContactList, ContactSearch, togglePerson } from "@/contact-picker";
 import { RoundButton, TYPE } from "@/design";
 import { MAX_NAME_LENGTH, MAX_TAG_LENGTH, TAG_IDEAS, tagOf } from "@/family";
 import { useSettings } from "@/settings";
@@ -12,8 +13,7 @@ import { Sheet } from "@/sheet";
 import { Button, Icon } from "@/ui";
 import type { IconName } from "@/ui";
 
-export const phoneText = (phone: string) =>
-  parsePhoneNumberFromString(phone, "IN")?.formatInternational() ?? phone;
+const phoneText = (phone: string) => parsePhoneNumberFromString(phone, "IN")?.formatInternational() ?? phone;
 
 function SwipeAction({
   icon,
@@ -208,10 +208,33 @@ function EditContactSheet({
   );
 }
 
+function AddContactSheet({ onClose }: { onClose: () => void }) {
+  const { family, saveFamily } = useSettings();
+  const [search, setSearch] = useState("");
+  const { height } = useWindowDimensions();
+  return (
+    <Sheet scrim="bg-ink/45" onClose={onClose}>
+      <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
+        Add Contact
+      </Text>
+      <ContactSearch value={search} onChange={setSearch} />
+      <View style={{ height: height * 0.38 }}>
+        <ContactList
+          search={search}
+          picked={family}
+          onToggle={(person) => saveFamily(togglePerson(family, person))}
+        />
+      </View>
+      <Button title="Done" onPress={onClose} />
+    </Sheet>
+  );
+}
+
 /** What a list of contacts needs to change them. Only the copy in this app changes, never the phone's contacts. */
 export const useContactEditor = () => {
   const { family, saveFamily } = useSettings();
   const [editing, setEditing] = useState<FamilyMember>();
+  const [adding, setAdding] = useState(false);
   const close = () => setEditing(undefined);
   const remove = ({ id }: FamilyMember) => {
     saveFamily(family.filter((person) => person.id !== id));
@@ -221,9 +244,15 @@ export const useContactEditor = () => {
     close();
   };
   return {
+    add: () => setAdding(true),
     edit: setEditing,
     remove,
-    sheet: editing ? <EditContactSheet person={editing} onSave={save} onClose={close} /> : null,
+    // The key keeps the sheet open while the first person is added and the page around it changes.
+    sheet: editing ? (
+      <EditContactSheet key="sheet" person={editing} onSave={save} onClose={close} />
+    ) : adding ? (
+      <AddContactSheet key="sheet" onClose={() => setAdding(false)} />
+    ) : null,
   };
 };
 

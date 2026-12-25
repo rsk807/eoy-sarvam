@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNowStrict, isToday } from "date-fns";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { PermissionsAndroid } from "react-native";
@@ -64,14 +63,6 @@ export const readFamilyCalls = async (family: Array<FamilyMember>): Promise<Call
     claimable: today.findLast(({ at, seconds }) => at > claimedUntil && seconds >= CALL_MINUTES * 60),
   };
 };
-
-/** Finds when each person was last called, by contact id. Never asks for the permission. */
-export const useLastCalled = (family: Array<FamilyMember>) =>
-  useQuery({
-    queryKey: ["last-called", family],
-    queryFn: async () => ((await mayReadCalls()) ? (await readFamilyCalls(family)).lastCalled : {}),
-    retry: false,
-  }).data;
 
 export const forgetClaims = () => storage.clearAll();
 

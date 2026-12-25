@@ -10,7 +10,6 @@ import { SwipeHint, SwipeableContact, useContactEditor } from "@/contact-editor"
 import { initialOf } from "@/contact-picker";
 import { CARD, Page, PageHeader, TYPE } from "@/design";
 import { maskPhone, tagOf } from "@/family";
-import { HeaderButton } from "@/flat-button";
 import { CALL_MINUTES, CALL_REWARD } from "@/rewards";
 import { useSettings } from "@/settings";
 import type { FamilyMember } from "@/settings";
@@ -92,17 +91,28 @@ function Notice({ icon, text }: { icon: IconName; text: string }) {
   );
 }
 
-function CallStatus({ latest, claimable }: Pick<CallHistory, "latest" | "claimable">) {
+function CallStatus({
+  latest,
+  claimable,
+  onClaim,
+}: Pick<CallHistory, "latest" | "claimable"> & { onClaim: (call: FamilyCall) => void }) {
   if (claimable) {
     return (
       <View
         accessibilityLiveRegion="polite"
-        className="flex-row items-center gap-2 rounded-[20px] border border-health bg-health-soft px-4 py-3"
+        className="flex-row items-center gap-2 rounded-[20px] border border-health bg-health-soft py-2 pl-4 pr-2"
       >
         <Icon name="circle-check" size={20} color="#15803D" />
         <Text className={`flex-1 text-ink ${TYPE.label}`} style={{ fontVariant: ["tabular-nums"] }}>
-          Last call verified: {durationText(claimable.seconds)}
+          Last call: {durationText(claimable.seconds)}
         </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => onClaim(claimable)}
+          className="min-h-[48px] justify-center rounded-full bg-ink px-4 active:opacity-80"
+        >
+          <Text className={`text-white ${TYPE.label}`}>Claim +{CALL_REWARD} Charisma</Text>
+        </Pressable>
       </View>
     );
   }
@@ -156,7 +166,6 @@ export default function CallFamilyScreen() {
   const { permission, calls } = useCalls(family);
   const editor = useContactEditor();
   const [dialError, setDialError] = useState(false);
-  const claimable = calls.data?.claimable;
 
   const allow = async () => {
     if ((await askToReadCalls()) === "never") {
@@ -195,7 +204,7 @@ export default function CallFamilyScreen() {
       <Page
         footer={
           <View className="pb-2">
-            <Button title="Add Family" icon="user-plus" onPress={() => router.navigate("/settings/family")} />
+            <Button title="Add Contact" icon="user-plus" onPress={editor.add} />
           </View>
         }
       >
@@ -209,6 +218,7 @@ export default function CallFamilyScreen() {
             Choose the people you want to talk to more often.
           </Text>
         </View>
+        {editor.sheet}
       </Page>
     );
   }
@@ -240,24 +250,18 @@ export default function CallFamilyScreen() {
                   />
                 </>
               ) : calls.data ? (
-                <CallStatus {...calls.data} />
+                <CallStatus {...calls.data} onClaim={claim} />
               ) : (
                 <Notice icon="clock" text="Checking your calls" />
               )}
-              {claimable ? (
-                <Button title={`Claim +${CALL_REWARD} Charisma`} onPress={() => claim(claimable)} />
-              ) : null}
             </>
           )}
+          <Button title="Add Contact" icon="user-plus" kind="secondary" onPress={editor.add} />
         </View>
       }
     >
       <View className="gap-3 pt-1">
-        <PageHeader
-          size="large"
-          title="Call Family"
-          right={<HeaderButton title="Manage" onPress={() => router.navigate("/settings/family")} />}
-        />
+        <PageHeader size="large" title="Call Family" />
         <CallBanner family={family} />
       </View>
       <View className="gap-3">

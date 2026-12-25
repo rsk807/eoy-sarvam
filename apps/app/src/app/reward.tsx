@@ -13,7 +13,7 @@ import { RewardBurst } from "@/reward-burst";
 import { countdownText } from "@/time";
 import { Button, COINS } from "@/ui";
 
-const enter = (order: number) => FadeInDown.delay(150 + order * 90).duration(300);
+const enter = (order: number) => FadeInDown.delay(80 + order * 60).duration(200);
 
 function SummaryRow({
   label,

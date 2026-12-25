@@ -141,7 +141,6 @@ export default function RootLayout() {
                 <Stack.Screen name="todos/[id]/proof" />
                 <Stack.Screen name="notifications" />
                 <Stack.Screen name="settings/gym" />
-                <Stack.Screen name="settings/family" />
                 <Stack.Screen name="settings/apps" />
                 <Stack.Screen name="settings/notifications" />
                 <Stack.Screen name="blocked" options={{ animation: "fade" }} />

@@ -193,12 +193,7 @@ function SettingsList({ glasses }: { glasses: number }) {
       >
         <RowNote code>{`${gym ? `${gym.weight} kg · ` : ""}${litersText(targetMl)}`}</RowNote>
       </Row>
-      <Row
-        icon="users"
-        color="#6D28D9"
-        title="Family Contacts"
-        onPress={() => router.navigate("/settings/family")}
-      >
+      <Row icon="users" color="#6D28D9" title="Family Contacts" onPress={() => router.navigate("/call")}>
         <RowNote>
           {family.length === 0 ? "Not set" : family.map(({ name }) => name.split(" ")[0]).join(", ")}
         </RowNote>
