@@ -145,18 +145,18 @@ export const createApp = (db: Database, clock: () => Date = () => new Date()) =>
       ),
       async (c) => {
         const result = await buyUnlock(db, c.get("user").id, c.req.valid("json"), clock());
-        return result.ok ? c.json(result.unlock) : c.json({ error: result.error }, 409);
+        return result.ok ? c.json(result.unlock, 200) : c.json({ error: result.error }, 409);
       },
     )
 
     .get("/unlocks/:key", phone, zValidator("param", z.object({ key })), async (c) => {
       const unlock = await findUnlock(db, c.get("user").id, c.req.valid("param").key);
-      return unlock ? c.json(unlock) : c.json({ error: "not_found" } as const, 404);
+      return unlock ? c.json(unlock, 200) : c.json({ error: "not_found" } as const, 404);
     })
 
     .post("/emergency-pass", phone, async (c) => {
       const pass = await takeEmergencyPass(db, c.get("user").id, clock());
-      return pass ? c.json(pass) : c.json({ error: "already_used" } as const, 409);
+      return pass ? c.json(pass, 200) : c.json({ error: "already_used" } as const, 409);
     })
 
     .post("/pairing-codes", phone, async (c) => {

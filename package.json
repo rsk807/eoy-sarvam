@@ -12,6 +12,8 @@
     "dev:app": "turbo run dev --filter=@playcosi/app",
     "dev:web": "turbo run dev --filter=@playcosi/web",
     "dev:pairer": "turbo run dev --filter=@playcosi/pairer",
+    "pair": "bun run --cwd=apps/laptop pair",
+    "unpair": "bun run --cwd=apps/laptop unpair",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
