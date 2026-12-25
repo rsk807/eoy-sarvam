@@ -4,28 +4,33 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
-import { messageOf, useMe, useRefreshMe } from "@/me";
-import { createPairingCode, pairDemoLaptop } from "@/mock/backend";
+import { API_URL, api } from "@/api";
+import { messageOf, useMe } from "@/me";
 import { clockText, useNow } from "@/time";
 import { Button, Card, ErrorText, Heading, Icon, Pill, SafeArea } from "@/ui";
 
 export default function PairScreen() {
   const router = useRouter();
   const { data: me } = useMe(3000);
-  const refreshMe = useRefreshMe();
   const [copied, setCopied] = useState(false);
   const pairing = useQuery({
     queryKey: ["pairing-code"],
-    queryFn: createPairingCode,
+    queryFn: async () => {
+      const response = await api["pairing-codes"].$post();
+      if (response.status !== 201) {
+        throw new Error(`/pairing-codes: ${response.status}`);
+      }
+      return response.json();
+    },
     staleTime: Infinity,
     gcTime: 0,
     refetchOnWindowFocus: false,
   });
 
-  const expiresAt = pairing.data ? pairing.data.expiresAt : 0;
+  const expiresAt = pairing.data ? new Date(pairing.data.expiresAt).getTime() : 0;
   const secondsLeft = (expiresAt - useNow()) / 1000;
   const expired = pairing.data !== undefined && secondsLeft <= 0;
-  const command = pairing.data ? `bun run pair ${pairing.data.code}` : "";
+  const command = pairing.data ? `bun run pair ${pairing.data.code} --api ${API_URL}` : "";
   const laptop = me?.laptops.at(-1);
 
   const close = () => {
@@ -81,8 +86,6 @@ export default function PairScreen() {
                 onPress={async () => {
                   await setStringAsync(command);
                   setCopied(true);
-                  await pairDemoLaptop();
-                  await refreshMe();
                 }}
               >
                 <Icon name={copied ? "check" : "content-copy"} size={16} color="#FFFFFF" />

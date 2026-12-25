@@ -1,13 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
-import { confirmOwner, skipNextLock } from "@/app-lock";
-import { FriendlyError, messageOf } from "@/me";
-import { createAccount } from "@/mock/backend";
-import { useSession } from "@/session";
-import { Button, ErrorText, Heading, Logo, SafeArea } from "@/ui";
+import { Button, Heading, Logo, SafeArea } from "@/ui";
 
 const VALID = /^[a-z0-9_]{3,20}$/;
 
@@ -18,17 +14,8 @@ const STEPS = [
 ];
 
 export default function WelcomeScreen() {
+  const router = useRouter();
   const [username, setUsername] = useState("");
-  const signUp = useMutation({
-    mutationFn: async () => {
-      if (!(await confirmOwner("Create your account"))) {
-        throw new FriendlyError("Confirm it's you to create the account.");
-      }
-      const { token } = await createAccount(username);
-      skipNextLock();
-      await useSession.getState().signIn(token);
-    },
-  });
 
   return (
     <SafeArea className="flex-1 bg-canvas">
@@ -57,7 +44,7 @@ export default function WelcomeScreen() {
             <TextInput
               value={username}
               onChangeText={(text) => setUsername(text.toLowerCase().trim())}
-              placeholder="arjun_dev"
+              placeholder="sarvam_dev"
               placeholderTextColor="#9AA0AC"
               autoCapitalize="none"
               autoCorrect={false}
@@ -66,20 +53,17 @@ export default function WelcomeScreen() {
               accessibilityLabel="Username"
               className="h-14 rounded-2xl border-2 border-ink bg-card px-4 font-strong text-base text-ink"
             />
-            <Text className="font-body text-xs text-ink-soft">
-              3 to 20 letters, numbers or underscores. This account lives on this phone.
-            </Text>
+            <Text className="font-body text-xs text-ink-soft">3 to 20 letters, numbers or underscores.</Text>
           </View>
         </View>
         <View className="gap-3">
-          {signUp.isError ? <ErrorText>{messageOf(signUp.error)}</ErrorText> : null}
           <Button
             title="Create account"
             icon="fingerprint"
             disabled={!VALID.test(username)}
-            busy={signUp.isPending}
-            onPress={() => signUp.mutate()}
+            onPress={() => router.push({ pathname: "/passkey", params: { username } })}
           />
+          <Button title="I already have an account" kind="quiet" onPress={() => router.push("/passkey")} />
         </View>
       </KeyboardAwareScrollView>
     </SafeArea>

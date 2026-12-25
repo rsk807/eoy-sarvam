@@ -49,6 +49,7 @@ An Android app that keeps Instagram, YouTube and Snapchat blocked until the user
 |---|---|
 | `apps/app` | Android app: Expo, Expo Router, Uniwind, HeroUI Native |
 | `apps/api` | API: Bun, Hono, Drizzle, Postgres |
+| `apps/laptop` | Pairs a laptop from the terminal and reports the agent's status |
 | `apps/pairer` | Laptop pairing window: Rust, egui |
 | `apps/web` | Download page: plain HTML, CSS and JS |
 | `packages/typescript-config` | Shared TypeScript settings |
@@ -96,7 +97,7 @@ Never say something was tested when it was only type-checked, built or previewed
 
 ### App
 
-- The app has no backend yet. `apps/app/src/mock` stands in for it and keeps everything on the phone. Put fake data only there, never in a screen.
+- Sign-up and sign-in go through `useSignUp` and `useSignIn` in `src/passkeys.ts`. A screen never calls the passkey library itself.
 - Install Expo and native packages with `bunx expo install`, from `apps/app`. It picks the version that fits our SDK.
 - Style with Uniwind classes and existing HeroUI Native components.
 - Animate with Reanimated, not with React state on every frame.

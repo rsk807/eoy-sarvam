@@ -1,17 +1,34 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { NotificationFeedbackType, notificationAsync } from "expo-haptics";
 
+import { API_URL, api } from "@/api";
 import { FriendlyError } from "@/me";
-import { answerQuiz, finishChapter, getQuiz, listChapters, openChapter } from "@/mock/backend";
+import { useSession } from "@/session";
 
-export const useChapters = () => useQuery({ queryKey: ["chapters"], queryFn: listChapters });
+export const useChapters = () =>
+  useQuery({
+    queryKey: ["chapters"],
+    queryFn: async () => {
+      const response = await api.chapters.$get();
+      if (!response.ok) {
+        throw new Error("/chapters failed");
+      }
+      return response.json();
+    },
+  });
 
 export const useChapter = (id: string) =>
   useQuery({
     queryKey: ["chapter", id],
-    queryFn: () => openChapter(id),
+    queryFn: async () => {
+      const response = await api.chapters[":id"].$get({ param: { id } });
+      if (response.status !== 200) {
+        throw new Error("/chapters/:id failed");
+      }
+      return response.json();
+    },
     staleTime: Infinity,
-    // Opening a chapter starts its clock, so always ask again.
+    // Opening a chapter starts its clock on the server, so always ask again.
     gcTime: 0,
   });
 
@@ -28,11 +45,15 @@ export const useFinishChapter = (id: string) => {
   const refresh = useRefreshCoins();
   return useMutation({
     mutationFn: async () => {
-      const result = await finishChapter(id);
-      if (!result.ok) {
-        throw new FriendlyError(`That was quick. Take another ${result.secondsLeft} seconds with it.`);
+      const response = await api.chapters[":id"].finish.$post({ param: { id } });
+      if (response.status === 409) {
+        const { secondsLeft } = await response.json();
+        throw new FriendlyError(`That was quick. Take another ${secondsLeft} seconds with it.`);
       }
-      return result;
+      if (response.status !== 200) {
+        throw new Error("/finish failed");
+      }
+      return response.json();
     },
     onSuccess: () => notificationAsync(NotificationFeedbackType.Success),
     onSettled: refresh,
@@ -40,14 +61,38 @@ export const useFinishChapter = (id: string) => {
 };
 
 export const useQuiz = (id: string) =>
-  useQuery({ queryKey: ["quiz", id], queryFn: () => getQuiz(id), staleTime: Infinity, retry: false });
+  useQuery({
+    queryKey: ["quiz", id],
+    queryFn: async () => {
+      // Writing and checking new questions can take longer than other requests.
+      const init: RequestInit & { timeout: number } = { timeout: 60_000 };
+      const response = await api.chapters[":id"].quiz.$get({ param: { id } }, { init });
+      if (response.status !== 200) {
+        throw new FriendlyError("The quiz isn't ready. Try again in a moment.");
+      }
+      return response.json();
+    },
+    staleTime: Infinity,
+    retry: false,
+  });
 
 export const useAnswerQuiz = (id: string) => {
   const refresh = useRefreshCoins();
   return useMutation({
-    mutationFn: (answers: Array<number>) => answerQuiz(id, answers),
+    mutationFn: async (answers: Array<number>) => {
+      const response = await api.chapters[":id"].quiz.$post({ param: { id }, json: { answers } });
+      if (response.status !== 200) {
+        throw new Error("/quiz failed");
+      }
+      return response.json();
+    },
     onSuccess: ({ passed }) =>
       notificationAsync(passed ? NotificationFeedbackType.Success : NotificationFeedbackType.Warning),
     onSettled: refresh,
   });
 };
+
+export const audioSource = (id: string, part: number) => ({
+  uri: `${API_URL}/chapters/${id}/audio/${part}`,
+  headers: { Authorization: `Bearer ${useSession.getState().token ?? ""}` },
+});

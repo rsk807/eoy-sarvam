@@ -6,7 +6,7 @@ import { Alert, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { stopBlocker } from "@/blocker";
 import { messageOf, useUnpair } from "@/me";
 import { MeGate } from "@/me-gate";
-import { useSession } from "@/session";
+import { signOut } from "@/passkeys";
 import { APPS, useSettings } from "@/settings";
 import { Button, Card, ErrorText, Heading, Icon, SafeArea } from "@/ui";
 
@@ -16,24 +16,20 @@ export default function ProfileScreen() {
   const unpair = useUnpair();
   const { unguarded, setGuarded, reset } = useSettings();
 
-  const signOut = () => {
-    Alert.alert(
-      "Sign out?",
-      "This account lives only on this phone. You can't get its coins or streak back after signing out.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Sign out",
-          style: "destructive",
-          onPress: async () => {
-            stopBlocker();
-            reset();
-            client.clear();
-            await useSession.getState().signOut();
-          },
+  const confirmSignOut = () => {
+    Alert.alert("Sign out?", "Your coins and streak are kept. Use your passkey to sign in again.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Sign out",
+        style: "destructive",
+        onPress: async () => {
+          stopBlocker();
+          reset();
+          client.clear();
+          await signOut();
         },
-      ],
-    );
+      },
+    ]);
   };
 
   return (
@@ -80,7 +76,7 @@ export default function ProfileScreen() {
               <Button title="Pair a laptop" kind="secondary" onPress={() => router.push("/setup/pair")} />
             </Card>
 
-            <Button title="Sign out" kind="quiet" onPress={signOut} />
+            <Button title="Sign out" kind="quiet" onPress={confirmSignOut} />
           </ScrollView>
         )}
       </MeGate>

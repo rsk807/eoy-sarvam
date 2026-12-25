@@ -62,7 +62,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (signedIn) {
-      // The purchase stays pending, and the next one tries again first.
+      // Offline is fine: the purchase stays pending, and the next one tries again first.
       recoverUnlock().catch(() => undefined);
     }
   }, [signedIn]);
@@ -79,6 +79,7 @@ export default function RootLayout() {
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#F7F6F2" } }}>
               <Stack.Protected guard={!signedIn} redirectTo={start}>
                 <Stack.Screen name="welcome" />
+                <Stack.Screen name="passkey" />
               </Stack.Protected>
               <Stack.Protected guard={signedIn && !onboarded} redirectTo={start}>
                 <Stack.Screen name="setup/permissions" />

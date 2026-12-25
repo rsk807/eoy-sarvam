@@ -9,6 +9,8 @@ export const env = z
   .object({
     PORT: z.coerce.number().int().positive().default(3000),
     DATABASE_URL: z.url(),
+    /** The domain that passkeys belong to, without https://. Changing it makes every passkey useless. */
+    PASSKEY_DOMAIN: z.string().min(1),
     SARVAM_API_KEY: optionalSecret,
   })
   .parse(process.env);
