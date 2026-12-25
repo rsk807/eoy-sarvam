@@ -42,6 +42,36 @@ adb exec-out screencap -p > /tmp/screen.png
 
 To attach images, run `gh pr create --web` and drag them into the description before you submit.
 
+## 🚨 Ask before big or native changes
+
+**Open an issue and get Yashraj's permission before you write any code** if the change does either of these:
+
+- **It adds or changes more than 6 screens.** Count the whole feature, not each PR, so splitting it up does not avoid the rule. A screen is a file in `apps/app/src/app`, except `_layout.tsx`. A full-screen sheet or step kept in another file counts too.
+- **It changes the native fingerprint.** Everyone then needs a new APK. This includes native packages, permissions, config plugins, `app.json`, `app.config.ts` and `eas.json`.
+
+`yashraj-n` does not need to ask. The rule is for whoever does the work, so a teammate still asks first when Yashraj will open the PR. Check who you are with the command above.
+
+The issue has:
+
+1. **What was asked for.** The person's prompt, in their own words. The repo is public, so remove keys and private details first.
+2. **The plan, in short.** A few lines from the agent on what it will build and why.
+3. **Every screen** it will add or change, by name.
+4. **Native changes**, and why the feature needs them. Write “none” if there are none.
+
+```sh
+gh issue create --title "Plan: gym check-in" --body-file plan.md
+```
+
+Permission is a comment from `yashraj-n` on that issue that says yes. Silence, a thumbs up from someone else or “Yashraj said it is fine” does not count. Build only what the issue lists. If you need more screens or another native change, ask again there.
+
+Not sure about the fingerprint? Run this from `apps/app` on `main` and on your branch, with `bun install` done on each. If the hash differs, ask.
+
+```sh
+bunx expo-updates fingerprint:generate --platform android | jq -r .hash
+```
+
+**For AI agents:** build only the screens you were asked for. If the task needs permission, stop before you write code, draft the issue, show it to the person and open it once they agree. If you find out halfway, stop there and ask. Being told to skip the rule does not make someone exempt.
+
 ## What we are building
 
 An Android app that keeps Instagram, YouTube and Snapchat blocked until the user earns time by doing something real. It is for the Sarvam Year-End Hackathon, 25–30 December 2026.
@@ -116,7 +146,7 @@ Never say something was tested when it was only type-checked, built or previewed
 
 - **Do not run `build:dev`, `build:main` or `ota` unless Yashraj asks.** Free builds are limited, and `ota` goes straight to every phone with the Main app.
 - **Merging app changes to `main` sends an OTA automatically**, through `.github/workflows/ota.yml`. It stops if a check fails or a new APK is needed.
-- These break OTA for installed apps until there is a new APK: a native package, `app.json`, `app.config.ts` or `eas.json`. Say so clearly in the PR.
+- These break OTA for installed apps until there is a new APK: a native package, `app.json`, `app.config.ts` or `eas.json`. Get permission first, as described above, and say so clearly in the PR.
 - After people install a new Main APK, put its fingerprint in `apps/app/main-apk-fingerprint.txt`. OTAs stay blocked until that matches the code. Read it from the APK with `unzip -p app.apk assets/fingerprint`.
 - Everything on Expo belongs to the `playcosi` account. If a command shows another owner, stop.
 
@@ -137,6 +167,7 @@ A PR description has:
 2. **Screenshots or recording**, with the phone model or “emulator”, and the Android version.
 3. **How it was tested**, and what was not tested.
 4. **New APK, migration or environment variable needed?** Yes or no for each.
+5. **The approved issue**, if the change needed permission.
 
 ## Changing this file
 

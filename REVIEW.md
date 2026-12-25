@@ -14,6 +14,19 @@ If any answer fails, **request changes and stop the review**. Good code, passing
 
 > This PR needs screenshots from an Android phone or emulator before it can be reviewed (see AGENTS.md). If you can't test on either, close this PR, leave the branch pushed and send Yashraj the link. Yashraj will test it and open the PR.
 
+## 🚨 Second: did it need permission?
+
+A change to more than 6 screens, or to the native fingerprint, needs an issue that `yashraj-n` approved before the work started. AGENTS.md says what counts.
+
+1. **Who did the work?** Run `gh pr view <number> --json author,commits`. Skip this check only if it is `yashraj-n`'s own work. A teammate's commits still need permission when Yashraj opened the PR.
+2. **Does it need permission?** Run `gh pr diff <number> --name-only`. Count the screens, and look for native changes.
+3. **Is there an approved issue?** Run `gh issue view <number> --comments` and find the yes from `yashraj-n`.
+4. **Does the PR match it?** Extra screens or native changes that the issue does not list were not approved.
+
+If any answer fails, **request changes and stop the review**. You can reply with this:
+
+> This PR changes more than 6 screens or needs a new APK, and I can't find an issue where Yashraj approved that (see AGENTS.md). Please open one with the prompt, a short plan and the list of screens, or cut the PR down to what was approved.
+
 ## Blockers
 
 Do not merge a change that does one of these:
@@ -52,6 +65,7 @@ Do not merge a change that does one of these:
 ## Before you approve
 
 - [ ] The author is `yashraj-n`, or the screenshots cover every changed screen
+- [ ] It is `yashraj-n`'s own work, it did not need permission, or it matches an issue that `yashraj-n` approved
 - [ ] No open blockers or must-fix findings
 - [ ] `bun run check` passes, or the PR says which parts were not run and why
 - [ ] The PR says whether it needs a new APK, a migration or an environment variable
