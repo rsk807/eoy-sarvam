@@ -2,17 +2,17 @@
 
 For anyone reviewing a pull request, person or AI agent. Authors check their own diff against this first. The rules in [AGENTS.md](AGENTS.md) apply too.
 
-## 🚨 First: are there phone screenshots?
+## 🚨 First: are there screenshots?
 
 Check this before you read any code.
 
 1. **Who opened it?** Run `gh pr view <number> --json author -q .author.login`. Only `yashraj-n` is exempt.
-2. **Does the description have screenshots from a real Android phone?** Browser previews, emulators, mockups and design exports do not count.
+2. **Does the description have screenshots from a real Android phone or an Android emulator?** Browser previews, mockups and design exports do not count.
 3. **Do they show this change?** They must cover each changed screen in its current version. Blocking, permissions, timers and animations need a recording.
 
 If any answer fails, **request changes and stop the review**. Good code, passing tests and a small diff do not make up for it. You can reply with this:
 
-> This PR needs screenshots from a real Android phone before it can be reviewed (see AGENTS.md). If you can't test on a phone, close this PR, leave the branch pushed and send Yashraj the link. Yashraj will test it and open the PR.
+> This PR needs screenshots from an Android phone or emulator before it can be reviewed (see AGENTS.md). If you can't test on either, close this PR, leave the branch pushed and send Yashraj the link. Yashraj will test it and open the PR.
 
 ## Blockers
 
@@ -25,7 +25,7 @@ Do not merge a change that does one of these:
 5. **Trusts the client.** An API route skips validation, or lets one user read or change another user's data.
 6. **Loses data.** A migration drops or rewrites data without saying so, or edits a migration already on `main`.
 7. **Breaks OTA silently.** It changes a native package, `app.json`, `app.config.ts` or `eas.json`, and the PR does not say a new APK is needed.
-8. **Claims a test that did not happen.** The description says it works on a phone, but the evidence does not show that.
+8. **Claims a test that did not happen.** The description says it works on a phone or emulator, but the evidence does not show that.
 
 ## Must fix
 
@@ -51,7 +51,7 @@ Do not merge a change that does one of these:
 
 ## Before you approve
 
-- [ ] The author is `yashraj-n`, or the phone screenshots cover every changed screen
+- [ ] The author is `yashraj-n`, or the screenshots cover every changed screen
 - [ ] No open blockers or must-fix findings
 - [ ] `bun run check` passes, or the PR says which parts were not run and why
 - [ ] The PR says whether it needs a new APK, a migration or an environment variable

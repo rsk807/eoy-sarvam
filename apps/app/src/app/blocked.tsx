@@ -1,6 +1,7 @@
 import { randomUUID } from "expo-crypto";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { Pressable, Text, View } from "react-native";
 
 import { messageOf, useEmergencyPass, useLogWater, useMe } from "@/me";
@@ -26,6 +27,7 @@ export default function BlockedScreen() {
 
   return (
     <View className="flex-1 bg-night">
+      <StatusBar style="light" />
       <Image
         source={twilight}
         contentFit="cover"
