@@ -2,10 +2,11 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
 
-import { ContactList, ContactSearch, initialOf, togglePerson } from "@/contact-picker";
+import { ContactList, initialOf, togglePerson } from "@/contact-picker";
 import { TYPE, useGoBack } from "@/design";
 import { tagOf } from "@/family";
 import { CALL_MINUTES, CALL_REWARD } from "@/rewards";
+import { SearchBox } from "@/search-box";
 import { useSettings } from "@/settings";
 import type { FamilyMember } from "@/settings";
 import { SetupTitle, StepHeader } from "@/setup";
@@ -47,7 +48,12 @@ export default function FamilyScreen() {
               title="Who keeps you grounded?"
               text="Pick close family members you can call during breaks to earn Charisma."
             />
-            <ContactSearch value={search} onChange={setSearch} />
+            <SearchBox
+              label="Search contacts"
+              placeholder="Search contacts..."
+              value={search}
+              onChange={setSearch}
+            />
             {picked.length > 0 ? (
               <View className="flex-row flex-wrap gap-2">
                 {picked.map((person) => (

@@ -1,10 +1,12 @@
+import { useMutation } from "@tanstack/react-query";
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
-import { audioSource } from "@/reading";
-import { clockText } from "@/time";
-import { Icon } from "@/ui";
+import { TYPE } from "@/design";
+import { messageOf } from "@/me";
+import { audioSource, prepareAudio } from "@/reading";
+import { ErrorText, Icon } from "@/ui";
 
 const SPEEDS = [1, 1.25, 1.5] as const;
 
@@ -14,36 +16,45 @@ export function ListenBar({ id, parts }: { id: string; parts: number }) {
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
-  const started = part !== undefined;
-  const loading = started && !status.isLoaded;
+  // The player keeps quiet about failures, so each part is asked for first and played once it is ready.
+  const prepare = useMutation({ mutationFn: (next: number) => prepareAudio(id, next) });
+  const loading = prepare.isPending || (prepare.isSuccess && !status.isLoaded);
 
   const playPart = (next: number) => {
     setPart(next);
-    player.replace(audioSource(id, next));
-    player.setPlaybackRate(speed);
-    player.play();
+    prepare.mutate(next, {
+      onSuccess: () => {
+        player.replace(audioSource(id, next));
+        player.setPlaybackRate(speed);
+        player.play();
+      },
+    });
   };
 
   useEffect(() => {
     void setAudioModeAsync({ playsInSilentMode: true });
   }, []);
 
+  const playNext = useEffectEvent(() => {
+    if (part !== undefined && part + 1 < parts) {
+      playPart(part + 1);
+    }
+  });
   useEffect(() => {
     const subscription = player.addListener("playbackStatusUpdate", ({ didJustFinish }) => {
-      if (didJustFinish && part !== undefined && part + 1 < parts) {
-        const next = part + 1;
-        setPart(next);
-        player.replace(audioSource(id, next));
-        player.setPlaybackRate(speed);
-        player.play();
+      if (didJustFinish) {
+        playNext();
       }
     });
     return () => subscription.remove();
-  }, [player, part, parts, id, speed]);
+  }, [player]);
 
   const toggle = () => {
-    if (part === undefined) {
-      playPart(0);
+    if (loading) {
+      return;
+    }
+    if (part === undefined || prepare.isError) {
+      playPart(part ?? 0);
     } else if (status.playing) {
       player.pause();
     } else if (status.didJustFinish) {
@@ -59,38 +70,53 @@ export function ListenBar({ id, parts }: { id: string; parts: number }) {
     player.setPlaybackRate(next);
   };
 
+  const listened = status.duration > 0 ? status.currentTime / status.duration : 0;
+  const progress = part === undefined ? 0 : (part + listened) / parts;
+
   return (
-    <View className="flex-row items-center gap-3 rounded-full border border-line bg-card p-2 pr-4">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={status.playing ? "Pause" : "Listen to this chapter"}
-        onPress={toggle}
-        className="h-11 w-11 items-center justify-center rounded-full bg-ink active:opacity-80"
-      >
-        {loading ? (
-          <ActivityIndicator color="#FFFFFF" />
-        ) : (
-          <Icon name={status.playing ? "pause" : "play"} color="#FFFFFF" size={24} />
-        )}
-      </Pressable>
-      <View className="flex-1">
-        <Text className="font-strong text-sm text-ink">
-          {loading ? "Getting the audio ready" : "Listen, read by Sarvam Bulbul"}
-        </Text>
-        {started && !loading ? (
-          <Text className="font-body text-xs text-ink-soft">
-            Part {part + 1} of {parts} · {clockText(status.currentTime)}
-          </Text>
-        ) : null}
+    <View className="gap-2">
+      {prepare.isError ? <ErrorText>{messageOf(prepare.error)}</ErrorText> : null}
+      <View className="flex-row items-center gap-2 rounded-[20px] border border-line bg-card px-3 py-2">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={status.playing ? "Pause" : "Listen with Bulbul"}
+          hitSlop={6}
+          onPress={toggle}
+          className="h-9 w-9 items-center justify-center rounded-full bg-ink active:opacity-80"
+        >
+          {loading ? (
+            <ActivityIndicator size="small" color="#FFFFFF" />
+          ) : (
+            <Icon name={status.playing ? "pause" : "play"} color="#FFFFFF" size={16} />
+          )}
+        </Pressable>
+        <View className="flex-1 gap-1">
+          <View className="flex-row items-center justify-between">
+            <Text numberOfLines={1} className={`shrink text-ink ${TYPE.label}`}>
+              {loading ? "Getting the audio ready" : "Listen with Bulbul"}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Speed ${speed}`}
+              hitSlop={15}
+              onPress={nextSpeed}
+            >
+              <Text className={`text-ink-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
+                {speed === 1 ? "1.0" : speed}x
+              </Text>
+            </Pressable>
+          </View>
+          <View className="h-1 overflow-hidden rounded-full bg-sand">
+            <View className="h-full rounded-full bg-ink" style={{ width: `${progress * 100}%` }} />
+          </View>
+        </View>
+        <View
+          className="rounded-full border border-line bg-sand px-2 py-1"
+          accessibilityLabel="Read in English"
+        >
+          <Text className={`text-ink ${TYPE.label}`}>EN</Text>
+        </View>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Speed ${speed}`}
-        hitSlop={12}
-        onPress={nextSpeed}
-      >
-        <Text className="font-code text-sm text-ink">{speed}x</Text>
-      </Pressable>
     </View>
   );
 }

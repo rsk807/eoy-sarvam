@@ -1,10 +1,18 @@
 import { createApp } from "./app";
+import { createBookshelf } from "./bookshelf";
 import { connect } from "./db";
 import { env } from "./env";
+import { gutenberg } from "./gutenberg";
 import { createSarvam } from "./sarvam";
 
-const app = createApp(connect(env.DATABASE_URL), {
+const STOCK_EVERY_MS = 15 * 60_000;
+const STOCK_PAUSE_MS = 2000;
+
+const db = connect(env.DATABASE_URL);
+const bookshelf = createBookshelf(db, gutenberg);
+const app = createApp(db, {
   passkeyDomain: env.PASSKEY_DOMAIN,
+  bookshelf,
   ai: env.SARVAM_API_KEY ? createSarvam(env.SARVAM_API_KEY) : undefined,
 });
 const page = `${import.meta.dir}/../public`;
@@ -24,3 +32,14 @@ const server = Bun.serve({
   },
 });
 console.log(`API listening on ${server.url.href}`);
+
+// Runs beside the API, so a slow or missing Project Gutenberg never delays the start.
+const keepStocked = async () => {
+  try {
+    await bookshelf.stock(new Date(), STOCK_PAUSE_MS);
+  } catch (error) {
+    console.error("The library is not complete yet:", error instanceof Error ? error.message : error);
+  }
+  setTimeout(() => void keepStocked(), STOCK_EVERY_MS);
+};
+void keepStocked();

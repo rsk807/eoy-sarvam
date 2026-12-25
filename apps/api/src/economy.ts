@@ -14,6 +14,11 @@ export const EMERGENCY_MINUTES = 2;
 export const READING_REWARD = 2;
 /** Right answers out of four. */
 export const QUIZ_PASS = 3;
+/**
+ * What one person can make the server fetch or pay for in a day. Anything already saved is free.
+ * A long chapter is about seven parts of audio.
+ */
+export const DAILY_LIMITS = { audio: 30, quiz: 8, book: 20 };
 /** A laptop that has been silent for this long counts as idle, so a crash cannot leave prices doubled. */
 export const AGENT_TIMEOUT_MS = 15 * 60_000;
 

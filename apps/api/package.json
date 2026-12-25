@@ -23,6 +23,7 @@
     "@simplewebauthn/server": "^14.2.1",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.5",
+    "htmlparser2": "^12.0.0",
     "pg": "^8.23.1",
     "sarvamai": "^1.1.25",
     "zod": "^4.6.7"
