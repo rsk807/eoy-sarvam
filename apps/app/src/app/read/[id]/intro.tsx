@@ -18,9 +18,9 @@ function BookPage({ chapter, width }: { chapter: Chapter; width: number }) {
   const { genre, teaser } = bookOf(chapter.id);
   return (
     <View className="items-center justify-center gap-4 px-5" style={{ width }}>
-      <View className="h-64 w-60 items-center justify-center">
+      <View className="h-[272px] w-60 items-center justify-center">
         <View className="absolute h-56 w-56 rounded-full bg-sand" />
-        <View className="h-[228px] w-[164px] rounded-2xl shadow-lg">
+        <View className="h-[252px] w-[168px] rounded-2xl shadow-lg">
           <View
             accessible
             accessibilityRole="image"

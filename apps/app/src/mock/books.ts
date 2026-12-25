@@ -29,4 +29,7 @@ const BOOKS: Record<string, Book> = {
   },
 };
 
+/** Has a cover but no text in the API yet, so it cannot be opened. */
+export const COMING_SOON = { id: "rome", title: "All Roads Return to Rome", author: "" };
+
 export const bookOf = (id: string): Book => BOOKS[id] ?? { genre: "Classics", teaser: "" };

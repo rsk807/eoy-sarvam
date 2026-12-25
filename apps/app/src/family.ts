@@ -10,6 +10,7 @@ const RELATIONS = [
   { label: "Brother", names: /\b(brother|bro|bhai|bhaiya|anna)\b/i },
 ];
 
+export const MAX_NAME_LENGTH = 30;
 export const MAX_TAG_LENGTH = 12;
 export const TAG_IDEAS = ["Mother", "Father", "Sister", "Brother", "Grandma", "Friend"];
 

@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-nati
 import { BookCover } from "@/book-cover";
 import { Page, RoundButton, TYPE, useGoBack } from "@/design";
 import { messageOf, useMe } from "@/me";
-import { GENRES, bookOf } from "@/mock/books";
+import { COMING_SOON, GENRES, bookOf } from "@/mock/books";
 import { todaysPick, useChapters, useReadingProgress } from "@/reading";
 import type { Chapter } from "@/reading";
 import { READING_REWARD } from "@/rewards";
@@ -50,7 +50,7 @@ function HeroCard({ chapter, progress, isPick }: { chapter: Chapter; progress: n
       onPress={open}
       className="flex-row items-center gap-4 rounded-2xl border border-line bg-card p-4 shadow-sm"
     >
-      <View className="h-28 w-20 overflow-hidden rounded-xl border border-line bg-sand">
+      <View className="h-[132px] w-[88px] overflow-hidden rounded-xl bg-sand">
         <BookCover {...chapter} small />
       </View>
       <View className="flex-1">
@@ -98,7 +98,7 @@ function BookCard({ chapter }: { chapter: Chapter }) {
       onPress={() => router.push({ pathname: "/read/[id]/intro", params: { id: chapter.id } })}
       className="w-[48%] rounded-2xl border border-line bg-card p-3 shadow-sm active:opacity-80"
     >
-      <View className="mb-3 h-36 overflow-hidden rounded-xl border border-line bg-sand">
+      <View className="mb-3 overflow-hidden rounded-xl bg-sand" style={{ aspectRatio: 2 / 3 }}>
         <BookCover {...chapter} />
       </View>
       <Text className="mb-1 font-strong text-[11px] leading-4 text-mind">{bookOf(chapter.id).genre}</Text>
@@ -119,6 +119,28 @@ function BookCard({ chapter }: { chapter: Chapter }) {
         </View>
       </View>
     </Pressable>
+  );
+}
+
+function ComingSoonCard() {
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${COMING_SOON.title}, coming soon`}
+      className="w-[48%] rounded-2xl border border-line bg-card p-3 shadow-sm"
+    >
+      <View className="mb-3 overflow-hidden rounded-xl bg-sand" style={{ aspectRatio: 2 / 3 }}>
+        <BookCover {...COMING_SOON} />
+      </View>
+      <Text numberOfLines={2} className="font-headline text-[14px] leading-5 text-ink">
+        {COMING_SOON.title}
+      </Text>
+      <View className="flex-1 justify-end">
+        <View className="mt-3 self-start rounded-full bg-sand px-2.5 py-1">
+          <Text className="font-strong text-[11px] leading-4 text-ink-soft">Coming soon</Text>
+        </View>
+      </View>
+    </View>
   );
 }
 
@@ -151,6 +173,7 @@ function Library({ chapters, filter }: { chapters: Array<Chapter>; filter: Filte
           {shown.map((chapter) => (
             <BookCard key={chapter.id} chapter={chapter} />
           ))}
+          {filter === "All Picks" ? <ComingSoonCard /> : null}
         </View>
         {shown.length === 0 ? (
           <Text className={`py-6 text-center text-ink-soft ${TYPE.body}`}>Nothing here yet.</Text>

@@ -1,15 +1,23 @@
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useIsFocused, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
-import Svg, { Circle, Rect } from "react-native-svg";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated";
 
 import { askToReadCalls, markClaimed, mayReadCalls, readFamilyCalls } from "@/calls";
 import type { CallHistory, FamilyCall } from "@/calls";
-import { CoinPill } from "@/coins";
+import { SwipeHint, SwipeableContact, useContactEditor } from "@/contact-editor";
 import { initialOf } from "@/contact-picker";
 import { CARD, Page, PageHeader, TYPE } from "@/design";
 import { maskPhone, tagOf } from "@/family";
+import { HeaderButton } from "@/flat-button";
 import { CALL_MINUTES, CALL_REWARD } from "@/rewards";
 import { useSettings } from "@/settings";
 import type { FamilyMember } from "@/settings";
@@ -23,33 +31,52 @@ const AVATARS = [
 
 const durationText = (seconds: number) => `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
 
-const CALLERS = [
-  { x: 136, color: "#A78BFA" },
-  { x: 224, color: "#FBBF24" },
-];
+const CALLERS = ["#A78BFA", "#FBBF24"];
+
+/** One side of a call, with a ring that keeps spreading out. */
+function Caller({ color, delay }: { color: string; delay: number }) {
+  const spread = useSharedValue(0);
+  useEffect(() => {
+    spread.set(
+      withDelay(delay, withRepeat(withTiming(1, { duration: 2400, easing: Easing.out(Easing.quad) }), -1)),
+    );
+  }, [spread, delay]);
+  const style = useAnimatedStyle(() => ({
+    opacity: 0.7 * (1 - spread.get()),
+    transform: [{ scale: 0.4 + 0.6 * spread.get() }],
+  }));
+  return (
+    <View className="h-20 w-20 items-center justify-center">
+      <Animated.View
+        style={[
+          {
+            position: "absolute",
+            width: 80,
+            height: 80,
+            borderRadius: 40,
+            borderWidth: 2,
+            borderColor: color,
+          },
+          style,
+        ]}
+      />
+      <View
+        className="h-10 w-10 items-center justify-center rounded-full border-2"
+        style={{ borderColor: color }}
+      >
+        <View className="h-3.5 w-3.5 rounded-full" style={{ backgroundColor: color }} />
+      </View>
+    </View>
+  );
+}
 
 function CallWaves() {
   return (
-    <Svg width="100%" height={96} viewBox="0 0 360 140" preserveAspectRatio="xMidYMid slice" fill="none">
-      <Rect width="360" height="140" fill="#141720" />
-      {CALLERS.map(({ x, color }) => (
-        <Circle
-          key={`wide-${x}`}
-          cx={x}
-          cy="70"
-          r="48"
-          stroke={color}
-          strokeWidth="1.5"
-          strokeOpacity={0.35}
-        />
+    <View className="h-24 flex-row items-center justify-center gap-3 overflow-hidden bg-[#141720]">
+      {CALLERS.map((color, index) => (
+        <Caller key={color} color={color} delay={index * 1200} />
       ))}
-      {CALLERS.map(({ x, color }) => (
-        <Circle key={`near-${x}`} cx={x} cy="70" r="30" stroke={color} strokeWidth="2" strokeOpacity={0.7} />
-      ))}
-      {CALLERS.map(({ x, color }) => (
-        <Circle key={`dot-${x}`} cx={x} cy="70" r="10" fill={color} />
-      ))}
-    </Svg>
+    </View>
   );
 }
 
@@ -135,23 +162,46 @@ function CallStatus({ latest, claimable }: Pick<CallHistory, "latest" | "claimab
       </View>
     );
   }
-  return latest && latest.seconds < CALL_MINUTES * 60 ? (
-    <Notice
-      icon="clock"
-      text={`Your last call was ${durationText(latest.seconds)}. Talk for ${CALL_MINUTES} minutes or more.`}
-    />
-  ) : (
-    <Notice icon="phone" text="Call someone, then come back here to claim it." />
-  );
+  if (latest && latest.seconds < CALL_MINUTES * 60) {
+    return (
+      <View
+        accessible
+        accessibilityLiveRegion="polite"
+        className="gap-2 rounded-[20px] border border-line bg-card px-4 py-3"
+      >
+        <View className="flex-row items-center justify-between gap-2">
+          <Text numberOfLines={1} className={`flex-1 text-ink ${TYPE.label}`}>
+            Last call · {latest.member.name}
+          </Text>
+          <Text className="font-code text-[12px] leading-4 text-charisma">
+            {durationText(latest.seconds)} / {CALL_MINUTES}m
+          </Text>
+        </View>
+        <View className="h-2 overflow-hidden rounded-full bg-sand">
+          <View
+            className="h-full rounded-full bg-charisma"
+            style={{ width: `${(latest.seconds / (CALL_MINUTES * 60)) * 100}%` }}
+          />
+        </View>
+        <Text className={`text-ink-soft ${TYPE.note}`}>
+          One call of {CALL_MINUTES} minutes or more counts.
+        </Text>
+      </View>
+    );
+  }
+  return <Notice icon="phone" text="Call someone, then come back here to claim it." />;
 }
 
 /** Checks the phone's own call history again each time the app comes back from a call. */
 const useCalls = (family: Array<FamilyMember>) => {
+  const focused = useIsFocused();
   const permission = useQuery({ queryKey: ["call-permission"], queryFn: mayReadCalls });
   const calls = useQuery({
     queryKey: ["family-calls", family.map(({ phone }) => phone)],
     queryFn: () => readFamilyCalls(family),
     enabled: permission.data === true && family.length > 0,
+    // Android can write a call to its history a few seconds after the user is back here.
+    refetchInterval: focused ? 5000 : false,
   });
   return { permission, calls };
 };
@@ -160,6 +210,7 @@ export default function CallFamilyScreen() {
   const router = useRouter();
   const family = useSettings((settings) => settings.family);
   const { permission, calls } = useCalls(family);
+  const editor = useContactEditor();
   const [dialError, setDialError] = useState(false);
   const claimable = calls.data?.claimable;
 
@@ -248,15 +299,9 @@ export default function CallFamilyScreen() {
               ) : (
                 <Notice icon="clock" text="Checking your calls" />
               )}
-              <Button
-                title={`Claim +${CALL_REWARD} Charisma`}
-                disabled={!claimable}
-                onPress={() => {
-                  if (claimable) {
-                    claim(claimable);
-                  }
-                }}
-              />
+              {claimable ? (
+                <Button title={`Claim +${CALL_REWARD} Charisma`} onPress={() => claim(claimable)} />
+              ) : null}
             </>
           )}
         </View>
@@ -266,7 +311,7 @@ export default function CallFamilyScreen() {
         <PageHeader
           size="large"
           title="Call Family"
-          right={<CoinPill currency="charisma" points={CALL_REWARD} />}
+          right={<HeaderButton title="Manage" onPress={() => router.push("/settings/family")} />}
         />
         <View className="overflow-hidden rounded-[20px] border border-line bg-card">
           <CallWaves />
@@ -278,17 +323,25 @@ export default function CallFamilyScreen() {
           </View>
         </View>
       </View>
-      <View className="flex-1 justify-center gap-3">
+      <View className="gap-3">
         {family.map((person, index) => (
-          <PersonCard
+          <SwipeableContact
             key={person.id}
-            person={person}
-            index={index}
-            lastCalled={lastCalledText(person.id)}
-            onCall={() => void dial(person.phone)}
-          />
+            name={person.name}
+            onEdit={() => editor.edit(person)}
+            onRemove={() => editor.remove(person)}
+          >
+            <PersonCard
+              person={person}
+              index={index}
+              lastCalled={lastCalledText(person.id)}
+              onCall={() => void dial(person.phone)}
+            />
+          </SwipeableContact>
         ))}
+        <SwipeHint />
       </View>
+      {editor.sheet}
     </Page>
   );
 }
