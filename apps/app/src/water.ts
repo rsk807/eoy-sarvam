@@ -61,7 +61,7 @@ export const litersText = (ml: number) => `${(ml / 1000).toFixed(1)}L`;
 export const useWaterToday = (glasses: number) => {
   const { log, cupMl, ownTargetMl, setTarget } = useWater();
   const weight = useSettings(({ gym }) => gym?.weight);
-  const entries = log.filter(({ at }) => isToday(at)).toReversed();
+  const entries = log.filter(({ at }) => isToday(at)).reverse();
   const known = entries.reduce((total, { ml }) => total + ml, 0);
   const drunkMl = known + Math.max(0, glasses - entries.length) * cupMl;
   const targetMl =

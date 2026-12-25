@@ -60,7 +60,9 @@ export const readFamilyCalls = async (family: Array<FamilyMember>): Promise<Call
   return {
     lastCalled,
     latest: today[0],
-    claimable: today.findLast(({ at, seconds }) => at > claimedUntil && seconds >= CALL_MINUTES * 60),
+    claimable: [...today]
+      .reverse()
+      .find(({ at, seconds }) => at > claimedUntil && seconds >= CALL_MINUTES * 60),
   };
 };
 
