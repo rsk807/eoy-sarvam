@@ -71,8 +71,13 @@ export default function BlockedScreen() {
               {me && me.water.glasses >= me.water.cap ? "Done today" : "+1"}
             </Text>
           </Pressable>
+          <Button
+            title="Read a chapter for 2 Mind"
+            icon="menu-book"
+            kind="secondary"
+            onPress={() => router.push("/read")}
+          />
           {problem ? <ErrorText>{messageOf(problem)}</ErrorText> : null}
-          <Button title="More ways to earn" kind="secondary" onPress={() => router.replace("/tasks")} />
           <Button
             title="Buy time"
             icon="lock-open"

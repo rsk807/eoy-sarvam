@@ -3,6 +3,7 @@ import { BricolageGrotesque_700Bold } from "@expo-google-fonts/bricolage-grotesq
 import { DMSans_400Regular } from "@expo-google-fonts/dm-sans/400Regular";
 import { DMSans_600SemiBold } from "@expo-google-fonts/dm-sans/600SemiBold";
 import { JetBrainsMono_700Bold } from "@expo-google-fonts/jetbrains-mono/700Bold";
+import { Newsreader_400Regular } from "@expo-google-fonts/newsreader/400Regular";
 import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
@@ -30,6 +31,7 @@ export default function RootLayout() {
     DMSans_400Regular,
     DMSans_600SemiBold,
     JetBrainsMono_700Bold,
+    Newsreader_400Regular,
   });
   const status = useSession((session) => session.status);
   const { onboarded, unguarded } = useSettings();
@@ -81,6 +83,9 @@ export default function RootLayout() {
               </Stack.Protected>
               <Stack.Protected guard={signedIn && onboarded}>
                 <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="read/index" />
+                <Stack.Screen name="read/[id]/index" />
+                <Stack.Screen name="read/[id]/quiz" />
                 <Stack.Screen name="blocked" options={{ animation: "fade" }} />
                 <Stack.Screen name="buy" options={{ animation: "slide_from_bottom" }} />
                 <Stack.Screen name="unlocked" options={{ animation: "fade" }} />

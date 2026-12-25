@@ -8,6 +8,8 @@ import { getAgent, recordStatus } from "./agent";
 import type { Database } from "./db";
 import { laptops, pairingCodes, users } from "./db/schema";
 import { BASE_PRICES, CURRENCIES, WATER_DAILY_CAP, WORKING_MULTIPLIER, dayOf, streakOf } from "./economy";
+import { createLibrary, findChapter, finishChapter, listChapters, openChapter } from "./reading";
+import type { Ai } from "./sarvam";
 import { createPairingCode, createToken, hashToken } from "./tokens";
 import {
   buyUnlock,
@@ -31,9 +33,18 @@ const username = z
   .regex(/^[a-z0-9_]{3,20}$/, "Use 3 to 20 letters, numbers or underscores.");
 const key = z.uuid();
 
+const reportAiError = (error: unknown) => {
+  console.error("Sarvam request failed:", error instanceof Error ? error.message : error);
+  return undefined;
+};
+
 const bearerToken = (header: string | undefined) => header?.match(/^Bearer (\S+)$/)?.[1];
 
-export const createApp = (db: Database, clock: () => Date = () => new Date()) => {
+type Options = { ai?: Ai | undefined; clock?: () => Date };
+
+export const createApp = (db: Database, { ai, clock = () => new Date() }: Options = {}) => {
+  const library = createLibrary(db, ai);
+
   const phone = createMiddleware<{ Variables: { user: { id: string; username: string } } }>(
     async (c, next) => {
       const token = bearerToken(c.req.header("Authorization"));
@@ -158,6 +169,64 @@ export const createApp = (db: Database, clock: () => Date = () => new Date()) =>
       const pass = await takeEmergencyPass(db, c.get("user").id, clock());
       return pass ? c.json(pass, 200) : c.json({ error: "already_used" } as const, 409);
     })
+
+    .get("/chapters", phone, async (c) => c.json(await listChapters(db, c.get("user").id, clock())))
+
+    .get("/chapters/:id", phone, async (c) => {
+      const chapter = findChapter(c.req.param("id"));
+      return chapter
+        ? c.json(await openChapter(db, c.get("user").id, chapter, clock()), 200)
+        : c.json({ error: "not_found" } as const, 404);
+    })
+
+    .post("/chapters/:id/finish", phone, async (c) => {
+      const chapter = findChapter(c.req.param("id"));
+      if (!chapter) {
+        return c.json({ error: "not_found" } as const, 404);
+      }
+      const result = await finishChapter(db, c.get("user").id, chapter, clock());
+      return result.ok
+        ? c.json({ earned: result.earned }, 200)
+        : c.json({ error: "too_fast", secondsLeft: result.secondsLeft } as const, 409);
+    })
+
+    .get("/chapters/:id/audio/:part", phone, async (c) => {
+      const chapter = findChapter(c.req.param("id"));
+      const mp3 = chapter
+        ? await library.getAudio(chapter, Number(c.req.param("part"))).catch(reportAiError)
+        : undefined;
+      if (!mp3) {
+        return c.json({ error: "no_audio" } as const, 503);
+      }
+      return c.body(new Uint8Array(mp3), 200, {
+        "Content-Type": "audio/mpeg",
+        "Cache-Control": "private, max-age=604800",
+      });
+    })
+
+    .get("/chapters/:id/quiz", phone, async (c) => {
+      const chapter = findChapter(c.req.param("id"));
+      const quiz = chapter ? await library.getQuiz(chapter).catch(reportAiError) : undefined;
+      if (!quiz) {
+        return c.json({ error: "no_quiz" } as const, 503);
+      }
+      // The answers stay on the server until the quiz is handed in.
+      const questions = quiz.map(({ question, options }) => ({ question, options }));
+      return c.json(questions, 200);
+    })
+
+    .post(
+      "/chapters/:id/quiz",
+      phone,
+      zValidator("json", z.object({ answers: z.array(z.number().int().min(0).max(3)).length(4) })),
+      async (c) => {
+        const chapter = findChapter(c.req.param("id"));
+        const result = chapter
+          ? await library.answerQuiz(c.get("user").id, chapter, c.req.valid("json").answers, clock())
+          : undefined;
+        return result ? c.json(result, 200) : c.json({ error: "not_found" } as const, 404);
+      },
+    )
 
     .post("/pairing-codes", phone, async (c) => {
       const userId = c.get("user").id;
