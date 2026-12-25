@@ -52,11 +52,6 @@ p {
   text-decoration: none;
 }
 
-.download[aria-disabled] {
-  background: #fff;
-  cursor: default;
-}
-
 .download:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
