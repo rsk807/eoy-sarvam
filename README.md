@@ -6,10 +6,6 @@ An Android app that keeps Instagram, YouTube and Snapchat blocked until you earn
 
 Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), track **Resolution 05 · Stop Procrastinating**. The first commit was made on 25 December 2026 at 00:03 IST, after the hackathon opened.
 
-![Home, block screen, buying time and the unlock timer](docs/screens/core-loop.png)
-
-*These pictures come from an earlier browser preview that used a real API, with the Android-only parts replaced by stand-ins.*
-
 > **The app has no backend right now.** `apps/app/src/mock` stands in for it and keeps everything on the phone. The API and the laptop command that used to be here are in this repo's history.
 
 ## How it works
@@ -38,8 +34,6 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 | A quiz on each chapter, written by Sarvam 105B | Mocked with sample questions |
 | Workout photo check (Gemma 4 on Sarvam) and spoken log (Sarvam Saaras) | Next |
 | Family call check, leaderboard, share card | Next |
-
-![Choosing a chapter, reading, the quiz and the block screen](docs/screens/reading.png)
 
 ### Sarvam in the app
 
@@ -71,8 +65,6 @@ You pay with one kind of coin at a time. Ten minutes costs twice as much as five
 | `apps/api` | An empty starter for the API: Bun, Hono, Drizzle, Postgres |
 | `apps/pairer` | A Rust window for pairing. A shell for now |
 | `apps/web` | The landing page |
-
-[docs/decisions.md](docs/decisions.md) explains the choices that differ from our first plan. Its backend parts describe the API that was removed for now.
 
 ## Set it up
 
