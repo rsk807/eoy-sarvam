@@ -21,6 +21,9 @@ const WORKING_MULTIPLIER = 2;
 const WATER_DAILY_CAP = 6;
 const EMERGENCY_MINUTES = 2;
 const READING_REWARD = 2;
+/** What a family call must last, and what it earns. */
+export const CALL_MINUTES = 3;
+export const CALL_REWARD = 1;
 const QUIZ_PASS = 3;
 const WORDS_PER_MINUTE = 230;
 /** Nobody reads this fast, so finishing sooner means the chapter was skipped. */
@@ -126,6 +129,22 @@ const agentOf = ({ laptop }: State, now: number) => {
     since: working ? new Date(start).toISOString() : null,
     lastStart: lastStart >= laptop.pairedAt ? lastStart : undefined,
   };
+};
+
+const TAKEN = new Set(["admin", "arjun", "sarvam", "test"]);
+
+export const isUsernameFree = async (username: string) => {
+  await respond();
+  return !TAKEN.has(username) && read()?.username !== username;
+};
+
+/** The account that was used on this phone, which stays here after signing out. */
+export const savedUsername = () => read()?.username;
+
+/** Undefined when this phone has no account. */
+export const signIn = async () => {
+  await respond();
+  return read() ? { token: randomUUID() } : undefined;
 };
 
 export const createAccount = async (username: string) => {

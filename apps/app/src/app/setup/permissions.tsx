@@ -1,96 +1,148 @@
-import { useQuery } from "@tanstack/react-query";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { ScrollView, Text, View } from "react-native";
+import type { ComponentProps } from "react";
+import { Pressable, Text, View } from "react-native";
 
 import { readPermissions, requestPermission } from "@/blocker";
 import type { Permissions } from "@/blocker";
-import { useMe } from "@/me";
-import { useSettings } from "@/settings";
-import { Button, Card, Heading, IconTile, Logo, Pill, SafeArea, SmallButton } from "@/ui";
-import type { IconName } from "@/ui";
+import { messageOf } from "@/me";
+import { useSession } from "@/session";
+import { LogoTile, RAISED, SetupPage, StepHeader, TYPE } from "@/setup";
+import { Button, ErrorText, Icon } from "@/ui";
 
-const ROWS: Array<{ id: keyof Permissions; title: string; text: string; icon: IconName }> = [
-  {
-    id: "usage",
-    title: "Usage access",
-    text: "Notices when a blocked app opens",
-    icon: "query-stats",
-  },
+type Permission = {
+  id: keyof Permissions;
+  title: string;
+  text: string;
+  icon: ComponentProps<typeof MaterialCommunityIcons>["name"];
+  recommended?: boolean;
+};
+
+const ROWS: Array<Permission> = [
+  { id: "usage", title: "Usage Access", text: "Detects guarded app launches", icon: "chart-line-variant" },
   {
     id: "overlay",
-    title: "Display over other apps",
-    text: "Covers the app you opened",
-    icon: "layers",
+    title: "Display Over Other Apps",
+    text: "Shows focus shield overlay",
+    icon: "layers-outline",
   },
   {
     id: "notifications",
     title: "Notifications",
-    text: "Shows that blocking is on",
-    icon: "notifications-active",
+    text: "Agent & unlock timer alerts",
+    icon: "bell-ring-outline",
   },
   {
     id: "battery",
-    title: "Ignore battery limits",
-    text: "Stops Android from closing the blocker",
-    icon: "battery-saver",
+    title: "Battery Optimization",
+    text: "Keeps shield alive in background",
+    icon: "battery-plus-outline",
+    recommended: true,
   },
 ];
 
+function PermissionCard({
+  row,
+  granted,
+  onEnable,
+}: {
+  row: Permission;
+  granted: boolean;
+  onEnable: () => void;
+}) {
+  const look = granted
+    ? { soft: "bg-good-soft", color: "#15803D" }
+    : row.recommended
+      ? { soft: "bg-strength-soft", color: "#B45309" }
+      : { soft: "bg-sand", color: "#111318" };
+  return (
+    <View className={`flex-row items-center justify-between gap-3 p-4 ${RAISED}`}>
+      <View className="flex-1 flex-row items-center gap-3">
+        <View className={`h-10 w-10 items-center justify-center rounded-2xl ${look.soft}`}>
+          {row.id === "usage" ? (
+            <Icon name="query-stats" color={look.color} />
+          ) : (
+            <MaterialCommunityIcons name={row.icon} size={20} color={look.color} />
+          )}
+        </View>
+        <View className="flex-1 gap-1">
+          <View className="flex-row flex-wrap items-center gap-1">
+            <Text className={`text-ink ${TYPE.title}`}>{row.title}</Text>
+            {row.recommended ? (
+              <View className="rounded-full bg-strength-soft px-2 py-1">
+                <Text className={`text-ink ${TYPE.label}`}>Recommended</Text>
+              </View>
+            ) : null}
+          </View>
+          <Text className={`text-ink-soft ${TYPE.note}`}>{row.text}</Text>
+        </View>
+      </View>
+      {granted ? (
+        <View className="flex-row items-center gap-1 rounded-full bg-good-soft px-3 py-1">
+          <Icon name="check-circle" size={14} color="#15803D" />
+          <Text className={`text-good ${TYPE.label}`}>Granted</Text>
+        </View>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Enable ${row.title}`}
+          hitSlop={8}
+          onPress={onEnable}
+          className="min-h-[36px] items-center justify-center rounded-full border border-b-2 border-night bg-ink px-4 py-1 active:opacity-80"
+        >
+          <Text className={`text-white ${TYPE.label}`}>Enable</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
 export default function PermissionsScreen() {
   const router = useRouter();
-  const { finishOnboarding, onboarded } = useSettings();
-  const { data: me } = useMe();
   // Usage access and overlay are changed in Android's settings, which report nothing back. So keep checking.
   const { data: granted } = useQuery({
     queryKey: ["permissions"],
     queryFn: readPermissions,
     refetchInterval: 1500,
   });
+  const request = useMutation({ mutationFn: async (id: keyof Permissions) => requestPermission[id]() });
   const ready = granted?.usage === true && granted.overlay;
-
-  const finish = () => {
-    finishOnboarding();
-    if (me?.laptops.length === 0) {
-      router.push("/setup/pair");
-    }
-  };
+  const asked = request.variables;
+  const stuck = (asked === "usage" || asked === "overlay") && granted?.[asked] === false;
 
   return (
-    <SafeArea className="flex-1 bg-canvas">
-      <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 20, gap: 12 }}>
-        <View className="items-center gap-3 py-6">
-          <Logo size={60} />
-          <Heading className="text-center">Turn on the block</Heading>
-          <Text className="text-center font-body text-base text-ink-soft">
-            Android asks for each of these separately. The first two are needed.
-          </Text>
-        </View>
-        {ROWS.map((row) => (
-          <Card key={row.id} className="flex-row items-center gap-3">
-            <IconTile
-              icon={row.icon}
-              color={granted?.[row.id] ? "#15803D" : "#111318"}
-              soft={granted?.[row.id] ? "bg-good-soft" : "bg-sand"}
-            />
-            <View className="flex-1">
-              <Text className="font-strong text-base text-ink">{row.title}</Text>
-              <Text className="font-body text-sm text-ink-soft">{row.text}</Text>
-            </View>
-            {granted?.[row.id] ? (
-              <Pill label="On" soft="bg-good-soft" text="text-good" />
-            ) : (
-              <SmallButton title="Turn on" onPress={() => void requestPermission[row.id]()} />
-            )}
-          </Card>
-        ))}
-        <Text className="font-body text-sm text-ink-soft">
-          Is a switch greyed out? Open Android Settings, then Apps, then Stop Procrastinating. Tap the three
-          dots and choose “Allow restricted settings”.
+    <SetupPage>
+      <StepHeader step={1} onBack={() => void useSession.getState().signOut()} />
+      <View className="items-center gap-2 pt-1">
+        <LogoTile size={64} radius={20} />
+        <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headlineLarge}`}>
+          Guard your focus
         </Text>
-        <View className="flex-1 justify-end pt-4">
-          <Button title={onboarded ? "Done" : "Start blocking"} disabled={!ready} onPress={finish} />
-        </View>
-      </ScrollView>
-    </SafeArea>
+        <Text className={`max-w-[300px] text-center text-ink-soft ${TYPE.note}`}>
+          Grant Android permissions so your shield stays rock solid while your agent works.
+        </Text>
+      </View>
+      <View className="gap-3">
+        {ROWS.map((row) => (
+          <PermissionCard
+            key={row.id}
+            row={row}
+            granted={granted?.[row.id] === true}
+            onEnable={() => request.mutate(row.id)}
+          />
+        ))}
+        {stuck ? (
+          <Text className={`text-ink-soft ${TYPE.note}`}>
+            Is the switch greyed out? Open Android Settings, then Apps, then this app. Tap the three dots and
+            choose “Allow restricted settings”.
+          </Text>
+        ) : null}
+        {request.isError ? <ErrorText>{messageOf(request.error)}</ErrorText> : null}
+      </View>
+      <View className="py-2">
+        <Button title="Continue" disabled={!ready} onPress={() => router.push("/setup/pair")} />
+      </View>
+    </SetupPage>
   );
 }

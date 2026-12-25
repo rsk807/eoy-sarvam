@@ -8,7 +8,7 @@ import type { Purchase } from "@/mock/backend";
 import { useSession } from "@/session";
 import { pendingUnlock } from "@/settings";
 
-export { CURRENCIES } from "@/mock/backend";
+export { CALL_MINUTES, CALL_REWARD, CURRENCIES } from "@/mock/backend";
 export type { Currency } from "@/mock/backend";
 
 /** An error whose message can be shown as it is. */

@@ -1,87 +1,94 @@
-import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
-import { Text, TextInput, View } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { useRouter } from "expo-router";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { confirmOwner, skipNextLock } from "@/app-lock";
-import { FriendlyError, messageOf } from "@/me";
-import { createAccount } from "@/mock/backend";
-import { useSession } from "@/session";
-import { Button, ErrorText, Heading, Logo, SafeArea } from "@/ui";
-
-const VALID = /^[a-z0-9_]{3,20}$/;
+import { LogoTile, TYPE } from "@/setup";
+import { Button, SafeArea } from "@/ui";
+import { WorkspaceArt } from "@/workspace-art";
 
 const STEPS = [
-  "Instagram, YouTube and Snapchat stay blocked",
-  "Real-world tasks earn you minutes",
-  "While your AI agent works, minutes cost double",
+  { text: "Laptop agent starts working", soft: "bg-mind-soft", color: "text-mind" },
+  { text: "Social apps pause automatically", soft: "bg-ink", color: "text-white" },
+  {
+    text: "Read, train, hydrate, or call family to unlock breaks",
+    soft: "bg-health-soft",
+    color: "text-good",
+  },
 ];
 
 export default function WelcomeScreen() {
-  const [username, setUsername] = useState("");
-  const signUp = useMutation({
-    mutationFn: async () => {
-      if (!(await confirmOwner("Create your account"))) {
-        throw new FriendlyError("Confirm it's you to create the account.");
-      }
-      const { token } = await createAccount(username);
-      skipNextLock();
-      await useSession.getState().signIn(token);
-    },
-  });
-
+  const router = useRouter();
+  const next = () => router.push("/handle");
   return (
     <SafeArea className="flex-1 bg-canvas">
-      <KeyboardAwareScrollView
-        contentContainerStyle={{ flexGrow: 1, padding: 24, gap: 24 }}
-        keyboardShouldPersistTaps="handled"
-        bottomOffset={96}
+      <ScrollView
+        contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: "space-between",
+          gap: 16,
+          paddingHorizontal: 20,
+          paddingTop: 20,
+          paddingBottom: 24,
+        }}
       >
-        <View className="flex-1 justify-center gap-6">
-          <Logo size={64} />
-          <View className="gap-2">
-            <Heading>Your AI builds.{"\n"}You stay off the reels.</Heading>
+        <View className="flex-row items-center justify-between gap-2">
+          <View className="flex-row items-center gap-2">
+            <LogoTile size={36} radius={16} />
+            <Text className={`text-ink ${TYPE.title}`}>Stop Procrastinating</Text>
           </View>
-          <View className="gap-3">
-            {STEPS.map((step, index) => (
-              <View key={step} className="flex-row items-center gap-3">
-                <View className="h-7 w-7 items-center justify-center rounded-full bg-sand">
-                  <Text className="font-code text-xs text-ink">{index + 1}</Text>
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={12}
+            onPress={next}
+            className="rounded-full border border-line bg-sand px-3 py-1 active:opacity-70"
+          >
+            <Text className={`text-ink-soft ${TYPE.label}`}>Skip</Text>
+          </Pressable>
+        </View>
+
+        <View className="gap-4">
+          <View className="rounded-[20px] border border-line bg-card p-2 shadow-sm">
+            <View
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel="A laptop working beside a book, a mug and a desk lamp"
+              className="w-full overflow-hidden rounded-2xl"
+              style={{ aspectRatio: 360 / 220 }}
+            >
+              <WorkspaceArt />
+            </View>
+          </View>
+          <View className="gap-1">
+            <Text accessibilityRole="header" className={`text-ink ${TYPE.headlineLarge}`}>
+              Your AI builds. You stay grounded.
+            </Text>
+            <Text className={`text-ink-soft ${TYPE.body}`}>
+              Turn every coding run into real-world momentum instead of doomscrolling.
+            </Text>
+          </View>
+          <View className="gap-2">
+            {STEPS.map(({ text, soft, color }, index) => (
+              <View
+                key={text}
+                className="flex-row items-center gap-3 rounded-2xl border border-line bg-card p-3"
+              >
+                <View className={`h-7 w-7 items-center justify-center rounded-full ${soft}`}>
+                  <Text className={`${color} ${TYPE.code}`}>{index + 1}</Text>
                 </View>
-                <Text className="flex-1 font-body text-base text-ink-soft">{step}</Text>
+                <Text className={`flex-1 text-ink ${TYPE.body}`}>{text}</Text>
               </View>
             ))}
           </View>
-          <View className="gap-2">
-            <Text className="font-strong text-sm text-ink-soft">Pick a username</Text>
-            <TextInput
-              value={username}
-              onChangeText={(text) => setUsername(text.toLowerCase().trim())}
-              placeholder="arjun_dev"
-              placeholderTextColor="#9AA0AC"
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="off"
-              maxLength={20}
-              accessibilityLabel="Username"
-              className="h-14 rounded-2xl border-2 border-ink bg-card px-4 font-strong text-base text-ink"
-            />
-            <Text className="font-body text-xs text-ink-soft">
-              3 to 20 letters, numbers or underscores. This account lives on this phone.
-            </Text>
-          </View>
         </View>
+
         <View className="gap-3">
-          {signUp.isError ? <ErrorText>{messageOf(signUp.error)}</ErrorText> : null}
-          <Button
-            title="Create account"
-            icon="fingerprint"
-            disabled={!VALID.test(username)}
-            busy={signUp.isPending}
-            onPress={() => signUp.mutate()}
-          />
+          <View className="flex-row items-center justify-center gap-1" accessibilityElementsHidden>
+            <View className="h-2 w-6 rounded-full bg-ink" />
+            <View className="h-2 w-2 rounded-full bg-line" />
+            <View className="h-2 w-2 rounded-full bg-line" />
+          </View>
+          <Button title="Get Started" onPress={next} />
         </View>
-      </KeyboardAwareScrollView>
+      </ScrollView>
     </SafeArea>
   );
 }

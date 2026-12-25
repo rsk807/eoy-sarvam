@@ -54,16 +54,27 @@ export function Logo({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 256 256">
       <Defs>
-        <LinearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+        <LinearGradient id="tile" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
           <Stop offset="0" stopColor="#191D29" />
           <Stop offset="1" stopColor="#0B0D13" />
         </LinearGradient>
-        <LinearGradient id="spark" x1="0" y1="1" x2="1" y2="0">
+        <LinearGradient id="spark" x1="130" y1="114" x2="196" y2="56" gradientUnits="userSpaceOnUse">
           <Stop offset="0" stopColor="#6C8CFF" />
           <Stop offset="1" stopColor="#2DD4BF" />
         </LinearGradient>
       </Defs>
       <Rect width="256" height="256" rx="60" fill="url(#tile)" />
+      <Rect
+        x="2"
+        y="2"
+        width="252"
+        height="252"
+        rx="58"
+        stroke="#FFFFFF"
+        strokeOpacity={0.12}
+        strokeWidth="2"
+        fill="none"
+      />
       <Rect x="74" y="64" width="32" height="128" rx="16" fill="#F3F5F8" />
       <Rect x="132" y="132" width="32" height="60" rx="16" fill="#F3F5F8" opacity="0.4" />
       <Path
@@ -104,14 +115,15 @@ type ButtonProps = {
   title: string;
   onPress: () => void;
   icon?: IconName;
+  trailingIcon?: IconName;
   kind?: "primary" | "secondary" | "quiet";
   disabled?: boolean;
   busy?: boolean;
 };
 
 const BUTTON_KINDS = {
-  primary: { box: "bg-ink", text: "text-white", color: "#FFFFFF" },
-  secondary: { box: "border border-b-2 border-line bg-card", text: "text-ink", color: "#111318" },
+  primary: { box: "border-2 border-b-4 border-night bg-ink", text: "text-white", color: "#FFFFFF" },
+  secondary: { box: "border-2 border-b-4 border-line bg-card", text: "text-ink", color: "#111318" },
   quiet: { box: "", text: "text-ink-soft", color: "#5A6070" },
 };
 
@@ -119,6 +131,7 @@ export function Button({
   title,
   onPress,
   icon,
+  trailingIcon,
   kind = "primary",
   disabled = false,
   busy = false,
@@ -131,11 +144,12 @@ export function Button({
       accessibilityState={{ disabled: blocked, busy }}
       disabled={blocked}
       onPress={onPress}
-      className={`h-14 flex-row items-center justify-center gap-2 rounded-full px-6 active:translate-y-0.5 active:opacity-90 ${look.box} ${blocked ? "opacity-50" : ""}`}
+      className={`min-h-[52px] flex-row items-center justify-center gap-2 rounded-full px-6 py-3 active:translate-y-0.5 active:border-b-2 ${look.box} ${blocked ? "opacity-50" : ""}`}
     >
       {busy ? <ActivityIndicator color={look.color} /> : null}
       {icon && !busy ? <Icon name={icon} color={look.color} /> : null}
-      <Text className={`font-strong text-base ${look.text}`}>{title}</Text>
+      <Text className={`font-label text-[15px] leading-5 ${look.text}`}>{title}</Text>
+      {trailingIcon ? <Icon name={trailingIcon} color={look.color} /> : null}
     </Pressable>
   );
 }

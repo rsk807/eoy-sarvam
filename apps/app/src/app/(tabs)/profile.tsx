@@ -19,7 +19,7 @@ export default function ProfileScreen() {
   const signOut = () => {
     Alert.alert(
       "Sign out?",
-      "This account lives only on this phone. You can't get its coins or streak back after signing out.",
+      "You can sign back in on this phone. Creating a new account here replaces this one, with its coins and streak.",
       [
         { text: "Cancel", style: "cancel" },
         {
