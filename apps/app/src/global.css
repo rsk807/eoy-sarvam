@@ -3,3 +3,30 @@
 @import "heroui-native/styles";
 
 @source "../../../node_modules/heroui-native/lib";
+
+/* From the Stitch design. HeroUI already owns names such as "surface" and "success", so these differ. */
+@theme {
+  --color-canvas: #f7f6f2;
+  --color-card: #ffffff;
+  --color-sand: #efece6;
+  --color-line: #e5e2da;
+  --color-ink: #111318;
+  --color-ink-soft: #5a6070;
+  --color-night: #090b10;
+  --color-mind: #2f54eb;
+  --color-mind-soft: #eef2ff;
+  --color-health: #0d9488;
+  --color-health-soft: #e6f7f5;
+  --color-strength: #b45309;
+  --color-strength-soft: #fef3c7;
+  --color-charisma: #6d28d9;
+  --color-charisma-soft: #f3e8ff;
+  --color-good: #15803d;
+  --color-good-soft: #dcfce7;
+  --color-bad: #dc2626;
+
+  --font-headline: "BricolageGrotesque_700Bold";
+  --font-body: "DMSans_400Regular";
+  --font-strong: "DMSans_600SemiBold";
+  --font-code: "JetBrainsMono_700Bold";
+}
