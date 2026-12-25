@@ -10,6 +10,10 @@ export const WORKING_MULTIPLIER = 2;
 /** Nobody can check that a glass was really drunk, so only the first few each day earn Health. */
 export const WATER_DAILY_CAP = 6;
 export const EMERGENCY_MINUTES = 2;
+/** Mind for one chapter, and again for passing its quiz. */
+export const READING_REWARD = 2;
+/** Right answers out of four. */
+export const QUIZ_PASS = 3;
 /** A laptop that has been silent for this long counts as idle, so a crash cannot leave prices doubled. */
 export const AGENT_TIMEOUT_MS = 15 * 60_000;
 

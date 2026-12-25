@@ -28,11 +28,21 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 | One free 2-minute emergency pass a day | Built |
 | Laptop pairing and agent status | Built |
 | Blocking on a real phone | Built, **not yet tested on a phone** |
-| Reading with audio (Sarvam Bulbul) and chapter quizzes (Sarvam 105B) | Next |
+| Reading five classic chapters, read aloud by Sarvam Bulbul | Built |
+| A quiz on each chapter, written by Sarvam 105B | Built |
 | Workout photo check (Gemma 4 on Sarvam) and spoken log (Sarvam Saaras) | Next |
 | Family call check, leaderboard, share card | Next |
 
-No Sarvam product is called yet. That comes with the reading task.
+![Choosing a chapter, reading, the quiz and the block screen](docs/screens/reading.png)
+
+### Sarvam in the app
+
+| Product | What it does | Where |
+|---|---|---|
+| **Bulbul** (`bulbul:v4-flash`) | Reads chapters aloud. Each part is made once and then served from Postgres. | `apps/api/src/sarvam.ts` |
+| **Sarvam 105B** (`sarvam-105b`) | Writes a quiz about the chapter, then answers it in a separate check. Only questions with one defensible answer are kept. | `apps/api/src/sarvam.ts` |
+
+The books are public-domain texts from [Project Gutenberg](https://www.gutenberg.org), stored in the repo so that a slow website cannot break the app.
 
 ### Prices and earnings
 
@@ -59,7 +69,7 @@ You pay with one kind of coin at a time. Ten minutes costs twice as much as five
 
 ## Set it up
 
-You need [Bun](https://bun.com) 1.4 and Docker. Building the APK on your own computer also needs Java and the Android SDK; the cloud build does not.
+You need [Bun](https://bun.com) 1.4 and Docker.
 
 ```bash
 bun install
@@ -76,9 +86,11 @@ Expo Go will not work, because the blocker is native code. Install a development
 
 ```bash
 cp apps/app/.env.example apps/app/.env   # set your computer's network address
-bun run --cwd=apps/app build:dev         # cloud build; needs an Expo login on the playcosi team
+bun run --cwd=apps/app android           # builds here and installs on a phone connected by USB
 bun run dev:app                          # then open the installed app
 ```
+
+Building here needs Java 17, and the Android SDK with `platforms;android-37.0`, `build-tools;37.0.0` and `ndk;27.1.12297006`. Members of the playcosi Expo team can run `build:dev` instead, which builds in the cloud.
 
 The phone and the computer must be on the same network. The `main` build needs an API with an `https` address, because Android refuses plain `http` in release builds.
 

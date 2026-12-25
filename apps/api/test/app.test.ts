@@ -7,6 +7,9 @@ import { testClient } from "hono/testing";
 import type { AppType } from "../src/app";
 import { createApp } from "../src/app";
 import { AGENT_TIMEOUT_MS, streakOf } from "../src/economy";
+import { audioParts, findChapter } from "../src/reading";
+import { pickFair } from "../src/sarvam";
+import type { Ai } from "../src/sarvam";
 
 const MINUTE = 60_000;
 const newKey = () => crypto.randomUUID();
@@ -14,6 +17,23 @@ const bearer = (token: string) => ({ headers: { Authorization: `Bearer ${token}`
 
 let app: AppType;
 let now: Date;
+let spoken: Array<string>;
+let quizzesWritten: number;
+const ai: Ai = {
+  speak: async (text) => {
+    spoken.push(text);
+    return Buffer.from("mp3");
+  },
+  writeQuiz: async () => {
+    quizzesWritten += 1;
+    return [0, 1, 2, 3].map((answer) => ({
+      question: `Question ${answer}`,
+      options: ["a", "b", "c", "d"],
+      answer,
+      why: "It says so.",
+    }));
+  },
+};
 const advance = (ms: number) => {
   now = new Date(now.getTime() + ms);
 };
@@ -23,7 +43,9 @@ beforeEach(async () => {
   const db = drizzle(new PGlite());
   await migrate(db, { migrationsFolder: `${import.meta.dir}/../drizzle` });
   now = new Date("2026-12-25T06:00:00Z");
-  app = createApp(db, () => now);
+  spoken = [];
+  quizzesWritten = 0;
+  app = createApp(db, { ai, clock: () => now });
 });
 
 const signUp = async (username = "arjun_dev") => {
@@ -226,6 +248,76 @@ describe("laptop and agent", () => {
     expect((await report(laptop, "working")).status).toBe(200);
     await api().laptops[":id"].$delete({ param: { id } }, phone);
     expect((await report(laptop, "working")).status).toBe(401);
+  });
+});
+
+describe("reading", () => {
+  const param = { id: "pride-1" };
+
+  test("a chapter pays once a day, and only after enough time to read it", async () => {
+    const phone = await signUp();
+    expect((await api().chapters[":id"].finish.$post({ param }, phone)).status).toBe(409);
+    await api().chapters[":id"].$get({ param }, phone);
+    advance(20_000);
+    expect((await api().chapters[":id"].finish.$post({ param }, phone)).status).toBe(409);
+    advance(2 * MINUTE);
+    const first = await api().chapters[":id"].finish.$post({ param }, phone);
+    expect(await first.json()).toEqual({ earned: 2 });
+    const second = await api().chapters[":id"].finish.$post({ param }, phone);
+    expect(await second.json()).toEqual({ earned: 0 });
+    expect((await me(phone)).balances.mind).toBe(2);
+    const shelf = await (await api().chapters.$get({}, phone)).json();
+    expect(shelf).toContainEqual(
+      expect.objectContaining({ id: "pride-1", readToday: true, quizToday: false }),
+    );
+  });
+
+  test("audio is made once, even when two people ask together", async () => {
+    const phone = await signUp();
+    const listen = () =>
+      api().chapters[":id"].audio[":part"].$get({ param: { id: "pride-1", part: "0" } }, phone);
+    const both = await Promise.all([listen(), listen()]);
+    expect(both.map((response) => response.status)).toEqual([200, 200]);
+    expect(await (await listen()).text()).toBe("mp3");
+    expect(spoken).toHaveLength(1);
+    const missing = { param: { id: "pride-1", part: "99" } };
+    expect((await api().chapters[":id"].audio[":part"].$get(missing, phone)).status).toBe(503);
+  });
+
+  test("audio parts fit Bulbul's limit and lose no text", () => {
+    for (const id of ["pride-1", "oz-1", "alice-1", "time-1", "meditations-2"]) {
+      const chapter = findChapter(id);
+      const parts = chapter ? audioParts(chapter) : [];
+      expect(Math.max(...parts.map((part) => part.length))).toBeLessThanOrEqual(2500);
+      expect(parts.join("\n")).toBe(chapter?.paragraphs.join("\n") ?? "");
+    }
+  });
+
+  test("only questions with one defensible answer are kept", () => {
+    const question = {
+      question: "Who?",
+      options: ["Long", "Bingley", "Morris", "Lucas"],
+      answer: 1,
+      why: "Text.",
+    };
+    const fair = { correct: ["bingley"] };
+    const six = Array.from({ length: 6 }, () => question);
+    const kept = pickFair(six, [fair, { correct: ["Bingley", "Long"] }, { correct: [] }, fair, fair, fair]);
+    expect(kept).toHaveLength(4);
+    expect(pickFair(six, [fair, fair, fair, { correct: ["Morris"] }])).toBeUndefined();
+  });
+
+  test("a quiz hides its answers, and pays once a day from three right answers", async () => {
+    const phone = await signUp();
+    const quiz = await api().chapters[":id"].quiz.$get({ param }, phone);
+    expect(await quiz.text()).not.toContain("answer");
+    const hand = async (answers: Array<number>) =>
+      (await api().chapters[":id"].quiz.$post({ param, json: { answers } }, phone)).json();
+    expect(await hand([0, 1, 0, 0])).toMatchObject({ correct: 2, passed: false, earned: 0 });
+    expect(await hand([0, 1, 2, 0])).toMatchObject({ correct: 3, passed: true, earned: 2 });
+    expect(await hand([0, 1, 2, 3])).toMatchObject({ correct: 4, passed: true, earned: 0 });
+    await api().chapters[":id"].quiz.$get({ param }, phone);
+    expect(quizzesWritten).toBe(1);
   });
 });
 

@@ -11,7 +11,7 @@ import { COINS, Card, Icon, Logo, SafeArea } from "@/ui";
 import { WaterCard } from "@/water-card";
 
 const DAY_MS = 24 * 60 * 60_000;
-const REASONS = { water: "Glass of water", unlock: "Unlock" };
+const REASONS = { water: "Glass of water", read: "Chapter read", quiz: "Quiz passed", unlock: "Unlock" };
 
 function Week({ today, activeDays }: Pick<Me, "today" | "activeDays">) {
   const end = new Date(`${today}T00:00:00Z`).getTime();

@@ -1,6 +1,6 @@
 # Decisions
 
-Where the build differs from the requirements document of 23 December 2026, and why. They were accepted on the fork on 25 December, before the code was written. The rest of the team can confirm or challenge them in the pull request.
+Where the build differs from the requirements document of 23 December 2026, and why. They were accepted on 25 December, before the code was written. Yashraj has agreed to them.
 
 ## Apps are always blocked, and cost double while the agent works
 
@@ -30,6 +30,12 @@ The phone shows a six-digit code, and the user runs one command on the laptop, a
 - The phone sends the price it showed. If the price has changed, the server refuses instead of charging more.
 - The phone remembers a purchase until its minutes are added. If the app closes in between, it finishes the job at the next start.
 - Days follow Indian time, for daily limits and for streaks.
+
+## How quizzes stay fair
+
+Our first version asked Sarvam 105B for four options and the position of the right one. It often gave the wrong position, so correct answers were marked wrong. Now it gives the right answer in words, and the server shuffles the options. A second request answers the quiz without being told what is right, and a question is dropped unless exactly one option holds up.
+
+A chapter only pays if it was open long enough for a very fast reader to finish it.
 
 ## Known limits
 
