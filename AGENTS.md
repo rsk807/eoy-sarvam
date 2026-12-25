@@ -49,10 +49,9 @@ An Android app that keeps Instagram, YouTube and Snapchat blocked until the user
 | Folder | What it is |
 |---|---|
 | `apps/app` | Android app: Expo, Expo Router, Uniwind, HeroUI Native |
-| `apps/api` | API: Bun, Hono, Drizzle, Postgres |
+| `apps/api` | API: Bun, Hono, Drizzle, Postgres. Also serves the download page from `public` |
 | `apps/laptop` | Pairs a laptop from the terminal and reports the agent's status |
 | `apps/pairer` | Laptop pairing window: Rust, egui |
-| `apps/web` | Download page: plain HTML, CSS and JS |
 | `packages/typescript-config` | Shared TypeScript settings |
 
 ### Product rules that must stay true
@@ -71,7 +70,7 @@ Use `bun`, never `npm`, `yarn` or `pnpm`. Run these from the root.
 ```sh
 bun install
 docker compose up -d     # Postgres
-bun run dev:api          # also dev:app, dev:web, dev:pairer
+bun run dev:api          # also dev:app, dev:pairer
 bun run check            # format, lint, types and tests; apps/pairer needs Rust
 bun run format           # fix formatting
 ```

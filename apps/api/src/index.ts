@@ -7,9 +7,15 @@ const app = createApp(connect(env.DATABASE_URL), {
   passkeyDomain: env.PASSKEY_DOMAIN,
   ai: env.SARVAM_API_KEY ? createSarvam(env.SARVAM_API_KEY) : undefined,
 });
+const page = `${import.meta.dir}/../public`;
 const server = Bun.serve({
   port: env.PORT,
   hostname: "0.0.0.0",
+  routes: {
+    "/": new Response(Bun.file(`${page}/index.html`)),
+    "/style.css": new Response(Bun.file(`${page}/style.css`)),
+    "/icon.svg": new Response(Bun.file(`${page}/icon.svg`)),
+  },
   fetch: (request, connection) => {
     if (!env.BEHIND_PROXY) {
       request.headers.set("X-Real-IP", connection.requestIP(request)?.address ?? "unknown");
