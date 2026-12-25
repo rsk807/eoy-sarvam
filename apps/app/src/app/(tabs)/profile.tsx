@@ -1,14 +1,15 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { Alert, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { Alert, Pressable, Switch, Text, View } from "react-native";
 
+import { AppTile } from "@/app-logos";
 import { stopBlocker } from "@/blocker";
 import { messageOf, useUnpair } from "@/me";
 import { MeGate } from "@/me-gate";
 import { signOut } from "@/passkeys";
 import { APPS, useSettings } from "@/settings";
-import { Button, Card, ErrorText, Heading, Icon, SafeArea } from "@/ui";
+import { TabPage } from "@/tab-bar";
+import { Button, Card, ErrorText, Heading, Icon } from "@/ui";
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -33,17 +34,17 @@ export default function ProfileScreen() {
   };
 
   return (
-    <SafeArea edges={["top"]} className="flex-1 bg-canvas">
+    <TabPage>
       <MeGate>
         {(me) => (
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+          <>
             <Heading>@{me.username}</Heading>
 
             <Card className="gap-4">
               <Text className="font-strong text-sm text-ink-soft">Blocked apps</Text>
               {APPS.map((app) => (
                 <View key={app.id} className="flex-row items-center gap-3">
-                  <MaterialCommunityIcons name={app.icon} size={26} color={app.color} />
+                  <AppTile id={app.id} size={28} />
                   <Text className="flex-1 font-strong text-base text-ink">{app.name}</Text>
                   <Switch
                     accessibilityLabel={`Block ${app.name}`}
@@ -60,7 +61,7 @@ export default function ProfileScreen() {
               <Text className="font-strong text-sm text-ink-soft">Laptops</Text>
               {me.laptops.map((laptop) => (
                 <View key={laptop.id} className="flex-row items-center gap-3">
-                  <Icon name="laptop-mac" />
+                  <Icon name="laptop" />
                   <Text className="flex-1 font-strong text-base text-ink">{laptop.name}</Text>
                   <Pressable
                     accessibilityRole="button"
@@ -77,9 +78,9 @@ export default function ProfileScreen() {
             </Card>
 
             <Button title="Sign out" kind="quiet" onPress={confirmSignOut} />
-          </ScrollView>
+          </>
         )}
       </MeGate>
-    </SafeArea>
+    </TabPage>
   );
 }

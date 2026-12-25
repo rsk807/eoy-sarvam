@@ -1,9 +1,14 @@
 import "../global.css";
+import { BricolageGrotesque_600SemiBold } from "@expo-google-fonts/bricolage-grotesque/600SemiBold";
 import { BricolageGrotesque_700Bold } from "@expo-google-fonts/bricolage-grotesque/700Bold";
 import { DMSans_400Regular } from "@expo-google-fonts/dm-sans/400Regular";
+import { DMSans_500Medium } from "@expo-google-fonts/dm-sans/500Medium";
 import { DMSans_600SemiBold } from "@expo-google-fonts/dm-sans/600SemiBold";
+import { DMSans_700Bold } from "@expo-google-fonts/dm-sans/700Bold";
+import { JetBrainsMono_500Medium } from "@expo-google-fonts/jetbrains-mono/500Medium";
 import { JetBrainsMono_700Bold } from "@expo-google-fonts/jetbrains-mono/700Bold";
 import { Newsreader_400Regular } from "@expo-google-fonts/newsreader/400Regular";
+import { Newsreader_700Bold } from "@expo-google-fonts/newsreader/700Bold";
 import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
@@ -20,19 +25,32 @@ import { syncBlocker } from "@/blocker";
 import { recoverUnlock } from "@/me";
 import { useSession } from "@/session";
 import { useSettings } from "@/settings";
+import { Splash } from "@/splash";
 import { UpdateScreen } from "@/update-screen";
 
 void preventAutoHideAsync();
 
 const queryClient = new QueryClient();
 
+/** Leaves the screen underneath visible. The sheet slides in by itself. */
+const SHEET = {
+  presentation: "transparentModal",
+  animation: "fade",
+  contentStyle: { backgroundColor: "transparent" },
+} as const;
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
+    BricolageGrotesque_600SemiBold,
     BricolageGrotesque_700Bold,
     DMSans_400Regular,
+    DMSans_500Medium,
     DMSans_600SemiBold,
+    DMSans_700Bold,
+    JetBrainsMono_500Medium,
     JetBrainsMono_700Bold,
     Newsreader_400Regular,
+    Newsreader_700Bold,
   });
   const status = useSession((session) => session.status);
   const { onboarded, unguarded } = useSettings();
@@ -63,7 +81,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (signedIn) {
-      // Offline is fine: the purchase stays pending, and the next one tries again first.
+      // The purchase stays pending, and the next one tries again first.
       recoverUnlock().catch(() => undefined);
     }
   }, [signedIn]);
@@ -82,25 +100,31 @@ export default function RootLayout() {
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#F7F6F2" } }}>
               <Stack.Protected guard={!signedIn} redirectTo={start}>
                 <Stack.Screen name="welcome" />
-                <Stack.Screen name="passkey" />
+                <Stack.Screen name="handle" />
               </Stack.Protected>
               <Stack.Protected guard={signedIn && !onboarded} redirectTo={start}>
                 <Stack.Screen name="setup/permissions" />
+                <Stack.Screen name="setup/gym" />
+                <Stack.Screen name="setup/family" />
+                <Stack.Screen name="setup/ready" />
               </Stack.Protected>
               <Stack.Protected guard={signedIn && onboarded} redirectTo={start}>
                 <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="quick-add" options={SHEET} />
                 <Stack.Screen name="read/index" />
                 <Stack.Screen name="read/[id]/index" />
                 <Stack.Screen name="read/[id]/quiz" />
                 <Stack.Screen name="blocked" options={{ animation: "fade" }} />
-                <Stack.Screen name="buy" options={{ animation: "slide_from_bottom" }} />
+                <Stack.Screen name="buy" options={SHEET} />
                 <Stack.Screen name="unlocked" options={{ animation: "fade" }} />
+                <Stack.Screen name="agent-finished" options={{ animation: "fade" }} />
               </Stack.Protected>
               <Stack.Protected guard={signedIn} redirectTo={start}>
                 <Stack.Screen name="setup/pair" />
               </Stack.Protected>
             </Stack>
             {signedIn ? <AppLock /> : null}
+            <Splash />
             <UpdateScreen />
           </HeroUINativeProvider>
         </QueryClientProvider>

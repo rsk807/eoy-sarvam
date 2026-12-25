@@ -13,7 +13,13 @@ import {
 import { applicationId } from "expo-application";
 import { isBatteryOptimizationEnabledAsync } from "expo-battery";
 import { ActivityAction, openApplication, startActivityAsync } from "expo-intent-launcher";
-import { AndroidImportance, requestPermissionsAsync, setNotificationChannelAsync } from "expo-notifications";
+import {
+  AndroidImportance,
+  getExactAlarmPermissionsAsync,
+  requestExactAlarmPermissionsAsync,
+  requestPermissionsAsync,
+  setNotificationChannelAsync,
+} from "expo-notifications";
 
 import { APPS } from "@/settings";
 
@@ -55,11 +61,18 @@ export const openApp = (id: string) => {
   openApplication(id);
 };
 
-export type Permissions = { usage: boolean; overlay: boolean; notifications: boolean; battery: boolean };
+export type Permissions = {
+  usage: boolean;
+  overlay: boolean;
+  notifications: boolean;
+  alarms: boolean;
+  battery: boolean;
+};
 
 export const readPermissions = async (): Promise<Permissions> => {
-  const [{ details }, optimized] = await Promise.all([
+  const [{ details }, alarms, optimized] = await Promise.all([
     getPermissionStatus(),
+    getExactAlarmPermissionsAsync(),
     isBatteryOptimizationEnabledAsync(),
   ]);
   const android = details.platform === "android" ? details : undefined;
@@ -67,6 +80,7 @@ export const readPermissions = async (): Promise<Permissions> => {
     usage: android?.usageStats ?? false,
     overlay: android?.overlay ?? false,
     notifications: android?.notifications ?? false,
+    alarms: alarms.granted,
     battery: !optimized,
   };
 };
@@ -86,6 +100,9 @@ export const requestPermission: Record<keyof Permissions, () => Promise<void> | 
         extra: { "android.provider.extra.APP_PACKAGE": applicationId },
       });
     }
+  },
+  alarms: async () => {
+    await requestExactAlarmPermissionsAsync();
   },
   battery: async () => {
     await startActivityAsync(ActivityAction.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, {

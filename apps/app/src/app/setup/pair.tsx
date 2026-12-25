@@ -1,18 +1,21 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { setStringAsync } from "expo-clipboard";
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
 import { API_URL, api } from "@/api";
-import { messageOf, useMe } from "@/me";
-import { clockText, useNow } from "@/time";
-import { Button, Card, ErrorText, Heading, Icon, Pill, SafeArea } from "@/ui";
+import { RAISED, TYPE } from "@/design";
+import { useMe } from "@/me";
+import { PairingArt } from "@/pairing-art";
+import { useSettings } from "@/settings";
+import { SetupPage, SetupTitle, StepHeader } from "@/setup";
+import { countdownText, useNow } from "@/time";
+import { Button, ErrorText, Icon } from "@/ui";
 
 export default function PairScreen() {
   const router = useRouter();
+  const { onboarded } = useSettings();
   const { data: me } = useMe(3000);
-  const [copied, setCopied] = useState(false);
   const pairing = useQuery({
     queryKey: ["pairing-code"],
     queryFn: async () => {
@@ -26,14 +29,15 @@ export default function PairScreen() {
     gcTime: 0,
     refetchOnWindowFocus: false,
   });
+  const copy = useMutation({ mutationFn: (text: string) => setStringAsync(text) });
 
-  const expiresAt = pairing.data ? new Date(pairing.data.expiresAt).getTime() : 0;
-  const secondsLeft = (expiresAt - useNow()) / 1000;
+  const secondsLeft = (new Date(pairing.data?.expiresAt ?? 0).getTime() - useNow()) / 1000;
   const expired = pairing.data !== undefined && secondsLeft <= 0;
-  const command = pairing.data ? `npx -y ${API_URL}/h/${pairing.data.code}` : "";
+  const code = expired ? undefined : pairing.data?.code;
+  const command = code === undefined ? undefined : `npx -y ${API_URL}/h/${code}`;
   const laptop = me?.laptops.at(-1);
 
-  const close = () => {
+  const goBack = () => {
     if (router.canGoBack()) {
       router.back();
     } else {
@@ -42,73 +46,105 @@ export default function PairScreen() {
   };
 
   return (
-    <SafeArea className="flex-1 bg-canvas">
-      <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 20, gap: 16 }}>
-        <View className="gap-2 pt-8">
-          <Heading>Pair your laptop</Heading>
-          <Text className="font-body text-base text-ink-soft">
-            Your phone then knows when Claude Code is working. It only ever hears “working” or “idle”.
-          </Text>
+    <SetupPage>
+      <StepHeader step={onboarded ? undefined : 2} onBack={goBack} />
+      <SetupTitle
+        title="Pair your laptop agent"
+        text="Link Claude Code or your local agent so your phone knows when to guard your focus."
+      />
+
+      <View className="gap-3">
+        <View className={`flex-row items-center justify-between gap-4 p-4 ${RAISED}`}>
+          <View className="flex-1 gap-1">
+            <Text className={`text-ink-soft ${TYPE.label}`}>6-Digit Pairing Code</Text>
+            {code === undefined ? null : (
+              <Text
+                className="font-headline text-[28px] leading-[34px] tracking-[1.4px] text-ink"
+                style={{ fontVariant: ["tabular-nums"] }}
+                accessibilityLabel={code.split("").join(" ")}
+              >
+                {code.slice(0, 3)} {code.slice(3)}
+              </Text>
+            )}
+            {pairing.isPending ? <ActivityIndicator className="self-start" color="#111318" /> : null}
+            {code === undefined ? null : (
+              <Text className={`text-ink-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
+                Expires in {countdownText(secondsLeft)}
+              </Text>
+            )}
+            {expired || pairing.isError ? (
+              <>
+                <Text className={`text-ink-soft ${TYPE.note}`}>
+                  {expired ? "This code has expired" : "Couldn't get a code"}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={pairing.isFetching}
+                  hitSlop={14}
+                  onPress={() => void pairing.refetch()}
+                >
+                  <Text className={`text-mind ${TYPE.labelLarge}`}>Get a new code</Text>
+                </Pressable>
+              </>
+            ) : null}
+          </View>
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            className="h-[104px] w-[104px] items-center justify-center rounded-2xl border-2 border-line bg-canvas"
+          >
+            <PairingArt />
+          </View>
         </View>
 
-        <Card className="items-center gap-1 py-6">
-          <Text className="font-strong text-sm text-ink-soft">Pairing code</Text>
-          {pairing.isPending ? <ActivityIndicator color="#111318" /> : null}
-          {pairing.isError ? <ErrorText>{messageOf(pairing.error)}</ErrorText> : null}
-          {pairing.data ? (
-            <>
-              <Text
-                className="font-code text-4xl text-ink"
-                accessibilityLabel={pairing.data.code.split("").join(" ")}
-              >
-                {pairing.data.code.slice(0, 3)} {pairing.data.code.slice(3)}
-              </Text>
-              <Text className="font-body text-sm text-ink-soft">
-                {expired ? "This code has expired" : `Expires in ${clockText(secondsLeft)}`}
-              </Text>
-            </>
-          ) : null}
-        </Card>
-
-        {pairing.isError || expired ? (
-          <Button title="Get a new code" kind="secondary" onPress={() => void pairing.refetch()} />
-        ) : null}
-
-        {pairing.data && !expired ? (
-          <View className="gap-3 rounded-[20px] bg-night p-4">
-            <View className="flex-row items-center justify-between">
-              <Text className="font-strong text-sm text-white">Run this on your laptop</Text>
+        {command === undefined ? null : (
+          <View className="gap-3 rounded-[20px] border-2 border-night-card bg-night p-4">
+            <View className="flex-row items-center justify-between gap-2">
+              <Text className={`text-night-text ${TYPE.label}`}>Claude Code Hook Command</Text>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Copy command"
-                hitSlop={10}
-                className="flex-row items-center gap-1.5"
-                onPress={async () => {
-                  await setStringAsync(command);
-                  setCopied(true);
-                }}
+                disabled={copy.isPending}
+                hitSlop={12}
+                onPress={() => copy.mutate(command)}
+                className="flex-row items-center gap-1 rounded-full border border-ink-soft bg-night-card px-3 py-1 active:opacity-70"
               >
-                <Icon name={copied ? "check" : "content-copy"} size={16} color="#FFFFFF" />
-                <Text className="font-strong text-sm text-white">{copied ? "Copied" : "Copy"}</Text>
+                <Icon name="copy" size={15} color="#F8FAFC" />
+                <Text className={`text-night-text ${TYPE.label}`}>
+                  {copy.variables === command && !copy.isError ? "Copied!" : "Copy"}
+                </Text>
               </Pressable>
             </View>
-            <Text selectable className="font-code text-sm leading-6 text-white">
-              {command}
-            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              className="rounded-2xl bg-night-card"
+              contentContainerStyle={{ minHeight: 48, alignItems: "center", paddingHorizontal: 12 }}
+            >
+              <Text selectable className={`text-night-text ${TYPE.code}`}>
+                {command}
+              </Text>
+            </ScrollView>
           </View>
-        ) : null}
+        )}
+        {copy.isError ? <ErrorText>Could not copy it. Press and hold the command instead.</ErrorText> : null}
+      </View>
 
-        <View className="flex-1 items-center justify-end gap-4 pt-4">
-          {laptop ? <Pill label={`Paired with ${laptop.name}`} soft="bg-good-soft" text="text-good" /> : null}
-          <View className="w-full">
-            <Button
-              title={laptop ? "Done" : "Do this later"}
-              kind={laptop ? "primary" : "secondary"}
-              onPress={close}
-            />
-          </View>
+      <View className="gap-3 py-2">
+        <View
+          accessibilityLiveRegion="polite"
+          className={`flex-row items-center gap-2 self-center rounded-full border px-4 py-2 ${laptop ? "border-good bg-good-soft" : "border-line bg-sand"}`}
+        >
+          <View className={`h-2 w-2 rounded-full ${laptop ? "bg-good" : "bg-ink-soft"}`} />
+          <Text className={`${laptop ? "text-good" : "text-ink-soft"} ${TYPE.label}`}>
+            {laptop ? `Connected: ${laptop.name}` : "Waiting for your laptop"}
+          </Text>
         </View>
-      </ScrollView>
-    </SafeArea>
+        <Button
+          title={onboarded ? "Done" : "Continue"}
+          onPress={onboarded ? goBack : () => router.navigate("/setup/gym")}
+        />
+      </View>
+    </SetupPage>
   );
 }
