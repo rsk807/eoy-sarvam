@@ -4,7 +4,7 @@ import { z } from "zod";
 import { create } from "zustand";
 
 import { CURRENCIES } from "@/me";
-import { cancelReminders, planReminders } from "@/reminders";
+import { cancelReminders, nextDue, nextReminder, planReminders } from "@/reminders";
 import { REWARDED_TODOS_A_DAY } from "@/rewards";
 
 export const LEAD_MINUTES = [0, 10, 30, 60] as const;
@@ -14,7 +14,7 @@ const alertSchema = z.object({
   leadMinutes: z.union([z.literal(0), z.literal(10), z.literal(30), z.literal(60)]),
   repeat: z.enum(REPEATS),
   mode: z.enum(["standard", "alarm"]),
-  /** Whether to block social apps while the to-do is due. Saved, but the blocker does not read it yet. */
+  /** Whether the alert offers the block screen. The apps are blocked either way. */
   shield: z.boolean(),
 });
 export type Alert = z.infer<typeof alertSchema>;
@@ -28,10 +28,14 @@ const todoSchema = z.object({
   dueAt: z.string().nullable(),
   alert: alertSchema,
   reminderIds: z.array(z.string()),
+  /** Moves only the next reminder, not the time it is due. */
+  snoozedUntil: z.string().nullable().default(null),
   doneAt: z.string().nullable(),
 });
 export type Todo = z.infer<typeof todoSchema>;
 export type TodoDraft = Pick<Todo, "title" | "currency" | "points" | "rationale" | "dueAt" | "alert">;
+
+export const SNOOZE_MINUTES = 15;
 
 export const DEFAULT_ALERT: Alert = { leadMinutes: 0, repeat: "once", mode: "standard", shield: false };
 
@@ -49,7 +53,11 @@ type Todos = {
   add: (draft: TodoDraft) => Promise<Todo>;
   /** Also plans the reminders again. */
   update: (id: string, change: Partial<TodoDraft>) => Promise<void>;
+  /** A to-do that repeats comes back for its next day. */
   complete: (id: string) => Promise<void>;
+  snooze: (id: string) => Promise<void>;
+  /** Plans every open reminder again, after an alert setting changed. */
+  replan: () => Promise<void>;
   remove: (id: string) => Promise<void>;
   reset: () => Promise<void>;
 };
@@ -61,11 +69,18 @@ export const useTodos = create<Todos>((set, get) => {
   };
   const replace = (next: Todo) => save(get().todos.map((todo) => (todo.id === next.id ? next : todo)));
   const find = (id: string) => get().todos.find((todo) => todo.id === id);
+  /** Saves a to-do and swaps its old reminders for new ones. */
+  const plan = async (todo: Todo) => {
+    await cancelReminders(todo.reminderIds);
+    const next = { ...todo, reminderIds: [] };
+    replace(next);
+    replace({ ...next, reminderIds: await planReminders(next) });
+  };
 
   return {
     todos: readTodos(),
     add: async (draft) => {
-      const todo = { ...draft, id: randomUUID(), reminderIds: [], doneAt: null };
+      const todo = { ...draft, id: randomUUID(), reminderIds: [], snoozedUntil: null, doneAt: null };
       // Saved first, so a to-do is never lost when the phone refuses the reminder.
       save([...get().todos, todo]);
       const planned = { ...todo, reminderIds: await planReminders(todo) };
@@ -74,21 +89,43 @@ export const useTodos = create<Todos>((set, get) => {
     },
     update: async (id, change) => {
       const todo = find(id);
-      if (!todo) {
-        return;
+      if (todo) {
+        await plan({ ...todo, ...change, snoozedUntil: null });
       }
-      const next = { ...todo, ...change, reminderIds: [] };
-      await cancelReminders(todo.reminderIds);
-      replace(next);
-      replace({ ...next, reminderIds: await planReminders(next) });
     },
-    complete: async (id) => {
+    snooze: async (id) => {
       const todo = find(id);
       if (!todo) {
         return;
       }
-      replace({ ...todo, reminderIds: [], doneAt: new Date().toISOString() });
+      const now = new Date();
+      const planned = todo.alert.repeat === "once" ? nextReminder(todo, now) : null;
+      const from = Math.max(now.getTime(), planned?.getTime() ?? 0);
+      await plan({ ...todo, snoozedUntil: new Date(from + SNOOZE_MINUTES * 60_000).toISOString() });
+    },
+    replan: async () => {
+      await Promise.all(
+        get()
+          .todos.filter(({ doneAt, dueAt }) => doneAt === null && dueAt !== null)
+          .map(plan),
+      );
+    },
+    complete: async (id) => {
+      const todo = find(id);
+      if (!todo || todo.doneAt !== null) {
+        return;
+      }
+      const now = new Date();
+      replace({ ...todo, reminderIds: [], snoozedUntil: null, doneAt: now.toISOString() });
       await cancelReminders(todo.reminderIds);
+      const due = nextDue(
+        todo,
+        todo.dueAt !== null && new Date(todo.dueAt) > now ? new Date(todo.dueAt) : now,
+      );
+      if (due) {
+        const { title, currency, points, rationale, alert } = todo;
+        await get().add({ title, currency, points, rationale, alert, dueAt: due.toISOString() });
+      }
     },
     remove: async (id) => {
       const todo = find(id);

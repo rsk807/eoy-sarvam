@@ -70,7 +70,7 @@ function PermissionCard({
         ? { soft: "bg-mind-soft", color: "#2F54EB" }
         : { soft: "bg-sand", color: "#111318" };
   return (
-    <View className={`flex-row items-center justify-between gap-3 p-4 ${RAISED}`}>
+    <View className={`flex-row items-center justify-between gap-3 px-4 py-3 ${RAISED}`}>
       <View className="flex-1 flex-row items-center gap-3">
         <View className={`h-10 w-10 items-center justify-center rounded-2xl ${look.soft}`}>
           <Icon name={row.icon} color={look.color} />
@@ -132,7 +132,7 @@ export default function PermissionsScreen() {
           Grant Android permissions so your shield stays rock solid while your agent works.
         </Text>
       </View>
-      <View className="gap-3">
+      <View className="gap-2">
         {ROWS.map((row) => (
           <PermissionCard
             key={row.id}

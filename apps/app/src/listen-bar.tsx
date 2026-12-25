@@ -2,8 +2,8 @@ import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-au
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
+import { TYPE } from "@/design";
 import { audioSource } from "@/reading";
-import { clockText } from "@/time";
 import { Icon } from "@/ui";
 
 const SPEEDS = [1, 1.25, 1.5] as const;
@@ -59,38 +59,50 @@ export function ListenBar({ id, parts }: { id: string; parts: number }) {
     player.setPlaybackRate(next);
   };
 
+  const listened = status.duration > 0 ? status.currentTime / status.duration : 0;
+  const progress = part === undefined ? 0 : (part + listened) / parts;
+
   return (
-    <View className="flex-row items-center gap-3 rounded-full border border-line bg-card p-2 pr-4">
+    <View className="flex-row items-center gap-2 rounded-[20px] border border-line bg-card px-3 py-2">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={status.playing ? "Pause" : "Listen to this chapter"}
+        accessibilityLabel={status.playing ? "Pause" : "Listen with Bulbul"}
+        hitSlop={6}
         onPress={toggle}
-        className="h-11 w-11 items-center justify-center rounded-full bg-ink active:opacity-80"
+        className="h-9 w-9 items-center justify-center rounded-full bg-ink active:opacity-80"
       >
         {loading ? (
-          <ActivityIndicator color="#FFFFFF" />
+          <ActivityIndicator size="small" color="#FFFFFF" />
         ) : (
-          <Icon name={status.playing ? "pause" : "play"} color="#FFFFFF" size={24} />
+          <Icon name={status.playing ? "pause" : "play"} color="#FFFFFF" size={16} filled />
         )}
       </Pressable>
-      <View className="flex-1">
-        <Text className="font-strong text-sm text-ink">
-          {loading ? "Getting the audio ready" : "Listen, read by Sarvam Bulbul"}
-        </Text>
-        {started && !loading ? (
-          <Text className="font-body text-xs text-ink-soft">
-            Part {part + 1} of {parts} · {clockText(status.currentTime)}
+      <View className="flex-1 gap-1">
+        <View className="flex-row items-center justify-between">
+          <Text numberOfLines={1} className={`shrink text-ink ${TYPE.label}`}>
+            {loading ? "Getting the audio ready" : "Listen with Bulbul"}
           </Text>
-        ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Speed ${speed}`}
+            hitSlop={15}
+            onPress={nextSpeed}
+          >
+            <Text className={`text-ink-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
+              {speed === 1 ? "1.0" : speed}x
+            </Text>
+          </Pressable>
+        </View>
+        <View className="h-1 overflow-hidden rounded-full bg-sand">
+          <View className="h-full rounded-full bg-ink" style={{ width: `${progress * 100}%` }} />
+        </View>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Speed ${speed}`}
-        hitSlop={12}
-        onPress={nextSpeed}
+      <View
+        className="rounded-full border border-line bg-sand px-2 py-1"
+        accessibilityLabel="Read in English"
       >
-        <Text className="font-code text-sm text-ink">{speed}x</Text>
-      </Pressable>
+        <Text className={`text-ink ${TYPE.label}`}>EN</Text>
+      </View>
     </View>
   );
 }

@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
-import { Pressable, Text, View } from "react-native";
+import type { ReactNode } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Icon } from "@/ui";
+import { Icon, SafeArea } from "@/ui";
 import type { IconName } from "@/ui";
 
 /** Space to leave at the end of a tab's content, so the floating bar covers nothing. */
@@ -15,6 +16,37 @@ const TABS: Record<string, { label: string; icon: IconName }> = {
   ranks: { label: "Ranks", icon: "chart-column" },
   profile: { label: "Profile", icon: "user" },
 };
+
+/** The scrolling content of a tab. A footer floats above the bar and needs its own space. */
+export function TabPage({
+  children,
+  footer,
+  footerSpace = 0,
+  top = 20,
+}: {
+  children: ReactNode;
+  footer?: ReactNode;
+  footerSpace?: number;
+  top?: number;
+}) {
+  const { bottom } = useSafeAreaInsets();
+  return (
+    <SafeArea edges={["top"]} className="flex-1 bg-canvas">
+      <ScrollView
+        contentContainerStyle={{
+          flexGrow: 1,
+          gap: 12,
+          paddingHorizontal: 16,
+          paddingTop: top,
+          paddingBottom: TAB_BAR_SPACE + footerSpace + bottom,
+        }}
+      >
+        {children}
+      </ScrollView>
+      {footer}
+    </SafeArea>
+  );
+}
 
 export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const router = useRouter();
@@ -38,6 +70,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
               key={key}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
+              hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => navigateToTab(key)}
               className={`h-11 flex-1 items-center justify-center rounded-full active:opacity-70 ${focused ? "bg-sand" : ""}`}
             >

@@ -10,6 +10,8 @@ const wait = () =>
   });
 
 export type Evaluation = {
+  /** The task without its date and time. */
+  title: string;
   currency: Currency;
   points: number;
   effort: "rejected" | "quick" | "standard" | "deep";
@@ -59,11 +61,16 @@ const readTime = (text: string) => {
   return due.toISOString();
 };
 
-export const evaluateTodo = async (title: string): Promise<Evaluation> => {
+const TIME_WORDS =
+  /\s*\b(?:(?:today|tomorrow)\b)?\s*(?:(?:at|by)\s+)?\d{1,2}(?::\d{2})?\s*(?:am|pm)\b|\s*\b(?:today|tomorrow)\b/gi;
+
+export const evaluateTodo = async (text: string): Promise<Evaluation> => {
   await wait();
-  const suggestedDue = readTime(title);
-  if (title.trim().length < 6) {
+  const suggestedDue = readTime(text);
+  const title = text.replaceAll(TIME_WORDS, "").trim() || text.trim();
+  if (title.length < 6) {
     return {
+      title,
       currency: "mind",
       points: 0,
       effort: "rejected",
@@ -77,6 +84,7 @@ export const evaluateTodo = async (title: string): Promise<Evaluation> => {
   const currency = kind?.currency ?? "mind";
   const points = currency === "charisma" ? 1 : long ? TODO_MAX_REWARD : 2;
   return {
+    title,
     currency,
     points,
     effort: points === 1 ? "quick" : points === 2 ? "standard" : "deep",
@@ -102,10 +110,16 @@ export const verifyWorkout = async (proof: { log: string; photo: string | undefi
     : { verified: false, reason: "Add a voice log and a photo of where you worked out." };
 };
 
+const SPOKEN = {
+  /** A new to-do. */
+  task: "Finish API docs tomorrow at 5:00 PM",
+  /** Proof that a to-do is done. */
+  todo: "Published OpenAPI spec and 4 endpoint examples",
+  workout: "Did 3 sets of incline press and 15 min walk",
+};
+
 /** Always the same words, whatever was recorded. The text stays editable for that reason. */
-export const transcribe = async (_recording: string, kind: "todo" | "workout") => {
+export const transcribe = async (_recording: string, kind: keyof typeof SPOKEN) => {
   await wait();
-  return kind === "workout"
-    ? "Did 3 sets of incline press and 15 min walk"
-    : "Published OpenAPI spec and 4 endpoint examples";
+  return SPOKEN[kind];
 };

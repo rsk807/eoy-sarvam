@@ -1,9 +1,35 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { NotificationFeedbackType, notificationAsync } from "expo-haptics";
+import { createMMKV } from "react-native-mmkv";
+import { z } from "zod";
+import { create } from "zustand";
 
 import { API_URL, api } from "@/api";
 import { FriendlyError } from "@/me";
 import { useSession } from "@/session";
+
+const storage = createMMKV({ id: "reading" });
+const progressSchema = z.record(z.string(), z.number());
+
+type ReadingProgress = {
+  /** How far each chapter was scrolled, from 0 to 1. Kept on this phone. */
+  progress: z.infer<typeof progressSchema>;
+  save: (id: string, progress: number) => void;
+  reset: () => void;
+};
+
+export const useReadingProgress = create<ReadingProgress>((set, get) => ({
+  progress: progressSchema.parse(JSON.parse(storage.getString("progress") ?? "{}")),
+  save: (id, value) => {
+    const progress = { ...get().progress, [id]: value };
+    storage.set("progress", JSON.stringify(progress));
+    set({ progress });
+  },
+  reset: () => {
+    storage.clearAll();
+    set({ progress: {} });
+  },
+}));
 
 export const useChapters = () =>
   useQuery({
@@ -31,6 +57,12 @@ export const useChapter = (id: string) =>
     // Opening a chapter starts its clock on the server, so always ask again.
     gcTime: 0,
   });
+
+export type Chapter = NonNullable<ReturnType<typeof useChapters>["data"]>[number];
+
+/** The first chapter that has not been read today. */
+export const todaysPick = (chapters: Array<Chapter>) =>
+  chapters.find(({ readToday }) => !readToday) ?? chapters[0];
 
 const useRefreshCoins = () => {
   const client = useQueryClient();

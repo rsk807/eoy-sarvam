@@ -1,60 +1,25 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 
 import { RAISED, TYPE } from "@/design";
-import { EXPERIENCES, GOALS, useSettings } from "@/settings";
-import type { Gym } from "@/settings";
+import { Choices, LIMITS, StepButton, useGymForm } from "@/gym-form";
+import { EXPERIENCES, GOALS } from "@/settings";
 import { SetupPage, SetupTitle, StepHeader } from "@/setup";
 import { Button, ErrorText, Icon } from "@/ui";
-import type { IconName } from "@/ui";
-import { waterGoal } from "@/water-goal";
-
-const START: Gym = { weight: 72, height: 176, goal: "Build Muscle", experience: "Intermediate" };
-const WEIGHT = { min: 40, max: 180 };
-const HEIGHT = { min: 100, max: 250 };
-
-function StepButton({
-  icon,
-  label,
-  disabled,
-  onPress,
-}: {
-  icon: IconName;
-  label: string;
-  disabled: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      hitSlop={8}
-      onPress={onPress}
-      className={`h-8 w-8 items-center justify-center rounded-full border border-line bg-sand active:opacity-70 ${disabled ? "opacity-50" : ""}`}
-    >
-      <Icon name={icon} size={18} />
-    </Pressable>
-  );
-}
 
 export default function GymScreen() {
   const router = useRouter();
-  const { gym, saveGym } = useSettings();
-  const [form, setForm] = useState(gym ?? START);
+  const { form, change, save, goal } = useGymForm();
   const [height, setHeight] = useState(String(form.height));
   const [tried, setTried] = useState(false);
-  const goal = waterGoal(form.weight);
-  const heightOk = Number(height) >= HEIGHT.min && Number(height) <= HEIGHT.max;
-  const change = (part: Partial<Gym>) => setForm({ ...form, ...part });
+  const heightOk = Number(height) >= LIMITS.height.min && Number(height) <= LIMITS.height.max;
   const next = () => router.push("/setup/family");
 
-  const save = () => {
+  const finish = () => {
     setTried(true);
     if (heightOk) {
-      saveGym({ ...form, height: Number(height) });
+      save({ height: Number(height) });
       next();
     }
   };
@@ -74,8 +39,9 @@ export default function GymScreen() {
             <View className="flex-row items-center justify-between">
               <StepButton
                 icon="minus"
+                className="h-8 w-8"
                 label="Decrease weight"
-                disabled={form.weight <= WEIGHT.min}
+                disabled={form.weight <= LIMITS.weight.min}
                 onPress={() => change({ weight: form.weight - 1 })}
               />
               <View className="flex-row items-baseline gap-1" accessibilityLiveRegion="polite">
@@ -86,8 +52,9 @@ export default function GymScreen() {
               </View>
               <StepButton
                 icon="plus"
+                className="h-8 w-8"
                 label="Increase weight"
-                disabled={form.weight >= WEIGHT.max}
+                disabled={form.weight >= LIMITS.weight.max}
                 onPress={() => change({ weight: form.weight + 1 })}
               />
             </View>
@@ -109,7 +76,7 @@ export default function GymScreen() {
           </View>
         </View>
         {tried && !heightOk ? (
-          <ErrorText>{`Enter a height from ${HEIGHT.min} to ${HEIGHT.max} cm.`}</ErrorText>
+          <ErrorText>{`Enter a height from ${LIMITS.height.min} to ${LIMITS.height.max} cm.`}</ErrorText>
         ) : null}
 
         <View className="flex-row items-center gap-2 rounded-full border border-health bg-health-soft px-4 py-2">
@@ -119,53 +86,49 @@ export default function GymScreen() {
           </Text>
         </View>
 
-        <View className="gap-2 pt-1" accessibilityRole="radiogroup">
-          <Text className={`text-ink-soft ${TYPE.label}`}>Fitness Goal</Text>
-          {GOALS.map((item) => {
-            const checked = item === form.goal;
-            return (
-              <Pressable
-                key={item}
-                accessibilityRole="radio"
-                accessibilityState={{ checked }}
-                onPress={() => change({ goal: item })}
-                className={`min-h-[50px] flex-row items-center justify-between rounded-[20px] border-2 bg-card px-4 py-3 ${checked ? "border-ink" : "border-line"}`}
+        <Choices
+          label="Fitness Goal"
+          labelClass={`text-ink-soft ${TYPE.label}`}
+          className="gap-2 pt-1"
+          items={GOALS}
+          value={form.goal}
+          onChange={(item) => change({ goal: item })}
+          itemClass={(checked) =>
+            `min-h-[50px] flex-row items-center justify-between rounded-[20px] border-2 bg-card px-4 py-3 ${checked ? "border-ink" : "border-line"}`
+          }
+        >
+          {(item, checked) => (
+            <>
+              <Text className={`text-ink ${TYPE.title}`}>{item}</Text>
+              <View
+                className={`h-[18px] w-[18px] items-center justify-center rounded-full border-2 ${checked ? "border-ink" : "border-line"}`}
               >
-                <Text className={`text-ink ${TYPE.title}`}>{item}</Text>
-                <View
-                  className={`h-[18px] w-[18px] items-center justify-center rounded-full border-2 ${checked ? "border-ink" : "border-line"}`}
-                >
-                  {checked ? <View className="h-2.5 w-2.5 rounded-full bg-ink" /> : null}
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
+                {checked ? <View className="h-2.5 w-2.5 rounded-full bg-ink" /> : null}
+              </View>
+            </>
+          )}
+        </Choices>
 
-        <View className="gap-2 pt-1" accessibilityRole="radiogroup">
-          <Text className={`text-ink-soft ${TYPE.label}`}>Experience</Text>
-          <View className="flex-row gap-2">
-            {EXPERIENCES.map((item) => {
-              const checked = item === form.experience;
-              return (
-                <Pressable
-                  key={item}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked }}
-                  hitSlop={2}
-                  onPress={() => change({ experience: item })}
-                  className={`min-h-[44px] flex-1 items-center justify-center rounded-full border-2 ${checked ? "border-ink bg-ink" : "border-line bg-card"}`}
-                >
-                  <Text className={`${checked ? "text-white" : "text-ink"} ${TYPE.label}`}>{item}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
+        <Choices
+          label="Experience"
+          labelClass={`text-ink-soft ${TYPE.label}`}
+          className="gap-2 pt-1"
+          row
+          items={EXPERIENCES}
+          value={form.experience}
+          onChange={(item) => change({ experience: item })}
+          itemClass={(checked) =>
+            `min-h-[44px] flex-1 items-center justify-center rounded-full border-2 ${checked ? "border-ink bg-ink" : "border-line bg-card"}`
+          }
+        >
+          {(item, checked) => (
+            <Text className={`${checked ? "text-white" : "text-ink"} ${TYPE.label}`}>{item}</Text>
+          )}
+        </Choices>
       </View>
 
       <View className="pb-2 pt-1">
-        <Button title="Continue" onPress={save} />
+        <Button title="Continue" onPress={finish} />
       </View>
     </SetupPage>
   );

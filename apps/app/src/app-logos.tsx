@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
-import Svg, { Defs, Path, RadialGradient, Stop } from "react-native-svg";
+import { View } from "react-native";
+import Svg, { Defs, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 
 import type { APPS } from "@/settings";
 
@@ -13,22 +14,26 @@ const SNAPCHAT =
 
 type AppId = (typeof APPS)[number]["id"];
 
+const INSTAGRAM_COLOURS = (
+  <Defs>
+    <RadialGradient id="warm" cx="6.4" cy="25.8" r="23.8" gradientUnits="userSpaceOnUse">
+      <Stop offset="0" stopColor="#FFDD55" />
+      <Stop offset="0.1" stopColor="#FFDD55" />
+      <Stop offset="0.5" stopColor="#FF543E" />
+      <Stop offset="1" stopColor="#C837AB" />
+    </RadialGradient>
+    <RadialGradient id="cool" cx="0" cy="1" r="13" gradientUnits="userSpaceOnUse">
+      <Stop offset="0" stopColor="#3771C8" />
+      <Stop offset="0.13" stopColor="#3771C8" />
+      <Stop offset="1" stopColor="#6600FF" stopOpacity={0} />
+    </RadialGradient>
+  </Defs>
+);
+
 const MARKS: Record<AppId, ReactElement> = {
   "com.instagram.android": (
     <>
-      <Defs>
-        <RadialGradient id="warm" cx="6.4" cy="25.8" r="23.8" gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#FFDD55" />
-          <Stop offset="0.1" stopColor="#FFDD55" />
-          <Stop offset="0.5" stopColor="#FF543E" />
-          <Stop offset="1" stopColor="#C837AB" />
-        </RadialGradient>
-        <RadialGradient id="cool" cx="0" cy="1" r="13" gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#3771C8" />
-          <Stop offset="0.13" stopColor="#3771C8" />
-          <Stop offset="1" stopColor="#6600FF" stopOpacity={0} />
-        </RadialGradient>
-      </Defs>
+      {INSTAGRAM_COLOURS}
       <Path d={INSTAGRAM} fill="url(#warm)" />
       <Path d={INSTAGRAM} fill="url(#cool)" />
     </>
@@ -58,5 +63,34 @@ export function AppLogo({ id, size, onColor = false }: { id: AppId; size: number
     <Svg width={size} height={size} viewBox="-1 -1 26 26" accessible={false}>
       {onColor ? PLAIN[id] : MARKS[id]}
     </Svg>
+  );
+}
+
+const BACKDROPS: Record<AppId, ReactElement> = {
+  "com.instagram.android": (
+    <>
+      {INSTAGRAM_COLOURS}
+      <Rect width="24" height="24" fill="url(#warm)" />
+      <Rect width="24" height="24" fill="url(#cool)" />
+    </>
+  ),
+  "com.google.android.youtube": <Rect width="24" height="24" fill="#DC2626" />,
+  "com.snapchat.android": <Rect width="24" height="24" fill="#FACC15" />,
+};
+
+/** An app's logo on its own colour, like a home screen icon. */
+export function AppTile({ id, size }: { id: AppId; size: number }) {
+  return (
+    <View
+      className="items-center justify-center overflow-hidden"
+      style={{ width: size, height: size, borderRadius: size / 3.5 }}
+    >
+      <Svg width={size} height={size} viewBox="0 0 24 24" style={{ position: "absolute" }}>
+        {BACKDROPS[id]}
+      </Svg>
+      <View>
+        <AppLogo id={id} size={size * 0.64} onColor />
+      </View>
+    </View>
   );
 }

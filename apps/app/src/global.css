@@ -35,5 +35,7 @@
   --font-strong: "DMSans_600SemiBold";
   --font-label: "DMSans_700Bold";
   --font-reader: "Newsreader_400Regular";
+  --font-reader-strong: "Newsreader_700Bold";
   --font-code: "JetBrainsMono_700Bold";
+  --font-code-soft: "JetBrainsMono_500Medium";
 }

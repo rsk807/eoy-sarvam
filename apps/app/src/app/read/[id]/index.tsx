@@ -1,29 +1,124 @@
 import { useKeepAwake } from "expo-keep-awake";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import type { NativeScrollEvent, ScrollViewInstance } from "react-native";
 
+import { TYPE, useGoBack } from "@/design";
 import { ListenBar } from "@/listen-bar";
 import { messageOf } from "@/me";
-import { useChapter, useFinishChapter } from "@/reading";
-import { TopBar } from "@/top-bar";
-import { Button, ErrorText, SafeArea } from "@/ui";
+import { useChapter, useFinishChapter, useReadingProgress } from "@/reading";
+import { READING_REWARD } from "@/rewards";
+import { Button, ErrorText, Icon, SafeArea } from "@/ui";
+
+function ReaderHeader({ title, pages }: { title: string; pages: string }) {
+  const goBack = useGoBack();
+  return (
+    <View className="mx-6 flex-row items-center gap-2 border-b border-line pb-3 pt-7">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Back"
+        hitSlop={6}
+        onPress={goBack}
+        className="h-9 w-9 items-center justify-center rounded-full active:opacity-70"
+      >
+        <Icon name="arrow-left" color="#5A6070" />
+      </Pressable>
+      <Text numberOfLines={1} className={`flex-1 text-center text-ink-soft ${TYPE.note}`}>
+        {title}
+      </Text>
+      <Text
+        className={`min-w-9 text-right text-ink-soft ${TYPE.note}`}
+        style={{ fontVariant: ["tabular-nums"] }}
+      >
+        {pages}
+      </Text>
+    </View>
+  );
+}
+
+function TextLink({ title, busy = false, onPress }: { title: string; busy?: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ busy }}
+      disabled={busy}
+      hitSlop={14}
+      onPress={onPress}
+      className={`self-center border-b border-ink active:opacity-70 ${busy ? "opacity-50" : ""}`}
+    >
+      <Text className={`text-ink ${TYPE.labelLarge}`}>{title}</Text>
+    </Pressable>
+  );
+}
+
+/** Counts screens of text as pages, and remembers the place. */
+const usePages = (id: string, finished: boolean) => {
+  const { progress, save } = useReadingProgress();
+  const scroller = useRef<ScrollViewInstance>(null);
+  const restored = useRef(false);
+  const [pages, setPages] = useState({ page: 1, count: 1 });
+
+  const update = ({ contentOffset, contentSize, layoutMeasurement }: NativeScrollEvent) => {
+    const count = Math.max(1, Math.ceil(contentSize.height / layoutMeasurement.height));
+    const room = contentSize.height - layoutMeasurement.height;
+    const read = room > 0 ? Math.min(1, Math.max(0, contentOffset.y / room)) : 0;
+    const page = 1 + Math.round(read * (count - 1));
+    if (page !== pages.page || count !== pages.count) {
+      setPages({ page, count });
+      if (!finished) {
+        save(id, read);
+      }
+    }
+  };
+
+  // The two heights arrive separately, in either order, and the text can still grow after the first one.
+  const heights = useRef({ screen: 0, content: 0 });
+  const restore = (known: Partial<{ screen: number; content: number }>) => {
+    heights.current = { ...heights.current, ...known };
+    const { screen, content } = heights.current;
+    if (restored.current || screen === 0 || content <= screen) {
+      return;
+    }
+    restored.current = true;
+    const count = Math.max(1, Math.ceil(content / screen));
+    const read = progress[id] ?? 0;
+    setPages({ page: 1 + Math.round(read * (count - 1)), count });
+    scroller.current?.scrollTo({ y: read * (content - screen), animated: false });
+  };
+
+  return {
+    pages,
+    scrollProps: {
+      ref: scroller,
+      scrollEventThrottle: 100,
+      onLayout: (event: { nativeEvent: { layout: { height: number } } }) =>
+        restore({ screen: event.nativeEvent.layout.height }),
+      onScroll: (event: { nativeEvent: NativeScrollEvent }) => update(event.nativeEvent),
+      onContentSizeChange: (_: number, content: number) => restore({ content }),
+    },
+  };
+};
 
 export default function ReaderScreen() {
   useKeepAwake();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: chapter, isError, error, refetch } = useChapter(id);
+  const { data: chapter, isError, error, refetch, isFetching } = useChapter(id);
   const finish = useFinishChapter(id);
+  const forget = useReadingProgress((state) => state.save);
+  const { pages, scrollProps } = usePages(id, finish.isSuccess);
+  const openQuiz = () => router.push({ pathname: "/read/[id]/quiz", params: { id } });
 
   if (!chapter) {
     return (
       <SafeArea className="flex-1 bg-canvas">
-        <TopBar />
+        <ReaderHeader title="" pages="" />
         <View className="flex-1 justify-center gap-4 p-8">
           {isError ? (
             <>
               <ErrorText>{messageOf(error)}</ErrorText>
-              <Button title="Try again" kind="secondary" onPress={() => void refetch()} />
+              <Button title="Try again" kind="secondary" busy={isFetching} onPress={() => void refetch()} />
             </>
           ) : (
             <ActivityIndicator color="#111318" size="large" />
@@ -33,53 +128,46 @@ export default function ReaderScreen() {
     );
   }
 
-  // Coins are only mentioned at the end, so nothing interrupts the reading.
   return (
     <SafeArea className="flex-1 bg-canvas">
-      <TopBar>
-        <Text numberOfLines={1} className="font-strong text-sm text-ink-soft">
-          {chapter.title}
-        </Text>
-      </TopBar>
+      <ReaderHeader title={`${chapter.title}: ${chapter.chapter}`} pages={`${pages.page} / ${pages.count}`} />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 32, gap: 20 }}
+        {...scrollProps}
+        contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 24, gap: 16 }}
       >
-        <View className="gap-1 pb-2">
-          <Text accessibilityRole="header" className="font-reader text-3xl leading-10 text-ink">
-            {chapter.chapter}
-          </Text>
-          <Text className="font-body text-sm text-ink-soft">{chapter.author}</Text>
-        </View>
+        <Text accessibilityRole="header" className="font-reader-strong text-[24px] leading-[30px] text-ink">
+          {chapter.chapter}
+        </Text>
         {chapter.paragraphs.map((paragraph, index) => (
-          <Text key={index} selectable className="font-reader text-[19px] leading-8 text-ink">
+          <Text key={index} selectable className="font-reader text-[18px] leading-[30px] text-ink">
             {paragraph}
           </Text>
         ))}
-        <View className="gap-3 pt-4">
-          {finish.isError ? <ErrorText>{messageOf(finish.error)}</ErrorText> : null}
-          {finish.isSuccess ? (
-            <Text accessibilityLiveRegion="polite" className="text-center font-strong text-base text-good">
+        {finish.isSuccess ? null : (
+          <View className="pt-4">
+            <Button title="Take the Quiz" kind="secondary" onPress={openQuiz} />
+          </View>
+        )}
+      </ScrollView>
+      <View className="gap-3 px-6 pb-7 pt-3">
+        <ListenBar id={id} parts={chapter.audioParts} />
+        {finish.isError ? <ErrorText>{messageOf(finish.error)}</ErrorText> : null}
+        {finish.isSuccess ? (
+          <>
+            <Text accessibilityLiveRegion="polite" className={`text-center text-good ${TYPE.note}`}>
               {finish.data.earned > 0
                 ? `You earned ${finish.data.earned} Mind.`
                 : "You already earned Mind for this chapter today."}
             </Text>
-          ) : (
-            <Button
-              title="I finished it"
-              icon="check"
-              busy={finish.isPending}
-              onPress={() => finish.mutate()}
-            />
-          )}
-          <Button
-            title="Take the quiz"
-            kind={finish.isSuccess ? "primary" : "secondary"}
-            onPress={() => router.push({ pathname: "/read/[id]/quiz", params: { id } })}
+            <TextLink title="Take the Quiz" onPress={openQuiz} />
+          </>
+        ) : (
+          <TextLink
+            title={`Finish Chapter: Earn +${READING_REWARD} Mind`}
+            busy={finish.isPending}
+            onPress={() => finish.mutate(undefined, { onSuccess: () => forget(id, 0) })}
           />
-        </View>
-      </ScrollView>
-      <View className="px-4 pb-3 pt-2">
-        <ListenBar id={id} parts={chapter.audioParts} />
+        )}
       </View>
     </SafeArea>
   );
