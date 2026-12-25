@@ -129,7 +129,7 @@ export default function NewTodoScreen() {
   const editSchedule = (current: TodoDraft) => {
     setDraft(current);
     setScheduledText(settled);
-    router.push("/todos/schedule");
+    router.navigate("/todos/schedule");
   };
 
   return (

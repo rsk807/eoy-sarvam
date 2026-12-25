@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
 
-import { RAISED, TYPE } from "@/design";
+import { RAISED, TYPE, useGoBack } from "@/design";
 import { Choices, LIMITS, StepButton, useGymForm } from "@/gym-form";
 import { EXPERIENCES, GOALS } from "@/settings";
 import { SetupPage, SetupTitle, StepHeader } from "@/setup";
@@ -10,11 +10,12 @@ import { Button, ErrorText, Icon } from "@/ui";
 
 export default function GymScreen() {
   const router = useRouter();
+  const goBack = useGoBack();
   const { form, change, save, goal } = useGymForm();
   const [height, setHeight] = useState(String(form.height));
   const [tried, setTried] = useState(false);
   const heightOk = Number(height) >= LIMITS.height.min && Number(height) <= LIMITS.height.max;
-  const next = () => router.push("/setup/family");
+  const next = () => router.navigate("/setup/family");
 
   const finish = () => {
     setTried(true);
@@ -26,7 +27,7 @@ export default function GymScreen() {
 
   return (
     <SetupPage>
-      <StepHeader step={3} onBack={() => router.back()} onSkip={next} />
+      <StepHeader step={3} onBack={goBack} onSkip={next} />
       <SetupTitle
         title="Tune your Health & Gym"
         text="Used to calculate your daily water target and tailor gym suggestions."

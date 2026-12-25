@@ -331,4 +331,65 @@ export const SKILLS: Array<Skill> = [
   },
 ];
 
-export const findSkill = (id: string) => SKILLS.find((skill) => skill.id === id);
+/** The recap and quiz for the chapter in rome.ts. Opened from the reader, so it is not in the list above. */
+const ROME_RECAP: Skill = {
+  id: "rome",
+  name: "All Roads Return to Rome",
+  summary: PRIMER,
+  title: "All Roads Return to Rome in Two Minutes",
+  problem: {
+    title: "What the meme says",
+    text: "Every road on the map ends at the same dot, and a rabbit points at his watch. Whatever you choose, you end up where you always do.",
+  },
+  fix: {
+    title: "What the roads say",
+    text: "Rome became the centre because people laid the stones. A habit is a road too, so build another one and walk it often.",
+  },
+  example: {
+    note: "The dates to remember",
+    lines: [
+      { text: "312 BC: the Appian Way" },
+      { text: "20 BC: the Golden Milestone" },
+      { text: "1175: Alain de Lille" },
+      { text: "2025: the rabbit" },
+    ],
+  },
+  questions: [
+    {
+      question: "What does the meme mean?",
+      options: [
+        "Rome is easy to reach",
+        "Whatever you choose, you end up in the same place",
+        "Old maps are wrong",
+        "You should travel more",
+      ],
+      answer: 1,
+      why: "Different roads, same dot.",
+    },
+    {
+      question: "What was the Milliarium Aureum?",
+      options: ["A Roman coin", "A road to the south", "A poem from 1175", "A monument in the Roman Forum"],
+      answer: 3,
+      why: "Distances across the empire were measured from it.",
+    },
+    {
+      question: "Where does the rabbit with the watch come from?",
+      options: ["Alice in Wonderland", "A Roman myth", "A map of the empire", "A French poem"],
+      answer: 0,
+      why: "He is the White Rabbit, who is always running late.",
+    },
+    {
+      question: "What does the chapter suggest you do about a habit?",
+      options: [
+        "Argue with yourself every evening",
+        "Wait until it goes away",
+        "Build another road and walk it often",
+        "Delete every app",
+      ],
+      answer: 2,
+      why: "A road that is used gets easier to walk.",
+    },
+  ],
+};
+
+export const findSkill = (id: string) => [...SKILLS, ROME_RECAP].find((skill) => skill.id === id);

@@ -69,7 +69,7 @@ export default function GymTimerScreen() {
 
   const finish = () => {
     pause();
-    router.push({
+    router.navigate({
       pathname: "/gym/camera",
       params: { seconds: workoutSeconds(useWorkout.getState().session, Date.now()) },
     });

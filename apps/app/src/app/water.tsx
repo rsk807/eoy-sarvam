@@ -164,7 +164,7 @@ function Goal({ glasses }: { glasses: number }) {
           accessibilityRole="button"
           accessibilityLabel="Edit hydration alerts"
           hitSlop={16}
-          onPress={() => router.push("/settings/notifications")}
+          onPress={() => router.navigate("/settings/notifications")}
           className="flex-row items-center gap-1 active:opacity-70"
         >
           <Text className={`text-mind ${TYPE.label}`}>Edit</Text>

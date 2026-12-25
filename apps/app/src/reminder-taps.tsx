@@ -33,7 +33,7 @@ export function ReminderTaps() {
     const data = dataSchema.safeParse(response.notification.request.content.data);
     if (data.success) {
       handled = tap;
-      router.push({ pathname: "/todos/[id]/ring", params: { id: data.data.todoId } });
+      router.navigate({ pathname: "/todos/[id]/ring", params: { id: data.data.todoId } });
     }
   }, [response, router]);
 

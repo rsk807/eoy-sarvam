@@ -60,7 +60,7 @@ function Header({ me }: { me: Me }) {
           accessibilityRole="button"
           accessibilityLabel={alertsToday ? "Notifications, alerts planned today" : "Notifications"}
           hitSlop={6}
-          onPress={() => router.push("/notifications")}
+          onPress={() => router.navigate("/notifications")}
           className="h-9 w-9 items-center justify-center rounded-full border border-line bg-card active:opacity-70"
           style={SMALL_SHADOW}
         >
@@ -192,7 +192,7 @@ function WalletCard({ balances }: { balances: Me["balances"] }) {
           accessibilityRole="button"
           accessibilityLabel="Spend coins"
           hitSlop={16}
-          onPress={() => router.push("/buy")}
+          onPress={() => router.navigate("/buy")}
         >
           <Text className="font-label text-[11px] leading-4 text-mind">Spend</Text>
         </Pressable>
@@ -248,7 +248,7 @@ function ShieldCard() {
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => router.push(state.to)}
+      onPress={() => router.navigate(state.to)}
       className={`flex-row items-center justify-between gap-2 px-3 py-2 active:opacity-70 ${CARD}`}
     >
       <View className="flex-1 flex-row items-center gap-2">
@@ -293,7 +293,7 @@ function WaterCard({ water: { glasses, cap } }: { water: Me["water"] }) {
           accessibilityRole="button"
           accessibilityHint="Opens the water tracker"
           hitSlop={{ top: 12, bottom: 12, left: 12 }}
-          onPress={() => router.push("/water")}
+          onPress={() => router.navigate("/water")}
           className="flex-1 flex-row items-center gap-2 active:opacity-70"
         >
           <View className="h-10 w-10 items-center justify-center rounded-2xl border border-health/30 bg-health-soft">
@@ -352,12 +352,12 @@ function NextTodo() {
   const router = useRouter();
   const todos = useTodos((state) => state.todos);
   const next = todos.filter(({ doneAt }) => doneAt === null).sort(byDueDate)[0];
-  const openBoard = () => router.push("/tasks?board=todos");
+  const openBoard = () => router.navigate("/tasks?board=todos");
   if (!next) {
     return (
       <Pressable
         accessibilityRole="button"
-        onPress={() => router.push("/todos/new")}
+        onPress={() => router.navigate("/todos/new")}
         className="min-h-[48px] flex-row items-center gap-2 rounded-[20px] border border-line bg-card px-3 py-2 active:opacity-70"
       >
         <Icon name="circle-plus" color="#2F54EB" />
@@ -374,7 +374,7 @@ function NextTodo() {
         accessibilityLabel={`Prove ${next.title}`}
         accessibilityState={{ checked: false }}
         hitSlop={{ top: 14, bottom: 14, left: 14, right: 4 }}
-        onPress={() => router.push({ pathname: "/todos/[id]/proof", params: { id: next.id } })}
+        onPress={() => router.navigate({ pathname: "/todos/[id]/proof", params: { id: next.id } })}
         className="h-5 w-5 rounded-full border-2 active:opacity-60"
         style={{ borderColor: COINS[next.currency].color }}
       />
@@ -407,7 +407,7 @@ function RecentActivity({ recent }: { recent: Me["recent"] }) {
     <View className="rounded-[20px] border border-line bg-card px-3 py-2">
       <View className="flex-row items-center justify-between py-1">
         <Text className={`text-ink-soft ${TYPE.label}`}>Recent Activity</Text>
-        <TextLink title="All Tasks" onPress={() => router.push("/tasks?board=habits")} />
+        <TextLink title="All Tasks" onPress={() => router.navigate("/tasks?board=habits")} />
       </View>
       {recent.slice(0, 2).map(({ id, reason, currency, amount }) => (
         <ActivityRow key={id}>

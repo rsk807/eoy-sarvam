@@ -99,7 +99,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Quick actions"
-        onPress={() => router.push("/quick-add")}
+        onPress={() => router.navigate("/quick-add")}
         className="h-[52px] w-[52px] items-center justify-center rounded-full bg-ink active:opacity-80"
         style={{ boxShadow: "0 4px 6px rgba(17, 19, 24, 0.2)" }}
       >

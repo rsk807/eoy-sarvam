@@ -134,7 +134,11 @@ export default function BlockedScreen() {
             <Text accessibilityRole="header" className="font-headline text-[18px] leading-7 text-white">
               Screen Blocker
             </Text>
-            <HeaderTile icon="shield" label="Guarded apps" onPress={() => router.push("/settings/apps")} />
+            <HeaderTile
+              icon="shield"
+              label="Guarded apps"
+              onPress={() => router.navigate("/settings/apps")}
+            />
           </View>
           <View className="flex-1 items-center justify-center gap-4 px-5 py-4">
             <FocusRing small={small}>
@@ -182,7 +186,7 @@ export default function BlockedScreen() {
                 title="Read"
                 reward={`+${READING_REWARD}`}
                 label={`Read a chapter for ${READING_REWARD} Mind`}
-                onPress={() => router.push("/read")}
+                onPress={() => router.navigate("/read")}
               />
               <TaskChip
                 currency="health"
@@ -199,14 +203,14 @@ export default function BlockedScreen() {
                 title="Gym"
                 reward={`+${GYM_REWARD}`}
                 label={`Work out for ${GYM_REWARD} Strength`}
-                onPress={() => router.push("/gym")}
+                onPress={() => router.navigate("/gym")}
               />
               <TaskChip
                 currency="charisma"
                 title="Call"
                 reward={`+${CALL_REWARD}`}
                 label={`Call family for ${CALL_REWARD} Charisma`}
-                onPress={() => router.push("/call")}
+                onPress={() => router.navigate("/call")}
               />
             </View>
           </View>
@@ -216,7 +220,7 @@ export default function BlockedScreen() {
           <View className="gap-2.5 pt-1">
             <FlatButton
               title="Buy Time (Unlock)"
-              onPress={() => router.push({ pathname: "/buy", params: target })}
+              onPress={() => router.navigate({ pathname: "/buy", params: target })}
             />
             <FlatButton title="Back to Work" kind="muted" onPress={goHome} />
             {me?.emergencyPass ? (

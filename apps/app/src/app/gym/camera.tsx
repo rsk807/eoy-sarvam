@@ -101,7 +101,8 @@ export default function GymCameraScreen() {
   const [status, setStatus] = useState<"starting" | "ready" | "failed">("starting");
   const [attempt, setAttempt] = useState(0);
 
-  const openProof = (photo: string) => router.push({ pathname: "/gym/proof", params: { photo, seconds } });
+  const openProof = (photo: string) =>
+    router.navigate({ pathname: "/gym/proof", params: { photo, seconds } });
 
   const capture = useMutation({
     mutationFn: async () => {

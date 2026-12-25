@@ -121,7 +121,7 @@ function Ringing({ todo }: { todo: Todo }) {
           onPress={() => router.replace({ pathname: "/todos/[id]/proof", params: { id: todo.id } })}
         />
         {todo.alert.shield ? (
-          <Button title="Open Focus Shield" kind="secondary" onPress={() => router.push("/blocked")} />
+          <Button title="Open Focus Shield" kind="secondary" onPress={() => router.navigate("/blocked")} />
         ) : null}
         <Button
           title={`Snooze ${SNOOZE_MINUTES} min`}

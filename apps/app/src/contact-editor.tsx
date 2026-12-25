@@ -87,7 +87,18 @@ export function SwipeableContact({
         </View>
       )}
     >
-      {children}
+      {/* A screen reader cannot swipe, so it gets the same two actions in its menu. */}
+      <View
+        accessibilityActions={[
+          { name: "edit", label: `Edit ${name}` },
+          { name: "remove", label: `Remove ${name}` },
+        ]}
+        onAccessibilityAction={({ nativeEvent }) =>
+          nativeEvent.actionName === "edit" ? onEdit() : onRemove()
+        }
+      >
+        {children}
+      </View>
     </Swipeable>
   );
 }
@@ -128,12 +139,10 @@ function Field({
 function EditContactSheet({
   person,
   onSave,
-  onRemove,
   onClose,
 }: {
   person: FamilyMember;
   onSave: (person: FamilyMember) => void;
-  onRemove: () => void;
   onClose: () => void;
 }) {
   const [name, setName] = useState(person.name);
@@ -195,14 +204,6 @@ function EditContactSheet({
         disabled={name.trim() === ""}
         onPress={() => onSave({ ...person, name: name.trim(), tag: tag.trim() })}
       />
-      <Pressable
-        accessibilityRole="button"
-        onPress={onRemove}
-        className="-mb-2 -mt-2 min-h-[48px] flex-row items-center justify-center gap-2 active:opacity-60"
-      >
-        <Icon name="trash-2" size={18} color="#DC2626" />
-        <Text className={`text-bad ${TYPE.labelLarge}`}>Remove contact</Text>
-      </Pressable>
     </Sheet>
   );
 }
@@ -214,7 +215,6 @@ export const useContactEditor = () => {
   const close = () => setEditing(undefined);
   const remove = ({ id }: FamilyMember) => {
     saveFamily(family.filter((person) => person.id !== id));
-    close();
   };
   const save = (changed: FamilyMember) => {
     saveFamily(family.map((person) => (person.id === changed.id ? changed : person)));
@@ -223,9 +223,7 @@ export const useContactEditor = () => {
   return {
     edit: setEditing,
     remove,
-    sheet: editing ? (
-      <EditContactSheet person={editing} onSave={save} onRemove={() => remove(editing)} onClose={close} />
-    ) : null,
+    sheet: editing ? <EditContactSheet person={editing} onSave={save} onClose={close} /> : null,
   };
 };
 

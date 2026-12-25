@@ -180,9 +180,9 @@ export default function GymProofScreen() {
       if (verified) {
         endWorkout();
         router.dismissAll();
-        router.push({
+        router.navigate({
           pathname: "/reward",
-          params: { title: "Great session", currency: "strength", amount: GYM_REWARD },
+          params: { title: "Great session", currency: "strength", amount: GYM_REWARD, seconds },
         });
       } else {
         router.replace({

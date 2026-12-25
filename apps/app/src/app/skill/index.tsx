@@ -22,7 +22,7 @@ export default function SkillPickerScreen() {
             disabled={picked === undefined}
             onPress={() => {
               if (picked !== undefined) {
-                router.push({ pathname: "/skill/[id]", params: { id: picked } });
+                router.navigate({ pathname: "/skill/[id]", params: { id: picked } });
               }
             }}
           />

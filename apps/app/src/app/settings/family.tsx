@@ -1,17 +1,16 @@
 import { useState } from "react";
-import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
 
+import { CallBanner } from "@/call-banner";
 import { useLastCalled } from "@/calls";
 import { SwipeHint, SwipeableContact, phoneText, useContactEditor } from "@/contact-editor";
 import { ContactList, ContactSearch, initialOf, togglePerson } from "@/contact-picker";
 import { Page, PageHeader, RoundButton, TYPE, useGoBack } from "@/design";
 import { tagOf } from "@/family";
 import { FlatButton, HeaderButton } from "@/flat-button";
-import { CALL_MINUTES, CALL_REWARD } from "@/rewards";
 import { useSettings } from "@/settings";
 import type { FamilyMember } from "@/settings";
 import { Sheet } from "@/sheet";
-import { Icon } from "@/ui";
 
 const AVATARS = [
   { box: "bg-charisma-soft", text: "text-charisma" },
@@ -22,12 +21,10 @@ function FamilyCard({
   person,
   index,
   lastCall,
-  onEdit,
 }: {
   person: FamilyMember;
   index: number;
   lastCall: string | undefined;
-  onEdit: () => void;
 }) {
   const tag = tagOf(person);
   const avatar = index % 2 === 0 ? AVATARS[0] : AVATARS[1];
@@ -54,15 +51,6 @@ function FamilyCard({
           </View>
         ) : null}
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Edit ${person.name}`}
-        hitSlop={6}
-        onPress={onEdit}
-        className="h-9 w-9 items-center justify-center rounded-full border border-line bg-sand active:opacity-70"
-      >
-        <Icon name="pencil" size={18} color="#5A6070" />
-      </Pressable>
     </View>
   );
 }
@@ -96,7 +84,8 @@ export default function EditFamilyScreen() {
   const family = useSettings((settings) => settings.family);
   const editor = useContactEditor();
   const lastCalled = useLastCalled(family);
-  const [adding, setAdding] = useState(false);
+  // With nobody here yet, picking someone is the only thing to do.
+  const [adding, setAdding] = useState(family.length === 0);
 
   return (
     <Page
@@ -112,12 +101,7 @@ export default function EditFamilyScreen() {
         centered
         right={<HeaderButton title="+ Add Contact" onPress={() => setAdding(true)} />}
       />
-      <View className="flex-row items-center gap-3 rounded-2xl border border-charisma/30 bg-charisma-soft px-4 py-3.5">
-        <Icon name="phone" color="#6D28D9" />
-        <Text className="flex-1 font-strong text-[12px] leading-4 text-ink">
-          {CALL_MINUTES}+ min call earns {CALL_REWARD} Charisma
-        </Text>
-      </View>
+      <CallBanner family={family} />
       {family.length > 0 ? (
         <View className="gap-3">
           {family.map((person, index) => (
@@ -127,12 +111,7 @@ export default function EditFamilyScreen() {
               onEdit={() => editor.edit(person)}
               onRemove={() => editor.remove(person)}
             >
-              <FamilyCard
-                person={person}
-                index={index}
-                lastCall={lastCalled?.[person.id]}
-                onEdit={() => editor.edit(person)}
-              />
+              <FamilyCard person={person} index={index} lastCall={lastCalled?.[person.id]} />
             </SwipeableContact>
           ))}
           <SwipeHint />

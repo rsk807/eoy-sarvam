@@ -13,6 +13,7 @@ import BookOpenIcon from "lucide-react-native/icons/book-open";
 import CameraIcon from "lucide-react-native/icons/camera";
 import ChartNoAxesCombinedIcon from "lucide-react-native/icons/chart-no-axes-combined";
 import CheckIcon from "lucide-react-native/icons/check";
+import ChevronLeftIcon from "lucide-react-native/icons/chevron-left";
 import ChevronRightIcon from "lucide-react-native/icons/chevron-right";
 import CircleAlertIcon from "lucide-react-native/icons/circle-alert";
 import CircleCheckIcon from "lucide-react-native/icons/circle-check";
@@ -84,6 +85,7 @@ export const ICONS = {
   camera: CameraIcon,
   "chart-no-axes-combined": ChartNoAxesCombinedIcon,
   check: CheckIcon,
+  "chevron-left": ChevronLeftIcon,
   "chevron-right": ChevronRightIcon,
   "circle-alert": CircleAlertIcon,
   "circle-check": CircleCheckIcon,

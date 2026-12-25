@@ -54,7 +54,7 @@ function LaptopCard({ laptop, working }: { laptop: Me["laptops"][number]; workin
         <SmallPill
           label={`Pair ${laptop.name} again`}
           title="Re-pair"
-          onPress={() => router.push("/setup/pair")}
+          onPress={() => router.navigate("/setup/pair")}
         />
       </View>
       <View className="min-h-[37px] flex-row items-center justify-between gap-2 border-t border-line pt-2">
@@ -74,7 +74,7 @@ function NoLaptopCard() {
         <AgentDot working={false} size={10} />
         <Text className={`text-ink ${TYPE.title}`}>No laptop paired</Text>
       </View>
-      <SmallPill label="Pair a laptop" title="Pair" onPress={() => router.push("/setup/pair")} />
+      <SmallPill label="Pair a laptop" title="Pair" onPress={() => router.navigate("/setup/pair")} />
     </View>
   );
 }
@@ -169,7 +169,7 @@ function SettingsList({ glasses }: { glasses: number }) {
         icon="bell"
         color="#2F54EB"
         title="Notifications & Alerts"
-        onPress={() => router.push("/settings/notifications")}
+        onPress={() => router.navigate("/settings/notifications")}
       >
         <View className="rounded-full bg-sand px-2 py-0.5">
           <Text className={`text-ink-soft ${TYPE.label}`}>
@@ -177,14 +177,19 @@ function SettingsList({ glasses }: { glasses: number }) {
           </Text>
         </View>
       </Row>
-      <Row icon="shield" color="#2F54EB" title="Guarded Apps" onPress={() => router.push("/settings/apps")}>
+      <Row
+        icon="shield"
+        color="#2F54EB"
+        title="Guarded Apps"
+        onPress={() => router.navigate("/settings/apps")}
+      >
         <RowNote>{guarded === 0 ? "None" : `${guarded} active`}</RowNote>
       </Row>
       <Row
         icon="dumbbell"
         color="#D97706"
         title="Gym & Water Goal"
-        onPress={() => router.push("/settings/gym")}
+        onPress={() => router.navigate("/settings/gym")}
       >
         <RowNote code>{`${gym ? `${gym.weight} kg · ` : ""}${litersText(targetMl)}`}</RowNote>
       </Row>
@@ -192,7 +197,7 @@ function SettingsList({ glasses }: { glasses: number }) {
         icon="users"
         color="#6D28D9"
         title="Family Contacts"
-        onPress={() => router.push("/settings/family")}
+        onPress={() => router.navigate("/settings/family")}
       >
         <RowNote>
           {family.length === 0 ? "Not set" : family.map(({ name }) => name.split(" ")[0]).join(", ")}

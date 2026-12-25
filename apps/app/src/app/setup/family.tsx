@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 
 import { ContactList, ContactSearch, initialOf, togglePerson } from "@/contact-picker";
-import { TYPE } from "@/design";
+import { TYPE, useGoBack } from "@/design";
 import { tagOf } from "@/family";
 import { CALL_MINUTES, CALL_REWARD } from "@/rewards";
 import { useSettings } from "@/settings";
@@ -31,16 +31,17 @@ function Chip({ person }: { person: FamilyMember }) {
 
 export default function FamilyScreen() {
   const router = useRouter();
+  const goBack = useGoBack();
   const { family, saveFamily } = useSettings();
   const [picked, setPicked] = useState(family);
   const [search, setSearch] = useState("");
-  const next = () => router.push("/setup/ready");
+  const next = () => router.navigate("/setup/ready");
 
   return (
     <SafeArea className="flex-1 bg-canvas">
       <View className="flex-1 px-5 py-6">
         <View className="gap-4 pb-4">
-          <StepHeader step={4} onBack={() => router.back()} onSkip={next} />
+          <StepHeader step={4} onBack={goBack} onSkip={next} />
           <View className="gap-3 pt-4">
             <SetupTitle
               title="Who keeps you grounded?"

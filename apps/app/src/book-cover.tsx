@@ -5,14 +5,12 @@ import { bookOf } from "@/mock/books";
 
 import aliceCover from "../assets/book-cover-alice.jpg";
 import meditationsCover from "../assets/book-cover-meditations.jpg";
-import ozCover from "../assets/book-cover-oz.jpg";
 import prideCover from "../assets/book-cover-pride.jpg";
 import romeCover from "../assets/book-cover-rome.jpg";
 import timeCover from "../assets/book-cover-time.jpg";
 
 const COVERS: Record<string, number> = {
   "pride-1": prideCover,
-  "oz-1": ozCover,
   "alice-1": aliceCover,
   "time-1": timeCover,
   "meditations-2": meditationsCover,

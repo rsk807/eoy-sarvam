@@ -150,7 +150,7 @@ export default function PermissionsScreen() {
         {request.isError ? <ErrorText>{messageOf(request.error)}</ErrorText> : null}
       </View>
       <View className="py-2">
-        <Button title="Continue" disabled={!ready} onPress={() => router.push("/setup/pair")} />
+        <Button title="Continue" disabled={!ready} onPress={() => router.navigate("/setup/pair")} />
       </View>
     </SetupPage>
   );

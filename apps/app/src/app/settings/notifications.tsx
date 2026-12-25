@@ -197,7 +197,7 @@ export default function NotificationSettingsScreen() {
         <Button
           title="View Notification Center"
           kind="secondary"
-          onPress={() => router.push("/notifications")}
+          onPress={() => router.navigate("/notifications")}
         />
       </View>
     </Page>

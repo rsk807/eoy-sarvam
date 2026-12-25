@@ -47,7 +47,7 @@ export function BoardHeader({
           accessibilityRole="button"
           accessibilityLabel="New to-do"
           hitSlop={8}
-          onPress={() => router.push("/todos/new")}
+          onPress={() => router.navigate("/todos/new")}
           className="h-8 flex-row items-center gap-1 rounded-full bg-ink px-3 active:opacity-80"
         >
           <Icon name="plus" size={15} color="#FFFFFF" />

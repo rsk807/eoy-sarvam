@@ -1,16 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useIsFocused, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withRepeat,
-  withTiming,
-} from "react-native-reanimated";
 
+import { CallBanner } from "@/call-banner";
 import { askToReadCalls, markClaimed, mayReadCalls, readFamilyCalls } from "@/calls";
 import type { CallHistory, FamilyCall } from "@/calls";
 import { SwipeHint, SwipeableContact, useContactEditor } from "@/contact-editor";
@@ -30,55 +23,6 @@ const AVATARS = [
 ] as const;
 
 const durationText = (seconds: number) => `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
-
-const CALLERS = ["#A78BFA", "#FBBF24"];
-
-/** One side of a call, with a ring that keeps spreading out. */
-function Caller({ color, delay }: { color: string; delay: number }) {
-  const spread = useSharedValue(0);
-  useEffect(() => {
-    spread.set(
-      withDelay(delay, withRepeat(withTiming(1, { duration: 2400, easing: Easing.out(Easing.quad) }), -1)),
-    );
-  }, [spread, delay]);
-  const style = useAnimatedStyle(() => ({
-    opacity: 0.7 * (1 - spread.get()),
-    transform: [{ scale: 0.4 + 0.6 * spread.get() }],
-  }));
-  return (
-    <View className="h-20 w-20 items-center justify-center">
-      <Animated.View
-        style={[
-          {
-            position: "absolute",
-            width: 80,
-            height: 80,
-            borderRadius: 40,
-            borderWidth: 2,
-            borderColor: color,
-          },
-          style,
-        ]}
-      />
-      <View
-        className="h-10 w-10 items-center justify-center rounded-full border-2"
-        style={{ borderColor: color }}
-      >
-        <View className="h-3.5 w-3.5 rounded-full" style={{ backgroundColor: color }} />
-      </View>
-    </View>
-  );
-}
-
-function CallWaves() {
-  return (
-    <View className="h-24 flex-row items-center justify-center gap-3 overflow-hidden bg-[#141720]">
-      {CALLERS.map((color, index) => (
-        <Caller key={color} color={color} delay={index * 1200} />
-      ))}
-    </View>
-  );
-}
 
 function PersonCard({
   person,
@@ -251,13 +195,14 @@ export default function CallFamilyScreen() {
       <Page
         footer={
           <View className="pb-2">
-            <Button title="Add Family" icon="user-plus" onPress={() => router.push("/settings/family")} />
+            <Button title="Add Family" icon="user-plus" onPress={() => router.navigate("/settings/family")} />
           </View>
         }
       >
         <View className="pt-1">
           <PageHeader size="large" title="Call Family" />
         </View>
+        <CallBanner family={family} />
         <View className="flex-1 items-center justify-center gap-2">
           <Text className={`text-ink ${TYPE.title}`}>Nobody to call yet</Text>
           <Text className={`text-center text-ink-soft ${TYPE.body}`}>
@@ -311,17 +256,9 @@ export default function CallFamilyScreen() {
         <PageHeader
           size="large"
           title="Call Family"
-          right={<HeaderButton title="Manage" onPress={() => router.push("/settings/family")} />}
+          right={<HeaderButton title="Manage" onPress={() => router.navigate("/settings/family")} />}
         />
-        <View className="overflow-hidden rounded-[20px] border border-line bg-card">
-          <CallWaves />
-          <View className="flex-row items-center gap-2 border-t border-charisma/30 bg-charisma-soft px-4 py-2">
-            <Icon name="phone" size={18} color="#6D28D9" />
-            <Text className={`flex-1 text-ink ${TYPE.note}`}>
-              Calls of {CALL_MINUTES} minutes or more earn {CALL_REWARD} Charisma.
-            </Text>
-          </View>
-        </View>
+        <CallBanner family={family} />
       </View>
       <View className="gap-3">
         {family.map((person, index) => (

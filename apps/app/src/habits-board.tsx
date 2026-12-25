@@ -79,7 +79,7 @@ function HabitCard({ title, icon, currency, points, note, to }: Habit) {
         accessibilityRole="button"
         accessibilityLabel={`Start ${title}`}
         hitSlop={4}
-        onPress={() => router.push(to)}
+        onPress={() => router.navigate(to)}
         className="h-10 justify-center rounded-full bg-ink px-4 active:opacity-80"
       >
         <Text className={`text-white ${TYPE.label}`}>Start</Text>

@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
@@ -59,7 +59,18 @@ export function RoundButton({
 /** Goes back, or home when the screen was opened from a notification and there is nothing behind it. */
 export const useGoBack = () => {
   const router = useRouter();
-  return () => (router.canGoBack() ? router.back() : router.replace("/"));
+  const navigation = useNavigation();
+  return () => {
+    // The button stays on screen while the page slides away, and a second tap would leave another page.
+    if (!navigation.isFocused()) {
+      return;
+    }
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/");
+    }
+  };
 };
 
 const HEADER_TEXT = {

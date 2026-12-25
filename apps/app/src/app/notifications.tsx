@@ -82,7 +82,7 @@ function TodoAlert({ todo, at, now }: Planned & { now: Date }) {
         <Pressable
           accessibilityRole="button"
           hitSlop={8}
-          onPress={() => router.push({ pathname: "/todos/[id]/ring", params: { id: todo.id } })}
+          onPress={() => router.navigate({ pathname: "/todos/[id]/ring", params: { id: todo.id } })}
           className="flex-1 flex-row items-center gap-2 active:opacity-70"
         >
           {alarm ? (
@@ -107,7 +107,7 @@ function TodoAlert({ todo, at, now }: Planned & { now: Date }) {
             title="Edit"
             dark={alarm}
             plain
-            onPress={() => router.push({ pathname: "/todos/schedule", params: { id: todo.id } })}
+            onPress={() => router.navigate({ pathname: "/todos/schedule", params: { id: todo.id } })}
           />
         </View>
       </View>
@@ -184,7 +184,7 @@ function Updates({ me, filter }: { me: Me; filter: Filter }) {
           right={read.includes(recapKey) ? null : <UnreadDot color="#2F54EB" />}
           onPress={() => {
             markRead([recapKey]);
-            router.push("/agent-finished");
+            router.navigate("/agent-finished");
           }}
         />
       ) : null}
@@ -203,7 +203,7 @@ function Updates({ me, filter }: { me: Me; filter: Filter }) {
           right={healthLeft === 0 || read.includes(waterKey) ? null : <UnreadDot color="#0D9488" />}
           onPress={() => {
             markRead([waterKey]);
-            router.push("/water");
+            router.navigate("/water");
           }}
         />
       ) : null}
@@ -213,7 +213,7 @@ function Updates({ me, filter }: { me: Me; filter: Filter }) {
           title={`${streakTime()} Streak Saver`}
           text={`${streakTime()} reminder · ${me.streak}d streak`}
           right={<Text className="font-code-soft text-[11px] leading-4 text-ink-soft">{streakTime()}</Text>}
-          onPress={() => router.push("/settings/notifications")}
+          onPress={() => router.navigate("/settings/notifications")}
         />
       ) : null}
       {filter === "all"
@@ -319,7 +319,7 @@ export default function NotificationsScreen() {
               <Text className={`text-center text-ink-soft ${TYPE.note}`}>
                 {filter === "alarms" ? "No priority alarms planned." : "No to-do reminders planned."}
               </Text>
-              <CardButton title="Add a to-do" dark onPress={() => router.push("/todos/new")} />
+              <CardButton title="Add a to-do" dark onPress={() => router.navigate("/todos/new")} />
             </View>
           ) : null}
         </View>
@@ -344,7 +344,7 @@ export default function NotificationsScreen() {
       <View className="flex-1 justify-end">
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.push("/settings/notifications")}
+          onPress={() => router.navigate("/settings/notifications")}
           className="min-h-12 flex-row items-center justify-between gap-2 rounded-[20px] border border-line bg-card p-3 active:opacity-70"
         >
           <View className="flex-row items-center gap-2">

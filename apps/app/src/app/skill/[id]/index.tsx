@@ -58,7 +58,7 @@ function Lesson({ skill: { id, name, title, problem, fix, example } }: { skill: 
           <Button
             title="Got it, Start 4-Card Quiz"
             trailingIcon="arrow-right"
-            onPress={() => router.push({ pathname: "/skill/[id]/quiz", params: { id } })}
+            onPress={() => router.navigate({ pathname: "/skill/[id]/quiz", params: { id } })}
           />
         </View>
       }

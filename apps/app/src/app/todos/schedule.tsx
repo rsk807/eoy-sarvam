@@ -4,12 +4,15 @@ import {
   addDays,
   addHours,
   addMinutes,
+  addMonths,
   differenceInCalendarDays,
   format,
+  getDaysInMonth,
   isSameDay,
   isSameMonth,
   startOfDay,
   startOfHour,
+  startOfMonth,
   startOfWeek,
   subMinutes,
 } from "date-fns";
@@ -37,7 +40,6 @@ const TIMES = [
   { label: "6:00 PM", hour: 18, minute: 0 },
   { label: "9:00 PM", hour: 21, minute: 0 },
 ];
-const DAYS_SHOWN = 14;
 
 const nextHour = () => startOfHour(addHours(new Date(), 1));
 
@@ -53,88 +55,134 @@ const atTime = (day: Date, hour: number, minute: number) => {
   return date;
 };
 
-function DatePicker({ date, now, onChange }: { date: Date; now: Date; onChange: (day: Date) => void }) {
-  const thisWeek = startOfWeek(now, { weekStartsOn: 1 });
-  const ahead = differenceInCalendarDays(date, thisWeek);
-  const first = ahead >= 0 && ahead < DAYS_SHOWN ? thisWeek : startOfWeek(date, { weekStartsOn: 1 });
+function MonthButton({
+  icon,
+  label,
+  disabled = false,
+  onPress,
+}: {
+  icon: IconName;
+  label: string;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      hitSlop={4}
+      onPress={onPress}
+      className={`h-10 w-10 items-center justify-center rounded-full border border-line bg-canvas active:opacity-70 ${disabled ? "opacity-30" : ""}`}
+    >
+      <Icon name={icon} size={18} />
+    </Pressable>
+  );
+}
+
+/** One month to pick a day from. Days that already have a to-do get a dot. */
+function DatePicker({
+  date,
+  now,
+  busy,
+  onChange,
+}: {
+  date: Date;
+  now: Date;
+  busy: Array<Date>;
+  onChange: (day: Date) => void;
+}) {
+  const [viewed, setViewed] = useState<{ from: number; month: Date }>();
+  // Picking or resetting the date brings its own month back.
+  const month = viewed?.from === date.getTime() ? viewed.month : startOfMonth(date);
+  const turn = (by: number) => setViewed({ from: date.getTime(), month: addMonths(month, by) });
+
   const today = startOfDay(now);
+  const first = startOfWeek(month, { weekStartsOn: 1 });
+  const weeks = Math.ceil((differenceInCalendarDays(month, first) + getDaysInMonth(month)) / 7);
   const quick = [
     { name: "Today", day: today },
-    { name: "Tmrw", day: addDays(today, 1) },
-    { name: format(addDays(today, 2), "EEE"), day: addDays(today, 2) },
+    { name: "Tomorrow", day: addDays(today, 1) },
+    { name: "Next week", day: addDays(today, 7) },
   ];
-  const openCalendar = () =>
-    DateTimePickerAndroid.open({
-      mode: "date",
-      value: date,
-      minimumDate: today,
-      firstDayOfWeek: 1,
-      onValueChange: (_event, day) => onChange(day),
-    });
 
   return (
-    <View className={`gap-2 p-3 ${CARD}`}>
-      <View className="flex-row items-center justify-between">
-        <Text className={`text-ink-soft ${TYPE.label}`}>Date</Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${format(date, "MMMM yyyy")}. Open the full calendar`}
-          hitSlop={16}
-          onPress={openCalendar}
-          className="flex-row items-center gap-1 active:opacity-70"
-        >
-          <Text className="font-code text-[12px] leading-4 tracking-[0.2px] text-mind">
-            {format(date, "MMMM yyyy")}
+    <View className={`gap-3 p-4 ${CARD}`}>
+      <View className="flex-row items-center justify-between gap-2">
+        <View className="flex-1">
+          <Text accessibilityRole="header" className="font-headline text-[18px] leading-6 text-ink">
+            {format(month, "MMMM yyyy")}
           </Text>
-          <Icon name="chevron-right" size={14} color="#2F54EB" />
-        </Pressable>
+          <Text className={`text-mind ${TYPE.note}`}>{format(date, "EEEE, d MMMM")}</Text>
+        </View>
+        <MonthButton
+          icon="chevron-left"
+          label="Previous month"
+          disabled={month <= today}
+          onPress={() => turn(-1)}
+        />
+        <MonthButton icon="chevron-right" label="Next month" onPress={() => turn(1)} />
       </View>
-      <View className="flex-row gap-1" accessibilityRole="radiogroup">
+      <View className="flex-row gap-1.5" accessibilityRole="radiogroup">
         {quick.map(({ name, day }) => (
           <ChoicePill
             key={name}
-            label={`${name} · ${format(day, "d MMM")}`}
+            label={name}
             font="date"
             selected={isSameDay(day, date)}
             onPress={() => onChange(day)}
           />
         ))}
       </View>
-      <View className="border-t border-line pt-1">
-        <View className="flex-row">
+      <View>
+        <View className="flex-row pb-1">
           {WEEKDAYS.map((name) => (
             <Text
               key={name}
               accessible={false}
-              className="flex-1 py-0.5 text-center font-body text-[11px] leading-4 text-ink-soft"
+              className="flex-1 text-center font-note text-[11px] leading-4 text-ink-soft"
             >
-              {name.slice(0, 1)}
+              {name}
             </Text>
           ))}
         </View>
-        {[0, 7].map((week) => (
-          <View key={week} className="flex-row gap-1 pt-1">
+        {Array.from({ length: weeks }, (_, week) => (
+          <View key={week} className="flex-row">
             {WEEKDAYS.map((name, index) => {
-              const day = addDays(first, week + index);
+              const day = addDays(first, week * 7 + index);
+              if (!isSameMonth(day, month)) {
+                return <View key={name} className="h-11 flex-1" />;
+              }
               const past = day < today;
               const selected = isSameDay(day, date);
-              const muted = past || !isSameMonth(day, date);
+              const isToday = isSameDay(day, today);
+              const hasTodo = !past && busy.some((due) => isSameDay(due, day));
               return (
                 <Pressable
                   key={name}
                   accessibilityRole="button"
-                  accessibilityLabel={format(day, "EEEE d MMMM")}
+                  accessibilityLabel={`${format(day, "EEEE d MMMM")}${hasTodo ? ", has a to-do" : ""}`}
                   accessibilityState={{ selected, disabled: past }}
                   disabled={past}
-                  hitSlop={{ top: week === 0 ? 10 : 2, bottom: week === 0 ? 2 : 10 }}
+                  hitSlop={{ top: 2, bottom: 2 }}
                   onPress={() => onChange(day)}
-                  className={`h-[26px] flex-1 items-center justify-center rounded-full active:opacity-70 ${selected ? "bg-ink" : ""}`}
+                  className="h-11 flex-1 items-center justify-center active:opacity-70"
                 >
-                  <Text
-                    className={`text-[12px] leading-4 ${selected ? "font-code text-white" : muted ? "font-code-soft text-ink-soft" : "font-code-soft text-ink"}`}
+                  <View
+                    className={`h-10 w-10 items-center justify-center rounded-full border ${selected ? "border-ink bg-ink" : isToday ? "border-mind bg-mind-soft" : "border-transparent"}`}
                   >
-                    {day.getDate()}
-                  </Text>
+                    <Text
+                      className={`text-[14px] leading-5 ${selected ? "font-strong text-white" : past ? "font-body text-ink-soft/50" : isToday ? "font-strong text-mind" : "font-note text-ink"}`}
+                    >
+                      {day.getDate()}
+                    </Text>
+                    {hasTodo ? (
+                      <View
+                        className={`absolute bottom-1 h-1 w-1 rounded-full ${selected ? "bg-white" : "bg-mind"}`}
+                      />
+                    ) : null}
+                  </View>
                 </Pressable>
               );
             })}
@@ -295,7 +343,12 @@ export default function ScheduleScreen() {
         </Pressable>
       </View>
 
-      <DatePicker date={date} now={now} onChange={(day) => setDate(onDay(day, date))} />
+      <DatePicker
+        date={date}
+        now={now}
+        busy={todos.flatMap(({ dueAt, doneAt }) => (dueAt && !doneAt ? [new Date(dueAt)] : []))}
+        onChange={(day) => setDate(onDay(day, date))}
+      />
       <TimePicker date={date} onChange={setDate} />
 
       <View className="gap-2 rounded-[20px] border border-line bg-card p-3">

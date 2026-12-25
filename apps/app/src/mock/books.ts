@@ -1,6 +1,6 @@
 // The API has no genre and no teaser for its chapters yet. Replace these with fields on /chapters.
 
-export const GENRES = ["Classics", "Philosophy"] as const;
+export const GENRES = ["Classics", "Philosophy", "Memes"] as const;
 
 type Book = { genre: (typeof GENRES)[number]; teaser: string };
 
@@ -10,9 +10,10 @@ const BOOKS: Record<string, Book> = {
     teaser:
       "Chapter 1 opens with sharp wit as Mrs. Bennet plots to introduce her five daughters to a wealthy newcomer.",
   },
-  "oz-1": {
-    genre: "Classics",
-    teaser: "A Kansas cyclone lifts a small grey farmhouse into the sky, with Dorothy and Toto still inside.",
+  rome: {
+    genre: "Memes",
+    teaser:
+      "A rabbit, a pocket watch and a map where every road ends at the same dot. Where the joke came from, and why it feels true.",
   },
   "alice-1": {
     genre: "Classics",
@@ -29,7 +30,7 @@ const BOOKS: Record<string, Book> = {
   },
 };
 
-/** Has a cover but no text in the API yet, so it cannot be opened. */
-export const COMING_SOON = { id: "rome", title: "All Roads Return to Rome", author: "" };
+/** Still sent by the API, but no longer part of the library. */
+export const RETIRED = ["oz-1"];
 
 export const bookOf = (id: string): Book => BOOKS[id] ?? { genre: "Classics", teaser: "" };

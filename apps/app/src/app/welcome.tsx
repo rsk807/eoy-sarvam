@@ -17,7 +17,7 @@ const STEPS = [
 
 export default function WelcomeScreen() {
   const router = useRouter();
-  const next = () => router.push("/handle");
+  const next = () => router.navigate("/handle");
   return (
     <SafeArea className="flex-1 bg-canvas">
       <ScrollView

@@ -12,7 +12,7 @@ import { READING_REWARD } from "@/rewards";
 import { Tag } from "@/tag";
 import { Button, ErrorText, Icon, SafeArea } from "@/ui";
 
-const GENRE_LABELS = { Classics: "Classic", Philosophy: "Philosophy" };
+const GENRE_LABELS = { Classics: "Classic", Philosophy: "Philosophy", Memes: "Meme" };
 
 function BookPage({ chapter, width }: { chapter: Chapter; width: number }) {
   const { genre, teaser } = bookOf(chapter.id);

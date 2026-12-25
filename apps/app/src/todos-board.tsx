@@ -38,7 +38,7 @@ function OpenTodo({ todo, capped }: { todo: Todo; capped: boolean }) {
         accessibilityLabel={`Prove ${title}`}
         accessibilityState={{ checked: false }}
         hitSlop={12}
-        onPress={() => router.push({ pathname: "/todos/[id]/proof", params: { id } })}
+        onPress={() => router.navigate({ pathname: "/todos/[id]/proof", params: { id } })}
         className="mt-0.5 h-6 w-6 rounded-full border-2 active:opacity-60"
         style={{ borderColor: points > 0 ? COINS[currency].color : "#D6D2C7" }}
       />
@@ -51,7 +51,7 @@ function OpenTodo({ todo, capped }: { todo: Todo; capped: boolean }) {
           accessibilityRole="button"
           accessibilityHint="Changes the date and the alert"
           hitSlop={{ top: 14, bottom: 16, right: 12 }}
-          onPress={() => router.push({ pathname: "/todos/schedule", params: { id } })}
+          onPress={() => router.navigate({ pathname: "/todos/schedule", params: { id } })}
           className="flex-row items-center gap-1.5 self-start active:opacity-60"
         >
           <Icon name={alarm ? "alarm-clock" : "bell"} size={14} color={alarm ? "#D97706" : "#5A6070"} />
@@ -101,7 +101,7 @@ function EmptyList({ filter }: { filter: Filter }) {
         <Text className={`text-center text-ink-soft ${TYPE.note}`}>{text}</Text>
       </View>
       {filter === "done" ? null : (
-        <Button title="New to-do" icon="plus" onPress={() => router.push("/todos/new")} />
+        <Button title="New to-do" icon="plus" onPress={() => router.navigate("/todos/new")} />
       )}
     </View>
   );

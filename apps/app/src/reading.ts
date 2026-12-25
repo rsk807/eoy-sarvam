@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
 import { NotificationFeedbackType, notificationAsync } from "expo-haptics";
 import { createMMKV } from "react-native-mmkv";
 import { z } from "zod";
@@ -6,15 +7,22 @@ import { create } from "zustand";
 
 import { API_URL, api } from "@/api";
 import { FriendlyError } from "@/me";
+import { RETIRED } from "@/mock/books";
+import { ROME } from "@/mock/rome";
 import { useSession } from "@/session";
 
 const storage = createMMKV({ id: "reading" });
 const progressSchema = z.record(z.string(), z.number());
 
+const dayOf = (date: Date) => format(date, "yyyy-MM-dd");
+
 type ReadingProgress = {
   /** How far each chapter was scrolled, from 0 to 1. Kept on this phone. */
   progress: z.infer<typeof progressSchema>;
   save: (id: string, progress: number) => void;
+  /** The day the chapter that only this app knows was last finished. */
+  romeReadOn: string | undefined;
+  finishRome: () => void;
   reset: () => void;
 };
 
@@ -25,14 +33,23 @@ export const useReadingProgress = create<ReadingProgress>((set, get) => ({
     storage.set("progress", JSON.stringify(progress));
     set({ progress });
   },
+  romeReadOn: storage.getString("romeReadOn"),
+  finishRome: () => {
+    const today = dayOf(new Date());
+    storage.set("romeReadOn", today);
+    set({ romeReadOn: today });
+    get().save(ROME.id, 0);
+  },
   reset: () => {
     storage.clearAll();
-    set({ progress: {} });
+    set({ progress: {}, romeReadOn: undefined });
   },
 }));
 
-export const useChapters = () =>
-  useQuery({
+/** The library, with the chapter about the meme first. */
+export const useChapters = () => {
+  const romeReadOn = useReadingProgress((state) => state.romeReadOn);
+  return useQuery({
     queryKey: ["chapters"],
     queryFn: async () => {
       const response = await api.chapters.$get();
@@ -41,12 +58,21 @@ export const useChapters = () =>
       }
       return response.json();
     },
+    select: (chapters) => {
+      const { id, title, author, chapter, minutes } = ROME;
+      const rome = { id, title, author, chapter, minutes, readToday: romeReadOn === dayOf(new Date()) };
+      return [rome, ...chapters.filter((known) => !RETIRED.includes(known.id))];
+    },
   });
+};
 
 export const useChapter = (id: string) =>
   useQuery({
     queryKey: ["chapter", id],
     queryFn: async () => {
+      if (id === ROME.id) {
+        return ROME;
+      }
       const response = await api.chapters[":id"].$get({ param: { id } });
       if (response.status !== 200) {
         throw new Error("/chapters/:id failed");

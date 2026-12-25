@@ -7,6 +7,7 @@ import type { NativeScrollEvent, ScrollViewInstance } from "react-native";
 import { TYPE, useGoBack } from "@/design";
 import { ListenBar } from "@/listen-bar";
 import { messageOf } from "@/me";
+import { ROME } from "@/mock/rome";
 import { useChapter, useFinishChapter, useReadingProgress } from "@/reading";
 import { READING_REWARD } from "@/rewards";
 import { Button, ErrorText, Icon, SafeArea } from "@/ui";
@@ -106,9 +107,23 @@ export default function ReaderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: chapter, isError, error, refetch, isFetching } = useChapter(id);
   const finish = useFinishChapter(id);
-  const forget = useReadingProgress((state) => state.save);
+  const { save: forget, finishRome } = useReadingProgress();
   const { pages, scrollProps } = usePages(id, finish.isSuccess);
-  const openQuiz = () => router.push({ pathname: "/read/[id]/quiz", params: { id } });
+  const isRome = id === ROME.id;
+  const openQuiz = () =>
+    router.navigate({ pathname: isRome ? "/skill/[id]/quiz" : "/read/[id]/quiz", params: { id } });
+
+  const finishChapter = () => {
+    if (isRome) {
+      finishRome();
+      router.replace({
+        pathname: "/reward",
+        params: { title: "Chapter finished", currency: "mind", amount: READING_REWARD },
+      });
+    } else {
+      finish.mutate(undefined, { onSuccess: () => forget(id, 0) });
+    }
+  };
 
   if (!chapter) {
     return (
@@ -150,7 +165,7 @@ export default function ReaderScreen() {
         )}
       </ScrollView>
       <View className="gap-3 px-6 pb-7 pt-3">
-        <ListenBar id={id} parts={chapter.audioParts} />
+        {chapter.audioParts > 0 ? <ListenBar id={id} parts={chapter.audioParts} /> : null}
         {finish.isError ? <ErrorText>{messageOf(finish.error)}</ErrorText> : null}
         {finish.isSuccess ? (
           <>
@@ -165,7 +180,7 @@ export default function ReaderScreen() {
           <TextLink
             title={`Finish Chapter: Earn +${READING_REWARD} Mind`}
             busy={finish.isPending}
-            onPress={() => finish.mutate(undefined, { onSuccess: () => forget(id, 0) })}
+            onPress={finishChapter}
           />
         )}
       </View>

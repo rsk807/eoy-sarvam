@@ -142,7 +142,7 @@ export default function PairScreen() {
         </View>
         <Button
           title={onboarded ? "Done" : "Continue"}
-          onPress={onboarded ? goBack : () => router.push("/setup/gym")}
+          onPress={onboarded ? goBack : () => router.navigate("/setup/gym")}
         />
       </View>
     </SetupPage>
