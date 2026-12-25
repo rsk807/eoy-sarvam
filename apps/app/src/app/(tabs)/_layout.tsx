@@ -30,9 +30,9 @@ export default function TabsLayout() {
         },
       }}
     >
-      <Tabs.Screen name="index" options={tab("Home", "home")} />
-      <Tabs.Screen name="tasks" options={tab("Tasks", "task-alt")} />
-      <Tabs.Screen name="profile" options={tab("Profile", "person")} />
+      <Tabs.Screen name="index" options={tab("Home", "house")} />
+      <Tabs.Screen name="tasks" options={tab("Tasks", "list-checks")} />
+      <Tabs.Screen name="profile" options={tab("Profile", "user")} />
     </Tabs>
   );
 }

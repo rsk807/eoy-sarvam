@@ -66,7 +66,7 @@ export function StepHeader({
 }) {
   return (
     <View className="flex-row items-center gap-3 pt-2">
-      <RoundButton icon="arrow-back" label="Back" size={40} onPress={onBack} />
+      <RoundButton icon="arrow-left" label="Back" size={40} onPress={onBack} />
       {step === undefined ? null : (
         <>
           <View className="h-2 flex-1 overflow-hidden rounded-full border border-line bg-sand">

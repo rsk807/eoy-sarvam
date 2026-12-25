@@ -28,7 +28,7 @@ function BuyForm({ me }: { me: Me }) {
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
           className="h-11 w-11 items-center justify-center rounded-full bg-sand"
         >
-          <Icon name="close" />
+          <Icon name="x" />
         </Pressable>
       </View>
 

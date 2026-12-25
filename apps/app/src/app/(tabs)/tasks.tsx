@@ -8,8 +8,8 @@ import type { IconName } from "@/ui";
 import { WaterCard } from "@/water-card";
 
 const NEXT: Array<{ title: string; currency: Currency; coins: number; icon: IconName }> = [
-  { title: "Work out", currency: "strength", coins: 4, icon: "fitness-center" },
-  { title: "Call family", currency: "charisma", coins: 1, icon: "call" },
+  { title: "Work out", currency: "strength", coins: 4, icon: "dumbbell" },
+  { title: "Call family", currency: "charisma", coins: 1, icon: "phone" },
 ];
 
 export default function TasksScreen() {

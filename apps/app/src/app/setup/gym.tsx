@@ -72,7 +72,7 @@ export default function GymScreen() {
             <Text className={`text-ink-soft ${TYPE.label}`}>Weight</Text>
             <View className="flex-row items-center justify-between">
               <StepButton
-                icon="remove"
+                icon="minus"
                 label="Decrease weight"
                 disabled={form.weight <= WEIGHT.min}
                 onPress={() => change({ weight: form.weight - 1 })}
@@ -84,7 +84,7 @@ export default function GymScreen() {
                 <Text className={`text-ink-soft ${TYPE.note}`}>kg</Text>
               </View>
               <StepButton
-                icon="add"
+                icon="plus"
                 label="Increase weight"
                 disabled={form.weight >= WEIGHT.max}
                 onPress={() => change({ weight: form.weight + 1 })}
@@ -112,7 +112,7 @@ export default function GymScreen() {
         ) : null}
 
         <View className="flex-row items-center gap-2 rounded-full border border-health bg-health-soft px-4 py-2">
-          <Icon name="water-drop" size={18} color="#0D9488" />
+          <Icon name="droplet" size={18} color="#0D9488" />
           <Text className={`text-ink ${TYPE.label}`} style={{ fontVariant: ["tabular-nums"] }}>
             Daily water goal: {goal.liters}L ({goal.glasses} glasses)
           </Text>
@@ -131,11 +131,11 @@ export default function GymScreen() {
                 className={`min-h-[50px] flex-row items-center justify-between rounded-[20px] border-2 bg-card px-4 py-3 ${checked ? "border-ink" : "border-line"}`}
               >
                 <Text className={`text-ink ${TYPE.title}`}>{item}</Text>
-                <Icon
-                  name={checked ? "radio-button-checked" : "radio-button-unchecked"}
-                  size={22}
-                  color={checked ? "#111318" : "#E5E2DA"}
-                />
+                <View
+                  className={`h-[18px] w-[18px] items-center justify-center rounded-full border-2 ${checked ? "border-ink" : "border-line"}`}
+                >
+                  {checked ? <View className="h-2.5 w-2.5 rounded-full bg-ink" /> : null}
+                </View>
               </Pressable>
             );
           })}

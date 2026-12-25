@@ -15,7 +15,7 @@ export function TopBar({ children }: { children?: ReactNode }) {
         onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
         className="h-11 w-11 items-center justify-center rounded-full border border-line bg-card active:opacity-80"
       >
-        <Icon name="arrow-back" />
+        <Icon name="arrow-left" />
       </Pressable>
       <View className="flex-1">{children}</View>
     </View>

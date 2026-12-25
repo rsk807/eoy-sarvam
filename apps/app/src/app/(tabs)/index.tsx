@@ -1,6 +1,7 @@
 import { Link } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 
+import { AppLogo } from "@/app-logos";
 import { getSecondsLeft } from "@/blocker";
 import { CoinGrid } from "@/coins";
 import type { Me } from "@/me";
@@ -49,7 +50,9 @@ function Week({ today, activeDays }: Pick<Me, "today" | "activeDays">) {
 }
 
 function BlockCard({ me }: { me: Me }) {
-  const guarded = APPS.length - useSettings((settings) => settings.unguarded.length);
+  const unguarded = useSettings((settings) => settings.unguarded);
+  const apps = APPS.filter(({ id }) => !unguarded.includes(id));
+  const guarded = apps.length;
   const secondsLeft = useEverySecond(getSecondsLeft);
   const title =
     guarded === 0
@@ -60,7 +63,20 @@ function BlockCard({ me }: { me: Me }) {
   return (
     <Link href="/buy" accessibilityRole="button">
       <View className="w-full flex-row items-center gap-3 rounded-[20px] bg-night p-4">
-        <Icon name={secondsLeft > 0 || guarded === 0 ? "lock-open" : "lock"} color="#FFFFFF" size={24} />
+        {secondsLeft > 0 || guarded === 0 ? (
+          <Icon name="lock-open" color="#FFFFFF" size={24} />
+        ) : (
+          <View className="flex-row">
+            {apps.map(({ id }, index) => (
+              <View
+                key={id}
+                className={`h-7 w-7 items-center justify-center rounded-full border border-night bg-card ${index > 0 ? "-ml-2" : ""}`}
+              >
+                <AppLogo id={id} size={17} />
+              </View>
+            ))}
+          </View>
+        )}
         <View className="flex-1">
           <Text className="font-strong text-base text-white">{title}</Text>
           <Text className="font-body text-sm text-white/70">
@@ -114,7 +130,7 @@ function Dashboard({ me }: { me: Me }) {
           accessibilityLabel={`${me.streak} day streak`}
           className="flex-row items-center gap-1 rounded-full border border-line bg-card px-3 py-1.5"
         >
-          <Icon name="local-fire-department" color="#D97706" />
+          <Icon name="flame" color="#D97706" />
           <Text className="font-code text-base text-ink">{me.streak}</Text>
         </View>
       </View>

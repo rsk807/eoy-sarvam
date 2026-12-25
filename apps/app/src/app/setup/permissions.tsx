@@ -1,7 +1,5 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import type { ComponentProps } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { readPermissions, requestPermission } from "@/blocker";
@@ -10,34 +8,40 @@ import { messageOf } from "@/me";
 import { useSession } from "@/session";
 import { LogoTile, RAISED, SetupPage, StepHeader, TYPE } from "@/setup";
 import { Button, ErrorText, Icon } from "@/ui";
+import type { IconName } from "@/ui";
 
 type Permission = {
   id: keyof Permissions;
   title: string;
   text: string;
-  icon: ComponentProps<typeof MaterialCommunityIcons>["name"];
+  icon: IconName;
   recommended?: boolean;
 };
 
 const ROWS: Array<Permission> = [
-  { id: "usage", title: "Usage Access", text: "Detects guarded app launches", icon: "chart-line-variant" },
+  {
+    id: "usage",
+    title: "Usage Access",
+    text: "Detects guarded app launches",
+    icon: "chart-no-axes-combined",
+  },
   {
     id: "overlay",
     title: "Display Over Other Apps",
     text: "Shows focus shield overlay",
-    icon: "layers-outline",
+    icon: "layers",
   },
   {
     id: "notifications",
     title: "Notifications",
     text: "Agent & unlock timer alerts",
-    icon: "bell-ring-outline",
+    icon: "bell-ring",
   },
   {
     id: "battery",
     title: "Battery Optimization",
     text: "Keeps shield alive in background",
-    icon: "battery-plus-outline",
+    icon: "battery-plus",
     recommended: true,
   },
 ];
@@ -60,11 +64,7 @@ function PermissionCard({
     <View className={`flex-row items-center justify-between gap-3 p-4 ${RAISED}`}>
       <View className="flex-1 flex-row items-center gap-3">
         <View className={`h-10 w-10 items-center justify-center rounded-2xl ${look.soft}`}>
-          {row.id === "usage" ? (
-            <Icon name="query-stats" color={look.color} />
-          ) : (
-            <MaterialCommunityIcons name={row.icon} size={20} color={look.color} />
-          )}
+          <Icon name={row.icon} color={look.color} />
         </View>
         <View className="flex-1 gap-1">
           <View className="flex-row flex-wrap items-center gap-1">
@@ -80,7 +80,7 @@ function PermissionCard({
       </View>
       {granted ? (
         <View className="flex-row items-center gap-1 rounded-full bg-good-soft px-3 py-1">
-          <Icon name="check-circle" size={14} color="#15803D" />
+          <Icon name="circle-check" size={14} color="#15803D" />
           <Text className={`text-good ${TYPE.label}`}>Granted</Text>
         </View>
       ) : (

@@ -1,37 +1,30 @@
-import type { ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
-import Svg, { Rect } from "react-native-svg";
 
 import { useMe } from "@/me";
 import { APPS, useSettings } from "@/settings";
 import { LogoTile, RAISED, TYPE } from "@/setup";
 import { Button, Icon, SafeArea } from "@/ui";
+import type { IconName } from "@/ui";
 import { waterGoal } from "@/water-goal";
-
-/** Filled like the other two icons in the list, which MaterialIcons does not offer. */
-function LaptopIcon({ color }: { color: string }) {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24">
-      <Rect x="3" y="4" width="18" height="13" rx="2" fill={color} />
-      <Rect x="1" y="18" width="22" height="2" rx="1" fill={color} />
-    </Svg>
-  );
-}
 
 function SummaryRow({
   icon,
+  color,
   soft,
   text,
   last = false,
 }: {
-  icon: ReactNode;
+  icon: IconName;
+  color: string;
   soft: string;
   text: string;
   last?: boolean;
 }) {
   return (
     <View className={`flex-row items-center gap-3 px-4 py-3 ${last ? "" : "border-b border-line"}`}>
-      <View className={`h-9 w-9 items-center justify-center rounded-2xl ${soft}`}>{icon}</View>
+      <View className={`h-9 w-9 items-center justify-center rounded-2xl ${soft}`}>
+        <Icon name={icon} color={color} />
+      </View>
       <Text className={`flex-1 text-ink ${TYPE.labelLarge}`}>{text}</Text>
     </View>
   );
@@ -77,17 +70,20 @@ export default function ReadyScreen() {
           </View>
           <View className={`w-full overflow-hidden ${RAISED}`}>
             <SummaryRow
-              icon={<Icon name="shield" color="#F8FAFC" />}
+              icon="shield"
+              color="#F8FAFC"
               soft="bg-night"
               text={`${guarded.length} ${guarded.length === 1 ? "app" : "apps"} guarded: ${guarded.join(", ")}`}
             />
             <SummaryRow
-              icon={<Icon name="water-drop" color="#0D9488" />}
+              icon="droplet"
+              color="#0D9488"
               soft="bg-health-soft"
               text={gym ? `${waterGoal(gym.weight).liters}L daily water goal` : "Drink water to earn Health"}
             />
             <SummaryRow
-              icon={<LaptopIcon color={paired ? "#15803D" : "#5A6070"} />}
+              icon="laptop"
+              color={paired ? "#15803D" : "#5A6070"}
               soft={paired ? "bg-good-soft" : "bg-sand"}
               text={paired ? "Laptop connected" : "No laptop yet. Pair one in Profile"}
               last
@@ -96,7 +92,7 @@ export default function ReadyScreen() {
         </View>
 
         <View className="pb-2 pt-4">
-          <Button title="Go to Dashboard" trailingIcon="arrow-forward" onPress={finishOnboarding} />
+          <Button title="Go to Dashboard" trailingIcon="arrow-right" onPress={finishOnboarding} />
         </View>
       </ScrollView>
     </SafeArea>

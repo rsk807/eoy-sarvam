@@ -3,7 +3,9 @@ import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
+import { AppLogo } from "@/app-logos";
 import { messageOf, useEmergencyPass, useLogWater, useMe } from "@/me";
+import { APPS } from "@/settings";
 import { clockText, useNow } from "@/time";
 import { Button, COINS, ErrorText, Icon, Logo, SafeArea } from "@/ui";
 
@@ -17,6 +19,7 @@ export default function BlockedScreen() {
   const water = useLogWater();
   const emergency = useEmergencyPass();
   const app = params.app ?? "This app";
+  const known = APPS.find(({ id, name }) => id === params.package || name === params.app);
 
   const since = me?.agent.since ? new Date(me.agent.since).getTime() : undefined;
   const now = useNow();
@@ -46,9 +49,12 @@ export default function BlockedScreen() {
               )}
             </View>
           </View>
-          <Text className="text-center font-headline text-2xl text-white">
-            {params.reason === "expired" ? "Time's up" : `${app} is blocked`}
-          </Text>
+          <View className="items-center gap-3">
+            {known ? <AppLogo id={known.id} size={40} /> : null}
+            <Text className="text-center font-headline text-2xl text-white">
+              {params.reason === "expired" ? "Time's up" : `${app} is blocked`}
+            </Text>
+          </View>
           <Text className="text-center font-body text-base text-white/80">
             {me?.agent.working
               ? "Your agent is working, so minutes cost double."
@@ -73,7 +79,7 @@ export default function BlockedScreen() {
           </Pressable>
           <Button
             title="Read a chapter for 2 Mind"
-            icon="menu-book"
+            icon="book-open"
             kind="secondary"
             onPress={() => router.push("/read")}
           />

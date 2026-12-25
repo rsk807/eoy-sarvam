@@ -3,9 +3,9 @@ import { z } from "zod";
 import { create } from "zustand";
 
 export const APPS = [
-  { id: "com.instagram.android", name: "Instagram", icon: "instagram", color: "#D62976" },
-  { id: "com.google.android.youtube", name: "YouTube", icon: "youtube", color: "#DC2626" },
-  { id: "com.snapchat.android", name: "Snapchat", icon: "snapchat", color: "#EAB308" },
+  { id: "com.instagram.android", name: "Instagram" },
+  { id: "com.google.android.youtube", name: "YouTube" },
+  { id: "com.snapchat.android", name: "Snapchat" },
 ] as const;
 
 const storage = createMMKV({ id: "settings" });

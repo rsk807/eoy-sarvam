@@ -1,37 +1,38 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { withUniwind } from "uniwind";
 
+import { ICONS } from "@/icons";
+import type { IconName } from "@/icons";
 import type { Currency } from "@/me";
 
-export type IconName = ComponentProps<typeof MaterialIcons>["name"];
+export type { IconName };
 export const SafeArea = withUniwind(SafeAreaView);
 
 export const COINS: Record<
   Currency,
   { label: string; icon: IconName; color: string; soft: string; text: string }
 > = {
-  mind: { label: "Mind", icon: "menu-book", color: "#2F54EB", soft: "bg-mind-soft", text: "text-mind" },
+  mind: { label: "Mind", icon: "book-open", color: "#2F54EB", soft: "bg-mind-soft", text: "text-mind" },
   health: {
     label: "Health",
-    icon: "water-drop",
+    icon: "droplet",
     color: "#0D9488",
     soft: "bg-health-soft",
     text: "text-health",
   },
   strength: {
     label: "Strength",
-    icon: "fitness-center",
+    icon: "dumbbell",
     color: "#B45309",
     soft: "bg-strength-soft",
     text: "text-strength",
   },
   charisma: {
     label: "Charisma",
-    icon: "call",
+    icon: "phone",
     color: "#6D28D9",
     soft: "bg-charisma-soft",
     text: "text-charisma",
@@ -47,7 +48,8 @@ export function Icon({
   size?: number;
   color?: string;
 }) {
-  return <MaterialIcons name={name} size={size} color={color} />;
+  const Glyph = ICONS[name];
+  return <Glyph size={size} color={color} />;
 }
 
 export function Logo({ size }: { size: number }) {

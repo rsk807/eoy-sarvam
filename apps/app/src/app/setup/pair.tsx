@@ -109,7 +109,7 @@ export default function PairScreen() {
                 onPress={() => copy.mutate(command)}
                 className="flex-row items-center gap-1 rounded-full border border-ink-soft bg-night-card px-3 py-1 active:opacity-70"
               >
-                <Icon name="content-copy" size={15} color="#F8FAFC" />
+                <Icon name="copy" size={15} color="#F8FAFC" />
                 <Text className={`text-night-text ${TYPE.label}`}>
                   {copy.variables === command && !copy.isError ? "Copied!" : "Copy"}
                 </Text>

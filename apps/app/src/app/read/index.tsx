@@ -1,12 +1,11 @@
 import { Link } from "expo-router";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 
+import { BookCover } from "@/book-cover";
 import { messageOf } from "@/me";
 import { useChapters } from "@/reading";
 import { TopBar } from "@/top-bar";
 import { Button, COINS, ErrorText, Heading, Pill, SafeArea } from "@/ui";
-
-const SPINES = ["bg-mind", "bg-health", "bg-charisma", "bg-strength", "bg-ink"];
 
 export default function ShelfScreen() {
   const { data: chapters, isError, error, refetch } = useChapters();
@@ -32,12 +31,7 @@ export default function ShelfScreen() {
             accessibilityRole="button"
           >
             <View className="w-full flex-row items-center gap-4 rounded-[20px] border border-b-2 border-line bg-card p-4">
-              <View className={`h-20 w-14 justify-between rounded-md p-2 ${SPINES[index % SPINES.length]}`}>
-                <Text className="font-headline text-xl text-white">
-                  {chapter.title.replace(/^The /, "").slice(0, 1)}
-                </Text>
-                <View className="h-0.5 w-6 bg-white/60" />
-              </View>
+              <BookCover id={chapter.id} title={chapter.title} index={index} />
               <View className="flex-1 gap-1">
                 <Text className="font-strong text-base text-ink">{chapter.title}</Text>
                 <Text className="font-body text-sm text-ink-soft">

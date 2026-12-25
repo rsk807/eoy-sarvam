@@ -48,7 +48,7 @@ function HandleStatus({ username, free, failed }: { username: string; free?: boo
   if (free) {
     return (
       <View className="flex-row items-center gap-1 rounded-full bg-good-soft px-3 py-1">
-        <Icon name="verified" size={14} color="#15803D" />
+        <Icon name="badge-check" size={14} color="#15803D" />
         <Text className={`text-good ${TYPE.label}`}>Username available</Text>
       </View>
     );
@@ -57,7 +57,7 @@ function HandleStatus({ username, free, failed }: { username: string; free?: boo
   if (problem !== undefined) {
     return (
       <View className="flex-row items-center gap-1 rounded-full bg-bad/10 px-3 py-1">
-        <Icon name="error" size={14} color="#DC2626" />
+        <Icon name="circle-alert" size={14} color="#DC2626" />
         <Text className={`text-bad ${TYPE.label}`}>{problem}</Text>
       </View>
     );
@@ -119,11 +119,11 @@ export default function HandleScreen() {
       >
         <View className="flex-row items-center justify-between pt-2">
           <RoundButton
-            icon="close"
+            icon="x"
             label="Close"
             onPress={() => (router.canGoBack() ? router.back() : router.replace("/welcome"))}
           />
-          <RoundButton icon="help-outline" label="Help" onPress={() => open("help")} />
+          <RoundButton icon="circle-question-mark" label="Help" onPress={() => open("help")} />
         </View>
 
         <View className="gap-5 py-6">
@@ -155,7 +155,7 @@ export default function HandleScreen() {
               />
               {free ? (
                 <View className="absolute right-4" pointerEvents="none">
-                  <Icon name="check-circle" size={22} color="#15803D" />
+                  <Icon name="circle-check" size={22} color="#15803D" />
                 </View>
               ) : null}
             </View>
@@ -173,13 +173,13 @@ export default function HandleScreen() {
           {notice === undefined ? null : <ErrorText>{notice}</ErrorText>}
           <Button
             title="Create account"
-            icon="fingerprint"
+            icon="fingerprint-pattern"
             disabled={free !== true}
             onPress={() => open("create")}
           />
           <Button
             title="Sign in with Passkey"
-            icon="fingerprint"
+            icon="fingerprint-pattern"
             kind="secondary"
             onPress={() => {
               if (savedUsername() === undefined) {

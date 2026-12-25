@@ -49,7 +49,7 @@ export function AppLock() {
       <Logo size={88} />
       <Text className="font-headline text-2xl text-ink">Locked</Text>
       <View className="w-full">
-        <Button title="Unlock" icon="fingerprint" onPress={unlock} />
+        <Button title="Unlock" icon="fingerprint-pattern" onPress={unlock} />
       </View>
     </View>
   );

@@ -64,7 +64,7 @@ function ContactRow({
         onPress={onToggle}
         className={`min-h-[36px] flex-row items-center gap-1 rounded-full border px-3 py-1 active:opacity-70 ${added ? "border-health bg-health-soft" : "border-line bg-sand"}`}
       >
-        <Icon name={added ? "check-circle" : "add"} size={15} color={added ? "#0D9488" : "#111318"} />
+        <Icon name={added ? "circle-check" : "plus"} size={15} color={added ? "#0D9488" : "#111318"} />
         <Text className={`text-ink ${TYPE.label}`}>{added ? "Added" : "Add"}</Text>
       </Pressable>
     </View>
@@ -196,7 +196,7 @@ export default function FamilyScreen() {
 
         <View className="gap-3 pb-2 pt-4">
           <View className="flex-row items-center justify-center gap-2 rounded-full border border-charisma/30 bg-charisma-soft px-4 py-2">
-            <Icon name="call" size={18} color="#6D28D9" />
+            <Icon name="phone" size={18} color="#6D28D9" />
             <Text className={`text-ink ${TYPE.label}`}>
               {CALL_MINUTES}+ min call earns {CALL_REWARD} Charisma
             </Text>
