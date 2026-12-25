@@ -12,7 +12,7 @@ export const rateLimit = (perMinute: number, clock: () => Date) => {
       hits.clear();
       windowEnd = now + WINDOW_MS;
     }
-    // Set in index.ts from the connection itself, so a caller cannot choose it.
+    // Set by index.ts or by our proxy, so a caller cannot choose it.
     const address = c.req.header("X-Real-IP") ?? "unknown";
     const count = (hits.get(address) ?? 0) + 1;
     hits.set(address, count);

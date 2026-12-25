@@ -11,7 +11,9 @@ const server = Bun.serve({
   port: env.PORT,
   hostname: "0.0.0.0",
   fetch: (request, connection) => {
-    request.headers.set("X-Real-IP", connection.requestIP(request)?.address ?? "unknown");
+    if (!env.BEHIND_PROXY) {
+      request.headers.set("X-Real-IP", connection.requestIP(request)?.address ?? "unknown");
+    }
     return app.fetch(request);
   },
 });

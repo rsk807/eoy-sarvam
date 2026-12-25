@@ -4,7 +4,7 @@ import { Pool } from "pg";
 
 import { env } from "./env";
 
-// Runs before each deploy. The production image has no drizzle-kit.
+// Runs each time the container starts. The production image has no drizzle-kit.
 const pool = new Pool({ connectionString: env.DATABASE_URL });
 await migrate(drizzle(pool), { migrationsFolder: `${import.meta.dir}/../drizzle` });
 await pool.end();
