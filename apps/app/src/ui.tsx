@@ -177,7 +177,7 @@ export function IconTile({ icon, color, soft }: { icon: IconName; color: string;
 
 export function Pill({ label, soft, text }: { label: string; soft: string; text: string }) {
   return (
-    <View className={`self-start rounded-full px-2.5 py-1 ${soft}`}>
+    <View className={`rounded-full px-2.5 py-1 ${soft}`}>
       <Text className={`font-strong text-xs ${text}`}>{label}</Text>
     </View>
   );

@@ -1,4 +1,5 @@
 import { Tabs } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/ui";
 import type { IconName } from "@/ui";
@@ -6,11 +7,12 @@ import type { IconName } from "@/ui";
 const tab = (title: string, icon: IconName) => ({
   title,
   tabBarIcon: ({ focused }: { focused: boolean }) => (
-    <Icon name={icon} color={focused ? "#111318" : "#5A6070"} size={24} />
+    <Icon name={icon} color={focused ? "#111318" : "#5A6070"} size={22} />
   ),
 });
 
 export default function TabsLayout() {
+  const { bottom } = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
@@ -18,8 +20,14 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: "#F7F6F2" },
         tabBarActiveTintColor: "#111318",
         tabBarInactiveTintColor: "#5A6070",
-        tabBarLabelStyle: { fontFamily: "DMSans_600SemiBold", fontSize: 12 },
-        tabBarStyle: { backgroundColor: "#FFFFFF", borderTopColor: "#E5E2DA" },
+        tabBarLabelStyle: { fontFamily: "DMSans_600SemiBold", fontSize: 11, lineHeight: 14 },
+        tabBarStyle: {
+          height: 62 + bottom,
+          paddingTop: 6,
+          paddingBottom: 6 + bottom,
+          backgroundColor: "#FFFFFF",
+          borderTopColor: "#E5E2DA",
+        },
       }}
     >
       <Tabs.Screen name="index" options={tab("Home", "home")} />

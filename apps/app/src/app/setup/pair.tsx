@@ -77,7 +77,7 @@ export default function PairScreen() {
         {pairing.data && !expired ? (
           <View className="gap-3 rounded-[20px] bg-night p-4">
             <View className="flex-row items-center justify-between">
-              <Text className="font-strong text-sm text-white">Run this in apps/laptop</Text>
+              <Text className="font-strong text-sm text-white">Run this in the project folder</Text>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Copy command"
