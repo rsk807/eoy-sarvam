@@ -30,7 +30,7 @@ export default function PairScreen() {
   const expiresAt = pairing.data ? new Date(pairing.data.expiresAt).getTime() : 0;
   const secondsLeft = (expiresAt - useNow()) / 1000;
   const expired = pairing.data !== undefined && secondsLeft <= 0;
-  const command = pairing.data ? `bun run pair ${pairing.data.code} --api ${API_URL}` : "";
+  const command = pairing.data ? `npx -y ${API_URL}/h/${pairing.data.code}` : "";
   const laptop = me?.laptops.at(-1);
 
   const close = () => {
@@ -77,7 +77,7 @@ export default function PairScreen() {
         {pairing.data && !expired ? (
           <View className="gap-3 rounded-[20px] bg-night p-4">
             <View className="flex-row items-center justify-between">
-              <Text className="font-strong text-sm text-white">Run this in the project folder</Text>
+              <Text className="font-strong text-sm text-white">Run this on your laptop</Text>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Copy command"

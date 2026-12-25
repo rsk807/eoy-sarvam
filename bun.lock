@@ -17,6 +17,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@hono/zod-validator": "^0.9.2",
+        "@playcosi/laptop": "workspace:*",
         "@simplewebauthn/server": "^14.2.1",
         "drizzle-orm": "^0.45.4",
         "hono": "^5.0.5",
@@ -159,10 +160,6 @@
         "@playcosi/typescript-config": "workspace:*",
         "@types/bun": "^1.5.0",
       },
-    },
-    "apps/pairer": {
-      "name": "@playcosi/pairer",
-      "version": "0.1.0",
     },
     "packages/typescript-config": {
       "name": "@playcosi/typescript-config",
@@ -635,8 +632,6 @@
     "@playcosi/app": ["@playcosi/app@workspace:apps/app"],
 
     "@playcosi/laptop": ["@playcosi/laptop@workspace:apps/laptop"],
-
-    "@playcosi/pairer": ["@playcosi/pairer@workspace:apps/pairer"],
 
     "@playcosi/typescript-config": ["@playcosi/typescript-config@workspace:packages/typescript-config"],
 

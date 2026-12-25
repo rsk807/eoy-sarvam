@@ -3,9 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "exports": "./src/cli.ts",
   "scripts": {
-    "pair": "bun src/cli.ts pair",
-    "unpair": "bun src/cli.ts unpair",
     "typecheck": "tsrs --noEmit",
     "test": "bun test"
   },
