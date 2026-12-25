@@ -96,6 +96,7 @@ Never say something was tested when it was only type-checked, built or previewed
 
 ### App
 
+- The app has no backend yet. `apps/app/src/mock` stands in for it and keeps everything on the phone. Put fake data only there, never in a screen.
 - Install Expo and native packages with `bunx expo install`, from `apps/app`. It picks the version that fits our SDK.
 - Style with Uniwind classes and existing HeroUI Native components.
 - Animate with Reanimated, not with React state on every frame.
