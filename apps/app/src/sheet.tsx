@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Modal, Pressable, View } from "react-native";
-import { KeyboardAvoidingView } from "react-native-keyboard-controller";
+import { KeyboardAvoidingView, useKeyboardState } from "react-native-keyboard-controller";
 import Animated, { Easing, SlideInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -15,15 +15,24 @@ type SheetProps = {
 
 /** For a route shown as a transparent modal, so that it can open other screens on top of itself. */
 export function SheetScreen({ scrim, onClose, children }: SheetProps) {
-  const { bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
+  const keyboardOpen = useKeyboardState((state) => state.isVisible);
   return (
-    <KeyboardAvoidingView behavior="padding" className={`flex-1 justify-end ${scrim}`} style={{ flex: 1 }}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      className={`flex-1 justify-end ${scrim}`}
+      style={{ flex: 1, paddingTop: top + 12 }}
+    >
       <Pressable accessibilityRole="button" accessibilityLabel="Close" className="flex-1" onPress={onClose} />
-      <Animated.View entering={ENTER}>
+      <Animated.View entering={ENTER} style={{ maxHeight: "100%", flexShrink: 1 }}>
         <View
           accessibilityViewIsModal
           className="gap-4 rounded-t-[24px] border-t border-line bg-card px-5 pt-3"
-          style={{ paddingBottom: 24 + bottom }}
+          style={{
+            maxHeight: "100%",
+            flexShrink: 1,
+            paddingBottom: keyboardOpen ? 16 : 24 + bottom,
+          }}
         >
           <View className="h-1 w-10 self-center rounded-full bg-line-deep" />
           {children}

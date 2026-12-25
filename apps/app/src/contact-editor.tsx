@@ -218,7 +218,7 @@ function AddContactSheet({ onClose }: { onClose: () => void }) {
         Add Contact
       </Text>
       <ContactSearch value={search} onChange={setSearch} />
-      <View style={{ height: height * 0.38 }}>
+      <View style={{ height: height * 0.38, minHeight: 120, flexShrink: 1 }}>
         <ContactList
           search={search}
           picked={family}
