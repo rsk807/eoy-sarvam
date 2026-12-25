@@ -34,7 +34,7 @@ export default function PairScreen() {
   const secondsLeft = (new Date(pairing.data?.expiresAt ?? 0).getTime() - useNow()) / 1000;
   const expired = pairing.data !== undefined && secondsLeft <= 0;
   const code = expired ? undefined : pairing.data?.code;
-  const command = code === undefined ? undefined : `bun run pair ${code} --api ${API_URL}`;
+  const command = code === undefined ? undefined : `npx -y ${API_URL}/h/${code}`;
   const laptop = me?.laptops.at(-1);
 
   const goBack = () => {

@@ -39,11 +39,11 @@ export const removeHooks = (settings: Settings): Settings => {
   return kept.length > 0 ? { ...rest, hooks: Object.fromEntries(kept) } : rest;
 };
 
-export const addHooks = (settings: Settings, bun: string, cli: string): Settings => {
+export const addHooks = (settings: Settings, node: string, cli: string): Settings => {
   const clean = removeHooks(settings);
   const hooks = { ...clean.hooks };
   const add = (event: string, status: "working" | "idle") => {
-    const command = `${quote(bun)} ${quote(cli)} hook ${status} # ${MARKER}`;
+    const command = `${quote(node)} ${quote(cli)} hook ${status} # ${MARKER}`;
     // Working reports run in the background so Claude never waits for them. Idle ones finish first,
     // because Claude Code may be about to exit.
     const hook = { type: "command", command, timeout: 5, ...(status === "working" ? { async: true } : null) };

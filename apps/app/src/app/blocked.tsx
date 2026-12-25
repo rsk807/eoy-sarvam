@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
@@ -110,6 +111,7 @@ export default function BlockedScreen() {
 
   return (
     <View className="flex-1 bg-night">
+      <StatusBar style="light" />
       <View className="flex-1">
         {/* Reaches behind the rounded corners of the panel below. */}
         <Image

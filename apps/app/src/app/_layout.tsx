@@ -13,6 +13,7 @@ import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { hideAsync, preventAutoHideAsync } from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
 import { HeroUINativeProvider } from "heroui-native";
 import { useEffect } from "react";
 import { AppState } from "react-native";
@@ -104,6 +105,8 @@ export default function RootLayout() {
       <KeyboardProvider>
         <QueryClientProvider client={queryClient}>
           <HeroUINativeProvider>
+            {/* Before the screens, so a dark screen can ask for light icons and win. */}
+            <StatusBar style="dark" />
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#F7F6F2" } }}>
               <Stack.Protected guard={!signedIn} redirectTo={start}>
                 <Stack.Screen name="welcome" />

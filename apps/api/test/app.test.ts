@@ -375,6 +375,17 @@ describe("unlocks", () => {
 });
 
 describe("laptop and agent", () => {
+  test("the npx package carries the code and our address, and only accepts a real code", async () => {
+    const response = await app.request("http://192.168.1.10:3000/h/482910");
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    const files = await new Bun.Archive(await response.bytes()).files();
+    expect(await files.get("package/run.js")?.text()).toContain(
+      '"pair", "482910", "--api", "http://192.168.1.10:3000"',
+    );
+    expect(await files.get("package/cli.js")?.text()).toContain("stop-procrastinating-hook");
+    expect((await app.request("/h/48291x")).status).toBe(400);
+  });
+
   test("a pairing code works once and expires", async () => {
     const phone = await signUp();
     const { code } = await pair(phone);

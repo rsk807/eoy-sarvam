@@ -37,7 +37,8 @@ jobs:
         run: |
           bun run format:check
           bun run lint
-          bunx turbo run typecheck test --filter='!@playcosi/pairer'
+          bun run typecheck
+          bun run test
 
       - name: Check that installed apps can take this update
         working-directory: apps/app
@@ -53,11 +54,12 @@ jobs:
             exit 1
           fi
           code=$(bunx expo-updates fingerprint:generate --platform android | jq -er .hash)
-          apk=$(bunx eas-cli build:list --platform android --channel main --status finished --limit 1 --json --non-interactive | jq -er '.[0].runtime.version')
+          # Kept in the repo because Expo does not know about an APK built on a computer.
+          apk=$(tr -d '[:space:]' < main-apk-fingerprint.txt)
           echo "Code: $code"
           echo "Latest Main APK: $apk"
           if [ "$code" != "$apk" ]; then
-            echo "::error::Something native changed, so installed apps cannot take this update. Build and install a new Main APK, then run this workflow again."
+            echo "::error::Something native changed, so installed apps cannot take this update. Build and install a new Main APK, then put the Code value above in apps/app/main-apk-fingerprint.txt."
             exit 1
           fi
 
