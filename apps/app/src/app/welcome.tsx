@@ -3,9 +3,9 @@ import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
-import { api } from "@/api";
 import { confirmOwner, skipNextLock } from "@/app-lock";
 import { FriendlyError, messageOf } from "@/me";
+import { createAccount } from "@/mock/backend";
 import { useSession } from "@/session";
 import { Button, ErrorText, Heading, Logo, SafeArea } from "@/ui";
 
@@ -24,14 +24,7 @@ export default function WelcomeScreen() {
       if (!(await confirmOwner("Create your account"))) {
         throw new FriendlyError("Confirm it's you to create the account.");
       }
-      const response = await api.accounts.$post({ json: { username } });
-      if (response.status === 409) {
-        throw new FriendlyError("That username is taken. Try another one.");
-      }
-      if (response.status !== 201) {
-        throw new Error(`/accounts: ${response.status}`);
-      }
-      const { token } = await response.json();
+      const { token } = await createAccount(username);
       skipNextLock();
       await useSession.getState().signIn(token);
     },

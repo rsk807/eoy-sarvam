@@ -36,6 +36,8 @@ export default function RootLayout() {
   const status = useSession((session) => session.status);
   const { onboarded, unguarded } = useSettings();
   const signedIn = status === "signedIn";
+  // Where a blocked screen sends people, so nobody gets stuck partway through setup.
+  const start = !signedIn ? "welcome" : onboarded ? "(tabs)" : "setup/permissions";
   const ready = (fontsLoaded || fontError !== null) && status !== "loading";
 
   useEffect(() => {
@@ -60,7 +62,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (signedIn) {
-      // Offline is fine: the purchase stays pending, and the next one tries again first.
+      // The purchase stays pending, and the next one tries again first.
       recoverUnlock().catch(() => undefined);
     }
   }, [signedIn]);
@@ -75,13 +77,13 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <HeroUINativeProvider>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#F7F6F2" } }}>
-              <Stack.Protected guard={!signedIn}>
+              <Stack.Protected guard={!signedIn} redirectTo={start}>
                 <Stack.Screen name="welcome" />
               </Stack.Protected>
-              <Stack.Protected guard={signedIn && !onboarded}>
+              <Stack.Protected guard={signedIn && !onboarded} redirectTo={start}>
                 <Stack.Screen name="setup/permissions" />
               </Stack.Protected>
-              <Stack.Protected guard={signedIn && onboarded}>
+              <Stack.Protected guard={signedIn && onboarded} redirectTo={start}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="read/index" />
                 <Stack.Screen name="read/[id]/index" />
@@ -90,7 +92,7 @@ export default function RootLayout() {
                 <Stack.Screen name="buy" options={{ animation: "slide_from_bottom" }} />
                 <Stack.Screen name="unlocked" options={{ animation: "fade" }} />
               </Stack.Protected>
-              <Stack.Protected guard={signedIn}>
+              <Stack.Protected guard={signedIn} redirectTo={start}>
                 <Stack.Screen name="setup/pair" />
               </Stack.Protected>
             </Stack>

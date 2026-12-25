@@ -2,39 +2,35 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { NotificationFeedbackType, notificationAsync } from "expo-haptics";
 
-import { api } from "@/api";
 import { addMinutes } from "@/blocker";
+import { buyUnlock, findUnlock, getMe, logWater, takeEmergencyPass, unpairLaptop } from "@/mock/backend";
+import type { Purchase } from "@/mock/backend";
 import { useSession } from "@/session";
 import { pendingUnlock } from "@/settings";
 
-export const CURRENCIES = ["mind", "health", "strength", "charisma"] as const;
-export type Currency = (typeof CURRENCIES)[number];
+export { CURRENCIES } from "@/mock/backend";
+export type { Currency } from "@/mock/backend";
 
 /** An error whose message can be shown as it is. */
 export class FriendlyError extends Error {}
 
 export const messageOf = (error: unknown) =>
-  error instanceof FriendlyError
-    ? error.message
-    : "Can't reach the server. Check your connection and try again.";
+  error instanceof FriendlyError ? error.message : "Something went wrong. Try again.";
 
 const fetchMe = async () => {
-  const response = await api.me.$get();
-  if (response.status === 401) {
+  const me = await getMe();
+  if (!me) {
     await useSession.getState().signOut();
     throw new FriendlyError("You were signed out.");
   }
-  if (!response.ok) {
-    throw new Error(`/me: ${response.status}`);
-  }
-  return response.json();
+  return me;
 };
 export type Me = Awaited<ReturnType<typeof fetchMe>>;
 
 export const useMe = (refetchInterval = 15_000) =>
   useQuery({ queryKey: ["me"], queryFn: fetchMe, refetchInterval });
 
-const useRefreshMe = () => {
+export const useRefreshMe = () => {
   const client = useQueryClient();
   return () => client.invalidateQueries({ queryKey: ["me"] });
 };
@@ -43,56 +39,40 @@ export const useLogWater = () => {
   const refresh = useRefreshMe();
   return useMutation({
     // The key is made once per tap, so a retry cannot count the glass twice.
-    mutationFn: async (key: string) => {
-      const response = await api.water.$post({ json: { key } });
-      if (!response.ok) {
-        throw new Error(`/water: ${response.status}`);
-      }
-      return response.json();
-    },
+    mutationFn: logWater,
     retry: 2,
     onSuccess: () => notificationAsync(NotificationFeedbackType.Success),
     onSettled: refresh,
   });
 };
 
-/** Delivers minutes that were paid for but never reached the phone. Throws while offline. */
+/** Delivers minutes that were paid for but never reached the blocker. */
 export const recoverUnlock = async () => {
   const key = pendingUnlock.get();
   if (!key) {
     return;
   }
-  const response = await api.unlocks[":key"].$get({ param: { key } });
-  if (response.status === 200) {
-    const { minutes } = await response.json();
-    await addMinutes(minutes);
-  } else if (response.status !== 404) {
-    throw new Error("/unlocks failed");
+  const unlock = await findUnlock(key);
+  if (unlock) {
+    await addMinutes(unlock.minutes);
   }
   pendingUnlock.clear();
 };
-
-type Purchase = { currency: Currency; minutes: 5 | 10; expectedCost: number };
 
 const buyTime = async (purchase: Purchase) => {
   await recoverUnlock();
   const key = randomUUID();
   pendingUnlock.set(key);
-  const response = await api.unlocks.$post({ json: { ...purchase, key } });
-  if (response.status === 409) {
+  const result = await buyUnlock(key, purchase);
+  if (!result.ok) {
     pendingUnlock.clear();
-    const { error } = await response.json();
     throw new FriendlyError(
-      error === "price_changed"
+      result.error === "price_changed"
         ? "Your agent's status just changed, and so did the price. Check it and try again."
         : "You don't have enough coins for that.",
     );
   }
-  if (!response.ok) {
-    throw new Error("/unlocks failed");
-  }
-  const { minutes } = await response.json();
-  await addMinutes(minutes);
+  await addMinutes(result.minutes);
   pendingUnlock.clear();
 };
 
@@ -105,14 +85,11 @@ export const useEmergencyPass = () => {
   const refresh = useRefreshMe();
   return useMutation({
     mutationFn: async () => {
-      const response = await api["emergency-pass"].$post();
-      if (response.status === 409) {
+      const pass = await takeEmergencyPass();
+      if (!pass) {
         throw new FriendlyError("You already used today's emergency pass.");
       }
-      if (!response.ok) {
-        throw new Error("/emergency-pass failed");
-      }
-      await addMinutes((await response.json()).minutes);
+      await addMinutes(pass.minutes);
     },
     onSettled: refresh,
   });
@@ -120,13 +97,5 @@ export const useEmergencyPass = () => {
 
 export const useUnpair = () => {
   const refresh = useRefreshMe();
-  return useMutation({
-    mutationFn: async (id: string) => {
-      const response = await api.laptops[":id"].$delete({ param: { id } });
-      if (!response.ok) {
-        throw new Error(`/laptops: ${response.status}`);
-      }
-    },
-    onSettled: refresh,
-  });
+  return useMutation({ mutationFn: unpairLaptop, onSettled: refresh });
 };

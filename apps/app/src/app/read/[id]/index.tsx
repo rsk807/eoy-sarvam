@@ -79,7 +79,7 @@ export default function ReaderScreen() {
         </View>
       </ScrollView>
       <View className="px-4 pb-3 pt-2">
-        <ListenBar id={id} parts={chapter.audioParts} />
+        <ListenBar parts={chapter.audioParts} />
       </View>
     </SafeArea>
   );

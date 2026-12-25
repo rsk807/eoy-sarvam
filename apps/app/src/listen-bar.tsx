@@ -2,14 +2,14 @@ import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-au
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
-import { audioSource } from "@/reading";
+import { chapterAudio } from "@/mock/backend";
 import { clockText } from "@/time";
 import { Icon } from "@/ui";
 
 const SPEEDS = [1, 1.25, 1.5] as const;
 
 /** Plays the chapter part by part. Nothing is made or downloaded until the first tap. */
-export function ListenBar({ id, parts }: { id: string; parts: number }) {
+export function ListenBar({ parts }: { parts: number }) {
   const [part, setPart] = useState<number>();
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const player = useAudioPlayer(null);
@@ -19,7 +19,7 @@ export function ListenBar({ id, parts }: { id: string; parts: number }) {
 
   const playPart = (next: number) => {
     setPart(next);
-    player.replace(audioSource(id, next));
+    player.replace(chapterAudio);
     player.setPlaybackRate(speed);
     player.play();
   };
@@ -33,13 +33,13 @@ export function ListenBar({ id, parts }: { id: string; parts: number }) {
       if (didJustFinish && part !== undefined && part + 1 < parts) {
         const next = part + 1;
         setPart(next);
-        player.replace(audioSource(id, next));
+        player.replace(chapterAudio);
         player.setPlaybackRate(speed);
         player.play();
       }
     });
     return () => subscription.remove();
-  }, [player, part, parts, id, speed]);
+  }, [player, part, parts, speed]);
 
   const toggle = () => {
     if (part === undefined) {
@@ -75,7 +75,7 @@ export function ListenBar({ id, parts }: { id: string; parts: number }) {
       </Pressable>
       <View className="flex-1">
         <Text className="font-strong text-sm text-ink">
-          {loading ? "Getting the audio ready" : "Listen, read by Sarvam Bulbul"}
+          {loading ? "Getting the audio ready" : "Listen (placeholder audio)"}
         </Text>
         {started && !loading ? (
           <Text className="font-body text-xs text-ink-soft">

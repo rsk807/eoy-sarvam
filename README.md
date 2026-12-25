@@ -8,7 +8,9 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 ![Home, block screen, buying time and the unlock timer](docs/screens/core-loop.png)
 
-*These pictures come from a browser preview that uses the real API, with the Android-only parts replaced by stand-ins.*
+*These pictures come from an earlier browser preview that used a real API, with the Android-only parts replaced by stand-ins.*
+
+> **The app has no backend right now.** `apps/app/src/mock` stands in for it and keeps everything on the phone. The API and the laptop command that used to be here are in this repo's history.
 
 ## How it works
 
@@ -21,15 +23,19 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 ## What works today
 
+"Mocked" means the screens work, with sample data from the phone.
+
 | Part | State |
 |---|---|
-| Accounts with a username, and a fingerprint lock on the phone | Built |
-| Coins, prices, unlocks, water tracking, streak | Built |
-| One free 2-minute emergency pass a day | Built |
-| Laptop pairing and agent status | Built |
+| Accounts with a username | Mocked |
+| Fingerprint lock on the phone | Built |
+| Coins, prices, unlocks, water tracking, streak | Mocked |
+| One free 2-minute emergency pass a day | Mocked |
+| Laptop pairing and agent status | Mocked: **Copy** on the pairing screen pairs a demo laptop, which works for 3 minutes and rests for 2 |
 | Blocking on a real phone | Built, **not yet tested on a phone** |
-| Reading five classic chapters, read aloud by Sarvam Bulbul | Built |
-| A quiz on each chapter, written by Sarvam 105B | Built |
+| Reading five classic chapters | Built |
+| Chapters read aloud by Sarvam Bulbul | Mocked with a placeholder clip |
+| A quiz on each chapter, written by Sarvam 105B | Mocked with sample questions |
 | Workout photo check (Gemma 4 on Sarvam) and spoken log (Sarvam Saaras) | Next |
 | Family call check, leaderboard, share card | Next |
 
@@ -37,10 +43,12 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 ### Sarvam in the app
 
-| Product | What it does | Where |
-|---|---|---|
-| **Bulbul** (`bulbul:v4-flash`) | Reads chapters aloud. Each part is made once and then served from Postgres. | `apps/api/src/sarvam.ts` |
-| **Sarvam 105B** (`sarvam-105b`) | Writes a quiz about the chapter, then answers it in a separate check. Only questions with one defensible answer are kept. | `apps/api/src/sarvam.ts` |
+Planned, and not connected right now:
+
+| Product | What it will do |
+|---|---|
+| **Bulbul** (`bulbul:v4-flash`) | Read chapters aloud |
+| **Sarvam 105B** (`sarvam-105b`) | Write a quiz about each chapter, and check it |
 
 The books are public-domain texts from [Project Gutenberg](https://www.gutenberg.org), stored in the repo so that a slow website cannot break the app.
 
@@ -60,24 +68,18 @@ You pay with one kind of coin at a time. Ten minutes costs twice as much as five
 | Folder | What it is |
 |---|---|
 | `apps/app` | The Android app: Expo, React Native, Uniwind |
-| `apps/api` | The API: Bun, Hono, Drizzle, Postgres |
-| `apps/laptop` | The command that pairs a laptop and installs the Claude Code hooks |
-| `apps/pairer` | A Rust window for pairing. A shell for now; `apps/laptop` does the job |
+| `apps/api` | An empty starter for the API: Bun, Hono, Drizzle, Postgres |
+| `apps/pairer` | A Rust window for pairing. A shell for now |
 | `apps/web` | The landing page |
 
-[docs/decisions.md](docs/decisions.md) explains the choices that differ from our first plan.
+[docs/decisions.md](docs/decisions.md) explains the choices that differ from our first plan. Its backend parts describe the API that was removed for now.
 
 ## Set it up
 
-You need [Bun](https://bun.com) 1.4 and Docker.
+You need [Bun](https://bun.com) 1.4.
 
 ```bash
 bun install
-
-cp apps/api/.env.example apps/api/.env   # then paste your Sarvam key into it
-docker compose up -d                     # Postgres
-bun run --cwd=apps/api db:migrate
-bun run dev:api                          # http://localhost:3000
 ```
 
 ### The app
@@ -85,7 +87,6 @@ bun run dev:api                          # http://localhost:3000
 Expo Go will not work, because the blocker is native code. Install a development build once:
 
 ```bash
-cp apps/app/.env.example apps/app/.env   # set your computer's network address
 bunx eas-cli login                       # an Expo account with access to the playcosi project
 bun run --cwd=apps/app build:dev         # Expo builds the APK and gives you an install link
 bun run dev:app                          # then open the installed app
@@ -93,30 +94,16 @@ bun run dev:app                          # then open the installed app
 
 We always build through Expo, so nobody needs Java or the Android SDK.
 
-The phone and the computer must be on the same network. The `main` build needs an API with an `https` address, because Android refuses plain `http` in release builds.
-
-### The laptop
-
-Open **Profile → Pair a laptop** in the app, then run the command it shows from this folder:
-
-```bash
-bun run pair 482910 --api http://192.168.1.10:3000
-```
-
-It asks before it adds hooks to `~/.claude/settings.json`, and keeps a copy of the file as it was. The hooks send only `working` or `idle`, never your prompts, code or file names. To undo it, run `bun run unpair`.
+The phone and the computer must be on the same network.
 
 ## Check your changes
 
 ```bash
 bun run check   # format, lint, types and tests; apps/pairer needs Rust
-bun test        # only the API and laptop tests; needs nothing else
 ```
-
-The API tests run the real migrations in an in-memory Postgres, so they don't need Docker.
 
 ## Working on it
 
 - Branch from `main` with a name such as `feat/book-reader`, and open a pull request.
-- After changing `apps/api/src/db/schema.ts`, run `bun run --cwd=apps/api db:generate` and commit the new migration.
 - Adding a native package or editing `app.json` needs a new build. Everything else reaches the installed app without one.
 - This repo is public. Keys belong in `.env` files, which git ignores.
