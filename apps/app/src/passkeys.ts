@@ -21,8 +21,11 @@ const loadPasskeys = async () => {
 const REASONS = [
   ["UserCancelled", "You closed the passkey window. Try again when you're ready."],
   ["NoCredentials", "There is no passkey for this app on this phone. Create an account first."],
-  ["NotConfigured", "Turn on a screen lock and a password manager, such as Google's, then try again."],
-  ["NotSupported", "This phone can't use passkeys. Update Google Play services and try again."],
+  ["NotConfigured", "Turn on a screen lock, update Google Play services, then try again."],
+  [
+    "NotSupported",
+    "The app couldn't open passkeys on this phone. Update Google Play services, then try again.",
+  ],
 ] as const;
 
 const explain = (cause: unknown): never => {
