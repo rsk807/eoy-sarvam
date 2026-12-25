@@ -7,7 +7,6 @@ COPY apps/api/package.json apps/api/
 COPY apps/app/package.json apps/app/
 COPY apps/laptop/package.json apps/laptop/
 COPY apps/pairer/package.json apps/pairer/
-COPY apps/web/package.json apps/web/
 COPY packages/typescript-config/package.json packages/typescript-config/
 RUN bun install --frozen-lockfile --production --ignore-scripts --filter=@playcosi/api
 
