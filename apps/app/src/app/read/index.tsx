@@ -176,7 +176,7 @@ export default function ShelfScreen() {
       }
     >
       <View className="mb-5 flex-row items-center justify-between">
-        <RoundButton icon="chevron-left" label="Back" size={40} onPress={goBack} />
+        <RoundButton icon="arrow-left" label="Back" size={40} onPress={goBack} />
         <View className="flex-row items-center gap-1.5 rounded-full border border-mind/20 bg-mind-soft px-3 py-1">
           <View className="h-2 w-2 rounded-full bg-mind" />
           <Text className="font-code text-[12px] leading-4 text-mind">+{READING_REWARD} Mind / chapter</Text>

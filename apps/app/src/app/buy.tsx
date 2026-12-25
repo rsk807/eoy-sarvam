@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 
+import { BalanceChange } from "@/balance-change";
 import { useBlockedApp, useFocusClock } from "@/blocked-app";
 import { LogoTile, TYPE, useGoBack } from "@/design";
 import { CURRENCIES, messageOf, useBuyTime, useMe } from "@/me";
@@ -40,7 +41,7 @@ function CurrencyRow({
       className={`flex-row items-center gap-3 rounded-[20px] bg-card ${frame} ${enough ? "" : "opacity-50"}`}
     >
       <View className={`h-9 w-9 items-center justify-center rounded-2xl ${coin.soft}`}>
-        <Icon name={coin.icon} color={coin.color} filled={coin.icon === "droplet"} />
+        <Icon name={coin.icon} color={coin.color} />
       </View>
       <View className="flex-1">
         <Text className={`text-ink ${TYPE.title}`}>
@@ -51,12 +52,17 @@ function CurrencyRow({
         </Text>
       </View>
       <View className={`rounded-full px-2 py-1 ${selected ? coin.soft : "bg-sand"}`}>
-        <Text
-          className={`${selected ? coin.text : "text-ink-soft"} ${TYPE.label}`}
-          style={{ fontVariant: ["tabular-nums"] }}
-        >
-          {enough ? `${balance} -> ${balance - cost}` : `${cost - balance} more`}
-        </Text>
+        {enough ? (
+          <BalanceChange
+            from={balance}
+            to={balance - cost}
+            {...(selected
+              ? { text: coin.text, color: coin.color }
+              : { text: "text-ink-soft", color: "#5A6070" })}
+          />
+        ) : (
+          <Text className={`text-ink-soft ${TYPE.label}`}>{cost - balance} more</Text>
+        )}
       </View>
     </Pressable>
   );

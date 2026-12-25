@@ -45,7 +45,7 @@ function DarkButton({
       onPress={onPress}
       className={`items-center justify-center rounded-full border border-white/10 bg-[#141720] active:opacity-70 ${size === "small" ? "h-10 w-10" : "h-12 w-12"}`}
     >
-      <Icon name={icon} color={active ? "#FBBF24" : LIGHT} filled={active} />
+      <Icon name={icon} color={active ? "#FBBF24" : LIGHT} />
     </Pressable>
   );
 }
@@ -171,7 +171,7 @@ export default function GymCameraScreen() {
             </Text>
           </View>
           <DarkButton
-            icon="zap"
+            icon={flash ? "zap" : "zap-off"}
             active={flash}
             label={flash ? "Turn flash off" : "Turn flash on"}
             onPress={() => setFlash(!flash)}
@@ -236,7 +236,7 @@ export default function GymCameraScreen() {
             <View className="flex-1 rounded-full bg-white" />
           </Pressable>
           <DarkButton
-            icon="refresh-cw"
+            icon="switch-camera"
             label="Flip camera"
             size="large"
             onPress={() => setFacing(facing === "back" ? "front" : "back")}

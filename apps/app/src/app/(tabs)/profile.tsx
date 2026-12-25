@@ -189,7 +189,7 @@ function SettingsList({ glasses }: { glasses: number }) {
         <RowNote code>{`${gym ? `${gym.weight} kg · ` : ""}${litersText(targetMl)}`}</RowNote>
       </Row>
       <Row
-        icon="phone"
+        icon="users"
         color="#6D28D9"
         title="Family Contacts"
         onPress={() => router.push("/settings/family")}

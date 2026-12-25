@@ -12,8 +12,8 @@ export const TAB_BAR_SPACE = 108;
 
 const TABS: Record<string, { label: string; icon: IconName }> = {
   index: { label: "Home", icon: "house" },
-  tasks: { label: "Tasks", icon: "circle-check-big" },
-  ranks: { label: "Ranks", icon: "chart-column" },
+  tasks: { label: "Tasks", icon: "list-todo" },
+  ranks: { label: "Ranks", icon: "trophy" },
   profile: { label: "Profile", icon: "user" },
 };
 

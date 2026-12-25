@@ -27,7 +27,7 @@ export function VoiceButton({
       {isBusy ? (
         <ActivityIndicator size="small" color="#FFFFFF" />
       ) : (
-        <Icon name={isRecording ? "square" : "mic"} size={size / 2} color="#FFFFFF" filled={isRecording} />
+        <Icon name={isRecording ? "square" : "mic"} size={size / 2} color="#FFFFFF" />
       )}
     </Pressable>
   );

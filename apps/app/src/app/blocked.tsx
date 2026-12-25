@@ -73,7 +73,7 @@ function TaskChip({
       onPress={onPress}
       className={`min-h-[38px] flex-1 flex-row items-center gap-2 rounded-xl border border-line bg-canvas px-3 py-2 active:opacity-80 ${disabled ? "opacity-50" : ""}`}
     >
-      <Icon name={coin.icon} size={16} color={coin.color} filled={coin.icon === "droplet"} />
+      <Icon name={coin.icon} size={16} color={coin.color} />
       <Text className="flex-1 font-strong text-[12px] leading-4 text-ink">{title}</Text>
       <Text className={`font-code text-[12px] leading-4 ${coin.text}`}>{reward}</Text>
     </Pressable>

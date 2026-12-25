@@ -32,7 +32,6 @@ function Tile({
   pill,
   dark = false,
   busy = false,
-  filled = false,
   onPress,
 }: {
   title: string;
@@ -42,7 +41,6 @@ function Tile({
   pill: ReactNode;
   dark?: boolean;
   busy?: boolean;
-  filled?: boolean;
   onPress: () => void;
 }) {
   return (
@@ -55,7 +53,7 @@ function Tile({
     >
       <View className="flex-row items-center justify-between">
         <View className={`h-9 w-9 items-center justify-center rounded-2xl ${soft}`}>
-          <Icon name={icon} color={color} filled={filled} />
+          <Icon name={icon} color={color} />
         </View>
         {pill}
       </View>
@@ -77,7 +75,6 @@ function WaterTile({ water: { drink, isPending } }: { water: ReturnType<typeof u
       icon="droplet"
       color={COINS.health.color}
       soft={COINS.health.soft}
-      filled
       busy={isPending}
       pill={<CoinPill currency="health" points={earns ? 1 : 0} />}
       onPress={() => drink()}

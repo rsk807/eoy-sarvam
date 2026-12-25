@@ -98,7 +98,7 @@ export default function EditGymScreen() {
       </View>
 
       <View className="flex-row items-center gap-3 rounded-2xl border border-health/30 bg-health-soft px-4 py-3">
-        <Icon name="droplet" color="#0D9488" filled />
+        <Icon name="droplet" color="#0D9488" />
         <Text className="flex-1 font-strong text-[12px] leading-4 text-ink">
           {ownTargetMl === undefined
             ? `Daily water goal updates to ${goal.liters}L (${goal.glasses} glasses)`

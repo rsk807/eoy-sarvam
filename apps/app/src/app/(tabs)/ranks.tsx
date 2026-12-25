@@ -39,7 +39,7 @@ function Flame({ days, className, text }: { days: number; className: string; tex
       accessibilityLabel={`${days} day streak`}
       className={`flex-row items-center justify-center gap-1 ${className}`}
     >
-      <Icon name="flame" size={16} color="#D97706" filled />
+      <Icon name="flame" size={16} color="#D97706" />
       <Text className={text} style={TABULAR}>
         {days}
       </Text>

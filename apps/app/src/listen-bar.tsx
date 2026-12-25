@@ -74,7 +74,7 @@ export function ListenBar({ id, parts }: { id: string; parts: number }) {
         {loading ? (
           <ActivityIndicator size="small" color="#FFFFFF" />
         ) : (
-          <Icon name={status.playing ? "pause" : "play"} color="#FFFFFF" size={16} filled />
+          <Icon name={status.playing ? "pause" : "play"} color="#FFFFFF" size={16} />
         )}
       </Pressable>
       <View className="flex-1 gap-1">

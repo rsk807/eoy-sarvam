@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
 import { CARD, TYPE, useGoBack } from "@/design";
-import { SolidCheck } from "@/solid-check";
 import { Tag } from "@/tag";
 import { Icon, SafeArea } from "@/ui";
 
@@ -143,7 +142,7 @@ export function Answers({
               <Text className={`${look.letter} ${TYPE.label}`}>{LETTERS[index]}</Text>
             </View>
             <Text className={`flex-1 text-ink ${look.text}`}>{option}</Text>
-            {state === "right" ? <SolidCheck size={20} /> : null}
+            {state === "right" ? <Icon name="circle-check" size={20} color="#15803D" /> : null}
             {state === "wrong" ? <Icon name="circle-x" size={20} color="#DC2626" /> : null}
           </Pressable>
         );
@@ -158,7 +157,11 @@ export function Feedback({ right, text }: { right: boolean; text: string }) {
       accessibilityLiveRegion="polite"
       className={`flex-row items-center gap-2 rounded-[20px] border px-4 py-3 ${right ? "border-health bg-health-soft" : "border-bad bg-card"}`}
     >
-      {right ? <SolidCheck size={20} badge /> : <Icon name="circle-x" size={20} color="#DC2626" />}
+      {right ? (
+        <Icon name="badge-check" size={20} color="#15803D" />
+      ) : (
+        <Icon name="circle-x" size={20} color="#DC2626" />
+      )}
       <Text className={`flex-1 text-ink ${TYPE.labelLarge}`}>{text}</Text>
     </View>
   );

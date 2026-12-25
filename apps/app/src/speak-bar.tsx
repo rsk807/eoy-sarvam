@@ -60,7 +60,7 @@ export function SpeakBar({ text }: { text: string }) {
         onPress={toggle}
         className="h-9 w-9 items-center justify-center rounded-full bg-ink active:opacity-80"
       >
-        <Icon name={speaking ? "square" : "play"} size={16} color="#FFFFFF" filled />
+        <Icon name={speaking ? "square" : "play"} size={16} color="#FFFFFF" />
       </Pressable>
       <View className="flex-1">
         <Text className={`text-ink ${TYPE.label}`}>Listen to {seconds}s audio summary</Text>

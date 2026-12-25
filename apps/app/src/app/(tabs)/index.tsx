@@ -75,7 +75,7 @@ function Header({ me }: { me: Me }) {
           className="flex-row items-center gap-1 rounded-full border border-line bg-card px-2 py-1"
           style={SMALL_SHADOW}
         >
-          <Icon name="flame" size={18} color="#D97706" filled />
+          <Icon name="flame" size={18} color="#D97706" />
           <Text className="font-code text-[15px] leading-5 text-ink">{me.streak}</Text>
         </View>
       </View>
@@ -207,7 +207,7 @@ function WalletCard({ balances }: { balances: Me["balances"] }) {
               accessibilityLabel={`${balances[currency]} ${label}`}
               className={`min-w-[45%] flex-1 flex-row items-center gap-1.5 rounded-2xl px-2 py-1 ${soft}`}
             >
-              <Icon name={icon} size={15} color={color} filled={icon === "droplet"} />
+              <Icon name={icon} size={15} color={color} />
               <View>
                 <Text className="font-code text-[14px] leading-[18px] text-ink">{balances[currency]}</Text>
                 <Text className={`font-note text-[10px] leading-[13px] ${text}`}>{label}</Text>
@@ -291,7 +291,7 @@ function WaterCard({ water: { glasses, cap } }: { water: Me["water"] }) {
           className="flex-1 flex-row items-center gap-2 active:opacity-70"
         >
           <View className="h-10 w-10 items-center justify-center rounded-2xl border border-health/30 bg-health-soft">
-            <Icon name="droplet" color={COINS.health.color} filled />
+            <Icon name="droplet" color={COINS.health.color} />
           </View>
           <View className="flex-1">
             <Text className={`text-ink ${TYPE.title}`} style={TABULAR}>
@@ -311,8 +311,8 @@ function WaterCard({ water: { glasses, cap } }: { water: Me["water"] }) {
           onPress={() => drink()}
           className={`h-10 flex-row items-center gap-1 rounded-full bg-ink px-3 active:opacity-80 ${isPending ? "opacity-50" : ""}`}
         >
-          <Icon name="plus" size={16} color="#FFFFFF" />
-          <Text className={`text-white ${TYPE.label}`}>1 Glass</Text>
+          <Icon name="glass-water" size={16} color="#FFFFFF" />
+          <Text className={`text-white ${TYPE.label}`}>+1 Glass</Text>
         </Pressable>
       </View>
       {error ? <ErrorText>{messageOf(error)}</ErrorText> : null}

@@ -1,7 +1,9 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
+import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
 
+import { BalanceChange } from "@/balance-change";
 import { TYPE } from "@/design";
 import { CURRENCIES, useMe } from "@/me";
 import type { Currency } from "@/me";
@@ -26,7 +28,7 @@ function SummaryRow({
   last = false,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   color?: string;
   last?: boolean;
 }) {
@@ -36,9 +38,13 @@ function SummaryRow({
       className={`flex-row items-center justify-between py-2 ${last ? "" : "border-b border-line"}`}
     >
       <Text className={`text-ink-soft ${TYPE.note}`}>{label}</Text>
-      <Text className={`${color} ${TYPE.label}`} style={{ fontVariant: ["tabular-nums"] }}>
-        {value}
-      </Text>
+      {typeof value === "string" ? (
+        <Text className={`${color} ${TYPE.label}`} style={{ fontVariant: ["tabular-nums"] }}>
+          {value}
+        </Text>
+      ) : (
+        value
+      )}
     </View>
   );
 }
@@ -53,7 +59,7 @@ function Summary({ currency, amount, paid }: { currency: Currency; amount: numbe
     <View className="w-full rounded-[20px] border border-line bg-card px-4 py-2">
       <SummaryRow
         label={`${COINS[currency].label} Balance`}
-        value={paid ? `${Math.max(0, balance - amount)} -> ${balance}` : String(balance)}
+        value={paid ? <BalanceChange from={Math.max(0, balance - amount)} to={balance} /> : String(balance)}
       />
       <SummaryRow label="Focus Streak" value={`${me.streak} ${me.streak === 1 ? "day" : "days"}`} />
       <SummaryRow

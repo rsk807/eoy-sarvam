@@ -30,7 +30,7 @@ const SHOWN_IN_ALL = 2;
 const EARNED = {
   water: { title: "Logged a glass of water", icon: "droplet" },
   read: { title: "Finished a chapter", icon: "book-open" },
-  quiz: { title: "Passed a chapter quiz", icon: "book-open" },
+  quiz: { title: "Passed a chapter quiz", icon: "graduation-cap" },
   unlock: { title: "Bought app time", icon: "lock-open" },
 } as const;
 
@@ -39,7 +39,7 @@ const streakTime = () => timeText(new Date(new Date().setHours(STREAK_SAVER_HOUR
 function Tile({ icon, color, soft }: { icon: IconName; color: string; soft: string }) {
   return (
     <View className={`h-8 w-8 items-center justify-center rounded-2xl ${soft}`}>
-      <Icon name={icon} size={17} color={color} filled={icon === "droplet" || icon === "flame"} />
+      <Icon name={icon} size={17} color={color} />
     </View>
   );
 }

@@ -12,7 +12,6 @@ import { maskPhone } from "@/family";
 import { CALL_MINUTES, CALL_REWARD } from "@/rewards";
 import { useSettings } from "@/settings";
 import type { FamilyMember } from "@/settings";
-import { SolidCheck } from "@/solid-check";
 import { Button, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
 
@@ -95,7 +94,7 @@ function PersonCard({
         onPress={onCall}
         className={`min-h-[44px] flex-row items-center gap-1 rounded-full px-4 py-2 active:opacity-80 ${look.button}`}
       >
-        <Icon name="phone" size={16} color="#FFFFFF" filled />
+        <Icon name="phone" size={16} color="#FFFFFF" />
         <Text className={`text-white ${TYPE.label}`}>Call Now</Text>
       </Pressable>
     </View>
@@ -120,7 +119,7 @@ function CallStatus({ latest, claimable }: Pick<CallHistory, "latest" | "claimab
         accessibilityLiveRegion="polite"
         className="flex-row items-center gap-2 rounded-[20px] border border-health bg-health-soft px-4 py-3"
       >
-        <SolidCheck size={20} />
+        <Icon name="circle-check" size={20} color="#15803D" />
         <Text className={`flex-1 text-ink ${TYPE.label}`} style={{ fontVariant: ["tabular-nums"] }}>
           Last call verified: {durationText(claimable.seconds)}
         </Text>
@@ -259,7 +258,7 @@ export default function CallFamilyScreen() {
         <View className="overflow-hidden rounded-[20px] border border-line bg-card">
           <CallWaves />
           <View className="flex-row items-center gap-2 border-t border-charisma/30 bg-charisma-soft px-4 py-2">
-            <Icon name="phone" size={18} color="#6D28D9" filled />
+            <Icon name="phone" size={18} color="#6D28D9" />
             <Text className={`flex-1 text-ink ${TYPE.note}`}>
               Calls of {CALL_MINUTES} minutes or more earn {CALL_REWARD} Charisma.
             </Text>

@@ -20,7 +20,7 @@ function WaterStrip({ water: { glasses, cap } }: { water: Me["water"] }) {
       <View className="flex-row items-center justify-between gap-3 rounded-[20px] border border-health bg-health-soft px-4 py-3">
         <View className="flex-1 flex-row items-center gap-2">
           <View className="h-9 w-9 items-center justify-center rounded-2xl bg-card">
-            <Icon name="droplet" color={COINS.health.color} filled />
+            <Icon name="droplet" color={COINS.health.color} />
           </View>
           <View className="flex-1">
             <Text className={`text-ink ${TYPE.title}`}>
@@ -115,7 +115,7 @@ export function HabitsBoard({ water }: { water: Me["water"] }) {
       />
       <HabitCard
         title="Learn a Skill Quiz"
-        icon="brain"
+        icon="graduation-cap"
         currency="mind"
         points={SKILL_REWARD}
         note="2 min lesson"

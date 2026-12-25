@@ -44,16 +44,13 @@ export function Icon({
   name,
   size = 20,
   color = "#111318",
-  filled = false,
 }: {
   name: IconName;
   size?: number;
   color?: string;
-  /** Fills simple shapes, such as the drop and the flame. */
-  filled?: boolean;
 }) {
   const Glyph = ICONS[name];
-  return <Glyph size={size} color={color} fill={filled ? color : "none"} />;
+  return <Glyph size={size} color={color} />;
 }
 
 export function Logo({ size }: { size: number }) {
