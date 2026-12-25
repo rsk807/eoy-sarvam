@@ -44,10 +44,19 @@ const MARKS: Record<AppId, ReactElement> = {
   ),
 };
 
-export function AppLogo({ id, size }: { id: AppId; size: number }) {
+/** One colour, for use on top of the app's own colour. */
+const PLAIN: Record<AppId, ReactElement> = {
+  "com.instagram.android": <Path d={INSTAGRAM} fill="#FFFFFF" />,
+  "com.google.android.youtube": <Path d={YOUTUBE} fill="#FFFFFF" />,
+  "com.snapchat.android": (
+    <Path d={SNAPCHAT} fill="#FFFFFF" stroke="#111318" strokeWidth={1.6} strokeLinejoin="round" />
+  ),
+};
+
+export function AppLogo({ id, size, onColor = false }: { id: AppId; size: number; onColor?: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="-1 -1 26 26" accessible={false}>
-      {MARKS[id]}
+      {onColor ? PLAIN[id] : MARKS[id]}
     </Svg>
   );
 }

@@ -1,0 +1,65 @@
+import { useRouter } from "expo-router";
+import type { BottomTabBarProps } from "expo-router/js-tabs";
+import { Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { Icon } from "@/ui";
+import type { IconName } from "@/ui";
+
+/** Space to leave at the end of a tab's content, so the floating bar covers nothing. */
+export const TAB_BAR_SPACE = 108;
+
+const TABS: Record<string, { label: string; icon: IconName }> = {
+  index: { label: "Home", icon: "house" },
+  tasks: { label: "Tasks", icon: "circle-check-big" },
+  ranks: { label: "Ranks", icon: "chart-column" },
+  profile: { label: "Profile", icon: "user" },
+};
+
+export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
+  const router = useRouter();
+  const { bottom } = useSafeAreaInsets();
+  return (
+    <View
+      pointerEvents="box-none"
+      className="absolute inset-x-4 flex-row items-center gap-2"
+      style={{ bottom: 16 + bottom }}
+    >
+      <View
+        accessibilityRole="tablist"
+        className="flex-1 flex-row gap-1 rounded-full border border-line bg-card p-1"
+        style={{ boxShadow: "0 4px 6px rgba(17, 19, 24, 0.1)" }}
+      >
+        {state.routes.map(({ key, name }, index) => {
+          const tab = TABS[name];
+          const focused = state.index === index;
+          return tab ? (
+            <Pressable
+              key={key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              onPress={() => navigateToTab(key)}
+              className={`h-11 flex-1 items-center justify-center rounded-full active:opacity-70 ${focused ? "bg-sand" : ""}`}
+            >
+              <Icon name={tab.icon} size={20} color={focused ? "#111318" : "#5A6070"} />
+              <Text
+                className={`font-label text-[12px] leading-4 tracking-[0.2px] ${focused ? "text-ink" : "text-ink-soft"}`}
+              >
+                {tab.label}
+              </Text>
+            </Pressable>
+          ) : null;
+        })}
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Quick actions"
+        onPress={() => router.push("/quick-add")}
+        className="h-[52px] w-[52px] items-center justify-center rounded-full bg-ink active:opacity-80"
+        style={{ boxShadow: "0 4px 6px rgba(17, 19, 24, 0.2)" }}
+      >
+        <Icon name="plus" size={24} color="#FFFFFF" />
+      </Pressable>
+    </View>
+  );
+}

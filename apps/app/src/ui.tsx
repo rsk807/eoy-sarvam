@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -26,7 +27,7 @@ export const COINS: Record<
   strength: {
     label: "Strength",
     icon: "dumbbell",
-    color: "#B45309",
+    color: "#D97706",
     soft: "bg-strength-soft",
     text: "text-strength",
   },
@@ -43,13 +44,16 @@ export function Icon({
   name,
   size = 20,
   color = "#111318",
+  filled = false,
 }: {
   name: IconName;
   size?: number;
   color?: string;
+  /** Fills simple shapes, such as the drop and the flame. */
+  filled?: boolean;
 }) {
   const Glyph = ICONS[name];
-  return <Glyph size={size} color={color} />;
+  return <Glyph size={size} color={color} fill={filled ? color : "none"} />;
 }
 
 export function Logo({ size }: { size: number }) {
@@ -88,19 +92,40 @@ export function Logo({ size }: { size: number }) {
   );
 }
 
-export function Ring({ size, progress, children }: { size: number; progress: number; children: ReactNode }) {
-  const width = 14;
+export function Ring({
+  size,
+  progress,
+  width = 14,
+  colors = ["#0D9488", "#0D9488"],
+  fill = "#FFFFFF",
+  children,
+}: {
+  size: number;
+  progress: number;
+  width?: number;
+  /** The start and end of the gradient along the ring. */
+  colors?: [string, string];
+  fill?: string;
+  children?: ReactNode;
+}) {
+  const id = useId();
   const radius = (size - width) / 2;
   const length = 2 * Math.PI * radius;
   return (
     <View className="items-center justify-center" style={{ width: size, height: size }}>
       <Svg width={size} height={size} style={{ position: "absolute", transform: [{ rotate: "-90deg" }] }}>
-        <Circle cx={size / 2} cy={size / 2} r={radius} stroke="#E5E2DA" strokeWidth={width} fill="#FFFFFF" />
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={colors[0]} />
+            <Stop offset="1" stopColor={colors[1]} />
+          </LinearGradient>
+        </Defs>
+        <Circle cx={size / 2} cy={size / 2} r={radius} stroke="#E5E2DA" strokeWidth={width} fill={fill} />
         <Circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="#0D9488"
+          stroke={`url(#${id})`}
           strokeWidth={width}
           strokeLinecap="round"
           strokeDasharray={length}

@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { LogoTile, TYPE } from "@/setup";
+import { LogoTile, TYPE } from "@/design";
 import { Button, SafeArea } from "@/ui";
 import { WorkspaceArt } from "@/workspace-art";
 

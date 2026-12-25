@@ -12,7 +12,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { TYPE } from "@/setup";
+import { TYPE } from "@/design";
 import { Sheet } from "@/sheet";
 import { Button, ErrorText, Icon } from "@/ui";
 
@@ -51,7 +51,8 @@ export function PasskeySheet({
   onOtherWay,
   onClose,
 }: {
-  username: string;
+  /** Unknown when signing in, because the passkey says who it is. */
+  username: string | undefined;
   busy: boolean;
   error: string | undefined;
   onVerify: () => void;
@@ -62,10 +63,12 @@ export function PasskeySheet({
     <Sheet scrim="bg-night/65" onClose={onClose}>
       <View className="flex-row items-center justify-between">
         <Text className={`text-ink-soft ${TYPE.label}`}>Google Password Manager</Text>
-        <View className="flex-row items-center gap-1 rounded-full bg-sand px-3 py-1">
-          <Icon name="at-sign" size={14} />
-          <Text className={`text-ink ${TYPE.label}`}>{username}</Text>
-        </View>
+        {username === undefined ? null : (
+          <View className="flex-row items-center gap-1 rounded-full bg-sand px-3 py-1">
+            <Icon name="at-sign" size={14} />
+            <Text className={`text-ink ${TYPE.label}`}>{username}</Text>
+          </View>
+        )}
       </View>
       <ScanRing />
       <View className="max-w-[300px] gap-1 self-center">
@@ -99,12 +102,12 @@ function HelpIcon({ soft, children }: { soft: string; children: ReactNode }) {
 export function PasskeyHelpSheet({
   busy,
   error,
-  onGuest,
+  onOtherDevice,
   onClose,
 }: {
   busy: boolean;
   error: string | undefined;
-  onGuest: () => void;
+  onOtherDevice: () => void;
   onClose: () => void;
 }) {
   const { data: level } = useQuery({ queryKey: ["screen-lock"], queryFn: getEnrolledLevelAsync });
@@ -172,10 +175,10 @@ export function PasskeyHelpSheet({
             accessibilityRole="button"
             accessibilityState={{ busy, disabled: busy }}
             disabled={busy}
-            onPress={onGuest}
+            onPress={onOtherDevice}
             className={`min-h-[48px] items-center justify-center rounded-full border border-line bg-card px-4 active:opacity-70 ${busy ? "opacity-50" : ""}`}
           >
-            <Text className={`text-ink ${TYPE.labelLarge}`}>Continue with Guest Demo</Text>
+            <Text className={`text-ink ${TYPE.labelLarge}`}>Use a passkey from another device</Text>
           </Pressable>
           {error === undefined ? null : <ErrorText>{error}</ErrorText>}
         </View>

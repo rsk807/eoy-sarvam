@@ -3,11 +3,12 @@ import { setStringAsync } from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
-import { messageOf, useMe, useRefreshMe } from "@/me";
-import { createPairingCode, pairDemoLaptop } from "@/mock/backend";
+import { API_URL, api } from "@/api";
+import { RAISED, TYPE } from "@/design";
+import { useMe } from "@/me";
 import { PairingArt } from "@/pairing-art";
 import { useSettings } from "@/settings";
-import { RAISED, SetupPage, SetupTitle, StepHeader, TYPE } from "@/setup";
+import { SetupPage, SetupTitle, StepHeader } from "@/setup";
 import { countdownText, useNow } from "@/time";
 import { Button, ErrorText, Icon } from "@/ui";
 
@@ -15,26 +16,25 @@ export default function PairScreen() {
   const router = useRouter();
   const { onboarded } = useSettings();
   const { data: me } = useMe(3000);
-  const refreshMe = useRefreshMe();
   const pairing = useQuery({
     queryKey: ["pairing-code"],
-    queryFn: createPairingCode,
+    queryFn: async () => {
+      const response = await api["pairing-codes"].$post();
+      if (response.status !== 201) {
+        throw new Error(`/pairing-codes: ${response.status}`);
+      }
+      return response.json();
+    },
     staleTime: Infinity,
     gcTime: 0,
     refetchOnWindowFocus: false,
   });
-  const copy = useMutation({
-    mutationFn: async (text: string) => {
-      await setStringAsync(text);
-      await pairDemoLaptop();
-      await refreshMe();
-    },
-  });
+  const copy = useMutation({ mutationFn: (text: string) => setStringAsync(text) });
 
-  const secondsLeft = ((pairing.data?.expiresAt ?? 0) - useNow()) / 1000;
+  const secondsLeft = (new Date(pairing.data?.expiresAt ?? 0).getTime() - useNow()) / 1000;
   const expired = pairing.data !== undefined && secondsLeft <= 0;
   const code = expired ? undefined : pairing.data?.code;
-  const command = code === undefined ? undefined : `bunx stop-procrastinating pair ${code}`;
+  const command = code === undefined ? undefined : `bun run pair ${code} --api ${API_URL}`;
   const laptop = me?.laptops.at(-1);
 
   const goBack = () => {
@@ -127,7 +127,7 @@ export default function PairScreen() {
             </ScrollView>
           </View>
         )}
-        {copy.isError ? <ErrorText>{messageOf(copy.error)}</ErrorText> : null}
+        {copy.isError ? <ErrorText>Could not copy it. Press and hold the command instead.</ErrorText> : null}
       </View>
 
       <View className="gap-3 py-2">

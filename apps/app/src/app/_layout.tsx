@@ -29,6 +29,13 @@ void preventAutoHideAsync();
 
 const queryClient = new QueryClient();
 
+/** Leaves the screen underneath visible. The sheet slides in by itself. */
+const SHEET = {
+  presentation: "transparentModal",
+  animation: "fade",
+  contentStyle: { backgroundColor: "transparent" },
+} as const;
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     BricolageGrotesque_600SemiBold,
@@ -96,12 +103,34 @@ export default function RootLayout() {
               </Stack.Protected>
               <Stack.Protected guard={signedIn && onboarded} redirectTo={start}>
                 <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="quick-add" options={SHEET} />
                 <Stack.Screen name="read/index" />
+                <Stack.Screen name="read/[id]/intro" />
                 <Stack.Screen name="read/[id]/index" />
                 <Stack.Screen name="read/[id]/quiz" />
+                <Stack.Screen name="skill/index" />
+                <Stack.Screen name="skill/[id]/index" />
+                <Stack.Screen name="skill/[id]/quiz" />
+                <Stack.Screen name="gym/index" />
+                <Stack.Screen name="gym/camera" options={{ animation: "fade" }} />
+                <Stack.Screen name="gym/proof" />
+                <Stack.Screen name="call" />
+                <Stack.Screen name="reward" options={{ animation: "fade" }} />
+                <Stack.Screen name="retry" options={{ animation: "fade" }} />
+                <Stack.Screen name="water" />
+                <Stack.Screen name="todos/new" options={SHEET} />
+                <Stack.Screen name="todos/schedule" />
+                <Stack.Screen name="todos/[id]/ring" options={{ animation: "fade" }} />
+                <Stack.Screen name="todos/[id]/proof" />
+                <Stack.Screen name="notifications" />
+                <Stack.Screen name="settings/gym" />
+                <Stack.Screen name="settings/family" />
+                <Stack.Screen name="settings/apps" />
+                <Stack.Screen name="settings/notifications" />
                 <Stack.Screen name="blocked" options={{ animation: "fade" }} />
-                <Stack.Screen name="buy" options={{ animation: "slide_from_bottom" }} />
+                <Stack.Screen name="buy" options={SHEET} />
                 <Stack.Screen name="unlocked" options={{ animation: "fade" }} />
+                <Stack.Screen name="agent-finished" options={{ animation: "fade" }} />
               </Stack.Protected>
               <Stack.Protected guard={signedIn} redirectTo={start}>
                 <Stack.Screen name="setup/pair" />

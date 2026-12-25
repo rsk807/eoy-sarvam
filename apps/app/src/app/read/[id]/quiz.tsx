@@ -132,7 +132,9 @@ export default function QuizScreen() {
               disabled={chosen === undefined}
               onPress={next}
             />
-            <Text className="text-center font-body text-xs text-ink-soft">Sample questions</Text>
+            <Text className="text-center font-body text-xs text-ink-soft">
+              Written by Sarvam 105B from the chapter
+            </Text>
           </View>
         </ScrollView>
       ) : (
@@ -150,7 +152,7 @@ export default function QuizScreen() {
             <>
               <ActivityIndicator color="#111318" size="large" />
               <Text className="text-center font-body text-base text-ink-soft">
-                {hand.isPending ? "Marking your answers" : "Getting your questions"}
+                {hand.isPending ? "Marking your answers" : "Writing your questions"}
               </Text>
             </>
           )}

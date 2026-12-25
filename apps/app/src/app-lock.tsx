@@ -5,7 +5,7 @@ import { Text, View } from "react-native";
 import { Button, Logo } from "@/ui";
 
 /** True when the phone has no screen lock at all, because then there is nothing to ask for. */
-export const confirmOwner = async (promptMessage: string) => {
+const confirmOwner = async (promptMessage: string) => {
   if ((await getEnrolledLevelAsync()) === SecurityLevel.NONE) {
     return true;
   }

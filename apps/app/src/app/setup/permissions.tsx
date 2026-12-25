@@ -4,9 +4,10 @@ import { Pressable, Text, View } from "react-native";
 
 import { readPermissions, requestPermission } from "@/blocker";
 import type { Permissions } from "@/blocker";
+import { LogoTile, RAISED, TYPE } from "@/design";
 import { messageOf } from "@/me";
 import { useSession } from "@/session";
-import { LogoTile, RAISED, SetupPage, StepHeader, TYPE } from "@/setup";
+import { SetupPage, StepHeader } from "@/setup";
 import { Button, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
 
@@ -34,8 +35,14 @@ const ROWS: Array<Permission> = [
   {
     id: "notifications",
     title: "Notifications",
-    text: "Agent & unlock timer alerts",
+    text: "To-Do alerts & agent status",
     icon: "bell-ring",
+  },
+  {
+    id: "alarms",
+    title: "Alarms & Exact Reminders",
+    text: "Exact timing for task alerts",
+    icon: "alarm-clock",
   },
   {
     id: "battery",
@@ -59,7 +66,9 @@ function PermissionCard({
     ? { soft: "bg-good-soft", color: "#15803D" }
     : row.recommended
       ? { soft: "bg-strength-soft", color: "#B45309" }
-      : { soft: "bg-sand", color: "#111318" };
+      : row.id === "alarms"
+        ? { soft: "bg-mind-soft", color: "#2F54EB" }
+        : { soft: "bg-sand", color: "#111318" };
   return (
     <View className={`flex-row items-center justify-between gap-3 p-4 ${RAISED}`}>
       <View className="flex-1 flex-row items-center gap-3">

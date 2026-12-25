@@ -2,9 +2,10 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 
+import { RAISED, TYPE } from "@/design";
 import { EXPERIENCES, GOALS, useSettings } from "@/settings";
 import type { Gym } from "@/settings";
-import { RAISED, SetupPage, SetupTitle, StepHeader, TYPE } from "@/setup";
+import { SetupPage, SetupTitle, StepHeader } from "@/setup";
 import { Button, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
 import { waterGoal } from "@/water-goal";

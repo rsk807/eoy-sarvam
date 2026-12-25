@@ -1,8 +1,8 @@
 import { ScrollView, Text, View } from "react-native";
 
+import { LogoTile, RAISED, TYPE } from "@/design";
 import { useMe } from "@/me";
 import { APPS, useSettings } from "@/settings";
-import { LogoTile, RAISED, TYPE } from "@/setup";
 import { Button, Icon, SafeArea } from "@/ui";
 import type { IconName } from "@/ui";
 import { waterGoal } from "@/water-goal";

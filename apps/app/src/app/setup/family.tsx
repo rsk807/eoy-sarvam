@@ -4,11 +4,12 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, FlatList, Linking, Pressable, Text, TextInput, View } from "react-native";
 
+import { RAISED, TYPE } from "@/design";
 import { maskPhone, readContacts, relationOf } from "@/family";
-import { CALL_MINUTES, CALL_REWARD } from "@/me";
+import { CALL_MINUTES, CALL_REWARD } from "@/rewards";
 import { useSettings } from "@/settings";
 import type { FamilyMember } from "@/settings";
-import { RAISED, SetupTitle, StepHeader, TYPE } from "@/setup";
+import { SetupTitle, StepHeader } from "@/setup";
 import { Button, ErrorText, Icon, SafeArea } from "@/ui";
 
 const initialOf = (name: string) => (Array.from(name.trim())[0] ?? "?").toUpperCase();

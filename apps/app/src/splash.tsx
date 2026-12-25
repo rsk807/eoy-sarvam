@@ -13,7 +13,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { LogoTile, TYPE } from "@/setup";
+import { LogoTile, TYPE } from "@/design";
 import { SafeArea } from "@/ui";
 
 const SHOWN_MS = 1400;
