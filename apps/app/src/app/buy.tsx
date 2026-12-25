@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 
@@ -155,6 +156,7 @@ function Backdrop() {
   const paused = name ? `${name} is paused` : `${guardedText} ${guarded === 1 ? "is" : "are"} paused`;
   return (
     <View className="absolute inset-0 bg-night">
+      <StatusBar style="light" />
       <Image
         source={twilight}
         contentFit="cover"

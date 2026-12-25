@@ -28,7 +28,7 @@ function Header({ me }: { me: Me }) {
   const router = useRouter();
   const alertsToday = useTodos(({ todos }) => todos.some((todo) => todo.dueAt !== null && isForToday(todo)));
   const status = me.agent.working
-    ? "Agent working · Claude Code"
+    ? "Claude Code working"
     : me.laptops.length > 0
       ? "Agent idle"
       : "No laptop paired";
@@ -205,13 +205,19 @@ function WalletCard({ balances }: { balances: Me["balances"] }) {
               key={currency}
               accessible
               accessibilityLabel={`${balances[currency]} ${label}`}
-              className={`min-w-[45%] flex-1 flex-row items-center gap-1.5 rounded-2xl px-2 py-1 ${soft}`}
+              className={`min-w-[45%] flex-1 rounded-2xl px-2 py-1 ${soft}`}
             >
-              <Icon name={icon} size={15} color={color} />
-              <View>
+              <View className="flex-row items-center gap-1.5">
+                <Icon name={icon} size={14} color={color} />
                 <Text className="font-code text-[14px] leading-[18px] text-ink">{balances[currency]}</Text>
-                <Text className={`font-note text-[10px] leading-[13px] ${text}`}>{label}</Text>
               </View>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                className={`font-note text-[10px] leading-[14px] ${text}`}
+              >
+                {label}
+              </Text>
             </View>
           );
         })}
@@ -235,7 +241,7 @@ function ShieldCard() {
             to: "/unlocked" as const,
           }
         : {
-            title: `Shield Active · ${apps.length} ${apps.length === 1 ? "app" : "apps"} paused`,
+            title: `Shield Active · ${apps.length} ${apps.length === 1 ? "app" : "apps"}`,
             text: "Tap to open block screen",
             to: "/blocked" as const,
           };
@@ -298,7 +304,7 @@ function WaterCard({ water: { glasses, cap } }: { water: Me["water"] }) {
               Water · {litersText(drunkMl)}
             </Text>
             <Text numberOfLines={1} className={`text-ink-soft ${TYPE.note}`} style={TABULAR}>
-              {glasses} of {targetGlasses} glasses ({Math.min(glasses, cap)}/{cap} daily cap)
+              {glasses} of {targetGlasses} glasses · {Math.min(glasses, cap)}/{cap} cap
             </Text>
           </View>
         </Pressable>
@@ -345,7 +351,7 @@ function TextLink({
 function NextTodo() {
   const router = useRouter();
   const todos = useTodos((state) => state.todos);
-  const next = todos.filter(({ doneAt }) => doneAt === null).toSorted(byDueDate)[0];
+  const next = todos.filter(({ doneAt }) => doneAt === null).sort(byDueDate)[0];
   const openBoard = () => router.push("/tasks?board=todos");
   if (!next) {
     return (

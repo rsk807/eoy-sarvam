@@ -252,7 +252,7 @@ export default function NotificationsScreen() {
       const at = nextReminder(todo, now);
       return at ? [{ todo, at }] : [];
     })
-    .toSorted((a, b) => a.at.getTime() - b.at.getTime());
+    .sort((a, b) => a.at.getTime() - b.at.getTime());
   const matching = filter === "alarms" ? planned.filter(({ todo }) => todo.alert.mode === "alarm") : planned;
   const shown = filter === "all" ? matching.slice(0, SHOWN_IN_ALL) : matching;
 

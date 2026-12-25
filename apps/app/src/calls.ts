@@ -50,7 +50,7 @@ export const readFamilyCalls = async (family: Array<FamilyMember>): Promise<Call
       const member = members.get(sameNumber(phoneNumber));
       return member && duration > 0 ? [{ member, at: Number(timestamp), seconds: duration }] : [];
     })
-    .toSorted((a, b) => b.at - a.at);
+    .sort((a, b) => b.at - a.at);
 
   const lastCalled: Record<string, string> = {};
   for (const { member, at } of calls) {

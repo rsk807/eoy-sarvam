@@ -26,7 +26,15 @@ const gymSchema = z.object({
 });
 export type Gym = z.infer<typeof gymSchema>;
 
-const familySchema = z.array(z.object({ id: z.string(), name: z.string(), phone: z.string() }));
+const familySchema = z.array(
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    phone: z.string(),
+    /** What the user calls this person. Empty when they removed the guessed one. */
+    tag: z.string().optional(),
+  }),
+);
 export type FamilyMember = z.infer<typeof familySchema>[number];
 
 const readSaved = <Value>(key: string, schema: z.ZodType<Value>) => {

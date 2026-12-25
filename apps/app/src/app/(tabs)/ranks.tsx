@@ -8,7 +8,7 @@ import { FilterTabs } from "@/filter-tabs";
 import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
 import { OWN_RANK, RANKS } from "@/mock/ranks";
-import { TabPage } from "@/tab-bar";
+import { TAB_BAR_TOP, TabPage } from "@/tab-bar";
 import { COINS, Icon } from "@/ui";
 
 const FILTERS = [
@@ -149,7 +149,7 @@ function OwnRow({ me, filter }: { me: Me; filter: Filter }) {
   return (
     <View
       className="absolute inset-x-4 flex-row items-center justify-between gap-2 rounded-2xl bg-ink p-3"
-      style={{ bottom: 92 + bottom, boxShadow: "0 4px 6px rgba(17, 19, 24, 0.1)" }}
+      style={{ bottom: TAB_BAR_TOP + bottom, boxShadow: "0 4px 6px rgba(17, 19, 24, 0.1)" }}
     >
       <View className="flex-1 flex-row items-center gap-2">
         {ranked ? (

@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import type { ReactNode } from "react";
@@ -9,6 +10,8 @@ import type { IconName } from "@/ui";
 
 /** Space to leave at the end of a tab's content, so the floating bar covers nothing. */
 export const TAB_BAR_SPACE = 108;
+/** From the bottom of the screen to just above the bar. */
+export const TAB_BAR_TOP = 80;
 
 const TABS: Record<string, { label: string; icon: IconName }> = {
   index: { label: "Home", icon: "house" },
@@ -43,6 +46,15 @@ export function TabPage({
       >
         {children}
       </ScrollView>
+      {/* Hides the content that scrolls behind the floating bar and footer. */}
+      <View
+        pointerEvents="none"
+        className="absolute inset-x-0 bottom-0"
+        style={{ height: TAB_BAR_TOP + 20 + footerSpace + bottom }}
+      >
+        <LinearGradient colors={["rgba(247,246,242,0)", "#F7F6F2"]} style={{ height: 20 }} />
+        <View className="flex-1 bg-canvas" />
+      </View>
       {footer}
     </SafeArea>
   );

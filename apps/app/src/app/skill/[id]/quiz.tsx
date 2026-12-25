@@ -1,6 +1,5 @@
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
 
 import { findSkill } from "@/mock/skills";
 import type { Skill } from "@/mock/skills";
@@ -50,7 +49,19 @@ function SkillQuiz({ skill: { id, questions } }: { skill: Skill }) {
   };
 
   return (
-    <QuizPage label="Skill Quiz" step={index + 1} total={questions.length}>
+    <QuizPage
+      label="Skill Quiz"
+      step={index + 1}
+      total={questions.length}
+      footer={
+        <>
+          {marked ? (
+            <Feedback right={right} text={`${right ? "Spot on." : "Not quite."} ${question.why}`} />
+          ) : null}
+          <Button title="Continue" disabled={!marked} onPress={next} />
+        </>
+      }
+    >
       <QuestionCard question={question.question} />
       <Answers
         options={question.options}
@@ -58,12 +69,6 @@ function SkillQuiz({ skill: { id, questions } }: { skill: Skill }) {
         answer={marked ? question.answer : undefined}
         onChoose={choose}
       />
-      <View className="gap-3 pt-1">
-        {marked ? (
-          <Feedback right={right} text={`${right ? "Spot on." : "Not quite."} ${question.why}`} />
-        ) : null}
-        <Button title="Continue" disabled={!marked} onPress={next} />
-      </View>
     </QuizPage>
   );
 }

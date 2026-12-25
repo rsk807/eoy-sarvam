@@ -147,7 +147,7 @@ export default function GymTimerScreen() {
               className="min-h-[52px] flex-row items-center justify-center gap-1 rounded-full border border-b-2 border-night bg-ink px-3 active:translate-y-px"
             >
               <Icon name="check" color="#FFFFFF" />
-              <Text className={`text-white ${TYPE.labelLarge}`}>Finish Workout</Text>
+              <Text className={`text-white ${TYPE.labelLarge}`}>Finish</Text>
             </Pressable>
           </View>
         </View>

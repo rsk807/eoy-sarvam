@@ -60,7 +60,7 @@ function DatePicker({ date, now, onChange }: { date: Date; now: Date; onChange: 
   const today = startOfDay(now);
   const quick = [
     { name: "Today", day: today },
-    { name: "Tomorrow", day: addDays(today, 1) },
+    { name: "Tmrw", day: addDays(today, 1) },
     { name: format(addDays(today, 2), "EEE"), day: addDays(today, 2) },
   ];
   const openCalendar = () =>

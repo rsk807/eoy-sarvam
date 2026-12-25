@@ -12,12 +12,15 @@ export function QuizPage({
   label,
   step,
   total,
+  footer,
   children,
 }: {
   label: string;
   /** Undefined while there is no question to show. */
   step?: number;
   total: number;
+  /** Stays at the bottom of the screen, however long the question is. */
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const goBack = useGoBack();
@@ -30,7 +33,7 @@ export function QuizPage({
           gap: 12,
           paddingHorizontal: 20,
           paddingTop: 28,
-          paddingBottom: 32,
+          paddingBottom: footer ? 12 : 32,
         }}
       >
         <View className="gap-2">
@@ -73,6 +76,7 @@ export function QuizPage({
         </View>
         {children}
       </ScrollView>
+      {footer ? <View className="gap-3 px-5 pb-8 pt-2">{footer}</View> : null}
     </SafeArea>
   );
 }
@@ -80,7 +84,7 @@ export function QuizPage({
 export function QuestionCard({ question }: { question: string }) {
   return (
     <View className={`p-4 ${CARD}`}>
-      <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
+      <Text accessibilityRole="header" className="font-headline text-[20px] leading-[26px] text-ink">
         {question}
       </Text>
     </View>

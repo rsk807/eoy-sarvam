@@ -110,11 +110,11 @@ function EmptyList({ filter }: { filter: Filter }) {
 export function TodosBoard() {
   const todos = useTodos((state) => state.todos);
   const [filter, setFilter] = useState<Filter>("today");
-  const today = todos.filter(isForToday).toSorted(byDueDate);
-  const upcoming = todos.filter(isUpcoming).toSorted(byDueDate);
+  const today = todos.filter(isForToday).sort(byDueDate);
+  const upcoming = todos.filter(isUpcoming).sort(byDueDate);
   const done = todos
     .flatMap((todo) => (todo.doneAt === null ? [] : [{ todo, doneAt: todo.doneAt }]))
-    .toSorted((a, b) => b.doneAt.localeCompare(a.doneAt));
+    .sort((a, b) => b.doneAt.localeCompare(a.doneAt));
   const capped = !canStillEarn(todos);
   const counts = { today: today.length, upcoming: upcoming.length, done: done.length };
 

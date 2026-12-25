@@ -94,7 +94,7 @@ function Progress({ water }: { water: Me["water"] }) {
       </View>
       <View className="w-full flex-row gap-2">
         <LogButton
-          title={`+1 Glass (${cupMl} ml)`}
+          title={`Glass · ${cupMl} ml`}
           icon="glass-water"
           dark
           busy={isPending && last === "glass"}
@@ -102,7 +102,7 @@ function Progress({ water }: { water: Me["water"] }) {
           onPress={() => log("glass")}
         />
         <LogButton
-          title={`+1 Bottle (${BOTTLE_ML} ml)`}
+          title={`Bottle · ${BOTTLE_ML} ml`}
           icon="droplets"
           busy={isPending && last === "bottle"}
           disabled={isPending}

@@ -115,16 +115,20 @@ export default function QuizScreen() {
   }
 
   return (
-    <QuizPage label="AI Quiz" step={answers.length + 1} total={questions.length}>
-      <QuestionCard question={question.question} />
-      <Answers options={question.options} chosen={chosen} onChoose={setChosen} />
-      <View className="pt-1">
+    <QuizPage
+      label="AI Quiz"
+      step={answers.length + 1}
+      total={questions.length}
+      footer={
         <Button
           title={answers.length + 1 === questions.length ? "See the Result" : "Continue"}
           disabled={chosen === undefined}
           onPress={next}
         />
-      </View>
+      }
+    >
+      <QuestionCard question={question.question} />
+      <Answers options={question.options} chosen={chosen} onChoose={setChosen} />
     </QuizPage>
   );
 }

@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { useBlockedApp, useFocusClock } from "@/blocked-app";
@@ -81,10 +81,14 @@ function TaskChip({
   );
 }
 
-function FocusRing({ children }: { children: ReactNode }) {
+function FocusRing({ small, children }: { small: boolean; children: ReactNode }) {
   return (
-    <View className="h-64 w-64 items-center justify-center rounded-full border border-white/25 bg-white/15">
-      <View className="h-44 w-44 items-center justify-center gap-1.5 rounded-full border border-white/30 bg-white/20">
+    <View
+      className={`${small ? "h-48 w-48" : "h-64 w-64"} items-center justify-center rounded-full border border-white/25 bg-white/15`}
+    >
+      <View
+        className={`${small ? "h-36 w-36" : "h-44 w-44"} items-center justify-center gap-1.5 rounded-full border border-white/30 bg-white/20`}
+      >
         <LogoTile size={36} radius={8} />
         {children}
       </View>
@@ -101,6 +105,9 @@ export default function BlockedScreen() {
   const clock = useFocusClock(me);
   const water = useDrink();
   const emergency = useEmergencyPass();
+
+  // The panel below leaves little room for the ring on a short phone.
+  const small = useWindowDimensions().height < 860;
 
   const problem = water.error ?? emergency.error;
   const waterDone = me !== undefined && me.water.glasses >= me.water.cap;
@@ -130,17 +137,20 @@ export default function BlockedScreen() {
             <HeaderTile icon="shield" label="Guarded apps" onPress={() => router.push("/settings/apps")} />
           </View>
           <View className="flex-1 items-center justify-center gap-4 px-5 py-4">
-            <FocusRing>
+            <FocusRing small={small}>
               {clock ? (
                 <Text
                   numberOfLines={1}
                   maxFontSizeMultiplier={1}
-                  className="font-code text-[36px] leading-[40px] text-white"
+                  className={`font-code text-white ${small ? "text-[26px] leading-[32px]" : "text-[36px] leading-[40px]"}`}
                 >
                   {clock}
                 </Text>
               ) : (
-                <Text maxFontSizeMultiplier={1.2} className="font-headline text-[28px] leading-9 text-white">
+                <Text
+                  maxFontSizeMultiplier={1.2}
+                  className={`font-headline text-white ${small ? "text-[22px] leading-7" : "text-[28px] leading-9"}`}
+                >
                   Not yet
                 </Text>
               )}
@@ -211,7 +221,7 @@ export default function BlockedScreen() {
             <FlatButton title="Back to Work" kind="muted" onPress={goHome} />
             {me?.emergencyPass ? (
               <Button
-                title="Emergency: 2 free minutes, once a day"
+                title="Emergency: 2 free minutes"
                 kind="quiet"
                 busy={emergency.isPending}
                 onPress={() =>

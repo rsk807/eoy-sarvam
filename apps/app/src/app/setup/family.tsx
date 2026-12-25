@@ -4,23 +4,25 @@ import { Text, View } from "react-native";
 
 import { ContactList, ContactSearch, initialOf, togglePerson } from "@/contact-picker";
 import { TYPE } from "@/design";
-import { relationOf } from "@/family";
+import { tagOf } from "@/family";
 import { CALL_MINUTES, CALL_REWARD } from "@/rewards";
 import { useSettings } from "@/settings";
+import type { FamilyMember } from "@/settings";
 import { SetupTitle, StepHeader } from "@/setup";
 import { Button, Icon, SafeArea } from "@/ui";
 
-function Chip({ name }: { name: string }) {
-  const relation = relationOf(name);
+function Chip({ person }: { person: FamilyMember }) {
+  const { name } = person;
+  const tag = tagOf(person);
   return (
     <View className="flex-row items-center gap-2 rounded-full border-2 border-line bg-card py-1 pl-1 pr-3">
       <View className="h-7 w-7 items-center justify-center rounded-full bg-charisma-soft">
         <Text className={`text-charisma ${TYPE.label}`}>{initialOf(name)}</Text>
       </View>
       <Text className={`text-ink ${TYPE.label}`}>{name.trim().split(/\s+/)[0]}</Text>
-      {relation === undefined ? null : (
+      {tag === "" ? null : (
         <View className="rounded-full bg-charisma-soft px-2 py-1">
-          <Text className={`text-ink ${TYPE.label}`}>{relation}</Text>
+          <Text className={`text-ink ${TYPE.label}`}>{tag}</Text>
         </View>
       )}
     </View>
@@ -47,8 +49,8 @@ export default function FamilyScreen() {
             <ContactSearch value={search} onChange={setSearch} />
             {picked.length > 0 ? (
               <View className="flex-row flex-wrap gap-2">
-                {picked.map(({ id, name }) => (
-                  <Chip key={id} name={name} />
+                {picked.map((person) => (
+                  <Chip key={person.id} person={person} />
                 ))}
               </View>
             ) : null}

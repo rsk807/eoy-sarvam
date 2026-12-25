@@ -10,8 +10,14 @@ const RELATIONS = [
   { label: "Brother", names: /\b(brother|bro|bhai|bhaiya|anna)\b/i },
 ];
 
+export const MAX_TAG_LENGTH = 12;
+export const TAG_IDEAS = ["Mother", "Father", "Sister", "Brother", "Grandma", "Friend"];
+
 /** Guessed from how the contact is saved, such as "Mom" or "Rahul Bhaiya". */
-export const relationOf = (name: string) => RELATIONS.find(({ names }) => names.test(name))?.label;
+const relationOf = (name: string) => RELATIONS.find(({ names }) => names.test(name))?.label;
+
+/** The tag the user chose, or a guess until they choose one. */
+export const tagOf = ({ name, tag }: FamilyMember) => tag ?? relationOf(name) ?? "";
 
 /** +91 98201 ••••12 */
 export const maskPhone = (phone: string) => {
@@ -32,5 +38,5 @@ export const readContacts = async (): Promise<Array<FamilyMember>> => {
     const phone = phones?.find(({ number }) => number)?.number;
     return fullName && phone ? [{ id, name: fullName, phone }] : [];
   });
-  return people.toSorted((a, b) => Number(!relationOf(a.name)) - Number(!relationOf(b.name)));
+  return people.sort((a, b) => Number(!relationOf(a.name)) - Number(!relationOf(b.name)));
 };

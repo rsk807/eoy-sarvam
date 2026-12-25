@@ -6,9 +6,10 @@ import Svg, { Circle, Rect } from "react-native-svg";
 
 import { askToReadCalls, markClaimed, mayReadCalls, readFamilyCalls } from "@/calls";
 import type { CallHistory, FamilyCall } from "@/calls";
+import { CoinPill } from "@/coins";
 import { initialOf } from "@/contact-picker";
 import { CARD, Page, PageHeader, TYPE } from "@/design";
-import { maskPhone } from "@/family";
+import { maskPhone, tagOf } from "@/family";
 import { CALL_MINUTES, CALL_REWARD } from "@/rewards";
 import { useSettings } from "@/settings";
 import type { FamilyMember } from "@/settings";
@@ -65,6 +66,7 @@ function PersonCard({
   onCall: () => void;
 }) {
   const look = AVATARS[index % 2 === 0 ? 0 : 1];
+  const tag = tagOf(person);
   return (
     <View className={`flex-row items-center justify-between gap-3 p-4 ${CARD}`}>
       <View className="flex-1 flex-row items-center gap-3">
@@ -77,6 +79,13 @@ function PersonCard({
           <Text numberOfLines={1} className={`text-ink ${TYPE.title}`}>
             {person.name}
           </Text>
+          {tag ? (
+            <View className="self-start rounded-full bg-sand px-2 py-0.5">
+              <Text numberOfLines={1} className="font-note text-[11px] leading-4 text-ink-soft">
+                {tag}
+              </Text>
+            </View>
+          ) : null}
           <Text numberOfLines={1} className={`text-ink-soft ${TYPE.note}`}>
             {maskPhone(person.phone)}
           </Text>
@@ -89,13 +98,13 @@ function PersonCard({
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Call ${person.name}`}
+        accessibilityLabel={`Call ${person.name}${tag ? `, ${tag}` : ""}`}
         hitSlop={2}
         onPress={onCall}
         className={`min-h-[44px] flex-row items-center gap-1 rounded-full px-4 py-2 active:opacity-80 ${look.button}`}
       >
         <Icon name="phone" size={16} color="#FFFFFF" />
-        <Text className={`text-white ${TYPE.label}`}>Call Now</Text>
+        <Text className={`text-white ${TYPE.label}`}>Call</Text>
       </Pressable>
     </View>
   );
@@ -183,7 +192,7 @@ export default function CallFamilyScreen() {
       return undefined;
     }
     const ago = calls.data.lastCalled[id];
-    return ago ? `Last called ${ago}` : "No recent calls";
+    return ago ? `Called ${ago}` : "No recent calls";
   };
 
   if (family.length === 0) {
@@ -254,7 +263,11 @@ export default function CallFamilyScreen() {
       }
     >
       <View className="gap-3 pt-1">
-        <PageHeader size="large" title={`Call Family (+${CALL_REWARD} Charisma)`} />
+        <PageHeader
+          size="large"
+          title="Call Family"
+          right={<CoinPill currency="charisma" points={CALL_REWARD} />}
+        />
         <View className="overflow-hidden rounded-[20px] border border-line bg-card">
           <CallWaves />
           <View className="flex-row items-center gap-2 border-t border-charisma/30 bg-charisma-soft px-4 py-2">
