@@ -1,3 +1,4 @@
+import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
 
@@ -5,10 +6,15 @@ import { messageOf, useMe } from "@/me";
 import type { Me } from "@/me";
 import { Button, ErrorText } from "@/ui";
 
-/** Shows its content once the account has loaded. Old data stays on screen while offline. */
-export function MeGate({ children }: { children: (me: Me) => ReactNode }) {
-  const { data, isError, error, refetch, isFetching } = useMe();
-  if (data) {
+/** Shows its content once the query has loaded. Old data stays on screen while offline. */
+export function QueryGate<Data>({
+  query: { data, isError, error, refetch, isFetching },
+  children,
+}: {
+  query: UseQueryResult<Data>;
+  children: (data: Data) => ReactNode;
+}) {
+  if (data !== undefined) {
     return children(data);
   }
   return (
@@ -23,4 +29,9 @@ export function MeGate({ children }: { children: (me: Me) => ReactNode }) {
       )}
     </View>
   );
+}
+
+/** Shows its content once the account has loaded. */
+export function MeGate({ children }: { children: (me: Me) => ReactNode }) {
+  return <QueryGate query={useMe()}>{children}</QueryGate>;
 }

@@ -12,9 +12,18 @@ import type { createBookshelf } from "./bookshelf";
 import { GENRES } from "./catalogue";
 import type { Database } from "./db";
 import { laptops, pairingCodes } from "./db/schema";
-import { BASE_PRICES, CURRENCIES, WATER_DAILY_CAP, WORKING_MULTIPLIER, dayOf, streakOf } from "./economy";
+import {
+  BASE_PRICES,
+  BOARDS,
+  CURRENCIES,
+  WATER_DAILY_CAP,
+  WORKING_MULTIPLIER,
+  dayOf,
+  streakOf,
+} from "./economy";
 import { ENGLISH, LANGUAGES } from "./languages";
 import { packLaptopTool } from "./laptop-tool";
+import { getRanks } from "./ranks";
 import { rateLimit } from "./rate-limit";
 import {
   createLibrary,
@@ -200,6 +209,10 @@ export const createApp = (
           laptops: paired,
         });
       })
+
+      .get("/ranks", phone, zValidator("query", z.object({ by: z.enum(BOARDS) })), async (c) =>
+        c.json(await getRanks(db, c.get("user").id, c.req.valid("query").by, clock())),
+      )
 
       .post("/water", phone, zValidator("json", z.object({ key })), async (c) =>
         c.json(await logWater(db, c.get("user").id, c.req.valid("json").key, clock())),
