@@ -5,28 +5,33 @@ import { Text, View } from "react-native";
 import { ContactList, initialOf, togglePerson } from "@/contact-picker";
 import { TYPE, useGoBack } from "@/design";
 import { tagOf } from "@/family";
+import { Pop } from "@/motion";
 import { CALL_MINUTES, CALL_REWARD } from "@/rewards";
 import { SearchBox } from "@/search-box";
 import { useSettings } from "@/settings";
 import type { FamilyMember } from "@/settings";
 import { SetupTitle, StepHeader } from "@/setup";
-import { Button, Icon, SafeArea } from "@/ui";
+import { Button, SafeArea } from "@/ui";
 
-function Chip({ person }: { person: FamilyMember }) {
+function Picked({ person }: { person: FamilyMember }) {
   const { name } = person;
   const tag = tagOf(person);
   return (
-    <View className="flex-row items-center gap-2 rounded-full border-2 border-line bg-card py-1 pl-1 pr-3">
-      <View className="h-7 w-7 items-center justify-center rounded-full bg-charisma-soft">
-        <Text className={`text-charisma ${TYPE.label}`}>{initialOf(name)}</Text>
+    <Pop className="w-16 items-center gap-1">
+      <View className="h-14 w-14 items-center justify-center rounded-full bg-charisma-soft">
+        <Text allowFontScaling={false} className="font-headline text-[22px] leading-7 text-charisma">
+          {initialOf(name)}
+        </Text>
       </View>
-      <Text className={`text-ink ${TYPE.label}`}>{name.trim().split(/\s+/)[0]}</Text>
+      <Text numberOfLines={1} className={`text-ink ${TYPE.note}`}>
+        {name.trim().split(/\s+/)[0]}
+      </Text>
       {tag === "" ? null : (
-        <View className="rounded-full bg-charisma-soft px-2 py-1">
-          <Text className={`text-ink ${TYPE.label}`}>{tag}</Text>
-        </View>
+        <Text numberOfLines={1} className="font-note text-[12px] leading-4 text-ink-soft">
+          {tag}
+        </Text>
       )}
-    </View>
+    </Pop>
   );
 }
 
@@ -46,18 +51,18 @@ export default function FamilyScreen() {
           <View className="gap-3 pt-4">
             <SetupTitle
               title="Who keeps you grounded?"
-              text="Pick close family members you can call during breaks to earn Charisma."
+              text={`A ${CALL_MINUTES} minute call earns ${CALL_REWARD} Charisma`}
             />
             <SearchBox
               label="Search contacts"
-              placeholder="Search contacts..."
+              placeholder="Search contacts"
               value={search}
               onChange={setSearch}
             />
             {picked.length > 0 ? (
-              <View className="flex-row flex-wrap gap-2">
+              <View className="flex-row flex-wrap gap-3">
                 {picked.map((person) => (
-                  <Chip key={person.id} person={person} />
+                  <Picked key={person.id} person={person} />
                 ))}
               </View>
             ) : null}
@@ -71,14 +76,9 @@ export default function FamilyScreen() {
         />
 
         <View className="gap-3 pb-2 pt-4">
-          <View className="flex-row items-center justify-center gap-2 rounded-full border border-charisma/30 bg-charisma-soft px-4 py-2">
-            <Icon name="phone" size={18} color="#6D28D9" />
-            <Text className={`text-ink ${TYPE.label}`}>
-              {CALL_MINUTES}+ min call earns {CALL_REWARD} Charisma
-            </Text>
-          </View>
+          <Text className={`text-center text-ink-soft ${TYPE.note}`}>Contacts stay on this phone</Text>
           <Button
-            title="Finish Setup"
+            title="Finish setup"
             onPress={() => {
               saveFamily(picked);
               next();

@@ -4,19 +4,37 @@ import { Alert, Pressable, Switch, Text, View } from "react-native";
 
 import { AppTile } from "@/app-logos";
 import { stopBlocker } from "@/blocker";
+import { TYPE } from "@/design";
 import { messageOf, useUnpair } from "@/me";
 import { MeGate } from "@/me-gate";
 import { signOut } from "@/passkeys";
 import { useReadingProgress } from "@/reading";
+import { Segmented } from "@/segmented";
 import { APPS, useSettings } from "@/settings";
+import type { Appearance } from "@/settings";
 import { TabPage } from "@/tab-bar";
 import { Button, Card, ErrorText, Heading, Icon } from "@/ui";
+import type { IconName } from "@/ui";
+
+const LOOKS: Array<{ id: Appearance; label: string; icon: IconName }> = [
+  { id: "system", label: "Auto", icon: "smartphone" },
+  { id: "light", label: "Light", icon: "sun" },
+  { id: "dark", label: "Dark", icon: "moon" },
+];
+
+function CardTitle({ children }: { children: string }) {
+  return (
+    <Text accessibilityRole="header" className="font-title text-[18px] leading-6 text-ink">
+      {children}
+    </Text>
+  );
+}
 
 export default function ProfileScreen() {
   const router = useRouter();
   const client = useQueryClient();
   const unpair = useUnpair();
-  const { unguarded, setGuarded, reset } = useSettings();
+  const { appearance, setAppearance, unguarded, setGuarded, reset } = useSettings();
 
   const confirmSignOut = () => {
     Alert.alert("Sign out?", "Your coins and streak are kept. Use your passkey to sign in again.", [
@@ -42,8 +60,16 @@ export default function ProfileScreen() {
           <>
             <Heading>@{me.username}</Heading>
 
+            <Card className="gap-3">
+              <View>
+                <CardTitle>Appearance</CardTitle>
+                <Text className={`text-ink-soft ${TYPE.note}`}>Auto follows your phone</Text>
+              </View>
+              <Segmented label="Appearance" options={LOOKS} value={appearance} onChange={setAppearance} />
+            </Card>
+
             <Card className="gap-4">
-              <Text className="font-strong text-sm text-ink-soft">Blocked apps</Text>
+              <CardTitle>Blocked apps</CardTitle>
               {APPS.map((app) => (
                 <View key={app.id} className="flex-row items-center gap-3">
                   <AppTile id={app.id} size={28} />
@@ -52,15 +78,16 @@ export default function ProfileScreen() {
                     accessibilityLabel={`Block ${app.name}`}
                     value={!unguarded.includes(app.id)}
                     onValueChange={(guarded) => setGuarded(app.id, guarded)}
-                    trackColor={{ true: "#111318", false: "#D6D2C7" }}
-                    thumbColor="#FFFFFF"
+                    trackColorOnClassName="accent-ink"
+                    trackColorOffClassName="accent-line-deep"
+                    thumbColorClassName="accent-card"
                   />
                 </View>
               ))}
             </Card>
 
             <Card className="gap-4">
-              <Text className="font-strong text-sm text-ink-soft">Laptops</Text>
+              <CardTitle>Laptops</CardTitle>
               {me.laptops.map((laptop) => (
                 <View key={laptop.id} className="flex-row items-center gap-3">
                   <Icon name="laptop" />

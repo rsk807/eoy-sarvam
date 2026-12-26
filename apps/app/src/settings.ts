@@ -8,12 +8,17 @@ export const APPS = [
   { id: "com.snapchat.android", name: "Snapchat" },
 ] as const;
 
+/** System follows the phone. */
+export const APPEARANCES = ["system", "light", "dark"] as const;
+export type Appearance = (typeof APPEARANCES)[number];
+
 const storage = createMMKV({ id: "settings" });
 const ONBOARDED = "onboarded";
 const UNGUARDED = "unguarded";
 const PENDING_UNLOCK = "pending-unlock";
 const GYM = "gym";
 const FAMILY = "family";
+const APPEARANCE = "appearance";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -40,9 +45,14 @@ const readSaved = <Value>(key: string, schema: z.ZodType<Value>) => {
   return saved === undefined ? undefined : schema.parse(JSON.parse(saved));
 };
 
+const readAppearance = () =>
+  APPEARANCES.find((appearance) => appearance === storage.getString(APPEARANCE)) ?? "system";
+
 const readUnguarded = () => (storage.getString(UNGUARDED) ?? "").split(",").filter(Boolean);
 
 type Settings = {
+  appearance: Appearance;
+  setAppearance: (appearance: Appearance) => void;
   onboarded: boolean;
   /** The apps the user switched off. Storing these keeps new apps guarded by default. */
   unguarded: Array<string>;
@@ -57,6 +67,11 @@ type Settings = {
 };
 
 export const useSettings = create<Settings>((set, get) => ({
+  appearance: readAppearance(),
+  setAppearance: (appearance) => {
+    storage.set(APPEARANCE, appearance);
+    set({ appearance });
+  },
   onboarded: storage.getBoolean(ONBOARDED) ?? false,
   unguarded: readUnguarded(),
   gym: readSaved(GYM, gymSchema),
@@ -81,6 +96,8 @@ export const useSettings = create<Settings>((set, get) => ({
   },
   reset: () => {
     storage.clearAll();
+    // The look belongs to the phone and not to the account, so it survives signing out.
+    storage.set(APPEARANCE, get().appearance);
     set({ onboarded: false, unguarded: [], gym: undefined, family: [] });
   },
 }));

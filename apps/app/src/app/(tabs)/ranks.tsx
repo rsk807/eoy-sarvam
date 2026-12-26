@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Text, View, useWindowDimensions } from "react-native";
+import { Text, View } from "react-native";
+import { useAnimatedStyle } from "react-native-reanimated";
 
-import { CoinPill } from "@/coins";
-import { LogoTile, RAISED, TYPE } from "@/design";
+import type { ColorName } from "@/colors";
+import { TYPE } from "@/design";
 import { messageOf } from "@/me";
 import type { Currency } from "@/me";
 import { QueryGate } from "@/me-gate";
+import { MotionView, useGrow } from "@/motion";
 import { useRanks } from "@/ranks";
 import type { Board, Player, You } from "@/ranks";
 import { Segmented } from "@/segmented";
@@ -16,7 +18,7 @@ const TABULAR = { fontVariant: ["tabular-nums" as const] };
 
 const BOARDS: Record<Board, { label: string; empty: string; unranked: string }> = {
   score: {
-    label: "All-Time Score",
+    label: "All time",
     empty: "Nobody has earned a point yet. Finish a task and first place is yours.",
     unranked: "Finish a task to get ranked",
   },
@@ -26,7 +28,7 @@ const BOARDS: Record<Board, { label: string; empty: string; unranked: string }> 
     unranked: "Finish a task to start a streak",
   },
   week: {
-    label: "This Week",
+    label: "This week",
     empty: "Nobody has earned a point this week. Finish a task and first place is yours.",
     unranked: "Finish a task to join this week",
   },
@@ -34,14 +36,11 @@ const BOARDS: Record<Board, { label: string; empty: string; unranked: string }> 
 const BOARD_ORDER: Array<Board> = ["score", "streak", "week"];
 const BOARD_OPTIONS = BOARD_ORDER.map((id) => ({ id, label: BOARDS[id].label }));
 
-/** Below this width, or with text that is large for it, a row has no room for a name beside both pills. */
-const ROOMY_WIDTH = 380;
-
-/** The podium from left to right. */
-const PLACES: Array<{ rank: number; currency: Currency; badge: string; step: string }> = [
-  { rank: 2, currency: "mind", badge: "bg-mind", step: "py-2" },
-  { rank: 1, currency: "strength", badge: "bg-ink", step: "py-4" },
-  { rank: 3, currency: "health", badge: "bg-good", step: "py-1" },
+/** The podium from left to right, with third place stepping up first. */
+const PLACES: Array<{ rank: number; currency: Currency; height: number; order: number }> = [
+  { rank: 2, currency: "mind", height: 72, order: 1 },
+  { rank: 1, currency: "strength", height: 104, order: 2 },
+  { rank: 3, currency: "health", height: 56, order: 0 },
 ];
 
 const countText = (count: number, unit: string) =>
@@ -56,19 +55,22 @@ const initialsOf = (username: string) => {
   return (second ? first.slice(0, 1) + second.slice(0, 1) : username.slice(0, 2)).toUpperCase();
 };
 
-function Flame({ streak, text = "text-ink" }: { streak: number; text?: string }) {
+function Flame({ streak, color = "strength" }: { streak: number; color?: ColorName }) {
   return (
-    <>
-      <Icon name="flame" size={16} color="#D97706" />
-      <Text className={`${text} ${TYPE.label}`} style={TABULAR}>
+    <View className="flex-row items-center gap-1">
+      <Icon name="flame" size={16} color={color} />
+      <Text
+        className={`font-code text-[13px] leading-[18px] ${color === "on-ink" ? "text-on-ink" : "text-ink"}`}
+        style={TABULAR}
+      >
         {streak}
       </Text>
-    </>
+    </View>
   );
 }
 
 function PodiumPlace({
-  place: { rank, currency, badge, step },
+  place: { rank, currency, height, order },
   player,
   board,
 }: {
@@ -76,55 +78,47 @@ function PodiumPlace({
   player: Player | undefined;
   board: Board;
 }) {
-  const { color, soft } = COINS[currency];
-  const first = rank === 1;
-  const size = first ? 64 : 52;
+  const { soft, text } = COINS[currency];
+  const risen = useGrow(1, { duration: 600, delay: order * 140 });
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateY: `${(1 - risen.get()) * 100}%` }],
+  }));
   const label = player
     ? `Place ${rank}, @${player.username}, ${scoreText(player, board)}, ${player.streak} day streak`
     : `Place ${rank} is open`;
   return (
-    <View accessible accessibilityLabel={label} className="flex-1 items-center gap-1">
-      {first ? <Icon name="award" size={24} color={color} /> : null}
+    <View accessible accessibilityLabel={label} className="flex-1 items-center">
       <View
-        className={`mb-1 items-center justify-center rounded-full border-2 ${player ? soft : "border-dashed bg-canvas"}`}
-        style={{ width: size, height: size, borderColor: player ? color : "#D6D2C7" }}
+        className={`h-[52px] w-[52px] items-center justify-center rounded-full ${player ? soft : "border border-dashed border-line-deep"}`}
       >
         {player ? (
-          <Text
-            allowFontScaling={false}
-            className={`text-ink ${first ? TYPE.headline : "font-headline text-[16px] leading-[22px]"}`}
-          >
+          <Text allowFontScaling={false} className={`font-headline text-[16px] leading-5 ${text}`}>
             {initialsOf(player.username)}
           </Text>
         ) : null}
-        <View
-          className={`absolute -bottom-1.5 -right-1.5 h-6 w-6 items-center justify-center rounded-full border-2 border-card ${player ? badge : "bg-line-deep"}`}
-        >
-          <Text allowFontScaling={false} className={`text-white ${TYPE.label}`}>
-            {rank}
-          </Text>
-        </View>
       </View>
       <Text
         numberOfLines={1}
-        className={`w-full text-center ${player ? "text-ink" : "text-ink-soft"} ${first ? TYPE.labelLarge : TYPE.label}`}
+        className={`mt-2 w-full text-center font-strong text-[14px] leading-5 ${player ? "text-ink" : "text-ink-soft"}`}
       >
         {player ? `@${player.username}` : "Open"}
       </Text>
-      {player ? (
-        <Text
-          numberOfLines={1}
-          className={`${first ? "text-ink" : "text-ink-soft"} ${TYPE.label}`}
-          style={TABULAR}
+      <Text numberOfLines={1} className={`text-ink-soft ${TYPE.note}`} style={TABULAR}>
+        {player ? scoreText(player, board) : " "}
+      </Text>
+      <View className="mt-2 w-full overflow-hidden" style={{ height }}>
+        <MotionView
+          style={style}
+          className={`flex-1 items-center gap-1 rounded-t-2xl pt-2 ${player ? soft : "bg-sand"}`}
         >
-          {scoreText(player, board)}
-        </Text>
-      ) : null}
-      <View
-        className={`w-full flex-row items-center justify-center gap-1 rounded-t-2xl border ${step} ${player ? soft : "bg-canvas"}`}
-        style={{ borderColor: player ? `${color}4D` : "#E5E2DA" }}
-      >
-        {player ? <Flame streak={player.streak} /> : <Text className={`text-ink-soft ${TYPE.label}`}>–</Text>}
+          <Text
+            maxFontSizeMultiplier={1.2}
+            className={`font-headline text-[22px] leading-6 ${player ? text : "text-ink-soft"}`}
+          >
+            {rank}
+          </Text>
+          {player ? <Flame streak={player.streak} /> : null}
+        </MotionView>
       </View>
     </View>
   );
@@ -132,40 +126,33 @@ function PodiumPlace({
 
 function PlayerRow({ player, board }: { player: Player; board: Board }) {
   const { rank, username, streak, strongest } = player;
-  const { width, fontScale } = useWindowDimensions();
-  const roomy = width / fontScale >= ROOMY_WIDTH;
   const coin = strongest ? COINS[strongest] : undefined;
   return (
     <View
       accessible
       accessibilityLabel={`Place ${rank}, @${username}, ${scoreText(player, board)}, ${coin ? `mostly ${coin.label}, ` : ""}${streak} day streak`}
-      className={`flex-row items-center gap-2 px-3 py-3 ${RAISED}`}
+      className="min-h-[60px] flex-row items-center gap-3 border-t border-line py-2"
     >
-      <Text className={`min-w-6 text-ink-soft ${TYPE.labelLarge}`} style={TABULAR}>
+      <Text className={`min-w-6 text-ink-soft ${TYPE.code}`} style={TABULAR}>
         {rank}
       </Text>
-      <View
-        className={`h-10 w-10 items-center justify-center rounded-full border ${coin?.soft ?? "bg-sand"}`}
-        style={{ borderColor: coin?.color ?? "#E5E2DA" }}
-      >
-        <Text allowFontScaling={false} className={`text-ink ${TYPE.label}`}>
+      <View className={`h-10 w-10 items-center justify-center rounded-full ${coin?.soft ?? "bg-sand"}`}>
+        <Text
+          allowFontScaling={false}
+          className={`font-headline text-[13px] leading-4 ${coin?.text ?? "text-ink"}`}
+        >
           {initialsOf(username)}
         </Text>
       </View>
       <View className="flex-1">
-        <Text numberOfLines={1} className={`text-ink ${TYPE.title}`}>
+        <Text numberOfLines={1} className="font-strong text-[15px] leading-[22px] text-ink">
           @{username}
         </Text>
         <Text numberOfLines={1} className={`text-ink-soft ${TYPE.note}`} style={TABULAR}>
           {scoreText(player, board)}
         </Text>
       </View>
-      <View className={`gap-1 ${roomy ? "flex-row items-center" : "items-end"}`}>
-        {strongest ? <CoinPill currency={strongest} /> : null}
-        <View className="flex-row items-center gap-1 rounded-full bg-sand px-2 py-1">
-          <Flame streak={streak} />
-        </View>
-      </View>
+      <Flame streak={streak} />
     </View>
   );
 }
@@ -176,30 +163,22 @@ function YouBar({ you, board, unranked }: { you: You; board: Board; unranked: st
     <View
       accessible
       accessibilityLabel={`You, @${you.username}, ${you.rank === null ? "" : `place ${you.rank}, `}${status}, ${you.streak} day streak`}
-      className="flex-row items-center gap-2 rounded-[20px] bg-ink px-4 py-3"
-      style={{ boxShadow: "0 4px 6px rgba(17, 19, 24, 0.1)" }}
+      className="min-h-[60px] flex-row items-center gap-4 rounded-[20px] bg-ink px-4 py-2"
     >
       {you.rank === null ? null : (
-        <Text className={`text-white ${TYPE.labelLarge}`} style={TABULAR}>
+        <Text className="font-code text-[15px] leading-5 text-on-ink" style={TABULAR}>
           #{you.rank}
         </Text>
       )}
-      <View className="h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-night-card">
-        <Text allowFontScaling={false} className={`text-white ${TYPE.label}`}>
-          {initialsOf(you.username)}
-        </Text>
-      </View>
       <View className="flex-1">
-        <Text numberOfLines={1} className={`text-white ${TYPE.title}`}>
-          You · @{you.username}
+        <Text numberOfLines={1} className="font-strong text-[15px] leading-[22px] text-on-ink">
+          You
         </Text>
-        <Text className={`text-line ${TYPE.note}`} style={TABULAR}>
+        <Text className={`text-on-ink ${TYPE.note}`} style={TABULAR}>
           {status}
         </Text>
       </View>
-      <View className="flex-row items-center gap-1 rounded-full border border-white/15 bg-night-card px-2 py-1">
-        <Flame streak={you.streak} text="text-white" />
-      </View>
+      <Flame streak={you.streak} color="on-ink" />
     </View>
   );
 }
@@ -216,35 +195,27 @@ export default function RanksScreen() {
       }}
       footer={you ? <YouBar you={you} board={board} unranked={unranked} /> : null}
     >
-      <View className="flex-row items-center gap-2">
-        <LogoTile size={36} radius={16} />
-        <Text accessibilityRole="header" className={`flex-1 text-ink ${TYPE.headline}`}>
-          Global Focus Ranks
-        </Text>
-      </View>
+      <Text accessibilityRole="header" className={`text-ink ${TYPE.headlineLarge}`}>
+        Focus ranks
+      </Text>
       <Segmented options={BOARD_OPTIONS} value={board} onChange={setBoard} />
       <QueryGate query={ranks}>
         {({ players }) => (
           <>
             {ranks.isError ? <ErrorText>{messageOf(ranks.error)}</ErrorText> : null}
-            <View className={`px-3 pb-3 pt-4 ${RAISED}`}>
-              <View className="flex-row items-end gap-2">
-                {PLACES.map((place) => (
-                  <PodiumPlace
-                    key={place.rank}
-                    place={place}
-                    player={players[place.rank - 1]}
-                    board={board}
-                  />
-                ))}
-              </View>
+            <View key={board} className="flex-row items-end gap-2 pt-2">
+              {PLACES.map((place) => (
+                <PodiumPlace key={place.rank} place={place} player={players[place.rank - 1]} board={board} />
+              ))}
             </View>
             {players.length === 0 ? (
               <Text className={`text-center text-ink-soft ${TYPE.body}`}>{empty}</Text>
             ) : null}
-            {players.slice(PLACES.length).map((player) => (
-              <PlayerRow key={player.username} player={player} board={board} />
-            ))}
+            <View>
+              {players.slice(PLACES.length).map((player) => (
+                <PlayerRow key={player.username} player={player} board={board} />
+              ))}
+            </View>
           </>
         )}
       </QueryGate>

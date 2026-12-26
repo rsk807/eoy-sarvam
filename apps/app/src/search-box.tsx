@@ -14,13 +14,13 @@ export function SearchBox({
   onChange: (text: string) => void;
 }) {
   return (
-    <View className="min-h-[48px] flex-row items-center gap-2 rounded-full border-2 border-line bg-card px-4">
-      <Icon name="search" color="#5A6070" />
+    <View className="min-h-[48px] flex-row items-center gap-2 rounded-2xl border border-line-deep bg-card px-4">
+      <Icon name="search" color="ink-soft" />
       <TextInput
         value={value}
         onChangeText={onChange}
         placeholder={placeholder}
-        placeholderTextColor="#5A6070"
+        placeholderTextColorClassName="accent-ink-soft"
         autoCorrect={false}
         returnKeyType="search"
         accessibilityLabel={label}

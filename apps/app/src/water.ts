@@ -15,6 +15,6 @@ export const useTargetGlasses = () =>
 
 /** Logs one glass. The key is made once per tap, so a retry cannot count it twice. */
 export const useDrink = () => {
-  const { mutate, isPending, error } = useLogWater();
-  return { isPending, error, drink: () => mutate(randomUUID()) };
+  const { mutate, isPending, isSuccess, error } = useLogWater();
+  return { isPending, isSuccess, error, drink: () => mutate(randomUUID()) };
 };

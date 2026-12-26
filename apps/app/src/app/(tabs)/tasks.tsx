@@ -1,99 +1,94 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { Href } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
-import { CoinPill, SoonPill } from "@/coins";
+import { SoonPill } from "@/coins";
 import { CARD, TYPE } from "@/design";
 import { messageOf, useMe } from "@/me";
 import type { Currency, Me } from "@/me";
 import { QueryGate } from "@/me-gate";
+import { Fill, Rise } from "@/motion";
 import { useShelf } from "@/reading";
 import { CALL_MINUTES, CALL_REWARD, GYM_REWARD, READING_REWARD, SKILL_REWARD, WATER_REWARD } from "@/rewards";
 import { Segmented } from "@/segmented";
 import { TabPage } from "@/tab-bar";
 import { TodoList } from "@/todo-list";
 import { useTodos } from "@/todos";
-import { COINS, ErrorText, Icon } from "@/ui";
+import { COINS, ErrorText, Icon, SmallButton } from "@/ui";
 import type { IconName } from "@/ui";
 import { useDrink } from "@/water";
 
-function WaterStrip({ water: { glasses, cap } }: { water: Me["water"] }) {
+function WaterCard({ water: { glasses, cap } }: { water: Me["water"] }) {
   const { drink, isPending, error } = useDrink();
   return (
-    <View className="gap-2">
-      <View className="flex-row items-center justify-between gap-3 rounded-[20px] border border-health bg-health-soft px-4 py-3">
-        <View className="flex-1 flex-row items-center gap-2">
-          <View className="h-9 w-9 items-center justify-center rounded-2xl bg-card">
-            <Icon name="droplet" color={COINS.health.color} />
-          </View>
-          <View className="flex-1">
-            <Text className={`text-ink ${TYPE.title}`}>
-              {glasses < cap ? `Water Log · +${WATER_REWARD} Health` : "Water Log"}
-            </Text>
-            <Text className={`text-ink-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
-              {glasses <= cap
-                ? `${glasses} of ${cap} glasses logged today`
-                : `${glasses} glasses logged today`}
-            </Text>
-          </View>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: isPending, busy: isPending }}
-          disabled={isPending}
-          hitSlop={8}
-          onPress={() => drink()}
-          className={`h-9 justify-center rounded-full bg-ink px-3 active:opacity-80 ${isPending ? "opacity-50" : ""}`}
+    <Rise order={1} className="gap-2 py-2">
+      <View className={`flex-row items-center gap-5 p-5 ${CARD}`}>
+        <View
+          accessible={false}
+          className="h-[104px] w-[72px] overflow-hidden rounded-b-2xl rounded-t border-[3px] border-t-0 border-ink"
         >
-          <Text className={`text-white ${TYPE.label}`}>+1 Glass</Text>
-        </Pressable>
+          <Fill value={glasses / cap} color="bg-health" upright />
+        </View>
+        <View className="flex-1 items-start">
+          <Text accessibilityRole="header" className="font-title text-[18px] leading-6 text-ink">
+            Water
+          </Text>
+          <Text
+            accessibilityLiveRegion="polite"
+            className={`mb-3 text-ink-soft ${TYPE.note}`}
+            style={{ fontVariant: ["tabular-nums"] }}
+          >
+            {glasses <= cap ? `${glasses} of ${cap} glasses count today` : `${glasses} glasses today`}
+          </Text>
+          <SmallButton
+            title={glasses < cap ? `Glass, +${WATER_REWARD} Health` : "Glass"}
+            label="Add 1 glass"
+            icon="plus"
+            busy={isPending}
+            onPress={() => drink()}
+          />
+        </View>
       </View>
       {error ? <ErrorText>{messageOf(error)}</ErrorText> : null}
-    </View>
+    </Rise>
   );
 }
 
-type Habit = {
+function HabitCard({
+  order,
+  title,
+  note,
+  icon,
+  currency,
+  to,
+}: {
+  order: number;
   title: string;
+  note: string;
   icon: IconName;
   currency: Currency;
-  points: number;
-  note?: string | undefined;
   /** Missing until the habit has a screen, and then it is shown as coming soon. */
   to?: Href;
-};
-
-function HabitCard({ title, icon, currency, points, note, to }: Habit) {
+}) {
   const router = useRouter();
   const coin = COINS[currency];
   return (
-    <View className={`flex-row items-center justify-between gap-3 p-4 ${CARD}`}>
-      <View className="flex-1 flex-row items-center gap-3">
-        <View className={`h-12 w-12 items-center justify-center rounded-2xl ${coin.soft}`}>
-          <Icon name={icon} size={24} color={coin.color} />
+    <Rise order={order}>
+      <View className={`flex-row items-center gap-3 p-4 ${CARD}`}>
+        <View className={`h-11 w-11 items-center justify-center rounded-2xl ${coin.soft}`}>
+          <Icon name={icon} color={coin.color} />
         </View>
-        <View className="flex-1 gap-1">
-          <Text className={`text-ink ${TYPE.title}`}>{title}</Text>
-          <View className="flex-row flex-wrap items-center gap-2">
-            <CoinPill currency={currency} points={points} />
-            {note === undefined ? null : <Text className={`text-ink-soft ${TYPE.note}`}>{note}</Text>}
-          </View>
+        <View className="flex-1">
+          <Text className="font-strong text-[15px] leading-[22px] text-ink">{title}</Text>
+          <Text className={`text-ink-soft ${TYPE.note}`}>{note}</Text>
         </View>
+        {to === undefined ? (
+          <SoonPill />
+        ) : (
+          <SmallButton title="Start" label={`Start ${title}`} onPress={() => router.navigate(to)} />
+        )}
       </View>
-      {to === undefined ? (
-        <SoonPill />
-      ) : (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Start ${title}`}
-          hitSlop={4}
-          onPress={() => router.navigate(to)}
-          className="h-10 justify-center rounded-full bg-ink px-4 active:opacity-80"
-        >
-          <Text className={`text-white ${TYPE.label}`}>Start</Text>
-        </Pressable>
-      )}
-    </View>
+    </Rise>
   );
 }
 
@@ -101,41 +96,41 @@ function Habits({ water }: { water: Me["water"] }) {
   const read = useShelf().data?.chaptersToday;
   return (
     <>
-      <View className="gap-1">
+      <Rise className="gap-1">
         <Text accessibilityRole="header" className={`text-ink ${TYPE.headlineLarge}`}>
-          Earn Focus Currency
+          Earn break time
         </Text>
-        <Text className={`text-ink-soft ${TYPE.note}`}>Complete real-world habits to unlock break time.</Text>
-      </View>
-      <WaterStrip water={water} />
+        <Text className={`text-ink-soft ${TYPE.body}`}>Do something real, get minutes back</Text>
+      </Rise>
+      <WaterCard water={water} />
       <HabitCard
-        title="Read a Book"
+        order={2}
+        title="Read a book"
+        note={`+${READING_REWARD} Mind a chapter${read ? `, ${read} today` : ""}`}
         icon="book-open"
         currency="mind"
-        points={READING_REWARD}
-        note={read ? `${read} ${read === 1 ? "chapter" : "chapters"} today` : undefined}
         to="/read"
       />
       <HabitCard
-        title="Learn a Skill Quiz"
+        order={3}
+        title="Learn a skill"
+        note={`+${SKILL_REWARD} Mind, 2 min lesson`}
         icon="graduation-cap"
         currency="mind"
-        points={SKILL_REWARD}
-        note="2 min lesson"
       />
       <HabitCard
-        title="Hit the Gym"
+        order={4}
+        title="Hit the gym"
+        note={`+${GYM_REWARD} Strength, verified workout`}
         icon="dumbbell"
         currency="strength"
-        points={GYM_REWARD}
-        note="Verified workout"
       />
       <HabitCard
-        title="Call Family"
+        order={5}
+        title="Call family"
+        note={`+${CALL_REWARD} Charisma, ${CALL_MINUTES} min or longer`}
         icon="phone"
         currency="charisma"
-        points={CALL_REWARD}
-        note={`${CALL_MINUTES}+ min call`}
       />
     </>
   );

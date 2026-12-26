@@ -2,26 +2,42 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Keyboard, Text, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import Animated, { useAnimatedProps } from "react-native-reanimated";
+import Svg, { Path } from "react-native-svg";
 
-import { LogoTile, RoundButton, TYPE } from "@/design";
+import { useColor } from "@/colors";
+import { RoundButton, TYPE } from "@/design";
 import { messageOf } from "@/me";
+import { useGrow } from "@/motion";
 import { PasskeyHelpSheet, PasskeySheet } from "@/passkey-sheets";
 import { useSignIn, useSignUp } from "@/passkeys";
-import { Button, Icon, SafeArea } from "@/ui";
+import { Button, SafeArea } from "@/ui";
 
 const VALID = /^[a-z0-9_]{3,20}$/;
 
-/** The API only says that a name is taken once an account is made, so that shows up in the passkey sheet. */
-function HandleStatus({ valid }: { valid: boolean }) {
-  return valid ? (
-    <View className="flex-row items-center gap-1 rounded-full bg-good-soft px-3 py-1">
-      <Icon name="badge-check" size={14} color="#15803D" />
-      <Text className={`text-good ${TYPE.label}`}>Username looks good</Text>
-    </View>
-  ) : (
-    <View className="rounded-full bg-sand px-3 py-1">
-      <Text className={`text-ink-soft ${TYPE.label}`}>3 to 20 letters, numbers or _</Text>
-    </View>
+const TICK_LENGTH = 24;
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+/** Draws itself when the handle can be used. */
+function Tick({ shown }: { shown: boolean }) {
+  const drawn = useGrow(shown ? 1 : 0, { duration: 350 });
+  const animatedProps = useAnimatedProps(() => ({
+    strokeDashoffset: TICK_LENGTH * (1 - drawn.get()),
+    // A round line end still shows as a dot when nothing is drawn.
+    strokeOpacity: drawn.get() > 0 ? 1 : 0,
+  }));
+  return (
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
+      <AnimatedPath
+        d="M20 6 9 17l-5-5"
+        stroke={useColor("good")}
+        strokeWidth={2.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray={TICK_LENGTH}
+        animatedProps={animatedProps}
+      />
+    </Svg>
   );
 }
 
@@ -63,62 +79,46 @@ export default function HandleScreen() {
           <RoundButton icon="circle-question-mark" label="Help" onPress={() => open("help")} />
         </View>
 
-        <View className="gap-5 py-6">
-          <View className="gap-2">
-            <View className="mb-1 flex-row">
-              <LogoTile size={52} radius={16} />
-            </View>
+        <View className="flex-1 gap-6 pt-14">
+          <View className="gap-1">
             <Text accessibilityRole="header" className={`text-ink ${TYPE.headlineLarge}`}>
               Pick your handle
             </Text>
-            <Text className={`text-ink-soft ${TYPE.body}`}>
-              Your unique username for streaks, laptop pairing, and the global leaderboard.
-            </Text>
+            <Text className={`text-ink-soft ${TYPE.body}`}>Your name on streaks and ranks</Text>
           </View>
           <View className="gap-2">
-            <Text className={`text-ink-soft ${TYPE.label}`}>Username</Text>
             <View className="justify-center">
               <TextInput
                 value={username ? `@${username}` : ""}
                 onChangeText={(text) => setUsername(text.toLowerCase().replaceAll(/[@\s]/g, ""))}
                 placeholder="@your_handle"
-                placeholderTextColor="#5A6070"
+                placeholderTextColorClassName="accent-ink-soft"
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="off"
                 maxLength={21}
                 accessibilityLabel="Username"
-                className="min-h-[56px] rounded-[20px] border-2 border-ink bg-card py-3 pl-4 pr-12 font-title text-[16px] text-ink focus:border-mind"
+                className="min-h-[56px] rounded-2xl border border-line-deep bg-card py-3 pl-4 pr-12 font-body text-[17px] text-ink focus:border-mind"
               />
-              {valid ? (
-                <View className="absolute right-4" pointerEvents="none">
-                  <Icon name="circle-check" size={22} color="#15803D" />
-                </View>
-              ) : null}
+              <View className="absolute right-4" pointerEvents="none">
+                <Tick shown={valid} />
+              </View>
             </View>
-            <View
-              className="flex-row flex-wrap items-center justify-between gap-2 pt-1"
-              accessibilityLiveRegion="polite"
-            >
-              <HandleStatus valid={valid} />
-              <Text className={`text-ink-soft ${TYPE.note}`}>Secured by Passkey</Text>
-            </View>
+            {/* The API only says that a name is taken once an account is made, so that shows up in the passkey sheet. */}
+            <Text accessibilityLiveRegion="polite" className={`text-ink-soft ${TYPE.note}`}>
+              {valid ? "Looks good" : "3 to 20 letters, numbers or _"}
+            </Text>
           </View>
         </View>
 
-        <View className="gap-3 pb-3">
+        <View className="gap-2 pt-6">
           <Button
             title="Create account"
             icon="fingerprint-pattern"
             disabled={!valid}
             onPress={() => open("create")}
           />
-          <Button
-            title="Sign in with Passkey"
-            icon="fingerprint-pattern"
-            kind="secondary"
-            onPress={() => open("signIn")}
-          />
+          <Button title="Sign in with passkey" kind="secondary" onPress={() => open("signIn")} />
         </View>
       </KeyboardAwareScrollView>
 

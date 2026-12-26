@@ -32,6 +32,7 @@ import LockIcon from "lucide-react-native/icons/lock";
 import LockOpenIcon from "lucide-react-native/icons/lock-open";
 import MicIcon from "lucide-react-native/icons/mic";
 import MinusIcon from "lucide-react-native/icons/minus";
+import MoonIcon from "lucide-react-native/icons/moon";
 import PauseIcon from "lucide-react-native/icons/pause";
 import PhoneIcon from "lucide-react-native/icons/phone";
 import PlayIcon from "lucide-react-native/icons/play";
@@ -41,8 +42,10 @@ import ShieldIcon from "lucide-react-native/icons/shield";
 import ShieldCheckIcon from "lucide-react-native/icons/shield-check";
 import ShieldOffIcon from "lucide-react-native/icons/shield-off";
 import ShieldUserIcon from "lucide-react-native/icons/shield-user";
+import SmartphoneIcon from "lucide-react-native/icons/smartphone";
 import SparklesIcon from "lucide-react-native/icons/sparkles";
 import SquareIcon from "lucide-react-native/icons/square";
+import SunIcon from "lucide-react-native/icons/sun";
 import Trash2Icon from "lucide-react-native/icons/trash-2";
 import UserIcon from "lucide-react-native/icons/user";
 import UserRoundKeyIcon from "lucide-react-native/icons/user-round-key";
@@ -83,6 +86,7 @@ export const ICONS = {
   "lock-open": LockOpenIcon,
   mic: MicIcon,
   minus: MinusIcon,
+  moon: MoonIcon,
   pause: PauseIcon,
   phone: PhoneIcon,
   play: PlayIcon,
@@ -92,8 +96,10 @@ export const ICONS = {
   "shield-check": ShieldCheckIcon,
   "shield-off": ShieldOffIcon,
   "shield-user": ShieldUserIcon,
+  smartphone: SmartphoneIcon,
   sparkles: SparklesIcon,
   square: SquareIcon,
+  sun: SunIcon,
   "trash-2": Trash2Icon,
   user: UserIcon,
   "user-round-key": UserRoundKeyIcon,

@@ -1,6 +1,5 @@
 import { useState } from "react";
-import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable } from "react-native";
 
 import { useSettings } from "@/settings";
 import type { Gym } from "@/settings";
@@ -28,14 +27,11 @@ export function StepButton({
   label,
   disabled,
   onPress,
-  className,
 }: {
   icon: IconName;
   label: string;
   disabled: boolean;
   onPress: () => void;
-  /** Its size. */
-  className: string;
 }) {
   return (
     <Pressable
@@ -43,55 +39,11 @@ export function StepButton({
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      hitSlop={8}
+      hitSlop={4}
       onPress={onPress}
-      className={`items-center justify-center rounded-full border border-line bg-sand active:opacity-70 ${className} ${disabled ? "opacity-50" : ""}`}
+      className={`h-10 w-10 items-center justify-center rounded-full border border-line-deep active:opacity-70 ${disabled ? "opacity-50" : ""}`}
     >
       <Icon name={icon} size={18} />
     </Pressable>
-  );
-}
-
-/** A labelled group where one option is chosen. Each screen gives the options its own look. */
-export function Choices<Item extends string>({
-  label,
-  labelClass,
-  className,
-  row = false,
-  items,
-  value,
-  onChange,
-  itemClass,
-  children,
-}: {
-  label: string;
-  labelClass: string;
-  className: string;
-  /** Puts the options next to each other. */
-  row?: boolean;
-  items: ReadonlyArray<Item>;
-  value: Item;
-  onChange: (item: Item) => void;
-  itemClass: (checked: boolean) => string;
-  children: (item: Item, checked: boolean) => ReactNode;
-}) {
-  const options = items.map((item) => (
-    <Pressable
-      key={item}
-      accessibilityRole="radio"
-      accessibilityLabel={item}
-      accessibilityState={{ checked: item === value }}
-      hitSlop={row ? { top: 5, bottom: 5 } : undefined}
-      onPress={() => onChange(item)}
-      className={itemClass(item === value)}
-    >
-      {children(item, item === value)}
-    </Pressable>
-  ));
-  return (
-    <View className={className} accessibilityRole="radiogroup">
-      <Text className={labelClass}>{label}</Text>
-      {row ? <View className="flex-row gap-2">{options}</View> : options}
-    </View>
   );
 }

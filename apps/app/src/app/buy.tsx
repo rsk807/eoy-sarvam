@@ -1,19 +1,19 @@
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 
-import { BalanceChange } from "@/balance-change";
 import { useBlockedApp, useFocusClock } from "@/blocked-app";
-import { LogoTile, TYPE, useGoBack } from "@/design";
-import { CURRENCIES, messageOf, useBuyTime, useMe } from "@/me";
-import type { Currency, Me } from "@/me";
+import { LogoTile, RoundButton, TYPE, useGoBack } from "@/design";
+import { BREAKS, CURRENCIES, costOf, messageOf, useBuyTime, useMe } from "@/me";
+import type { BreakMinutes, Currency, Me } from "@/me";
 import { MeGate } from "@/me-gate";
+import { RollingNumber } from "@/motion";
+import { SceneBackdrop } from "@/scene";
+import { Segmented } from "@/segmented";
 import { SheetScreen } from "@/sheet";
 import { Button, COINS, ErrorText, Icon, SafeArea } from "@/ui";
 
-import twilight from "../../assets/alpine-twilight.jpg";
+const CHOICES = BREAKS.map((minutes) => ({ id: minutes, label: `${minutes} min` }));
 
 function CurrencyRow({
   currency,
@@ -30,8 +30,6 @@ function CurrencyRow({
 }) {
   const coin = COINS[currency];
   const enough = balance >= cost;
-  // The thicker border takes a pixel from the padding, so the row keeps its size.
-  const frame = selected ? "border-2 border-ink px-[15px] py-[11px]" : "border border-line px-4 py-3";
   return (
     <Pressable
       accessibilityRole="radio"
@@ -39,32 +37,18 @@ function CurrencyRow({
       accessibilityState={{ checked: selected, disabled: !enough }}
       disabled={!enough}
       onPress={onPress}
-      className={`flex-row items-center gap-3 rounded-[20px] bg-card ${frame} ${enough ? "" : "opacity-50"}`}
+      className={`min-h-[68px] flex-row items-center gap-3 rounded-[20px] border-2 bg-card px-4 py-2 ${selected ? "border-ink" : "border-line"} ${enough ? "" : "opacity-50"}`}
     >
-      <View className={`h-9 w-9 items-center justify-center rounded-2xl ${coin.soft}`}>
+      <View className={`h-11 w-11 items-center justify-center rounded-2xl ${coin.soft}`}>
         <Icon name={coin.icon} color={coin.color} />
       </View>
       <View className="flex-1">
-        <Text className={`text-ink ${TYPE.title}`}>
-          {coin.label} · {cost} {coin.label}
-        </Text>
+        <Text className="font-strong text-[15px] leading-[22px] text-ink">{coin.label}</Text>
         <Text className={`text-ink-soft ${TYPE.note}`}>
-          You have {balance} {coin.label}
+          {enough ? `You have ${balance}` : `You have ${balance}, ${cost - balance} more needed`}
         </Text>
       </View>
-      <View className={`rounded-full px-2 py-1 ${selected ? coin.soft : "bg-sand"}`}>
-        {enough ? (
-          <BalanceChange
-            from={balance}
-            to={balance - cost}
-            {...(selected
-              ? { text: coin.text, color: coin.color }
-              : { text: "text-ink-soft", color: "#5A6070" })}
-          />
-        ) : (
-          <Text className={`text-ink-soft ${TYPE.label}`}>{cost - balance} more</Text>
-        )}
-      </View>
+      <RollingNumber value={cost} size={24} className={`font-code ${coin.text}`} />
     </Pressable>
   );
 }
@@ -73,40 +57,19 @@ function BuyForm({ me }: { me: Me }) {
   const router = useRouter();
   const { name, target } = useBlockedApp();
   const buy = useBuyTime();
-  const [minutes, setMinutes] = useState<5 | 10>(5);
-  const costOf = (currency: Currency) => me.prices[currency] * (minutes / 5) * me.priceMultiplier;
+  const [minutes, setMinutes] = useState<BreakMinutes>(BREAKS[0]);
   const [chosen, setChosen] = useState<Currency>();
-  const affordable = CURRENCIES.filter((currency) => me.balances[currency] >= costOf(currency));
+  const affordable = CURRENCIES.filter((option) => me.balances[option] >= costOf(me, option, minutes));
   const currency = chosen && affordable.includes(chosen) ? chosen : affordable[0];
 
   return (
     <>
-      <View
-        className="flex-row gap-1 rounded-full border border-line bg-sand p-1"
-        accessibilityRole="radiogroup"
-      >
-        {([5, 10] as const).map((option) => (
-          <Pressable
-            key={option}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: minutes === option }}
-            hitSlop={4}
-            onPress={() => setMinutes(option)}
-            className={`min-h-[40px] flex-1 items-center justify-center rounded-full ${minutes === option ? "bg-ink" : ""}`}
-          >
-            <Text className={`${minutes === option ? "text-white" : "text-ink-soft"} ${TYPE.labelLarge}`}>
-              {option} min
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      <Segmented label="Length of the break" options={CHOICES} value={minutes} onChange={setMinutes} />
 
       {me.priceMultiplier > 1 ? (
-        <View className="rounded-2xl bg-mind-soft px-4 py-3">
-          <Text className={`text-mind ${TYPE.note}`}>
-            Your agent is working, so these prices are doubled. They drop when it finishes.
-          </Text>
-        </View>
+        <Text className={`text-ink-soft ${TYPE.note}`}>
+          Double price while Claude works. It drops when the run is finished.
+        </Text>
       ) : null}
 
       <View className="gap-2" accessibilityRole="radiogroup">
@@ -114,7 +77,7 @@ function BuyForm({ me }: { me: Me }) {
           <CurrencyRow
             key={option}
             currency={option}
-            cost={costOf(option)}
+            cost={costOf(me, option, minutes)}
             balance={me.balances[option]}
             selected={option === currency}
             onPress={() => setChosen(option)}
@@ -127,11 +90,10 @@ function BuyForm({ me }: { me: Me }) {
         {currency ? (
           <Button
             title={`Unlock ${name ? `${name} ` : ""}for ${minutes} min`}
-            icon="lock-open"
             busy={buy.isPending}
             onPress={() => {
-              const cost = costOf(currency);
-              const receipt = `${cost} ${COINS[currency].label} spent · ${minutes} min`;
+              const cost = costOf(me, currency, minutes);
+              const receipt = `${cost} ${COINS[currency].label} spent`;
               buy.mutate(
                 { currency, minutes, expectedCost: cost },
                 {
@@ -148,30 +110,23 @@ function BuyForm({ me }: { me: Me }) {
   );
 }
 
-/** The dimmed sky, with what is blocked right now at the top. */
+/** What is blocked right now, at the top of the scene. */
 function Backdrop() {
   const { name, guarded, guardedText } = useBlockedApp();
   const { data: me } = useMe();
   const clock = useFocusClock(me);
   const paused = name ? `${name} is paused` : `${guardedText} ${guarded === 1 ? "is" : "are"} paused`;
   return (
-    <View className="absolute inset-0 bg-night">
-      <StatusBar style="light" />
-      <Image
-        source={twilight}
-        contentFit="cover"
-        style={{ position: "absolute", inset: 0, opacity: 0.35 }}
-        accessible={false}
-      />
+    <SceneBackdrop>
       <SafeArea edges={["top"]} className="items-center px-5">
-        <View className="mt-6 flex-row items-center gap-2 rounded-full border border-ink-soft bg-night-card px-4 py-1 opacity-90">
+        <View className="mt-6 flex-row items-center gap-2 rounded-full bg-card px-4 py-2">
           <LogoTile size={16} radius={4} />
-          <Text className={`text-night-text ${TYPE.label}`} style={{ fontVariant: ["tabular-nums"] }}>
-            {clock ? `${paused} · ${clock} focus` : paused}
+          <Text className={`text-ink ${TYPE.label}`} style={{ fontVariant: ["tabular-nums"] }}>
+            {clock ? `${paused}, ${clock} focused` : paused}
           </Text>
         </View>
       </SafeArea>
-    </View>
+    </SceneBackdrop>
   );
 }
 
@@ -181,24 +136,15 @@ export default function BuyScreen() {
   return (
     <View className="flex-1">
       <Backdrop />
-      <SheetScreen scrim="bg-transparent" onClose={close}>
-        <View className="-mt-1 flex-row items-center justify-between">
+      <SheetScreen onClose={close}>
+        <View className="flex-row items-center justify-between">
           <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
-            Buy Time
+            Buy time
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close"
-            hitSlop={6}
-            onPress={close}
-            className="h-9 w-9 items-center justify-center rounded-full border border-line bg-canvas active:opacity-70"
-          >
-            <Icon name="x" size={18} />
-          </Pressable>
+          <RoundButton icon="x" label="Close" onPress={close} />
         </View>
         <ScrollView
           bounces={false}
-          className="-mt-1"
           style={{ maxHeight: height * 0.7 }}
           contentContainerStyle={{ gap: 12, minHeight: 200 }}
         >

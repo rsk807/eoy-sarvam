@@ -20,7 +20,7 @@ export function LanguageSheet({
 }) {
   const { height } = useWindowDimensions();
   return (
-    <Sheet scrim="bg-ink/45" onClose={onClose}>
+    <Sheet onClose={onClose}>
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-1">
           <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>

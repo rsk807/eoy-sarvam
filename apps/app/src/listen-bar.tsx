@@ -1,3 +1,4 @@
+import { audioParts } from "@playcosi/api/text";
 import { useMutation } from "@tanstack/react-query";
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { useEffect, useEffectEvent, useState } from "react";
@@ -12,16 +13,33 @@ import { ErrorText, Icon } from "@/ui";
 
 const SPEEDS = [1, 1.25, 1.5] as const;
 
+/** The paragraph being read aloud, for a part and how much of it was heard, from 0 to 1. */
+const spokenParagraph = (paragraphs: Array<string>, part: number, heard: number) => {
+  const texts = audioParts(paragraphs);
+  const before = texts.slice(0, part).reduce((sum, text) => sum + text.length + 1, 0);
+  const position = before + heard * (texts[part]?.length ?? 0);
+  let end = 0;
+  return paragraphs.findIndex((paragraph) => {
+    end += paragraph.length + 1;
+    return position < end;
+  });
+};
+
 /** Plays the chapter part by part. Nothing is made or downloaded until the first tap. */
 export function ListenBar({
   id,
   language,
   parts,
+  paragraphs,
+  onSpeak,
   onPickLanguage,
 }: {
   id: string;
   language: Language;
   parts: number;
+  paragraphs: Array<string>;
+  /** Gets the paragraph being read aloud, and undefined while it is quiet. */
+  onSpeak: (paragraph: number | undefined) => void;
   onPickLanguage: () => void;
 }) {
   const [part, setPart] = useState<number>();
@@ -83,6 +101,12 @@ export function ListenBar({
   };
 
   const listened = status.duration > 0 ? status.currentTime / status.duration : 0;
+  const speaking =
+    part !== undefined && status.playing ? spokenParagraph(paragraphs, part, listened) : undefined;
+  const report = useEffectEvent(onSpeak);
+  useEffect(() => {
+    report(speaking);
+  }, [speaking]);
   const progress = part === undefined ? 0 : (part + listened) / parts;
 
   return (
@@ -97,9 +121,9 @@ export function ListenBar({
           className="h-9 w-9 items-center justify-center rounded-full bg-ink active:opacity-80"
         >
           {loading ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" colorClassName="accent-on-ink" />
           ) : (
-            <Icon name={status.playing ? "pause" : "play"} color="#FFFFFF" size={16} />
+            <Icon name={status.playing ? "pause" : "play"} color="on-ink" size={16} />
           )}
         </Pressable>
         <View className="flex-1 gap-1">

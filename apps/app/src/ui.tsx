@@ -1,10 +1,13 @@
-import { useId } from "react";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { withUniwind } from "uniwind";
 
+import { useColor } from "@/colors";
+import type { ColorName } from "@/colors";
 import { ICONS } from "@/icons";
 import type { IconName } from "@/icons";
 import type { Currency } from "@/me";
@@ -14,27 +17,27 @@ export const SafeArea = withUniwind(SafeAreaView);
 
 export const COINS: Record<
   Currency,
-  { label: string; icon: IconName; color: string; soft: string; text: string }
+  { label: string; icon: IconName; color: ColorName; soft: string; text: string }
 > = {
-  mind: { label: "Mind", icon: "book-open", color: "#2F54EB", soft: "bg-mind-soft", text: "text-mind" },
+  mind: { label: "Mind", icon: "book-open", color: "mind", soft: "bg-mind-soft", text: "text-mind" },
   health: {
     label: "Health",
     icon: "droplet",
-    color: "#0D9488",
+    color: "health",
     soft: "bg-health-soft",
     text: "text-health",
   },
   strength: {
     label: "Strength",
     icon: "dumbbell",
-    color: "#D97706",
+    color: "strength",
     soft: "bg-strength-soft",
     text: "text-strength",
   },
   charisma: {
     label: "Charisma",
     icon: "phone",
-    color: "#6D28D9",
+    color: "charisma",
     soft: "bg-charisma-soft",
     text: "text-charisma",
   },
@@ -43,14 +46,14 @@ export const COINS: Record<
 export function Icon({
   name,
   size = 20,
-  color = "#111318",
+  color = "ink",
 }: {
   name: IconName;
   size?: number;
-  color?: string;
+  color?: ColorName;
 }) {
   const Glyph = ICONS[name];
-  return <Glyph size={size} color={color} />;
+  return <Glyph size={size} color={useColor(color)} />;
 }
 
 export function Logo({ size }: { size: number }) {
@@ -89,45 +92,40 @@ export function Logo({ size }: { size: number }) {
   );
 }
 
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+/** Glides to each new value over a second, so a countdown drains without steps. */
 export function Ring({
   size,
+  width,
   progress,
-  width = 14,
-  colors = ["#0D9488", "#0D9488"],
-  fill = "#FFFFFF",
   children,
 }: {
   size: number;
+  width: number;
   progress: number;
-  width?: number;
-  /** The start and end of the gradient along the ring. */
-  colors?: [string, string];
-  fill?: string;
-  children?: ReactNode;
+  children: ReactNode;
 }) {
-  const id = useId();
   const radius = (size - width) / 2;
   const length = 2 * Math.PI * radius;
+  const shown = useSharedValue(progress);
+  useEffect(() => {
+    shown.set(withTiming(progress, { duration: 1000, easing: Easing.linear }));
+  }, [shown, progress]);
+  const animatedProps = useAnimatedProps(() => ({
+    strokeDashoffset: length * (1 - Math.min(1, Math.max(0, shown.get()))),
+  }));
+  const circle = { cx: size / 2, cy: size / 2, r: radius, strokeWidth: width, fill: "none" };
   return (
     <View className="items-center justify-center" style={{ width: size, height: size }}>
       <Svg width={size} height={size} style={{ position: "absolute", transform: [{ rotate: "-90deg" }] }}>
-        <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={colors[0]} />
-            <Stop offset="1" stopColor={colors[1]} />
-          </LinearGradient>
-        </Defs>
-        <Circle cx={size / 2} cy={size / 2} r={radius} stroke="#E5E2DA" strokeWidth={width} fill={fill} />
-        <Circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          stroke={`url(#${id})`}
-          strokeWidth={width}
+        <Circle {...circle} stroke={useColor("line-deep")} strokeOpacity={0.5} />
+        <AnimatedCircle
+          {...circle}
+          stroke={useColor("ink")}
           strokeLinecap="round"
           strokeDasharray={length}
-          strokeDashoffset={length * (1 - Math.min(1, Math.max(0, progress)))}
-          fill="none"
+          animatedProps={animatedProps}
         />
       </Svg>
       {children}
@@ -146,10 +144,15 @@ type ButtonProps = {
 };
 
 const BUTTON_KINDS = {
-  primary: { box: "border-2 border-b-4 border-night bg-ink", text: "text-white", color: "#FFFFFF" },
-  secondary: { box: "border-2 border-b-4 border-line bg-card", text: "text-ink", color: "#111318" },
-  quiet: { box: "", text: "text-ink-soft", color: "#5A6070" },
-};
+  primary: { box: "bg-ink", text: "text-on-ink", color: "on-ink", spinner: "accent-on-ink" },
+  secondary: {
+    box: "border border-line-deep bg-card",
+    text: "text-ink",
+    color: "ink",
+    spinner: "accent-ink",
+  },
+  quiet: { box: "", text: "text-ink", color: "ink", spinner: "accent-ink" },
+} as const;
 
 export function Button({
   title,
@@ -168,9 +171,9 @@ export function Button({
       accessibilityState={{ disabled: blocked, busy }}
       disabled={blocked}
       onPress={onPress}
-      className={`min-h-[52px] flex-row items-center justify-center gap-2 rounded-full px-6 py-3 active:translate-y-0.5 active:border-b-2 ${look.box} ${blocked ? "opacity-50" : ""}`}
+      className={`min-h-[52px] flex-row items-center justify-center gap-2 rounded-full px-6 py-3 active:opacity-80 ${look.box} ${blocked ? "opacity-50" : ""}`}
     >
-      {busy ? <ActivityIndicator color={look.color} /> : null}
+      {busy ? <ActivityIndicator colorClassName={look.spinner} /> : null}
       {icon && !busy ? <Icon name={icon} color={look.color} /> : null}
       <Text className={`font-label text-[15px] leading-5 ${look.text}`}>{title}</Text>
       {trailingIcon ? <Icon name={trailingIcon} color={look.color} /> : null}
@@ -178,20 +181,39 @@ export function Button({
   );
 }
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+/** The pill at the end of a row. */
+export function SmallButton({
+  title,
+  label = title,
+  icon,
+  busy = false,
+  onPress,
+}: {
+  title: string;
+  /** Read aloud instead of the title when that is too short to stand alone. */
+  label?: string;
+  icon?: IconName;
+  busy?: boolean;
+  onPress: () => void;
+}) {
   return (
-    <View className={`rounded-[20px] border border-b-2 border-line bg-card p-4 ${className}`}>
-      {children}
-    </View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: busy, busy }}
+      disabled={busy}
+      hitSlop={4}
+      onPress={onPress}
+      className={`min-h-[40px] flex-row items-center justify-center gap-1.5 rounded-full bg-ink px-4 active:opacity-80 ${busy ? "opacity-50" : ""}`}
+    >
+      {icon ? <Icon name={icon} size={16} color="on-ink" /> : null}
+      <Text className="font-strong text-[14px] leading-5 text-on-ink">{title}</Text>
+    </Pressable>
   );
 }
 
-export function Pill({ label, soft, text }: { label: string; soft: string; text: string }) {
-  return (
-    <View className={`rounded-full px-2.5 py-1 ${soft}`}>
-      <Text className={`font-strong text-xs ${text}`}>{label}</Text>
-    </View>
-  );
+export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <View className={`rounded-[20px] border border-line bg-card p-4 ${className}`}>{children}</View>;
 }
 
 export function Heading({ children, className = "" }: { children: ReactNode; className?: string }) {

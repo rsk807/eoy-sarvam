@@ -1,14 +1,18 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import Animated, { useAnimatedProps } from "react-native-reanimated";
+import Svg, { ClipPath, Defs, Path, Rect } from "react-native-svg";
 
 import { readPermissions, requestPermission } from "@/blocker";
 import type { Permissions } from "@/blocker";
-import { LogoTile, RAISED, TYPE } from "@/design";
+import { useColor } from "@/colors";
+import { CARD, TYPE } from "@/design";
 import { messageOf } from "@/me";
+import { useGrow } from "@/motion";
 import { useSession } from "@/session";
 import { SetupPage, StepHeader } from "@/setup";
-import { Button, ErrorText, Icon } from "@/ui";
+import { Button, ErrorText, Icon, SmallButton } from "@/ui";
 import type { IconName } from "@/ui";
 
 type Permission = {
@@ -16,36 +20,63 @@ type Permission = {
   title: string;
   text: string;
   icon: IconName;
-  recommended?: boolean;
 };
 
 const ROWS: Array<Permission> = [
   {
     id: "usage",
-    title: "Usage Access",
-    text: "Detects guarded app launches",
+    title: "Usage access",
+    text: "Sees when a blocked app opens",
     icon: "chart-no-axes-combined",
   },
-  {
-    id: "overlay",
-    title: "Display Over Other Apps",
-    text: "Shows focus shield overlay",
-    icon: "layers",
-  },
+  { id: "overlay", title: "Show over other apps", text: "Puts the lock screen on top", icon: "layers" },
   {
     id: "notifications",
     title: "Notifications",
-    text: "To-Do alerts & agent status",
+    text: "Tells you when Claude is done",
     icon: "bell-ring",
   },
-  {
-    id: "battery",
-    title: "Battery Optimization",
-    text: "Keeps shield alive in background",
-    icon: "battery-plus",
-    recommended: true,
-  },
+  { id: "battery", title: "Battery", text: "Keeps the shield awake", icon: "battery-plus" },
 ];
+
+const SHIELD =
+  "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z";
+const SHIELD_TOP = 2;
+const SHIELD_HEIGHT = 20;
+const AnimatedRect = Animated.createAnimatedComponent(Rect);
+
+/** Fills up from the bottom, a quarter for each permission. */
+function Shield({ granted }: { granted: number }) {
+  const filled = useGrow(granted / ROWS.length, { duration: 600 });
+  const animatedProps = useAnimatedProps(() => ({
+    y: SHIELD_TOP + SHIELD_HEIGHT * (1 - filled.get()),
+  }));
+  return (
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={`${granted} of ${ROWS.length} permissions are on`}
+    >
+      <Svg width={80} height={88} viewBox="3 1 18 22" fill="none">
+        <Defs>
+          <ClipPath id="shield">
+            <Path d={SHIELD} />
+          </ClipPath>
+        </Defs>
+        <Path d={SHIELD} fill={useColor("sand")} />
+        <AnimatedRect
+          x={0}
+          width={24}
+          height={SHIELD_HEIGHT}
+          fill={useColor("good")}
+          clipPath="url(#shield)"
+          animatedProps={animatedProps}
+        />
+        <Path d={SHIELD} stroke={useColor("ink")} strokeWidth={0.75} />
+      </Svg>
+    </View>
+  );
+}
 
 function PermissionCard({
   row,
@@ -56,44 +87,26 @@ function PermissionCard({
   granted: boolean;
   onEnable: () => void;
 }) {
-  const look = granted
-    ? { soft: "bg-good-soft", color: "#15803D" }
-    : row.recommended
-      ? { soft: "bg-strength-soft", color: "#B45309" }
-      : { soft: "bg-sand", color: "#111318" };
   return (
-    <View className={`flex-row items-center justify-between gap-3 px-4 py-3 ${RAISED}`}>
+    <View className={`min-h-[68px] flex-row items-center gap-3 px-3 py-2 ${CARD}`}>
       <View className="flex-1 flex-row items-center gap-3">
-        <View className={`h-10 w-10 items-center justify-center rounded-2xl ${look.soft}`}>
-          <Icon name={row.icon} color={look.color} />
+        <View
+          className={`h-10 w-10 items-center justify-center rounded-2xl ${granted ? "bg-good-soft" : "bg-sand"}`}
+        >
+          <Icon name={row.icon} color={granted ? "good" : "ink"} />
         </View>
-        <View className="flex-1 gap-1">
-          <View className="flex-row flex-wrap items-center gap-1">
-            <Text className={`text-ink ${TYPE.title}`}>{row.title}</Text>
-            {row.recommended ? (
-              <View className="rounded-full bg-strength-soft px-2 py-1">
-                <Text className={`text-ink ${TYPE.label}`}>Recommended</Text>
-              </View>
-            ) : null}
-          </View>
+        <View className="flex-1">
+          <Text className="font-strong text-[15px] leading-[22px] text-ink">{row.title}</Text>
           <Text className={`text-ink-soft ${TYPE.note}`}>{row.text}</Text>
         </View>
       </View>
       {granted ? (
         <View className="flex-row items-center gap-1 rounded-full bg-good-soft px-3 py-1">
-          <Icon name="circle-check" size={14} color="#15803D" />
-          <Text className={`text-good ${TYPE.label}`}>Granted</Text>
+          <Icon name="check" size={14} color="good" />
+          <Text className={`text-good ${TYPE.label}`}>On</Text>
         </View>
       ) : (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Enable ${row.title}`}
-          hitSlop={8}
-          onPress={onEnable}
-          className="min-h-[36px] items-center justify-center rounded-full border border-b-2 border-night bg-ink px-4 py-1 active:opacity-80"
-        >
-          <Text className={`text-white ${TYPE.label}`}>Enable</Text>
-        </Pressable>
+        <SmallButton title="Turn on" label={`Turn on ${row.title}`} onPress={onEnable} />
       )}
     </View>
   );
@@ -115,14 +128,14 @@ export default function PermissionsScreen() {
   return (
     <SetupPage>
       <StepHeader step={1} onBack={() => void useSession.getState().signOut()} />
-      <View className="items-center gap-2 pt-1">
-        <LogoTile size={64} radius={20} />
-        <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headlineLarge}`}>
-          Guard your focus
-        </Text>
-        <Text className={`max-w-[300px] text-center text-ink-soft ${TYPE.note}`}>
-          Grant Android permissions so your shield stays rock solid while your agent works.
-        </Text>
+      <View className="flex-row items-center gap-4">
+        <Shield granted={ROWS.filter(({ id }) => granted?.[id]).length} />
+        <View className="flex-1 gap-1">
+          <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
+            Build your shield
+          </Text>
+          <Text className={`text-ink-soft ${TYPE.note}`}>The first two are needed to block apps</Text>
+        </View>
       </View>
       <View className="gap-2">
         {ROWS.map((row) => (

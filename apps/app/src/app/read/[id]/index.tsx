@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import type { NativeScrollEvent, ScrollViewInstance } from "react-native";
+import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
 
 import { TYPE, useGoBack } from "@/design";
 import { LanguageSheet } from "@/language-sheet";
@@ -25,7 +26,7 @@ function ReaderHeader({ title, pages }: { title: string; pages: string }) {
         onPress={goBack}
         className="h-9 w-9 items-center justify-center rounded-full active:opacity-70"
       >
-        <Icon name="arrow-left" color="#5A6070" />
+        <Icon name="arrow-left" color="ink-soft" />
       </Pressable>
       <Text numberOfLines={1} className={`flex-1 text-center text-ink-soft ${TYPE.note}`}>
         {title}
@@ -37,6 +38,18 @@ function ReaderHeader({ title, pages }: { title: string; pages: string }) {
         {pages}
       </Text>
     </View>
+  );
+}
+
+/** Dims while another paragraph is being read aloud. */
+function Paragraph({ text, dimmed }: { text: string; dimmed: boolean }) {
+  const style = useAnimatedStyle(() => ({ opacity: withTiming(dimmed ? 0.45 : 1, { duration: 400 }) }));
+  return (
+    <Animated.View style={style}>
+      <Text selectable className="font-reader text-[18px] leading-[30px] text-ink">
+        {text}
+      </Text>
+    </Animated.View>
   );
 }
 
@@ -117,9 +130,11 @@ export default function ReaderScreen() {
   const finish = useFinishChapter(id);
   const { pages, restoreAgain, scrollProps } = usePages(id, finish.isSuccess);
   const [picking, setPicking] = useState(false);
+  const [speaking, setSpeaking] = useState<number>();
   const chooseLanguage = (next: Language) => {
     setPicking(false);
     if (next !== language) {
+      setSpeaking(undefined);
       restoreAgain();
       setLanguage(next);
     }
@@ -142,7 +157,7 @@ export default function ReaderScreen() {
             </>
           ) : (
             <>
-              <ActivityIndicator color="#111318" size="large" />
+              <ActivityIndicator colorClassName="accent-ink" size="large" />
               {language === ENGLISH ? null : (
                 <>
                   <Text accessibilityLiveRegion="polite" className={`text-center text-ink-soft ${TYPE.body}`}>
@@ -170,13 +185,11 @@ export default function ReaderScreen() {
           {chapter.chapter}
         </Text>
         {chapter.paragraphs.map((paragraph, index) => (
-          <Text key={index} selectable className="font-reader text-[18px] leading-[30px] text-ink">
-            {paragraph}
-          </Text>
+          <Paragraph key={index} text={paragraph} dimmed={speaking !== undefined && speaking !== index} />
         ))}
         {finish.isSuccess ? null : (
           <View className="pt-4">
-            <Button title="Take the Quiz" kind="secondary" onPress={openQuiz} />
+            <Button title="Take the quiz" kind="secondary" onPress={openQuiz} />
           </View>
         )}
       </ScrollView>
@@ -187,6 +200,8 @@ export default function ReaderScreen() {
             id={id}
             language={language}
             parts={chapter.audioParts}
+            paragraphs={chapter.paragraphs}
+            onSpeak={setSpeaking}
             onPickLanguage={() => setPicking(true)}
           />
         ) : null}
@@ -200,18 +215,18 @@ export default function ReaderScreen() {
             </Text>
             {nextId ? (
               <Button
-                title="Next Chapter"
+                title="Next chapter"
                 trailingIcon="arrow-right"
                 onPress={() => router.replace({ pathname: "/read/[id]", params: { id: nextId } })}
               />
             ) : (
               <Text className={`text-center text-ink ${TYPE.title}`}>{"That's the end of the book."}</Text>
             )}
-            <TextLink title="Take the Quiz" onPress={openQuiz} />
+            <TextLink title="Take the quiz" onPress={openQuiz} />
           </>
         ) : (
-          <TextLink
-            title={`Finish Chapter: Earn +${READING_REWARD} Mind`}
+          <Button
+            title={`Finish chapter, +${READING_REWARD} Mind`}
             busy={finish.isPending}
             onPress={() => finish.mutate(undefined, { onSuccess: () => forget(id) })}
           />

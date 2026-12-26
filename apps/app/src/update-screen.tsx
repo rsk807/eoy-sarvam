@@ -8,7 +8,7 @@ import {
 } from "expo-updates";
 import { useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
-import Animated, {
+import {
   Easing,
   cancelAnimation,
   useAnimatedStyle,
@@ -16,6 +16,9 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
+
+import { useColor } from "@/colors";
+import { MotionView } from "@/motion";
 
 import phoneIcon from "../assets/splash-icon.png";
 
@@ -58,13 +61,12 @@ function UpdateProgress({ progress }: { progress: number | undefined }) {
     transform: [{ translateX: (fill.get() - 1) * BAR_WIDTH }],
   }));
 
-  const bar = { height: "100%", borderRadius: 4, backgroundColor: "#FF5A3C" } as const;
   return (
-    <View className="h-2 overflow-hidden rounded-full bg-white" style={{ width: BAR_WIDTH }}>
+    <View className="h-2 overflow-hidden rounded-full bg-sand" style={{ width: BAR_WIDTH }}>
       {progress === undefined ? (
-        <Animated.View style={[bar, { width: GLIDER_WIDTH }, gliderStyle]} />
+        <MotionView className="h-full rounded-full bg-mind" style={[{ width: GLIDER_WIDTH }, gliderStyle]} />
       ) : (
-        <Animated.View style={[bar, { width: BAR_WIDTH }, fillStyle]} />
+        <MotionView className="h-full rounded-full bg-mind" style={[{ width: BAR_WIDTH }, fillStyle]} />
       )}
     </View>
   );
@@ -75,6 +77,7 @@ function UpdateProgress({ progress }: { progress: number | undefined }) {
  * the splash screen up until a navigator has mounted.
  */
 export function UpdateScreen() {
+  const canvas = useColor("canvas");
   const [isOpen, setIsOpen] = useState(canUpdate);
   const [isSettled, setIsSettled] = useState(false);
   // These also cover the check that expo-updates starts by itself at launch.
@@ -97,12 +100,12 @@ export function UpdateScreen() {
 
   useEffect(() => {
     if (shouldRestart) {
-      reloadAsync({ reloadScreenOptions: { backgroundColor: "#D4D7E1" } }).catch((error: unknown) => {
+      reloadAsync({ reloadScreenOptions: { backgroundColor: canvas } }).catch((error: unknown) => {
         console.warn("Could not restart into the update", error);
         setIsOpen(false);
       });
     }
-  }, [shouldRestart]);
+  }, [shouldRestart, canvas]);
 
   // Slow network: open the app. A download that finishes later is used at the next start, so it never
   // interrupts anyone.
@@ -124,13 +127,13 @@ export function UpdateScreen() {
   const isUpdating = isDownloading || shouldRestart;
   const progress = isUpdating && downloadProgress ? downloadProgress : undefined;
   return (
-    <View className="absolute inset-0 items-center justify-center gap-6 bg-[#D4D7E1]">
+    <View className="absolute inset-0 items-center justify-center gap-6 bg-canvas">
       <Image source={phoneIcon} style={{ width: 140, height: 140 }} accessible={false} />
-      <Text className="text-xl font-bold text-[#1D1B4C]" accessibilityLiveRegion="polite">
+      <Text className="font-headline text-xl text-ink" accessibilityLiveRegion="polite">
         {isUpdating ? "Downloading update" : "Checking for updates"}
       </Text>
       <UpdateProgress progress={progress} />
-      <Text className="text-base text-[#1D1B4C]" style={{ fontVariant: ["tabular-nums"] }}>
+      <Text className="font-body text-base text-ink-soft" style={{ fontVariant: ["tabular-nums"] }}>
         {progress === undefined ? "Just a moment" : `${Math.floor(progress * 100)}%`}
       </Text>
     </View>

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
-import { CARD, TYPE, useGoBack } from "@/design";
+import { TYPE, useGoBack } from "@/design";
+import { Fill } from "@/motion";
 import { Tag } from "@/tag";
 import { Icon, SafeArea } from "@/ui";
 
@@ -49,11 +50,8 @@ export function QuizPage({
             </Pressable>
             {step === undefined ? null : (
               <>
-                <View className="h-2 flex-1 overflow-hidden rounded-full border border-line bg-sand">
-                  <View
-                    className="h-full rounded-full bg-mind"
-                    style={{ width: `${(step / total) * 100}%` }}
-                  />
+                <View className="h-2 flex-1 overflow-hidden rounded-full bg-sand">
+                  <Fill value={step / total} from={(step - 1) / total} color="bg-mind" />
                 </View>
                 <Text
                   className={`text-ink-soft ${TYPE.label}`}
@@ -81,13 +79,11 @@ export function QuizPage({
   );
 }
 
-export function QuestionCard({ question }: { question: string }) {
+export function Question({ text }: { text: string }) {
   return (
-    <View className={`p-4 ${CARD}`}>
-      <Text accessibilityRole="header" className="font-headline text-[20px] leading-[26px] text-ink">
-        {question}
-      </Text>
-    </View>
+    <Text accessibilityRole="header" className={`pt-4 text-ink ${TYPE.headline}`}>
+      {text}
+    </Text>
   );
 }
 
@@ -111,12 +107,12 @@ export function Answers({
             accessibilityLabel={option}
             accessibilityState={{ checked: selected }}
             onPress={() => onChoose(index)}
-            className={`min-h-[58px] flex-row items-center gap-3 rounded-[20px] bg-card p-3 ${selected ? "border-2 border-ink" : "border border-line"}`}
+            className={`min-h-[58px] flex-row items-center gap-3 rounded-[20px] bg-card p-3 ${selected ? "border-2 border-ink" : "border border-line-deep"}`}
           >
             <View
               className={`h-8 w-8 items-center justify-center rounded-2xl ${selected ? "bg-ink" : "bg-sand"}`}
             >
-              <Text className={`${selected ? "text-white" : "text-ink"} ${TYPE.label}`}>
+              <Text className={`${selected ? "text-on-ink" : "text-ink"} ${TYPE.label}`}>
                 {LETTERS[index]}
               </Text>
             </View>
@@ -131,7 +127,7 @@ export function Answers({
 export function QuizLoading({ text }: { text: string }) {
   return (
     <View className="flex-1 justify-center gap-4">
-      <ActivityIndicator color="#111318" size="large" />
+      <ActivityIndicator colorClassName="accent-ink" size="large" />
       <Text className={`text-center text-ink-soft ${TYPE.body}`}>{text}</Text>
     </View>
   );

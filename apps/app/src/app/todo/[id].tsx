@@ -11,7 +11,7 @@ import { CoinPill } from "@/coins";
 import { RoundButton, TYPE, useGoBack } from "@/design";
 import { messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
-import { ResultPage } from "@/result-page";
+import { ScenePage } from "@/scene";
 import { dueText, useCheckPhoto, useDeleteTodo, useTodos } from "@/todos";
 import type { Todo } from "@/todos";
 import { Button, COINS, ErrorText, Icon, SafeArea } from "@/ui";
@@ -59,7 +59,7 @@ const usePhoto = () => {
 function AllowCamera({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => void }) {
   return (
     <View className="flex-1 items-center justify-center gap-4 px-6">
-      <Icon name="camera" size={32} color="#FFFFFF" />
+      <Icon name="camera" size={32} color="night-text" />
       <Text className={`text-center text-night-text ${TYPE.body}`}>
         The camera takes the photo that proves your to-do is done.
       </Text>
@@ -143,10 +143,10 @@ function Finished({ todo, earned }: { todo: Todo; earned: number }) {
   const router = useRouter();
   const coin = COINS[todo.currency];
   return (
-    <ResultPage
-      status={
-        <View className="flex-row items-center gap-2 rounded-full border border-good bg-good-soft px-4 py-2">
-          <Icon name="badge-check" size={16} color="#15803D" />
+    <ScenePage
+      header={
+        <View className="flex-row self-center items-center gap-2 rounded-full border border-good bg-good-soft px-4 py-2">
+          <Icon name="badge-check" size={16} color="good" />
           <Text className={`text-good ${TYPE.label}`}>Photo accepted</Text>
         </View>
       }
@@ -164,13 +164,13 @@ function Finished({ todo, earned }: { todo: Todo; earned: number }) {
         <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headlineLarge}`}>
           {earned > 0 ? `+${earned} ${coin.label}` : "Done"}
         </Text>
-        <Text className={`max-w-[290px] text-center text-ink-soft ${TYPE.body}`}>
+        <Text className={`max-w-[290px] text-center text-scene-soft ${TYPE.body}`}>
           {earned > 0
             ? todo.title
             : `${todo.title}. You've reached today's limit for paid to-dos, so this one paid nothing.`}
         </Text>
       </View>
-    </ResultPage>
+    </ScenePage>
   );
 }
 
@@ -237,7 +237,7 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
             accessibilityLiveRegion="polite"
             className="flex-row items-center gap-3 rounded-2xl bg-strength-soft p-3"
           >
-            <Icon name="circle-question-mark" color="#D97706" />
+            <Icon name="circle-question-mark" color="strength" />
             <Text className={`flex-1 text-ink ${TYPE.note}`}>{refusal}</Text>
           </View>
         ) : null}

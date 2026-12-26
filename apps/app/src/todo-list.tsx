@@ -4,13 +4,14 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { CoinPill } from "@/coins";
+import { useColor } from "@/colors";
 import { CARD, TYPE } from "@/design";
 import { messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { Segmented } from "@/segmented";
 import { dueText } from "@/todos";
 import type { Todo, Todos } from "@/todos";
-import { COINS, ErrorText, Icon } from "@/ui";
+import { COINS, ErrorText, Icon, SmallButton } from "@/ui";
 
 const VIEWS = {
   today: { label: "Today", empty: "Nothing due today. Add one thing you want to get done." },
@@ -29,6 +30,7 @@ const viewOf = ({ doneOn, due }: Todo, today: string): ViewId => {
 function TodoCard({ todo, today }: { todo: Todo; today: string }) {
   const router = useRouter();
   const { id, title, proof, currency, due, doneOn, reward } = todo;
+  const ring = useColor(COINS[currency].color);
   const late = !doneOn && due < today;
   const note = doneOn ? (doneOn === today ? "Done today" : "Done") : dueText(due, today);
   return (
@@ -39,9 +41,9 @@ function TodoCard({ todo, today }: { todo: Todo; today: string }) {
       className={`flex-row items-start gap-3 p-4 active:opacity-70 ${CARD}`}
     >
       {doneOn ? (
-        <Icon name="circle-check" size={24} color="#15803D" />
+        <Icon name="circle-check" size={24} color="good" />
       ) : (
-        <View className="h-6 w-6 rounded-full border-2" style={{ borderColor: COINS[currency].color }} />
+        <View className="h-6 w-6 rounded-full border-2" style={{ borderColor: ring }} />
       )}
       <View className="flex-1 gap-1">
         <View className="flex-row items-start justify-between gap-2">
@@ -77,16 +79,7 @@ function Board({ data: { today, paid, todos } }: { data: Todos }) {
             {paid.used} of {paid.limit} paid today
           </Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="New to-do"
-          hitSlop={4}
-          onPress={() => router.navigate("/todo/new")}
-          className="h-10 flex-row items-center gap-1.5 rounded-full bg-ink pl-3 pr-4 active:opacity-80"
-        >
-          <Icon name="plus" size={18} color="#FFFFFF" />
-          <Text className={`text-white ${TYPE.label}`}>New</Text>
-        </Pressable>
+        <SmallButton title="New" label="New to-do" icon="plus" onPress={() => router.navigate("/todo/new")} />
       </View>
       <Segmented options={options} value={view} onChange={setView} />
       {shown.length === 0 ? (

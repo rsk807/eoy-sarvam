@@ -30,7 +30,7 @@ function RoundAction({
   light?: boolean;
   onPress: () => void;
 }) {
-  const color = light ? "#111318" : "#FFFFFF";
+  const color = light ? "ink" : "on-ink";
   return (
     <Pressable
       accessibilityRole="button"
@@ -41,7 +41,11 @@ function RoundAction({
       onPress={onPress}
       className={`h-11 w-11 items-center justify-center rounded-full active:opacity-80 ${light ? "bg-sand" : "bg-ink"}`}
     >
-      {busy ? <ActivityIndicator color={color} /> : <Icon name={icon} color={color} />}
+      {busy ? (
+        <ActivityIndicator colorClassName={light ? "accent-ink" : "accent-on-ink"} />
+      ) : (
+        <Icon name={icon} color={color} />
+      )}
     </Pressable>
   );
 }
@@ -78,7 +82,7 @@ function Composer({
           multiline
           maxLength={MAX_LENGTH}
           placeholder={speaking ? "Listening…" : placeholder}
-          placeholderTextColor="#5A6070"
+          placeholderTextColorClassName="accent-ink-soft"
           accessibilityLabel={placeholder}
           className="max-h-32 min-h-11 flex-1 py-2.5 font-body text-[15px] leading-[22px] text-ink"
         />
@@ -173,10 +177,10 @@ export default function NewTodoScreen() {
   const problem = write.error ?? save.error;
   const changing = !write.isPending && text.trim() !== "";
   return (
-    <SheetScreen scrim="bg-ink/45" swipeToClose onClose={close}>
+    <SheetScreen swipeToClose onClose={close}>
       <View className="flex-row items-center gap-2">
         <View className="h-9 w-9 items-center justify-center rounded-2xl bg-mind-soft">
-          <Icon name="sparkles" color="#2F54EB" />
+          <Icon name="sparkles" color="mind" />
         </View>
         <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
           New To-Do
