@@ -14,6 +14,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { CURRENCIES } from "../economy";
+import { ENGLISH, LANGUAGES } from "../languages";
 
 export const currencyEnum = pgEnum("currency", CURRENCIES);
 
@@ -187,7 +188,7 @@ export const dailyUsage = pgTable(
   {
     userId: userId(),
     day: text().notNull(),
-    kind: text({ enum: ["audio", "quiz", "book"] }).notNull(),
+    kind: text({ enum: ["audio", "quiz", "book", "translation"] }).notNull(),
     used: integer().notNull(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.day, table.kind] })],
@@ -210,16 +211,44 @@ export const chapterAudio = pgTable(
   "chapter_audio",
   {
     chapterId: text("chapter_id").notNull(),
+    /** Audio from before there were translations is English. */
+    language: text({ enum: LANGUAGES }).notNull().default(ENGLISH),
     part: integer().notNull(),
     mp3: bytes().notNull(),
     createdAt: createdAt(),
   },
-  (table) => [primaryKey({ columns: [table.chapterId, table.part] })],
+  (table) => [primaryKey({ columns: [table.chapterId, table.language, table.part] })],
 );
 
-/** Questions from Sarvam 105B, one set for each chapter. */
+/** Chapters from Sarvam Translate, kept so that each language is only paid for once. */
+export const chapterTranslations = pgTable(
+  "chapter_translations",
+  {
+    chapterId: text("chapter_id").notNull(),
+    language: text({ enum: LANGUAGES }).notNull(),
+    /** The chapter's own name. The book's title and author stay as they are. */
+    chapter: text().notNull(),
+    paragraphs: jsonb().$type<Array<string>>().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [primaryKey({ columns: [table.chapterId, table.language] })],
+);
+
+/** English questions from Sarvam 105B, one set for each chapter. */
 export const quizzes = pgTable("quizzes", {
   chapterId: text("chapter_id").primaryKey(),
   questions: jsonb().notNull(),
   createdAt: createdAt(),
 });
+
+/** The same questions and answers in other languages. */
+export const quizTranslations = pgTable(
+  "quiz_translations",
+  {
+    chapterId: text("chapter_id").notNull(),
+    language: text({ enum: LANGUAGES }).notNull(),
+    questions: jsonb().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [primaryKey({ columns: [table.chapterId, table.language] })],
+);

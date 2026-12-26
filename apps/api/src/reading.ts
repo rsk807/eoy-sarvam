@@ -1,11 +1,25 @@
 import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
 
 import type { Database } from "./db";
-import { bookChapters, books, chapterAudio, dailyUsage, ledger, quizzes, readings } from "./db/schema";
+import {
+  bookChapters,
+  books,
+  chapterAudio,
+  chapterTranslations,
+  dailyUsage,
+  ledger,
+  quizTranslations,
+  quizzes,
+  readings,
+} from "./db/schema";
 import { DAILY_LIMITS, QUIZ_PASS, READING_REWARD, dayOf } from "./economy";
+import { ENGLISH } from "./languages";
+import type { Language } from "./languages";
 import { quizSchema } from "./sarvam";
 import type { Ai, Quiz } from "./sarvam";
 import { shareWork } from "./share-work";
+import { cutText, groupLines } from "./text";
+import { translateLines, translateQuiz } from "./translation";
 
 /** Bulbul takes 2,500 characters at a time. */
 const MAX_PART = 2400;
@@ -45,36 +59,15 @@ export const findChapter = async (db: Database, id: string) => {
   return found && { ...found, id: chapterIdOf(found.bookId, found.position) };
 };
 export type Chapter = NonNullable<Awaited<ReturnType<typeof findChapter>>>;
-
-/** Cuts text that is too long at the end of a sentence, or between words if a sentence never ends. */
-const cutText = (text: string) => {
-  const pieces: Array<string> = [];
-  let rest = text;
-  while (rest.length > MAX_PART) {
-    const start = rest.slice(0, MAX_PART);
-    const sentence = Math.max(
-      ...[". ", "! ", "? ", ".” ", "?” ", "!” ", "\n"].map((end) => start.lastIndexOf(end) + end.length - 1),
-    );
-    const cut = sentence > MAX_PART / 4 ? sentence : Math.max(start.lastIndexOf(" "), 0) || MAX_PART;
-    pieces.push(rest.slice(0, cut).trim());
-    rest = rest.slice(cut).trim();
-  }
-  return [...pieces, rest];
-};
+/** The part of a chapter that changes with the language. */
+type ChapterText = Pick<Chapter, "chapter" | "paragraphs">;
 
 /** Groups the paragraphs into parts that are short enough to be read aloud. */
-export const audioParts = (paragraphs: ReadonlyArray<string>) => {
-  const parts: Array<string> = [];
-  for (const paragraph of paragraphs.flatMap(cutText)) {
-    const last = parts.at(-1);
-    if (last !== undefined && last.length + paragraph.length + 1 <= MAX_PART) {
-      parts[parts.length - 1] = `${last}\n${paragraph}`;
-    } else {
-      parts.push(paragraph);
-    }
-  }
-  return parts;
-};
+export const audioParts = (paragraphs: ReadonlyArray<string>) =>
+  groupLines(
+    paragraphs.flatMap((paragraph) => cutText(paragraph, MAX_PART)),
+    MAX_PART,
+  ).map((group) => group.join("\n"));
 
 const readKey = (id: string, day: string) => `read:${id}:${day}`;
 const quizKey = (id: string, day: string) => `quiz:${id}:${day}`;
@@ -116,7 +109,13 @@ export const listFirstChapters = async (db: Database, userId: string, now: Date)
   });
 };
 
-export const openChapter = async (db: Database, userId: string, chapter: Chapter, now: Date) => {
+export const openChapter = async (
+  db: Database,
+  userId: string,
+  chapter: Chapter,
+  text: ChapterText,
+  now: Date,
+) => {
   const day = dayOf(now);
   await db
     .insert(readings)
@@ -126,9 +125,9 @@ export const openChapter = async (db: Database, userId: string, chapter: Chapter
     id: chapter.id,
     title: chapter.title,
     author: chapter.author,
-    chapter: chapter.chapter,
-    paragraphs: chapter.paragraphs,
-    audioParts: audioParts(chapter.paragraphs).length,
+    chapter: text.chapter,
+    paragraphs: text.paragraphs,
+    audioParts: audioParts(text.paragraphs).length,
     nextChapterId:
       chapter.position < (chapter.chapterCount ?? 0)
         ? chapterIdOf(chapter.bookId, chapter.position + 1)
@@ -229,48 +228,135 @@ export const withinLimit = async <Value>(
 };
 
 export const createLibrary = (db: Database, ai: Ai | undefined) => {
+  const shareText = shareWork<ChapterText | "limit" | undefined>();
   const shareAudio = shareWork<Buffer | "limit" | undefined>();
   const shareQuiz = shareWork<Quiz | "limit" | undefined>();
 
-  const readQuiz = async (chapterId: string) => {
-    const [saved] = await db.select().from(quizzes).where(eq(quizzes.chapterId, chapterId));
+  const readText = async (chapterId: string, language: Language): Promise<ChapterText | undefined> => {
+    const [saved] = await db
+      .select({ chapter: chapterTranslations.chapter, paragraphs: chapterTranslations.paragraphs })
+      .from(chapterTranslations)
+      .where(and(eq(chapterTranslations.chapterId, chapterId), eq(chapterTranslations.language, language)));
+    return saved;
+  };
+
+  /** The book is in English. Every other language is translated once, then served from Postgres. */
+  const getText = async (userId: string, chapter: Chapter, language: Language, now: Date) =>
+    language === ENGLISH
+      ? chapter
+      : shareText(`${chapter.id}:${language}`, async () => {
+          const saved = await readText(chapter.id, language);
+          if (saved || !ai) {
+            return saved;
+          }
+          return withinLimit(db, userId, "translation", now, async () => {
+            const lines = [chapter.chapter, ...chapter.paragraphs];
+            const [title = chapter.chapter, ...paragraphs] = await translateLines(ai, lines, language);
+            const text = { chapter: title, paragraphs };
+            await db
+              .insert(chapterTranslations)
+              .values({ chapterId: chapter.id, language, ...text })
+              .onConflictDoNothing();
+            // Another server may have saved first. The audio must match the text that everyone sees.
+            return (await readText(chapter.id, language)) ?? text;
+          });
+        });
+
+  const readQuiz = async (chapterId: string, language: Language) => {
+    const [saved] =
+      language === ENGLISH
+        ? await db
+            .select({ questions: quizzes.questions })
+            .from(quizzes)
+            .where(eq(quizzes.chapterId, chapterId))
+        : await db
+            .select({ questions: quizTranslations.questions })
+            .from(quizTranslations)
+            .where(and(eq(quizTranslations.chapterId, chapterId), eq(quizTranslations.language, language)));
     return saved ? quizSchema.parse(saved.questions) : undefined;
   };
 
-  return {
-    /** Each part is made once, then served from Postgres. */
-    getAudio: (userId: string, chapter: Chapter, part: number, now: Date) =>
-      shareAudio(`${chapter.id}:${part}`, async () => {
-        const text = audioParts(chapter.paragraphs)[part];
-        const where = and(eq(chapterAudio.chapterId, chapter.id), eq(chapterAudio.part, part));
-        const [saved] = await db.select({ mp3: chapterAudio.mp3 }).from(chapterAudio).where(where);
-        if (saved || !ai || text === undefined) {
-          return saved?.mp3;
-        }
-        return withinLimit(db, userId, "audio", now, async () => {
-          const mp3 = await ai.speak(text);
-          await db.insert(chapterAudio).values({ chapterId: chapter.id, part, mp3 }).onConflictDoNothing();
-          return mp3;
-        });
-      }),
-
-    getQuiz: (userId: string, chapter: Chapter, now: Date) =>
-      shareQuiz(chapter.id, async () => {
-        const saved = await readQuiz(chapter.id);
-        if (saved || !ai) {
-          return saved;
-        }
+  /** Questions are written and checked in English, then translated. */
+  const getQuiz = (
+    userId: string,
+    chapter: Chapter,
+    language: Language,
+    now: Date,
+  ): Promise<Quiz | "limit" | undefined> =>
+    shareQuiz(`${chapter.id}:${language}`, async () => {
+      const saved = await readQuiz(chapter.id, language);
+      if (saved || !ai) {
+        return saved;
+      }
+      // Another server may save first. Everyone must be marked against the same questions, so read them again.
+      if (language === ENGLISH) {
         return withinLimit(db, userId, "quiz", now, async () => {
           const title = `${chapter.title} by ${chapter.author}: ${chapter.chapter}`;
           const questions = await ai.writeQuiz(title, chapter.paragraphs.join("\n\n"));
           await db.insert(quizzes).values({ chapterId: chapter.id, questions }).onConflictDoNothing();
-          // Another server may have saved first. Everyone must be marked against the same questions.
-          return (await readQuiz(chapter.id)) ?? questions;
+          return (await readQuiz(chapter.id, language)) ?? questions;
+        });
+      }
+      const english = await getQuiz(userId, chapter, ENGLISH, now);
+      if (english === undefined || english === "limit") {
+        return english;
+      }
+      return withinLimit(db, userId, "translation", now, async () => {
+        const questions = await translateQuiz(ai, english, language);
+        await db
+          .insert(quizTranslations)
+          .values({ chapterId: chapter.id, language, questions })
+          .onConflictDoNothing();
+        return (await readQuiz(chapter.id, language)) ?? questions;
+      });
+    });
+
+  return {
+    getText,
+    getQuiz,
+
+    /** Each part is made once, then served from Postgres. */
+    getAudio: (userId: string, chapter: Chapter, language: Language, part: number, now: Date) =>
+      shareAudio(`${chapter.id}:${language}:${part}`, async () => {
+        const [saved] = await db
+          .select({ mp3: chapterAudio.mp3 })
+          .from(chapterAudio)
+          .where(
+            and(
+              eq(chapterAudio.chapterId, chapter.id),
+              eq(chapterAudio.language, language),
+              eq(chapterAudio.part, part),
+            ),
+          );
+        if (saved || !ai) {
+          return saved?.mp3;
+        }
+        const text = await getText(userId, chapter, language, now);
+        if (text === undefined || text === "limit") {
+          return text;
+        }
+        const words = audioParts(text.paragraphs)[part];
+        if (words === undefined) {
+          return undefined;
+        }
+        return withinLimit(db, userId, "audio", now, async () => {
+          const mp3 = await ai.speak(words, language);
+          await db
+            .insert(chapterAudio)
+            .values({ chapterId: chapter.id, language, part, mp3 })
+            .onConflictDoNothing();
+          return mp3;
         });
       }),
 
-    answerQuiz: async (userId: string, chapter: Chapter, answers: Array<number>, now: Date) => {
-      const quiz = await readQuiz(chapter.id);
+    answerQuiz: async (
+      userId: string,
+      chapter: Chapter,
+      language: Language,
+      answers: Array<number>,
+      now: Date,
+    ) => {
+      const quiz = await readQuiz(chapter.id, language);
       if (!quiz) {
         return undefined;
       }
