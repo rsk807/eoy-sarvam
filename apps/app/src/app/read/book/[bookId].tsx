@@ -123,9 +123,8 @@ export default function BookIntroScreen() {
 
   return (
     <SafeArea className="flex-1 bg-canvas">
-      <View className="flex-row items-center justify-between px-5 pb-2 pt-6">
-        <RoundButton icon="x" label="Close" onPress={goBack} />
-        <Text className={`text-ink-soft ${TYPE.note}`}>From Project Gutenberg</Text>
+      <View className="flex-row px-5 pb-2 pt-4">
+        <RoundButton icon="arrow-left" label="Back" onPress={goBack} />
       </View>
       {book ? (
         <>

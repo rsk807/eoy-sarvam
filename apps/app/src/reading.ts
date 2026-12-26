@@ -74,6 +74,22 @@ export const useShelf = () =>
       return response.json();
     },
   });
+
+/** Takes a book out of Keep reading. Opening it again puts it back. */
+export const useLeaveBook = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (bookId: number) => {
+      const response = await api.shelf[":id"].$delete({ param: { id: String(bookId) } });
+      if (response.status !== 200) {
+        throw new Error("/shelf/:id failed");
+      }
+    },
+    onSettled: () =>
+      Promise.all(["shelf", "book"].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+  });
+};
+
 type Shelf = NonNullable<ReturnType<typeof useShelf>["data"]>;
 export type Genre = Shelf["genres"][number];
 export type BookInProgress = Shelf["reading"][number];

@@ -511,6 +511,11 @@ export const createApp = (
 
       .get("/shelf", phone, async (c) => c.json(await bookshelf.getShelf(c.get("user").id, clock())))
 
+      .delete("/shelf/:id", phone, zValidator("param", bookId), async (c) => {
+        await bookshelf.leaveBook(c.get("user").id, c.req.valid("param").id);
+        return c.json({ ok: true } as const, 200);
+      })
+
       .get(
         "/books",
         phone,

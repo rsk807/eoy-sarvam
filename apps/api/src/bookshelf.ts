@@ -316,6 +316,13 @@ export const createBookshelf = (db: Database, source: BookSource) => {
       };
     },
 
+    /** Forgets where they were. Finished chapters and their coins stay. */
+    leaveBook: async (userId: string, bookId: number) => {
+      await db
+        .delete(readings)
+        .where(and(eq(readings.userId, userId), like(readings.chapterId, `${bookId}-%`)));
+    },
+
     findBook,
     download,
 

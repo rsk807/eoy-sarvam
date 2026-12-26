@@ -6,9 +6,15 @@ import { coverSource } from "@/reading";
 
 type Book = { id: number; title: string; author: string; genre: string };
 
-function PlainCover({ title, author, genre, small }: Book & { small: boolean }) {
+/** Cloth colours, dark enough for white text in both themes. */
+const CLOTHS = ["#2F4B43", "#5E2F38", "#2C4163", "#5C4527", "#46395F"];
+
+function PlainCover({ id, title, author, genre, small }: Book & { small: boolean }) {
   return (
-    <View className={`h-full justify-between bg-night ${small ? "p-2" : "p-3.5"}`}>
+    <View
+      className={`h-full justify-between ${small ? "p-2" : "p-3.5"}`}
+      style={{ backgroundColor: CLOTHS[id % CLOTHS.length] }}
+    >
       {small ? null : (
         <Text
           numberOfLines={1}
@@ -30,7 +36,7 @@ function PlainCover({ title, author, genre, small }: Book & { small: boolean }) 
           </Text>
         )}
       </View>
-      <View className="h-0.5 w-6 rounded-full bg-mind" />
+      <View className="h-0.5 w-6 rounded-full bg-white/50" />
     </View>
   );
 }
