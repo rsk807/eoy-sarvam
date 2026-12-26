@@ -24,7 +24,7 @@ export function LanguageSheet({
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-1">
           <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
-            Read in
+            Read and listen in
           </Text>
           <Text className={`text-ink-soft ${TYPE.note}`}>Translated and read aloud by Sarvam</Text>
         </View>

@@ -166,6 +166,13 @@ const useRefreshReading = () => {
     Promise.all(["me", "shelf", "book", "ranks"].map((key) => client.invalidateQueries({ queryKey: [key] })));
 };
 
+/** They reached the end before anyone could have read it. */
+export class TooSoonError extends FriendlyError {
+  constructor(readonly secondsLeft: number) {
+    super(`That was quick. Take another ${secondsLeft} seconds with it.`);
+  }
+}
+
 export const useFinishChapter = (id: string) => {
   const refresh = useRefreshReading();
   return useMutation({
@@ -173,7 +180,7 @@ export const useFinishChapter = (id: string) => {
       const response = await api.chapters[":id"].finish.$post({ param: { id } });
       if (response.status === 409) {
         const { secondsLeft } = await response.json();
-        throw new FriendlyError(`That was quick. Take another ${secondsLeft} seconds with it.`);
+        throw new TooSoonError(secondsLeft);
       }
       if (response.status !== 200) {
         throw new Error("/finish failed");
