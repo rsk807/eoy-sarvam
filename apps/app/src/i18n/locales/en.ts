@@ -303,6 +303,11 @@ export const en = {
     open: "Open",
     you: "You",
   },
+  friends: {
+    title: "Friends",
+    withRequests_one: "Friends, {{count}} request",
+    withRequests_other: "Friends, {{count}} requests",
+  },
   blocking: {
     overlayTitle: "Not yet",
     overlayText: "Earn a few minutes of {appName} first.",
@@ -504,7 +509,7 @@ export const en = {
     save: "Save To-Do",
     notLoaded: "Your to-do is written, but it didn't load.",
     anyLanguage: "Say it in any language. When it's done, a photo proves it.",
-    cameraWhy: "The camera takes the photo that proves your to-do is done.",
+    cameraWhy: "The camera takes the photo that proves you did it.",
     allowCamera: "Allow camera",
     camera: "Camera",
     cameraBroken: "The camera didn't open. Go back and try again.",

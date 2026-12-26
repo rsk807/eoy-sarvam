@@ -308,6 +308,11 @@ export const pa: Dictionary = {
     open: "ਖਾਲੀ",
     you: "ਤੁਸੀਂ",
   },
+  friends: {
+    title: "ਦੋਸਤ",
+    withRequests_one: "ਦੋਸਤ, {{count}} ਬੇਨਤੀ",
+    withRequests_other: "ਦੋਸਤ, {{count}} ਬੇਨਤੀਆਂ",
+  },
   blocking: {
     overlayTitle: "ਹਾਲੇ ਨਹੀਂ",
     overlayText: "ਪਹਿਲਾਂ {appName} ਲਈ ਕੁਝ ਮਿੰਟ ਕਮਾਓ।",
@@ -509,7 +514,7 @@ export const pa: Dictionary = {
     save: "ਟੂ-ਡੂ ਸੇਵ ਕਰੋ",
     notLoaded: "ਤੁਹਾਡਾ ਟੂ-ਡੂ ਲਿਖਿਆ ਗਿਆ ਹੈ, ਪਰ ਲੋਡ ਨਹੀਂ ਹੋਇਆ।",
     anyLanguage: "ਕਿਸੇ ਵੀ ਭਾਸ਼ਾ ਵਿੱਚ ਬੋਲੋ। ਪੂਰਾ ਹੋਣ ਤੇ ਇੱਕ ਫੋਟੋ ਇਸਨੂੰ ਸਾਬਤ ਕਰੇਗੀ।",
-    cameraWhy: "ਕੈਮਰਾ ਫੋਟੋ ਲੈਂਦਾ ਹੈ ਜੋ ਸਾਬਤ ਕਰਦੀ ਹੈ ਕਿ ਤੁਹਾਡਾ ਟੂ-ਡੂ ਪੂਰਾ ਹੋ ਗਿਆ।",
+    cameraWhy: "ਕੈਮਰਾ ਉਹ ਫੋਟੋ ਲੈਂਦਾ ਹੈ ਜੋ ਸਾਬਤ ਕਰਦੀ ਹੈ ਕਿ ਤੁਸੀਂ ਕੰਮ ਕੀਤਾ।",
     allowCamera: "ਕੈਮਰੇ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ",
     camera: "ਕੈਮਰਾ",
     cameraBroken: "ਕੈਮਰਾ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਵਾਪਸ ਜਾ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",

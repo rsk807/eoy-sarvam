@@ -1,4 +1,5 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 import { FadeInUp } from "react-native-reanimated";
@@ -11,7 +12,7 @@ import type { Currency } from "@/me";
 import { EASE, MotionView, Pop } from "@/motion";
 import { READING_REWARD, WATER_REWARD } from "@/rewards";
 import { ScenePage } from "@/scene";
-import { APPS, useSettings } from "@/settings";
+import { APPS, lastBlocked, useSettings } from "@/settings";
 import { Button, COINS, ErrorText, Icon } from "@/ui";
 import { useDrink } from "@/water";
 
@@ -83,6 +84,17 @@ export default function BlockedScreen() {
   const clock = useFocusClock(me);
   const water = useDrink();
   const emergency = useEmergencyPass();
+
+  useEffect(() => {
+    if (target.package) {
+      lastBlocked.set(target.package);
+    }
+  }, [target.package]);
+
+  const heldBreak = useSettings((settings) => settings.heldBreak);
+  if (heldBreak) {
+    return <Redirect href={{ pathname: "/challenge/[id]", params: { id: heldBreak.id } }} />;
+  }
 
   const problem = water.error ?? emergency.error;
   const waterDone = me !== undefined && me.water.glasses >= me.water.cap;

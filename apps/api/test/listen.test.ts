@@ -7,6 +7,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { dailyUsage, sessions, users } from "../src/db/schema";
 import { DAILY_LIMITS } from "../src/economy";
 import { createListener } from "../src/listen";
+import { websocket } from "../src/socket";
 import { hashToken } from "../src/tokens";
 import type { Listen } from "../src/voice";
 
@@ -47,7 +48,7 @@ const start = (longestMs?: number) => {
   return Bun.serve({
     port: 0,
     fetch: (request, connection) => listener.connect(request, connection),
-    websocket: listener.websocket,
+    websocket,
   });
 };
 

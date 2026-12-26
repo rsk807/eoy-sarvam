@@ -34,6 +34,8 @@ const FAMILY = "family";
 const APPEARANCE = "appearance";
 const BACKGROUND = "background";
 const LANGUAGE = "language";
+const HELD_BREAK = "held-break";
+const LAST_BLOCKED = "last-blocked";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -54,6 +56,26 @@ const familySchema = z.array(
   }),
 );
 export type FamilyMember = z.infer<typeof familySchema>[number];
+
+/** A challenge from a friend, as the server sends it. */
+export const challengeSchema = z.object({
+  id: z.string(),
+  from: z.string(),
+  title: z.string(),
+  proof: z.string(),
+  currency: z.enum(["mind", "health", "strength"]),
+  reward: z.number(),
+  /** How long the break goes on after skipping, when half of it is under a minute. */
+  lastSeconds: z.number(),
+  /** Which ready-made one it is. Missing when the friend wrote it. */
+  idea: z.string().optional(),
+});
+const heldBreakSchema = challengeSchema.extend({
+  /** What was left of the break when the challenge arrived. */
+  seconds: z.number(),
+});
+/** A break that a friend's challenge paused. */
+export type HeldBreak = z.infer<typeof heldBreakSchema>;
 
 const readSaved = <Value>(key: string, schema: z.ZodType<Value>) => {
   const saved = storage.getString(key);
@@ -90,6 +112,9 @@ type Settings = {
   family: Array<FamilyMember>;
   saveGym: (gym: Gym) => void;
   saveFamily: (family: Array<FamilyMember>) => void;
+  /** Kept on the phone, so the time comes back even after a restart. */
+  heldBreak: HeldBreak | undefined;
+  setHeldBreak: (held: HeldBreak | undefined) => void;
   finishOnboarding: () => void;
   setGuarded: (id: string, guarded: boolean) => void;
   reset: () => void;
@@ -123,6 +148,15 @@ export const useSettings = create<Settings>((set, get) => ({
     storage.set(FAMILY, JSON.stringify(family));
     set({ family });
   },
+  heldBreak: readSaved(HELD_BREAK, heldBreakSchema),
+  setHeldBreak: (heldBreak) => {
+    if (heldBreak) {
+      storage.set(HELD_BREAK, JSON.stringify(heldBreak));
+    } else {
+      storage.remove(HELD_BREAK);
+    }
+    set({ heldBreak });
+  },
   finishOnboarding: () => {
     storage.set(ONBOARDED, true);
     set({ onboarded: true });
@@ -142,7 +176,7 @@ export const useSettings = create<Settings>((set, get) => ({
     if (chosenLanguage !== undefined) {
       storage.set(LANGUAGE, chosenLanguage);
     }
-    set({ onboarded: false, unguarded: [], gym: undefined, family: [] });
+    set({ onboarded: false, unguarded: [], gym: undefined, family: [], heldBreak: undefined });
   },
 }));
 
@@ -158,3 +192,11 @@ export const pendingUnlock = {
 };
 
 export const useLanguage = () => useSettings((settings) => settings.language);
+
+/** The app that the blocker stopped last, which is most likely the one a break is for. */
+export const lastBlocked = {
+  get: () => APPS.find(({ id }) => id === storage.getString(LAST_BLOCKED))?.id,
+  set: (id: string) => {
+    storage.set(LAST_BLOCKED, id);
+  },
+};

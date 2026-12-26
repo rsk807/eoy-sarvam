@@ -26,6 +26,8 @@ export const DAILY_LIMITS = {
   todo: 30,
   photo: 20,
   speech: 40,
+  /** People asked to be friends. A wrong username counts too, so nobody can guess their way through. */
+  friend: 20,
 };
 /** What a to-do pays once AI accepts its photo: by the due day, or after it. */
 export const TODO_REWARDS = { onTime: 2, late: 1 };
@@ -51,6 +53,14 @@ export const MATHS_SKIP_SECONDS = 5;
 export const MATHS_COUNTDOWN_SECONDS = 3;
 /** Across all levels. */
 export const MATHS_ROUNDS_DAILY = 5;
+/** What a challenge from a friend pays to each of the two. */
+export const CHALLENGE_REWARD = 1;
+/** How many one person can send to the same friend in a day. */
+export const CHALLENGES_DAILY = 2;
+/** What is left of a break after skipping, when half of it is under a minute. */
+export const LAST_SECONDS = 15;
+/** Each person is paid for only a few in a day, so two friends cannot farm coins. */
+export const CHALLENGES_PAID_DAILY = 4;
 /** Points of all time, days in a row, and points since Monday. */
 export const BOARDS = ["score", "streak", "week"] as const;
 export type Board = (typeof BOARDS)[number];

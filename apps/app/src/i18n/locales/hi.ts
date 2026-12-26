@@ -308,6 +308,11 @@ export const hi: Dictionary = {
     open: "खाली",
     you: "आप",
   },
+  friends: {
+    title: "दोस्त",
+    withRequests_one: "दोस्त, {{count}} रिक्वेस्ट",
+    withRequests_other: "दोस्त, {{count}} रिक्वेस्ट",
+  },
   blocking: {
     overlayTitle: "अभी नहीं",
     overlayText: "पहले {appName} के कुछ मिनट कमाएँ।",
@@ -509,7 +514,7 @@ export const hi: Dictionary = {
     save: "टू-डू सेव करें",
     notLoaded: "आपका टू-डू लिखा गया है, पर लोड नहीं हुआ।",
     anyLanguage: "किसी भी भाषा में बोलें। हो जाने पर फ़ोटो से साबित होगा।",
-    cameraWhy: "कैमरा वह फ़ोटो लेता है जिससे आपका टू-डू पूरा होना साबित होता है।",
+    cameraWhy: "कैमरे से वह फ़ोटो ली जाती है जो साबित करती है कि आपने टास्क किया।",
     allowCamera: "कैमरे की अनुमति दें",
     camera: "कैमरा",
     cameraBroken: "कैमरा नहीं खुला। वापस जाकर फिर कोशिश करें।",

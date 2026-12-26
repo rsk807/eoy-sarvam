@@ -308,6 +308,11 @@ export const kn: Dictionary = {
     open: "ಖಾಲಿ",
     you: "ನೀವು",
   },
+  friends: {
+    title: "ಗೆಳೆಯರು",
+    withRequests_one: "ಗೆಳೆಯರು, {{count}} ರಿಕ್ವೆಸ್ಟ್",
+    withRequests_other: "ಗೆಳೆಯರು, {{count}} ರಿಕ್ವೆಸ್ಟ್‌ಗಳು",
+  },
   blocking: {
     overlayTitle: "ಈಗಲೇ ಅಲ್ಲ",
     overlayText: "ಮೊದಲು {appName} ಗಾಗಿ ಕೆಲವು ನಿಮಿಷ ಗಳಿಸಿ.",
@@ -509,7 +514,7 @@ export const kn: Dictionary = {
     save: "ಟು-ಡು ಉಳಿಸಿ",
     notLoaded: "ನಿಮ್ಮ ಟು-ಡು ಬರೆಯಲಾಗಿದೆ, ಆದರೆ ಲೋಡ್ ಆಗಲಿಲ್ಲ.",
     anyLanguage: "ಯಾವ ಭಾಷೆಯಲ್ಲಾದರೂ ಹೇಳಿ. ಮುಗಿದ ಮೇಲೆ ಒಂದು ಫೋಟೋ ಅದನ್ನು ಸಾಬೀತುಪಡಿಸುತ್ತದೆ.",
-    cameraWhy: "ಟು-ಡು ಮುಗಿಸಿದ್ದಕ್ಕೆ ಸಾಕ್ಷಿಯಾಗಿ ಕ್ಯಾಮೆರಾ ಫೋಟೋ ತೆಗೆಯುತ್ತದೆ.",
+    cameraWhy: "ಟಾಸ್ಕ್ ಮಾಡಿದ್ದನ್ನು ಸಾಬೀತು ಪಡಿಸಲು ಕ್ಯಾಮೆರಾ ಫೋಟೋ ತೆಗೆಯುತ್ತದೆ.",
     allowCamera: "ಕ್ಯಾಮೆರಾ ಅನುಮತಿಸಿ",
     camera: "ಕ್ಯಾಮೆರಾ",
     cameraBroken: "ಕ್ಯಾಮೆರಾ ತೆರೆಯಲಿಲ್ಲ. ಹಿಂತಿರುಗಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",

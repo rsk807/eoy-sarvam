@@ -3,8 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { z } from "zod";
 
-import { API_URL } from "@/api";
-import { useSession } from "@/session";
+import { openSocket } from "@/socket";
 
 /** The rate Sarvam listens at. */
 const SAMPLE_RATE = 16_000;
@@ -28,13 +27,6 @@ type Recording = {
 };
 
 const wordsOf = ({ typed, heard }: Recording) => `${typed} ${heard}`.trim();
-
-/** React Native takes headers here, which the browser's version does not have. */
-const HeaderSocket: new (
-  url: string,
-  protocols: Array<string>,
-  options: { headers: { Authorization: string } },
-) => WebSocket = WebSocket;
 
 /**
  * Turns speech into text while the person is still talking.
@@ -110,9 +102,7 @@ export const useDictation = ({
     if (closed.current) {
       return;
     }
-    const socket = new HeaderSocket(`${API_URL.replace(/^http/, "ws")}/listen?rate=${SAMPLE_RATE}`, [], {
-      headers: { Authorization: `Bearer ${useSession.getState().token ?? ""}` },
-    });
+    const socket = openSocket(`/listen?rate=${SAMPLE_RATE}`);
     const current: Recording = { socket, waiting: [], typed, heard: "", stopped: false };
     recording.current = current;
     let refused: Problem | undefined;

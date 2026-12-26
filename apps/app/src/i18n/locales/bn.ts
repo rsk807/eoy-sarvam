@@ -308,6 +308,11 @@ export const bn: Dictionary = {
     open: "খালি",
     you: "আপনি",
   },
+  friends: {
+    title: "বন্ধুরা",
+    withRequests_one: "বন্ধুরা, {{count}} টা রিকোয়েস্ট",
+    withRequests_other: "বন্ধুরা, {{count}} টা রিকোয়েস্ট",
+  },
   blocking: {
     overlayTitle: "এখনো না",
     overlayText: "আগে {appName} এর জন্য কয়েক মিনিট অর্জন করুন।",
@@ -509,7 +514,7 @@ export const bn: Dictionary = {
     save: "টু-ডু সেভ করুন",
     notLoaded: "আপনার টু-ডু লেখা হয়ে গেছে, কিন্তু লোড হয়নি।",
     anyLanguage: "যেকোনো ভাষায় বলুন। কাজ শেষ হলে একটা ফটো দিয়ে প্রমাণ করতে হবে।",
-    cameraWhy: "টু-ডু শেষ হয়েছে তার প্রমাণ হিসেবে ক্যামেরা ফটো তোলে।",
+    cameraWhy: "ফটোটাই প্রমাণ যে আপনি টাস্কটা করেছেন।",
     allowCamera: "ক্যামেরার অনুমতি দিন",
     camera: "ক্যামেরা",
     cameraBroken: "ক্যামেরা খুলছে না। ফিরে গিয়ে আবার চেষ্টা করুন।",

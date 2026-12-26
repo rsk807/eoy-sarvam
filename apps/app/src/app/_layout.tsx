@@ -24,6 +24,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { AppLock } from "@/app-lock";
 import { syncBlocker } from "@/blocker";
 import { useColor } from "@/colors";
+import { Live } from "@/live";
 import { recoverUnlock } from "@/me";
 import { useSession } from "@/session";
 import { useSettings } from "@/settings";
@@ -119,6 +120,9 @@ export default function RootLayout() {
                 <Stack.Screen name="read/book/[bookId]" />
                 <Stack.Screen name="read/[id]/index" />
                 <Stack.Screen name="read/[id]/quiz" />
+                <Stack.Screen name="friends/index" />
+                <Stack.Screen name="challenge/new" />
+                <Stack.Screen name="challenge/[id]" options={{ animation: "fade" }} />
                 <Stack.Screen name="maths/index" />
                 <Stack.Screen name="maths/play" />
                 <Stack.Screen name="todo/new" options={SHEET} />
@@ -132,6 +136,7 @@ export default function RootLayout() {
                 <Stack.Screen name="setup/pair" />
               </Stack.Protected>
             </Stack>
+            {signedIn && onboarded ? <Live /> : null}
             {signedIn ? <AppLock /> : null}
             <ThemeFade />
             <Splash />

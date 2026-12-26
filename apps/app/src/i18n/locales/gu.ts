@@ -308,6 +308,11 @@ export const gu: Dictionary = {
     open: "ખાલી",
     you: "તમે",
   },
+  friends: {
+    title: "મિત્રો",
+    withRequests_one: "મિત્રો, {{count}} રિક્વેસ્ટ",
+    withRequests_other: "મિત્રો, {{count}} રિક્વેસ્ટ",
+  },
   blocking: {
     overlayTitle: "હજી નહીં",
     overlayText: "પહેલાં {appName} માટે થોડી મિનિટ કમાઓ.",
@@ -509,7 +514,7 @@ export const gu: Dictionary = {
     save: "ટુ-ડુ સેવ કરો",
     notLoaded: "તમારું ટુ-ડુ લખાઈ ગયું છે, પણ લોડ નથી થયું.",
     anyLanguage: "કોઈ પણ ભાષામાં કહો. પૂરું થાય ત્યારે ફોટો પુરાવો બનશે.",
-    cameraWhy: "કૅમેરા એ ફોટો લે છે, જે તમારું ટુ-ડુ પૂરું થયું છે એનો પુરાવો બને છે.",
+    cameraWhy: "કૅમેરા એ ફોટો લે છે જે સાબિત કરે કે તમે ટાસ્ક પૂરો કર્યો છે.",
     allowCamera: "કૅમેરાની મંજૂરી આપો",
     camera: "કૅમેરા",
     cameraBroken: "કૅમેરા ખૂલ્યો નથી. પાછા જઈને ફરી પ્રયાસ કરો.",

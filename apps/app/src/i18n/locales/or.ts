@@ -308,6 +308,11 @@ export const or: Dictionary = {
     open: "ଖାଲି",
     you: "ଆପଣ",
   },
+  friends: {
+    title: "ସାଙ୍ଗମାନେ",
+    withRequests_one: "ସାଙ୍ଗମାନେ, {{count}} ରିକ୍ୱେଷ୍ଟ",
+    withRequests_other: "ସାଙ୍ଗମାନେ, {{count}} ରିକ୍ୱେଷ୍ଟ",
+  },
   blocking: {
     overlayTitle: "ଏବେ ନୁହେଁ",
     overlayText: "ପ୍ରଥମେ {appName} ପାଇଁ କିଛି ମିନିଟ୍ ପାଆନ୍ତୁ।",
@@ -509,7 +514,7 @@ export const or: Dictionary = {
     save: "ଟୁ-ଡୁ ସେଭ୍ କରନ୍ତୁ",
     notLoaded: "ଆପଣଙ୍କ ଟୁ-ଡୁ ଲେଖାହୋଇଗଲା, କିନ୍ତୁ ଲୋଡ୍ ହେଲା ନାହିଁ।",
     anyLanguage: "ଯେକୌଣସି ଭାଷାରେ କୁହନ୍ତୁ। କାମ ସରିଲେ ଗୋଟିଏ ଫଟୋ ତାହା ପ୍ରମାଣ କରିବ।",
-    cameraWhy: "ଆପଣଙ୍କ ଟୁ-ଡୁ ସରିଛି ବୋଲି ପ୍ରମାଣ କରୁଥିବା ଫଟୋ କ୍ୟାମେରା ଉଠାଏ।",
+    cameraWhy: "କାମ କରିଛନ୍ତି ବୋଲି ପ୍ରମାଣ ଦେବାପାଇଁ କ୍ୟାମେରା ଫଟୋ ଉଠାଏ।",
     allowCamera: "କ୍ୟାମେରା ଅନୁମତି ଦିଅନ୍ତୁ",
     camera: "କ୍ୟାମେରା",
     cameraBroken: "କ୍ୟାମେରା ଖୋଲିଲା ନାହିଁ। ଫେରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",

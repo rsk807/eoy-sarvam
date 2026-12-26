@@ -308,6 +308,11 @@ export const te: Dictionary = {
     open: "ఖాళీ",
     you: "మీరు",
   },
+  friends: {
+    title: "ఫ్రెండ్స్",
+    withRequests_one: "ఫ్రెండ్స్, {{count}} రిక్వెస్ట్",
+    withRequests_other: "ఫ్రెండ్స్, {{count}} రిక్వెస్ట్స్",
+  },
   blocking: {
     overlayTitle: "ఇప్పుడే కాదు",
     overlayText: "ముందుగా {appName} కోసం కొన్ని నిమిషాలు సంపాదించండి.",
@@ -509,7 +514,7 @@ export const te: Dictionary = {
     save: "టు-డు సేవ్ చేయండి",
     notLoaded: "మీ టు-డు రాసి ఉంది, కానీ లోడ్ కాలేదు.",
     anyLanguage: "ఏ భాషలోనైనా చెప్పండి. పూర్తయిన తర్వాత ఫోటో ఆధారం అవుతుంది.",
-    cameraWhy: "మీ టు-డు పూర్తయిందని నిరూపించే ఫోటోను కెమెరా తీస్తుంది.",
+    cameraWhy: "టాస్క్ చేశారని నిరూపించే ఫోటోను కెమెరా తీస్తుంది.",
     allowCamera: "కెమెరా అనుమతించండి",
     camera: "కెమెరా",
     cameraBroken: "కెమెరా ఓపెన్ కాలేదు. వెనక్కి వెళ్లి మళ్లీ ట్రై చేయండి.",

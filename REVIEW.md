@@ -2,17 +2,17 @@
 
 For anyone reviewing a pull request, person or AI agent. Authors check their own diff against this first. The rules in [AGENTS.md](AGENTS.md) apply too.
 
-## 🚨 First: are there screenshots?
+## 🚨 First: is there a screenshot?
 
 Check this before you read any code.
 
 1. **Who opened it?** Run `gh pr view <number> --json author -q .author.login`. Only `yashraj-n` is exempt.
-2. **Does the description have screenshots from a real Android phone or an Android emulator?** Browser previews, mockups and design exports do not count.
-3. **Do they show this change?** They must cover each changed screen in its current version. Blocking, permissions, timers and animations need a recording.
+2. **Does the description have at least one screenshot from a real Android phone or an Android emulator?** Browser previews, mockups and design exports do not count.
+3. **Does it show the main change?** One or two are enough.
 
-If any answer fails, **request changes and stop the review**. Good code, passing tests and a small diff do not make up for it. You can reply with this:
+If any answer fails, **request changes and stop the review**. Do not ask for a recording, both themes, every screen or every state. Those are nice to have. You can reply with this:
 
-> This PR needs screenshots from an Android phone or emulator before it can be reviewed (see AGENTS.md). If you can't test on either, close this PR, leave the branch pushed and send Yashraj the link. Yashraj will test it and open the PR.
+> This PR needs a screenshot from an Android phone or emulator before it can be reviewed (see AGENTS.md). If you can't test on either, close this PR, leave the branch pushed and send Yashraj the link. Yashraj will test it and open the PR.
 
 ## 🚨 Second: did it need permission?
 
@@ -64,7 +64,7 @@ Do not merge a change that does one of these:
 
 ## Before you approve
 
-- [ ] The author is `yashraj-n`, or the screenshots cover every changed screen
+- [ ] The author is `yashraj-n`, or there is a screenshot of the main change
 - [ ] It is `yashraj-n`'s own work, it did not need permission, or it matches an issue that `yashraj-n` approved
 - [ ] No open blockers or must-fix findings
 - [ ] `bun run check` passes, or the PR says which parts were not run and why

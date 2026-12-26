@@ -308,6 +308,11 @@ export const mr: Dictionary = {
     open: "रिकामे",
     you: "तुम्ही",
   },
+  friends: {
+    title: "फ्रेंड्स",
+    withRequests_one: "फ्रेंड्स, {{count}} विनंती",
+    withRequests_other: "फ्रेंड्स, {{count}} विनंत्या",
+  },
   blocking: {
     overlayTitle: "आत्ता नाही",
     overlayText: "आधी {appName} साठी काही मिनिटे कमवा.",
@@ -509,7 +514,7 @@ export const mr: Dictionary = {
     save: "टू-डू सेव्ह करा",
     notLoaded: "तुमचा टू-डू लिहिला आहे, पण लोड झाला नाही.",
     anyLanguage: "कोणत्याही भाषेत बोला. झाल्यावर फोटोने पुरावा द्या.",
-    cameraWhy: "तुमचा टू-डू झाल्याचा पुरावा म्हणून कॅमेरा फोटो काढतो.",
+    cameraWhy: "फोटो हाच पुरावा की तुम्ही टास्क पूर्ण केला.",
     allowCamera: "कॅमेराला परवानगी द्या",
     camera: "कॅमेरा",
     cameraBroken: "कॅमेरा उघडला नाही. परत जा आणि पुन्हा प्रयत्न करा.",

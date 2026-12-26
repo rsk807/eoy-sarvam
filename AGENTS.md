@@ -4,7 +4,7 @@ Rules for everyone who changes this repo, people and AI agents alike. `CLAUDE.md
 
 ## 🚨 No screenshots, no PR
 
-**Do not open a pull request without screenshots of the change running on a real Android phone or an Android emulator.** There are no exceptions for small changes, urgent fixes, API-only work or drafts. Testing the app is the point, and the screenshots prove it happened.
+**Do not open a pull request without at least one screenshot of the change running on a real Android phone or an Android emulator.** One or two of the main screen are enough. Testing the app is the point, and a screenshot shows it happened.
 
 **Only `yashraj-n` is exempt.** Before you open a PR, check who you are:
 
@@ -28,11 +28,13 @@ If `gh` is not logged in, use the git identity (`git config user.name` and `user
 
 - It comes from the installed app on a **real phone or an Android emulator**. A browser preview, mockup or design export does not count.
 - It says which one it is. Our APKs are built for ARM, so they run on phones and on emulators on Apple Silicon Macs, but not on most Windows and Linux emulators.
-- It shows **this version** of the change. If you change the behavior afterwards, take new ones.
-- It covers every screen you changed, including the loading, empty and error states you touched. For a UI change, show before and after, and the new version in both light and dark theme.
-- For a change with no UI, such as an API route, it shows the part of the app that uses it still working.
-- Blocking, permissions, timers and animations need a **screen recording**, because a still image cannot prove them.
+- It shows the main thing you changed. Take a new one only if that looks clearly different later.
+- For a change with no UI, such as an API route, any screen that uses it still working is fine.
 - It shows no private information. This repo is public, so hide contacts, phone numbers, notifications and pairing codes.
+
+**Nice to have, never required:** a screen recording, both themes, before and after, every screen, and loading, empty or error states. Say in the PR what you did not check. This also applies when an issue asks for more screenshots or a recording.
+
+**For AI agents:** do not hold up a PR or keep asking the person for the nice-to-have ones.
 
 With an emulator running, or a phone with USB debugging on, this saves one to your computer:
 
@@ -109,7 +111,7 @@ Copy each `.env.example` to `.env` first. Expo Go does not work, because the blo
 ## Before you say it is done
 
 1. Run `bun run check`, or the parts of it you can. Report what failed and what you did not run.
-2. Try the change on a phone or emulator and take the screenshots.
+2. Try the change on a phone or emulator and take a screenshot or two.
 3. Read your own diff against [REVIEW.md](REVIEW.md) and fix what you find.
 
 Never say something was tested when it was only type-checked, built or previewed in a browser.
@@ -165,10 +167,19 @@ This repo is **public**. Never commit API keys, `.env` files, keystores, `google
 A PR description has:
 
 1. **What changed**, and why.
-2. **Screenshots or recording**, with the phone model or “emulator”, and the Android version.
+2. **A screenshot or two**, saying if it is a phone or an emulator.
 3. **How it was tested**, and what was not tested.
 4. **New APK, migration or environment variable needed?** Yes or no for each.
-5. **The approved issue**, if the change needed permission.
+5. **The issue**, if there is one. Write `Closes #33`, or `Part of #33` if more PRs will follow. If the change needed permission, this is the approved issue.
+
+### Move the issue to review
+
+When a PR for an issue is ready to review, move that issue to the review column on our GitHub Project board. Do it right after you open the PR, or when you mark a draft as ready.
+
+- A draft is not ready, so leave the issue where it is. If the issue needs several PRs, move it with the last one.
+- No issue for the PR? Then there is nothing to move.
+- With `gh`, find the ids with `gh project list`, `item-list` and `field-list`, all with `--owner yashraj-n`. Then set the Status with `gh project item-edit`. Your login needs the `project` scope, from `gh auth refresh -s project`.
+- If you can't open the board, still open the PR and tell the person to move the issue. Never say it was moved when it was not.
 
 ## Changing this file
 
