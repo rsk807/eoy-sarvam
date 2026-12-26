@@ -34,6 +34,8 @@ const bytes = customType<{ data: Buffer; driverData: Uint8Array }>({
 export const users = pgTable("users", {
   id: uuid().primaryKey().defaultRandom(),
   username: text().notNull().unique(),
+  /** Whether friends can see that they are on a break, and send a challenge. */
+  sharing: boolean().notNull().default(false),
   createdAt: createdAt(),
 });
 
@@ -84,7 +86,7 @@ export const ledger = pgTable(
     userId: userId(),
     currency: currencyEnum().notNull(),
     amount: integer().notNull(),
-    reason: text({ enum: ["water", "read", "quiz", "unlock", "todo", "maths"] }).notNull(),
+    reason: text({ enum: ["water", "read", "quiz", "unlock", "todo", "maths", "challenge"] }).notNull(),
     /** Made by the phone, so a retried request cannot count twice. */
     key: text().notNull(),
     /** The day in India, as YYYY-MM-DD. Daily limits and streaks use it. */
@@ -266,9 +268,39 @@ export const friends = pgTable(
   {
     userId: userId(),
     friendId: otherUserId("friend_id"),
+    /** The user wants no challenges from this friend, who is not told. */
+    muted: boolean().notNull().default(false),
     createdAt: createdAt(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.friendId] })],
+);
+
+/** A to-do that a friend sends during a break. It is open until it is done or skipped, or the day is over. */
+export const friendChallenges = pgTable(
+  "friend_challenges",
+  {
+    /** Made by the sender's phone, so a retried request sends it once. */
+    id: uuid().primaryKey(),
+    /** Who has to do it. */
+    userId: userId(),
+    fromUserId: otherUserId("from_user_id"),
+    /** The break it interrupted. Each one can be interrupted once. */
+    unlockId: uuid("unlock_id")
+      .notNull()
+      .unique()
+      .references(() => unlocks.id, { onDelete: "cascade" }),
+    title: text().notNull(),
+    proof: text().notNull(),
+    currency: currencyEnum().notNull(),
+    /** The day in India, as YYYY-MM-DD. */
+    day: text().notNull(),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    skippedAt: timestamp("skipped_at", { withTimezone: true }),
+    /** What it paid the person who did it. */
+    earned: integer(),
+    createdAt: createdAt(),
+  },
+  (table) => [index().on(table.fromUserId, table.day)],
 );
 
 /** When a user first opened a chapter that day. A chapter's id is its book's id and its position: "1342-1". */

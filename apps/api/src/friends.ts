@@ -1,8 +1,9 @@
 import { and, asc, eq, gt, inArray, or } from "drizzle-orm";
 
+import { statusOf } from "./challenges";
 import type { Database } from "./db";
-import { friendRequests, friends, ledger, users } from "./db/schema";
-import { streakOf } from "./economy";
+import { friendChallenges, friendRequests, friends, ledger, users } from "./db/schema";
+import { CHALLENGES_DAILY, dayOf, streakOf } from "./economy";
 
 /** Runs one change at a time for these two people. The order is fixed, so two changes never wait for each other. */
 const withPair = <Value>(
@@ -108,11 +109,47 @@ const getStreaks = async (db: Database, userIds: Array<string>, now: Date) => {
     );
 };
 
+/** Returns whether there is such a friend. */
+export const muteFriend = async (db: Database, userId: string, username: string, muted: boolean) =>
+  (await withPair(db, userId, username, async (tx, friendId) => {
+    const changed = await tx
+      .update(friends)
+      .set({ muted })
+      .where(and(eq(friends.userId, userId), eq(friends.friendId, friendId)))
+      .returning({ friendId: friends.friendId });
+    return changed.length > 0;
+  })) ?? false;
+
+export const getSharing = async (db: Database, userId: string) => {
+  const [found] = await db.select({ sharing: users.sharing }).from(users).where(eq(users.id, userId));
+  return found?.sharing ?? false;
+};
+
+export const setSharing = async (db: Database, userId: string, sharing: boolean) => {
+  await db.update(users).set({ sharing }).where(eq(users.id, userId));
+};
+
+/** Today's challenges from this user, by who got them, with the oldest first. */
+const getSentToday = async (db: Database, userId: string, now: Date) =>
+  Map.groupBy(
+    await db
+      .select({
+        userId: friendChallenges.userId,
+        day: friendChallenges.day,
+        doneAt: friendChallenges.doneAt,
+        skippedAt: friendChallenges.skippedAt,
+      })
+      .from(friendChallenges)
+      .where(and(eq(friendChallenges.fromUserId, userId), eq(friendChallenges.day, dayOf(now))))
+      .orderBy(asc(friendChallenges.createdAt)),
+    (challenge) => challenge.userId,
+  );
+
 /** Someone who has not said yes yet shows up as a username and nothing else. */
 export const getFriends = async (db: Database, userId: string, now: Date) => {
-  const [accepted, received, sent] = await Promise.all([
+  const [accepted, received, sent, challenged, sharing] = await Promise.all([
     db
-      .select({ id: users.id, username: users.username })
+      .select({ id: users.id, username: users.username, muted: friends.muted })
       .from(friends)
       .innerJoin(users, eq(users.id, friends.friendId))
       .where(eq(friends.userId, userId))
@@ -129,6 +166,8 @@ export const getFriends = async (db: Database, userId: string, now: Date) => {
       .innerJoin(users, eq(users.id, friendRequests.toUserId))
       .where(eq(friendRequests.userId, userId))
       .orderBy(asc(friendRequests.createdAt)),
+    getSentToday(db, userId, now),
+    getSharing(db, userId),
   ]);
   const streakFor = await getStreaks(
     db,
@@ -136,8 +175,20 @@ export const getFriends = async (db: Database, userId: string, now: Date) => {
     now,
   );
   return {
+    sharing,
     friends: accepted
-      .map(({ id, username }) => ({ username, streak: streakFor(id) }))
+      .map(({ id, username, muted }) => {
+        const today = challenged.get(id) ?? [];
+        const last = today.at(-1);
+        return {
+          username,
+          streak: streakFor(id),
+          muted,
+          challengesLeft: Math.max(0, CHALLENGES_DAILY - today.length),
+          /** How the last challenge that the user sent them today is going. */
+          sent: last ? statusOf(last, now) : null,
+        };
+      })
       .toSorted((one, other) => other.streak - one.streak),
     requests: received.map(({ username }) => username),
     asked: sent.map(({ username }) => username),

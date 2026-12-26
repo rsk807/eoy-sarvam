@@ -4,7 +4,9 @@ import { connect } from "./db";
 import { env } from "./env";
 import { gutenberg } from "./gutenberg";
 import { createListener } from "./listen";
+import { createLive } from "./live";
 import { createSarvam } from "./sarvam";
+import { websocket } from "./socket";
 
 const STOCK_EVERY_MS = 15 * 60_000;
 const STOCK_PAUSE_MS = 2000;
@@ -13,10 +15,12 @@ const db = connect(env.DATABASE_URL);
 const bookshelf = createBookshelf(db, gutenberg);
 const ai = env.SARVAM_API_KEY ? createSarvam(env.SARVAM_API_KEY) : undefined;
 const listener = createListener(db, ai?.listen);
+const live = createLive(db);
 const app = createApp(db, {
   passkeyDomain: env.PASSKEY_DOMAIN,
   bookshelf,
   ai,
+  live,
 });
 const page = `${import.meta.dir}/../public`;
 const server = Bun.serve({
@@ -33,11 +37,16 @@ const server = Bun.serve({
     if (!env.BEHIND_PROXY) {
       request.headers.set("X-Real-IP", connection.requestIP(request)?.address ?? "unknown");
     }
-    return new URL(request.url).pathname === "/listen"
-      ? listener.connect(request, connection)
-      : app.fetch(request);
+    switch (new URL(request.url).pathname) {
+      case "/listen":
+        return listener.connect(request, connection);
+      case "/live":
+        return live.connect(request, connection);
+      default:
+        return app.fetch(request);
+    }
   },
-  websocket: listener.websocket,
+  websocket,
 });
 console.log(`API listening on ${server.url.href}`);
 

@@ -53,6 +53,12 @@ export const MATHS_SKIP_SECONDS = 5;
 export const MATHS_COUNTDOWN_SECONDS = 3;
 /** Across all levels. */
 export const MATHS_ROUNDS_DAILY = 5;
+/** What a challenge from a friend pays to each of the two. */
+export const CHALLENGE_REWARD = 1;
+/** How many one person can send to the same friend in a day. */
+export const CHALLENGES_DAILY = 2;
+/** Each person is paid for only a few in a day, so two friends cannot farm coins. */
+export const CHALLENGES_PAID_DAILY = 4;
 /** Points of all time, days in a row, and points since Monday. */
 export const BOARDS = ["score", "streak", "week"] as const;
 export type Board = (typeof BOARDS)[number];

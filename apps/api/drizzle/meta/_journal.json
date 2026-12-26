@@ -43,6 +43,13 @@
       "when": 1798286426729,
       "tag": "0005_narrow_madelyne_pryor",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798286738693,
+      "tag": "0006_cool_rumiko_fujikawa",
+      "breakpoints": true
     }
   ]
 }
