@@ -12,9 +12,10 @@ import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
 import { signOut } from "@/passkeys";
 import { useReadingProgress } from "@/reading";
+import { SceneArt } from "@/scene";
 import { Segmented } from "@/segmented";
-import { APPS, useSettings } from "@/settings";
-import type { Appearance } from "@/settings";
+import { APPS, BACKGROUNDS, useSettings } from "@/settings";
+import type { Appearance, Background } from "@/settings";
 import { TabPage } from "@/tab-bar";
 import { clockText, useEverySecond } from "@/time";
 import { Button, COINS, ErrorText, Icon } from "@/ui";
@@ -266,6 +267,66 @@ function Look() {
   return <Segmented label="Appearance" options={LOOKS} value={appearance} onChange={setAppearance} />;
 }
 
+const BACKGROUND_NAMES: Record<Background, string> = {
+  daily: "Daily",
+  lake: "Lake",
+  ocean: "Ocean",
+  aurora: "Aurora",
+  desert: "Desert",
+};
+const THUMB = { width: 56, height: 84 };
+
+function Backgrounds() {
+  const { background, setBackground } = useSettings();
+  return (
+    <View className="gap-3 px-1 py-2">
+      <View>
+        <Text className={`text-ink ${TYPE.title}`}>Background</Text>
+        <Text className={`text-ink-soft ${TYPE.note}`}>Daily shows a new one each day</Text>
+      </View>
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel="Background"
+        className="flex-row justify-between"
+      >
+        {BACKGROUNDS.map((id) => {
+          const selected = id === background;
+          return (
+            <Pressable
+              key={id}
+              accessibilityRole="radio"
+              accessibilityLabel={BACKGROUND_NAMES[id]}
+              accessibilityState={{ checked: selected }}
+              onPress={() => setBackground(id)}
+              className="items-center gap-1 active:opacity-70"
+            >
+              <View
+                className={`rounded-[18px] border-2 p-0.5 ${selected ? "border-ink" : "border-transparent"}`}
+              >
+                <View
+                  className="items-center justify-center overflow-hidden rounded-[14px] bg-sand"
+                  style={THUMB}
+                >
+                  {id === "daily" ? (
+                    <Icon name="shuffle" size={22} color="ink" />
+                  ) : (
+                    <View className="absolute inset-0">
+                      <SceneArt name={id} {...THUMB} still />
+                    </View>
+                  )}
+                </View>
+              </View>
+              <Text className={`${selected ? "text-ink" : "text-ink-soft"} ${TYPE.label}`}>
+                {BACKGROUND_NAMES[id]}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 function Laptops({ me: { laptops, agent } }: { me: Me }) {
   const router = useRouter();
   const unpair = useUnpair();
@@ -350,6 +411,7 @@ export default function ProfileScreen() {
             <BlockedApps />
             <Laptops me={me} />
             <Look />
+            <Backgrounds />
             <Button title="Sign out" kind="quiet" onPress={confirmSignOut} />
           </>
         )}
