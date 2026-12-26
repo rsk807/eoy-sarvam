@@ -132,6 +132,7 @@ Never say something was tested when it was only type-checked, built or previewed
 - Install Expo and native packages with `bunx expo install`, from `apps/app`. It picks the version that fits our SDK.
 - Style with Uniwind classes and existing HeroUI Native components.
 - **Every screen, sheet and component works in both light and dark theme.** Use the colour names in `src/global.css`, such as `bg-canvas` and `text-ink`, and `<Icon color="ink-soft">` or `useColor` where a class does not work. Do not write a hex colour, `bg-white` or `text-black` in a screen. A new colour gets a light and a dark value in `global.css`. Fixed colours are only for brand logos, pictures and things over a camera or photo.
+- **Every text a person sees or hears goes through `t()`, never as a plain string in a screen.** This includes buttons, labels, placeholders, alerts, errors and accessibility labels. Add the text to `src/i18n/locales/en.ts` and a translation to all 10 other files in that folder, with the same key in the same place. Look for an existing key first. Use `{{name}}` for values and `_one`/`_other` with `count` for plurals, and do not join pieces of a sentence together. Errors use `messageOf(error, t)`. Friends and Challenges are still in English, so move their text over when you change it.
 - Animate with Reanimated, not with React state on every frame.
 - Give icon-only buttons an accessibility label, and make tap targets at least 48 dp.
 - Anything in an `EXPO_PUBLIC_` variable ships inside the APK, so it is public.
