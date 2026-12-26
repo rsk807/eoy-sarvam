@@ -19,8 +19,7 @@ import type { TFunction } from "i18next";
 import { APP_NAME, APPS } from "@/settings";
 
 /** The texts are kept on the phone, so the lock screen needs no internet and does not wait for the app. */
-export const syncBlocker = (unguarded: ReadonlyArray<string>, t: TFunction) => {
-  const guarded = APPS.map((app) => app.id).filter((id) => !unguarded.includes(id));
+export const syncBlocker = (t: TFunction) => {
   configureAndroid({
     overlayTitle: t("blocking.overlayTitle"),
     overlayText: t("blocking.overlayText"),
@@ -30,12 +29,8 @@ export const syncBlocker = (unguarded: ReadonlyArray<string>, t: TFunction) => {
     overlayTitleColor: "#FFFFFF",
     overlayTextColor: "#98A2B3",
   });
-  setBlockedApps(guarded);
-  if (guarded.length > 0) {
-    startMonitoring();
-  } else {
-    stopMonitoring();
-  }
+  setBlockedApps(APPS.map(({ id }) => id));
+  startMonitoring();
 };
 
 export const stopBlocker = () => {

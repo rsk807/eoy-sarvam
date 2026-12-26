@@ -27,7 +27,6 @@ export type Background = (typeof BACKGROUNDS)[number];
 
 const storage = createMMKV({ id: "settings" });
 const ONBOARDED = "onboarded";
-const UNGUARDED = "unguarded";
 const PENDING_UNLOCK = "pending-unlock";
 const GYM = "gym";
 const FAMILY = "family";
@@ -94,8 +93,6 @@ const readLanguage = (): Language => {
   return isLanguage(saved) ? saved : pickLanguage(getLocales().map(({ languageCode }) => languageCode));
 };
 
-const readUnguarded = () => (storage.getString(UNGUARDED) ?? "").split(",").filter(Boolean);
-
 type Settings = {
   appearance: Appearance;
   setAppearance: (appearance: Appearance) => void;
@@ -105,8 +102,6 @@ type Settings = {
   language: Language;
   setLanguage: (language: Language) => void;
   onboarded: boolean;
-  /** The apps the user switched off. Storing these keeps new apps guarded by default. */
-  unguarded: Array<string>;
   /** Undefined until the user fills it in. Body details and contacts never leave this phone. */
   gym: Gym | undefined;
   family: Array<FamilyMember>;
@@ -116,7 +111,6 @@ type Settings = {
   heldBreak: HeldBreak | undefined;
   setHeldBreak: (held: HeldBreak | undefined) => void;
   finishOnboarding: () => void;
-  setGuarded: (id: string, guarded: boolean) => void;
   reset: () => void;
 };
 
@@ -137,7 +131,6 @@ export const useSettings = create<Settings>((set, get) => ({
     set({ language });
   },
   onboarded: storage.getBoolean(ONBOARDED) ?? false,
-  unguarded: readUnguarded(),
   gym: readSaved(GYM, gymSchema),
   family: readSaved(FAMILY, familySchema) ?? [],
   saveGym: (gym) => {
@@ -161,12 +154,6 @@ export const useSettings = create<Settings>((set, get) => ({
     storage.set(ONBOARDED, true);
     set({ onboarded: true });
   },
-  setGuarded: (id, guarded) => {
-    const others = get().unguarded.filter((app) => app !== id);
-    const unguarded = guarded ? others : [...others, id];
-    storage.set(UNGUARDED, unguarded.join(","));
-    set({ unguarded });
-  },
   reset: () => {
     const chosenLanguage = storage.getString(LANGUAGE);
     storage.clearAll();
@@ -176,7 +163,7 @@ export const useSettings = create<Settings>((set, get) => ({
     if (chosenLanguage !== undefined) {
       storage.set(LANGUAGE, chosenLanguage);
     }
-    set({ onboarded: false, unguarded: [], gym: undefined, family: [], heldBreak: undefined });
+    set({ onboarded: false, gym: undefined, family: [], heldBreak: undefined });
   },
 }));
 

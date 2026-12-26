@@ -52,11 +52,10 @@ function TaskChip({
 
 /** The apps settle into place, and then the lock drops onto them. */
 function LockedApps() {
-  const unguarded = useSettings((settings) => settings.unguarded);
   return (
     <View className="items-center pb-5">
       <View className="flex-row gap-3">
-        {APPS.filter(({ id }) => !unguarded.includes(id)).map(({ id }, index) => (
+        {APPS.map(({ id }, index) => (
           <Pop key={id} order={index * 1.5}>
             <AppTile id={id} size={52} />
           </Pop>
@@ -79,7 +78,7 @@ export default function BlockedScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { reason } = useLocalSearchParams<{ reason?: string }>();
-  const { guarded, pausedText, target } = useBlockedApp();
+  const { pausedText, target } = useBlockedApp();
   const { data: me } = useMe();
   const clock = useFocusClock(me);
   const water = useDrink();
@@ -98,7 +97,6 @@ export default function BlockedScreen() {
 
   const problem = water.error ?? emergency.error;
   const waterDone = me !== undefined && me.water.glasses >= me.water.cap;
-  const title = guarded === 0 ? t("blocking.noneLocked") : pausedText;
 
   return (
     <ScenePage
@@ -170,7 +168,7 @@ export default function BlockedScreen() {
       <View className="items-center">
         <LockedApps />
         <Text accessibilityRole="header" className={`mt-4 text-center text-ink ${TYPE.headline}`}>
-          {title}
+          {pausedText}
         </Text>
         <Text
           numberOfLines={1}

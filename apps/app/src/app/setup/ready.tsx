@@ -44,8 +44,7 @@ function SummaryRow({
 export default function ReadyScreen() {
   const { t } = useTranslation();
   const { data: me } = useMe();
-  const { gym, unguarded, finishOnboarding } = useSettings();
-  const guarded = APPS.length - unguarded.length;
+  const { gym, finishOnboarding } = useSettings();
   const laptop = me?.laptops.at(-1);
   return (
     <ScenePage
@@ -59,8 +58,8 @@ export default function ReadyScreen() {
               icon="lock"
               color="ink"
               soft="bg-sand"
-              text={t("common.appsLocked", { count: guarded })}
-              done={guarded > 0}
+              text={t("common.appsLocked", { count: APPS.length })}
+              done
             />
             <SummaryRow
               order={3}
