@@ -4,33 +4,29 @@ import type { ReactNode } from "react";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 
 import { AgentDot } from "@/agent-dot";
-import { AppTile } from "@/app-logos";
 import { getSecondsLeft } from "@/blocker";
+import { BookCover } from "@/book-cover";
+import { useColor } from "@/colors";
 import { TYPE } from "@/design";
-import { CURRENCIES, longestBreak, messageOf, useMe } from "@/me";
-import type { Me } from "@/me";
+import { longestBreak, messageOf, useMe } from "@/me";
+import type { Currency, Me } from "@/me";
 import { MeGate } from "@/me-gate";
 import { Fill, Pop, Rise, RollingNumber } from "@/motion";
-import { FOCUS_TARGET } from "@/rewards";
+import { useBooks, useShelf } from "@/reading";
+import { FOCUS_TARGET, READING_REWARD, WATER_REWARD } from "@/rewards";
 import { Scene } from "@/scene";
 import { APPS, useSettings } from "@/settings";
 import { TabPage } from "@/tab-bar";
 import { clockText, useEverySecond } from "@/time";
-import { COINS, ErrorText, SmallButton } from "@/ui";
-import { glassesText, useDrink, useTargetGlasses } from "@/water";
+import { useTodos } from "@/todos";
+import { COINS, ErrorText, Icon, SmallButton } from "@/ui";
+import type { IconName } from "@/ui";
+import { useDrink } from "@/water";
 
 import streakFire from "../../../assets/streak-fire.json";
 
 const DAY_MS = 24 * 60 * 60_000;
-const REASONS = {
-  water: "Glass of water",
-  read: "Chapter read",
-  quiz: "Quiz passed",
-  todo: "To-do finished",
-  unlock: "Unlock",
-};
 const TABULAR = { fontVariant: ["tabular-nums" as const] };
-const NOTE = "min-h-[72px] rounded-[20px] bg-card py-3 pl-4 pr-3";
 
 const focusMinutes = (me: Me) => Math.floor(me.agent.secondsToday / 60);
 
@@ -128,137 +124,192 @@ function Week({ today, activeDays }: Pick<Me, "today" | "activeDays">) {
   );
 }
 
-function NoteText({ title, text }: { title: string; text: string }) {
+/** The size of a book cover, so every kind of suggestion takes the same space. */
+const ART = { width: 104, height: 156 };
+
+/** A sheet of paper for a to-do, in the place where a book has its cover. */
+function TodoArt({ currency }: { currency: Currency }) {
+  const { icon, color } = COINS[currency];
   return (
-    <View className="flex-1">
-      <Text numberOfLines={1} className="font-strong text-[15px] leading-[22px] text-ink" style={TABULAR}>
-        {title}
-      </Text>
-      <Text className={`text-ink-soft ${TYPE.note}`} style={TABULAR}>
-        {text}
-      </Text>
+    <View className="flex-1 justify-between p-3.5" style={{ backgroundColor: useColor(color) }}>
+      <Icon name={icon} size={30} color="on-ink" />
+      <View className="gap-2 opacity-60">
+        <View className="h-1.5 rounded-full bg-on-ink" />
+        <View className="h-1.5 rounded-full bg-on-ink" />
+        <View className="h-1.5 w-3/5 rounded-full bg-on-ink" />
+      </View>
     </View>
   );
 }
 
-function Note({ order, children }: { order: number; children: ReactNode }) {
+function GlassArt({ filled }: { filled: number }) {
   return (
-    <Rise order={order}>
-      <View className={`flex-row items-center justify-between gap-3 overflow-hidden ${NOTE}`}>
-        {children}
-      </View>
-    </Rise>
+    <View className="flex-1 overflow-hidden rounded-b-3xl rounded-t-md border-[3px] border-t-0 border-ink bg-card/40">
+      <Fill value={filled} color="bg-health" upright />
+    </View>
   );
 }
 
-function BreakNote({ me }: { me: Me }) {
+type Suggestion = {
+  art: ReactNode;
+  /** Water stands upright. Paper and books lie at an angle. */
+  upright?: boolean;
+  note: string;
+  title: string;
+  action: string;
+  icon?: IconName;
+  busy?: boolean;
+  onPress: () => void;
+};
+
+/** A to-do that is due, then today's first chapter, then water while it still pays, then more reading. */
+const useSuggestion = (me: Me) => {
   const router = useRouter();
-  const minutes = longestBreak(me);
-  if (minutes === undefined) {
+  const todos = useTodos();
+  const shelf = useShelf();
+  const { drink, isPending, error } = useDrink();
+  const [resume] = shelf.data?.reading ?? [];
+  const books = useBooks(undefined, "");
+  const pick = books.data?.pages[0]?.books[0];
+
+  const suggest = (): Suggestion | undefined => {
+    // Otherwise a second suggestion would replace the first one while they are reaching for it.
+    if (todos.isLoading || shelf.isLoading || (!resume && books.isLoading)) {
+      return undefined;
+    }
+    const today = todos.data?.today ?? me.today;
+    const due = todos.data?.todos.find((todo) => !todo.doneOn && todo.due <= today);
+    if (due) {
+      return {
+        art: <TodoArt currency={due.currency} />,
+        note: due.due < today ? "Late" : "Due today",
+        title: due.title,
+        action: "Open",
+        onPress: () => router.navigate({ pathname: "/todo/[id]", params: { id: due.id } }),
+      };
+    }
+    const { glasses, cap } = me.water;
+    if (glasses < cap && (shelf.data === undefined || shelf.data.chaptersToday > 0)) {
+      return {
+        art: <GlassArt filled={glasses / cap} />,
+        upright: true,
+        note: `${glasses} of ${cap} glasses`,
+        title: `Drink water for ${WATER_REWARD}\u00A0Health`,
+        action: "Glass",
+        icon: "plus",
+        busy: isPending,
+        onPress: () => drink(),
+      };
+    }
+    if (resume) {
+      return {
+        art: <BookCover {...resume} />,
+        note: "Keep reading",
+        title: resume.title,
+        action: "Read",
+        onPress: () => router.navigate({ pathname: "/read/[id]", params: { id: resume.chapterId } }),
+      };
+    }
+    return {
+      art: pick ? (
+        <BookCover {...pick} />
+      ) : (
+        <View className="flex-1 items-center justify-center bg-mind-soft">
+          <Icon name="book-open" size={32} color="mind" />
+        </View>
+      ),
+      note: "Next up",
+      title: `Read a chapter for ${READING_REWARD}\u00A0Mind`,
+      action: "Read",
+      onPress: () =>
+        pick
+          ? router.navigate({ pathname: "/read/book/[bookId]", params: { bookId: pick.id } })
+          : router.navigate("/read"),
+    };
+  };
+  return { suggestion: suggest(), error };
+};
+
+/** Ends the lock when there are coins for it. */
+function BreakButton({ me }: { me: Me }) {
+  const router = useRouter();
+  const nothingLocked = useSettings(({ unguarded }) => unguarded.length === APPS.length);
+  const secondsLeft = useEverySecond(getSecondsLeft);
+  if (nothingLocked) {
+    return <SmallButton outline title="Lock apps" onPress={() => router.navigate("/profile")} />;
+  }
+  if (secondsLeft > 0) {
     return (
-      <Note order={3}>
-        <NoteText title="No break saved up" text="Do a task to earn one" />
-        <SmallButton title="Earn" label="Earn coins" onPress={() => router.navigate("/quick-add")} />
-      </Note>
+      <SmallButton
+        outline
+        title={`${clockText(secondsLeft)} left`}
+        label="Shows your break"
+        onPress={() => router.navigate("/unlocked")}
+      />
+    );
+  }
+  if (longestBreak(me) === undefined) {
+    return (
+      <SmallButton
+        outline
+        title="Earn more"
+        label="Shows every way to earn coins"
+        onPress={() => router.navigate("/quick-add")}
+      />
     );
   }
   return (
-    <Note order={3}>
-      <NoteText
-        title={`${minutes} min to spend`}
-        text={me.priceMultiplier > 1 ? "Double price while Claude works" : "Normal price right now"}
-      />
-      <SmallButton
-        title="Unlock"
-        label="Buy break time"
-        icon="lock-open"
-        onPress={() => router.navigate("/buy")}
-      />
-    </Note>
+    <SmallButton outline title="Unlock" label="Buy break time" onPress={() => router.navigate("/buy")} />
   );
 }
 
-/** What is locked, and the coins to unlock it with. */
-function LockNote({ balances }: { balances: Me["balances"] }) {
-  const router = useRouter();
-  const unguarded = useSettings((settings) => settings.unguarded);
-  const secondsLeft = useEverySecond(getSecondsLeft);
-  const apps = APPS.filter(({ id }) => !unguarded.includes(id));
-  const state =
-    apps.length === 0
-      ? { title: "No apps are locked", hint: "Choose apps to lock", to: "/profile" as const }
-      : secondsLeft > 0
-        ? {
-            title: `Unlocked, ${clockText(secondsLeft)} left`,
-            hint: "Shows your break",
-            to: "/unlocked" as const,
-          }
-        : { title: "Locked now", hint: "Shows the lock screen", to: "/blocked" as const };
+function NextUp({ me }: { me: Me }) {
+  const { suggestion, error } = useSuggestion(me);
+  if (!suggestion) {
+    return <View style={{ height: ART.height }} />;
+  }
+  const { art, upright = false, note, title, action, icon, busy = false, onPress } = suggestion;
   return (
-    <Rise order={4}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityHint={state.hint}
-        onPress={() => router.navigate(state.to)}
-        className={`gap-3 active:opacity-70 ${NOTE}`}
-      >
-        <View className="flex-row items-center justify-between gap-2">
-          <Text className={`text-ink-soft ${TYPE.note}`} style={TABULAR}>
-            {state.title}
+    <Rise order={3} className="gap-3">
+      <View className="flex-row items-center gap-5">
+        <Pressable accessible={false} disabled={busy} onPress={onPress} className="active:opacity-80">
+          <View
+            className={upright ? "" : "overflow-hidden rounded-lg bg-sand"}
+            style={[
+              ART,
+              upright
+                ? undefined
+                : { transform: [{ rotate: "-3deg" }], boxShadow: "0 12px 28px rgba(0, 0, 0, 0.35)" },
+            ]}
+          >
+            {art}
+          </View>
+        </Pressable>
+        <View className="flex-1">
+          <Text className="font-note text-[14px] leading-5 text-scene-soft" style={TABULAR}>
+            {note}
           </Text>
-          <View className="flex-row gap-1">
-            {apps.map(({ id }) => (
-              <AppTile key={id} id={id} size={28} />
-            ))}
+          <Text numberOfLines={3} className={`mt-0.5 text-ink ${TYPE.headline}`}>
+            {title}
+          </Text>
+          <View className="mt-3 flex-row flex-wrap gap-2">
+            <SmallButton
+              title={action}
+              label={`${action}, ${title}`}
+              busy={busy}
+              onPress={onPress}
+              {...(icon && { icon })}
+            />
+            <BreakButton me={me} />
           </View>
         </View>
-        <View className="flex-row flex-wrap justify-between gap-x-3 gap-y-1">
-          {CURRENCIES.map((currency) => (
-            <Text key={currency} className={`${COINS[currency].text} ${TYPE.note}`}>
-              <Text className="font-code text-[15px]">{balances[currency]}</Text> {COINS[currency].label}
-            </Text>
-          ))}
-        </View>
-      </Pressable>
-    </Rise>
-  );
-}
-
-/** The last thing that earned coins. */
-function LatestNote({ latest }: { latest: Me["recent"][number] | undefined }) {
-  return (
-    <Note order={5}>
-      <NoteText
-        title={latest ? REASONS[latest.reason] : "Nothing earned yet"}
-        text={latest ? "Latest activity" : "Drink a glass of water to earn your first coin"}
-      />
-      {latest ? (
-        <Text className={`pr-1 font-code text-[13px] leading-[18px] ${COINS[latest.currency].text}`}>
-          +{latest.amount} {COINS[latest.currency].label}
-        </Text>
-      ) : null}
-    </Note>
-  );
-}
-
-function WaterNote({ glasses }: { glasses: number }) {
-  const target = useTargetGlasses();
-  const { drink, isPending, error } = useDrink();
-  return (
-    <>
-      <Note order={6}>
-        <NoteText title={`Water, ${glassesText(glasses)}`} text={`${glasses} of ${target} glasses`} />
-        <SmallButton title="Glass" label="Add 1 glass" icon="plus" busy={isPending} onPress={() => drink()} />
-        <View className="absolute inset-x-0 bottom-0 h-1 overflow-hidden">
-          <Fill value={glasses / target} color="bg-health" />
-        </View>
-      </Note>
+      </View>
       {error ? (
         <View className="rounded-2xl bg-card p-3">
           <ErrorText>{messageOf(error)}</ErrorText>
         </View>
       ) : null}
-    </>
+    </Rise>
   );
 }
 
@@ -272,12 +323,7 @@ function Dashboard({ me }: { me: Me }) {
           <Week today={me.today} activeDays={me.activeDays} />
         </View>
       </View>
-      <View className="gap-2">
-        <BreakNote me={me} />
-        <LockNote balances={me.balances} />
-        <LatestNote latest={me.recent[0]} />
-        <WaterNote glasses={me.water.glasses} />
-      </View>
+      <NextUp me={me} />
     </View>
   );
 }
