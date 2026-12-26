@@ -141,7 +141,7 @@ function BuyForm({ me }: { me: Me }) {
             }}
           />
         ) : (
-          <Button title="Earn coins first" onPress={() => router.replace("/tasks")} />
+          <Button title="Earn coins first" onPress={() => router.replace("/quick-add")} />
         )}
       </View>
     </>

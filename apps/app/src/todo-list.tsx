@@ -13,7 +13,7 @@ import type { Todo, Todos } from "@/todos";
 import { COINS, ErrorText, Icon } from "@/ui";
 
 const VIEWS = {
-  today: { label: "Today", empty: "Nothing due today. Add one thing you want to get done." },
+  today: { label: "Today", empty: "Nothing due today. Tap + to add a to-do." },
   upcoming: { label: "Upcoming", empty: "Nothing coming up." },
   done: { label: "Done", empty: "Finish a to-do and it shows up here." },
 };
@@ -58,7 +58,6 @@ function TodoCard({ todo, today }: { todo: Todo; today: string }) {
 }
 
 function Board({ data: { today, paid, todos } }: { data: Todos }) {
-  const router = useRouter();
   const [view, setView] = useState<ViewId>("today");
   const inView = (id: ViewId) => todos.filter((todo) => viewOf(todo, today) === id);
   const options = (["today", "upcoming", "done"] as const).map((id) => {
@@ -68,25 +67,13 @@ function Board({ data: { today, paid, todos } }: { data: Todos }) {
   const shown = inView(view);
   return (
     <>
-      <View className="flex-row items-center justify-between gap-3">
-        <View className="flex-1 gap-1">
-          <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
-            AI To-Dos
-          </Text>
-          <Text className={`text-ink-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
-            {paid.used} of {paid.limit} paid today
-          </Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="New to-do"
-          hitSlop={4}
-          onPress={() => router.navigate("/todo/new")}
-          className="h-10 flex-row items-center gap-1.5 rounded-full bg-ink pl-3 pr-4 active:opacity-80"
-        >
-          <Icon name="plus" size={18} color="#FFFFFF" />
-          <Text className={`text-white ${TYPE.label}`}>New</Text>
-        </Pressable>
+      <View className="gap-1">
+        <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
+          Tasks
+        </Text>
+        <Text className={`text-ink-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
+          {paid.used} of {paid.limit} paid today
+        </Text>
       </View>
       <Segmented options={options} value={view} onChange={setView} />
       {shown.length === 0 ? (
