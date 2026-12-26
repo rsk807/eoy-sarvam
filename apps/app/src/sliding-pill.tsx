@@ -68,13 +68,14 @@ export function SlotLabel({
   position,
   slot,
   selectedColor,
+  type = TYPE.label,
   children,
-}: SlotProps & { selectedColor: string; children: string }) {
+}: SlotProps & { selectedColor: string; type?: string; children: string }) {
   const style = useAnimatedStyle(() => ({
     color: interpolateColor(closeness(position, slot), [0, 1], ["#5A6070", selectedColor]),
   }));
   return (
-    <AnimatedText maxFontSizeMultiplier={1.3} className={`text-center ${TYPE.label}`} style={style}>
+    <AnimatedText maxFontSizeMultiplier={1.3} className={`text-center ${type}`} style={style}>
       {children}
     </AnimatedText>
   );

@@ -44,13 +44,15 @@ export function Icon({
   name,
   size = 20,
   color = "#111318",
+  strokeWidth = 2,
 }: {
   name: IconName;
   size?: number;
   color?: string;
+  strokeWidth?: number;
 }) {
   const Glyph = ICONS[name];
-  return <Glyph size={size} color={color} />;
+  return <Glyph size={size} color={color} strokeWidth={strokeWidth} />;
 }
 
 export function Logo({ size }: { size: number }) {

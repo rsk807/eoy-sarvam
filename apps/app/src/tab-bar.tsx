@@ -1,19 +1,28 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
+import type { SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { SlidingPill, SlotFade, SlotLabel, useSlide } from "@/sliding-pill";
+import { SlotFade, SlotLabel, useSlide } from "@/sliding-pill";
 import { Icon, SafeArea } from "@/ui";
 import type { IconName } from "@/ui";
 
 /** Space to leave at the end of a tab's content, so the floating bar covers nothing. */
-const TAB_BAR_SPACE = 108;
+const TAB_BAR_SPACE = 124;
 /** From the bottom of the screen to just above the bar. */
-const TAB_BAR_TOP = 80;
+const TAB_BAR_TOP = 96;
+
+/** Two tabs, the plus button, two tabs. */
+const SLOTS = 5;
+const PLUS_SLOT = 2;
+const slotOf = (index: number) => (index < PLUS_SLOT ? index : index + 1);
+
+const TAB_LABEL = "font-note text-[12px] leading-4";
 
 const TABS: Record<string, { label: string; icon: IconName }> = {
   index: { label: "Home", icon: "house" },
@@ -83,55 +92,70 @@ export function TabPage({
   );
 }
 
-export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
-  const router = useRouter();
-  const { bottom } = useSafeAreaInsets();
-  const position = useSlide(state.index);
+/** Sits behind the open tab, in the shape of the plus button, and passes behind that button. */
+function OpenTile({ position }: { position: SharedValue<number> }) {
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: `${position.get() * 100}%` }] }));
   return (
-    <View
-      pointerEvents="box-none"
-      className="absolute inset-x-4 flex-row items-center gap-2"
-      style={{ bottom: 16 + bottom }}
-    >
-      <View
-        accessibilityRole="tablist"
-        className="flex-1 flex-row gap-1 rounded-full border border-line bg-card p-1"
-        style={{ boxShadow: "0 4px 6px rgba(17, 19, 24, 0.1)" }}
-      >
-        <SlidingPill position={position} slots={state.routes.length} color="bg-sand" />
-        {state.routes.map(({ key, name }, index) => {
-          const tab = TABS[name];
-          return tab ? (
-            <Pressable
-              key={key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: state.index === index }}
-              hitSlop={{ top: 4, bottom: 4 }}
-              onPress={() => navigateToTab(key)}
-              className="h-11 flex-1 items-center justify-center rounded-full active:opacity-70"
-            >
-              <View>
-                <Icon name={tab.icon} size={20} color="#5A6070" />
-                <SlotFade position={position} slot={index}>
-                  <Icon name={tab.icon} size={20} />
-                </SlotFade>
-              </View>
-              <SlotLabel position={position} slot={index} selectedColor="#111318">
-                {tab.label}
-              </SlotLabel>
-            </Pressable>
-          ) : null;
-        })}
-      </View>
+    <View pointerEvents="none" className="absolute inset-1.5 flex-row">
+      <Animated.View style={[{ flex: 1 }, style]}>
+        <View className="flex-1 rounded-[20px] bg-sand" />
+      </Animated.View>
+      <View style={{ flex: SLOTS - 1 }} />
+    </View>
+  );
+}
+
+function PlusButton() {
+  const router = useRouter();
+  return (
+    <View className="flex-1 items-center">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Quick actions"
         onPress={() => router.navigate("/quick-add")}
-        className="h-[52px] w-[52px] items-center justify-center rounded-full bg-ink active:opacity-80"
-        style={{ boxShadow: "0 4px 6px rgba(17, 19, 24, 0.2)" }}
+        className="h-14 w-14 items-center justify-center rounded-[20px] bg-ink active:opacity-80"
       >
-        <Icon name="plus" size={24} color="#FFFFFF" />
+        <Icon name="plus" size={26} color="#FFFFFF" />
       </Pressable>
+    </View>
+  );
+}
+
+export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
+  const { bottom } = useSafeAreaInsets();
+  const position = useSlide(slotOf(state.index));
+  return (
+    <View
+      accessibilityRole="tablist"
+      className="absolute inset-x-4 flex-row items-center rounded-[26px] border border-line bg-card p-1.5"
+      style={{ bottom: 16 + bottom, boxShadow: "0 8px 24px rgba(17, 19, 24, 0.08)" }}
+    >
+      <OpenTile position={position} />
+      {state.routes.map(({ key, name }, index) => {
+        const tab = TABS[name];
+        const slot = slotOf(index);
+        return tab ? (
+          <Fragment key={key}>
+            {index === PLUS_SLOT ? <PlusButton /> : null}
+            <Pressable
+              accessibilityRole="tab"
+              accessibilityState={{ selected: state.index === index }}
+              onPress={() => navigateToTab(key)}
+              className="h-14 flex-1 items-center justify-center gap-0.5 active:opacity-60"
+            >
+              <View>
+                <Icon name={tab.icon} size={22} strokeWidth={1.75} color="#5A6070" />
+                <SlotFade position={position} slot={slot}>
+                  <Icon name={tab.icon} size={22} strokeWidth={2.25} />
+                </SlotFade>
+              </View>
+              <SlotLabel position={position} slot={slot} selectedColor="#111318" type={TAB_LABEL}>
+                {tab.label}
+              </SlotLabel>
+            </Pressable>
+          </Fragment>
+        ) : null;
+      })}
     </View>
   );
 }
