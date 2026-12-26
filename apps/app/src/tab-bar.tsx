@@ -8,7 +8,7 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import type { SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { SlotFade, SlotLabel, useSlide } from "@/sliding-pill";
+import { SlotFade, useSlide } from "@/sliding-pill";
 import { Icon, SafeArea } from "@/ui";
 import type { IconName } from "@/ui";
 
@@ -21,8 +21,6 @@ const TAB_BAR_TOP = 96;
 const SLOTS = 5;
 const PLUS_SLOT = 2;
 const slotOf = (index: number) => (index < PLUS_SLOT ? index : index + 1);
-
-const TAB_LABEL = "font-note text-[12px] leading-4";
 
 const TABS: Record<string, { label: string; icon: IconName }> = {
   index: { label: "Home", icon: "house" },
@@ -37,12 +35,15 @@ export function TabPage({
   footer,
   onRefresh,
   top = 20,
+  statusBar = "bg-canvas",
 }: {
   children: ReactNode;
   footer?: ReactNode;
   /** Adds pull to refresh. */
   onRefresh?: () => Promise<void>;
   top?: number;
+  /** The colour behind the status bar, for a page with a coloured top. */
+  statusBar?: string | undefined;
 }) {
   const { bottom } = useSafeAreaInsets();
   const [footerSpace, setFooterSpace] = useState(0);
@@ -53,8 +54,9 @@ export function TabPage({
     setRefreshing(false);
   };
   return (
-    <SafeArea edges={["top"]} className="flex-1 bg-canvas">
+    <SafeArea edges={["top"]} className={`flex-1 ${statusBar}`}>
       <ScrollView
+        className="bg-canvas"
         refreshControl={
           onRefresh && (
             <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} colors={["#111318"]} />
@@ -139,19 +141,17 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
             {index === PLUS_SLOT ? <PlusButton /> : null}
             <Pressable
               accessibilityRole="tab"
+              accessibilityLabel={tab.label}
               accessibilityState={{ selected: state.index === index }}
               onPress={() => navigateToTab(key)}
-              className="h-14 flex-1 items-center justify-center gap-0.5 active:opacity-60"
+              className="h-14 flex-1 items-center justify-center active:opacity-60"
             >
               <View>
-                <Icon name={tab.icon} size={22} strokeWidth={1.75} color="#5A6070" />
+                <Icon name={tab.icon} size={25} strokeWidth={1.75} color="#5A6070" />
                 <SlotFade position={position} slot={slot}>
-                  <Icon name={tab.icon} size={22} strokeWidth={2.25} />
+                  <Icon name={tab.icon} size={25} strokeWidth={2.25} />
                 </SlotFade>
               </View>
-              <SlotLabel position={position} slot={slot} selectedColor="#111318" type={TAB_LABEL}>
-                {tab.label}
-              </SlotLabel>
             </Pressable>
           </Fragment>
         ) : null;
