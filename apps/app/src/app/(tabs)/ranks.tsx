@@ -1,20 +1,20 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useAnimatedStyle } from "react-native-reanimated";
 
-import type { ColorName } from "@/colors";
-import { TYPE } from "@/design";
+import { RoundButton, TYPE } from "@/design";
+import { useFriends } from "@/friends";
 import { messageOf } from "@/me";
 import type { Currency } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { MotionView, useGrow } from "@/motion";
+import { Flame, TABULAR, initialsOf } from "@/player";
 import { useRanks } from "@/ranks";
 import type { Board, Player, You } from "@/ranks";
 import { Segmented } from "@/segmented";
 import { TabPage } from "@/tab-bar";
-import { COINS, ErrorText, Icon } from "@/ui";
-
-const TABULAR = { fontVariant: ["tabular-nums" as const] };
+import { COINS, ErrorText } from "@/ui";
 
 const BOARDS: Record<Board, { label: string; empty: string; unranked: string }> = {
   score: {
@@ -48,26 +48,6 @@ const countText = (count: number, unit: string) =>
 
 const scoreText = ({ points, streak }: Pick<Player, "points" | "streak">, board: Board) =>
   board === "streak" ? countText(streak, "day") : countText(points, "pt");
-
-/** PA for priya_ai, and the first two characters of a name with one part. */
-const initialsOf = (username: string) => {
-  const [first = "", second = ""] = username.split("_").filter(Boolean);
-  return (second ? first.slice(0, 1) + second.slice(0, 1) : username.slice(0, 2)).toUpperCase();
-};
-
-function Flame({ streak, color = "strength" }: { streak: number; color?: ColorName }) {
-  return (
-    <View className="flex-row items-center gap-1">
-      <Icon name="flame" size={16} color={color} />
-      <Text
-        className={`font-code text-[13px] leading-[18px] ${color === "on-ink" ? "text-on-ink" : "text-ink"}`}
-        style={TABULAR}
-      >
-        {streak}
-      </Text>
-    </View>
-  );
-}
 
 function PodiumPlace({
   place: { rank, currency, height, order },
@@ -183,6 +163,28 @@ function YouBar({ you, board, unranked }: { you: You; board: Board; unranked: st
   );
 }
 
+/** Opens Friends. The dot means that somebody is waiting for an answer. */
+function FriendsButton() {
+  const router = useRouter();
+  const { data } = useFriends();
+  const waiting = data?.requests.length ?? 0;
+  return (
+    <View>
+      <RoundButton
+        icon="users"
+        label={waiting > 0 ? `Friends, ${waiting} ${waiting === 1 ? "request" : "requests"}` : "Friends"}
+        onPress={() => router.navigate("/friends")}
+      />
+      {waiting > 0 ? (
+        <View
+          pointerEvents="none"
+          className="absolute right-0 top-0 h-3.5 w-3.5 rounded-full border-2 border-canvas bg-bad"
+        />
+      ) : null}
+    </View>
+  );
+}
+
 export default function RanksScreen() {
   const [board, setBoard] = useState<Board>("score");
   const ranks = useRanks(board);
@@ -195,9 +197,12 @@ export default function RanksScreen() {
       }}
       footer={you ? <YouBar you={you} board={board} unranked={unranked} /> : null}
     >
-      <Text accessibilityRole="header" className={`text-ink ${TYPE.headlineLarge}`}>
-        Focus ranks
-      </Text>
+      <View className="flex-row items-center justify-between">
+        <Text accessibilityRole="header" className={`shrink text-ink ${TYPE.headlineLarge}`}>
+          Focus ranks
+        </Text>
+        <FriendsButton />
+      </View>
       <Segmented options={BOARD_OPTIONS} value={board} onChange={setBoard} />
       <QueryGate query={ranks}>
         {({ players }) => (

@@ -20,6 +20,7 @@ import CopyIcon from "lucide-react-native/icons/copy";
 import DeleteIcon from "lucide-react-native/icons/delete";
 import DropletIcon from "lucide-react-native/icons/droplet";
 import DumbbellIcon from "lucide-react-native/icons/dumbbell";
+import EllipsisIcon from "lucide-react-native/icons/ellipsis";
 import FingerprintPatternIcon from "lucide-react-native/icons/fingerprint-pattern";
 import FlameIcon from "lucide-react-native/icons/flame";
 import GlassWaterIcon from "lucide-react-native/icons/glass-water";
@@ -50,7 +51,9 @@ import SquareIcon from "lucide-react-native/icons/square";
 import SunIcon from "lucide-react-native/icons/sun";
 import Trash2Icon from "lucide-react-native/icons/trash-2";
 import UserIcon from "lucide-react-native/icons/user";
+import UserPlusIcon from "lucide-react-native/icons/user-plus";
 import UserRoundKeyIcon from "lucide-react-native/icons/user-round-key";
+import UsersIcon from "lucide-react-native/icons/users";
 import XIcon from "lucide-react-native/icons/x";
 import ZapIcon from "lucide-react-native/icons/zap";
 
@@ -76,6 +79,7 @@ export const ICONS = {
   delete: DeleteIcon,
   droplet: DropletIcon,
   dumbbell: DumbbellIcon,
+  ellipsis: EllipsisIcon,
   "fingerprint-pattern": FingerprintPatternIcon,
   flame: FlameIcon,
   "glass-water": GlassWaterIcon,
@@ -106,7 +110,9 @@ export const ICONS = {
   sun: SunIcon,
   "trash-2": Trash2Icon,
   user: UserIcon,
+  "user-plus": UserPlusIcon,
   "user-round-key": UserRoundKeyIcon,
+  users: UsersIcon,
   x: XIcon,
   zap: ZapIcon,
 };

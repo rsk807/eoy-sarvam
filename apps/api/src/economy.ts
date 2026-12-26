@@ -26,6 +26,8 @@ export const DAILY_LIMITS = {
   todo: 30,
   photo: 20,
   speech: 40,
+  /** People asked to be friends. A wrong username counts too, so nobody can guess their way through. */
+  friend: 20,
 };
 /** What a to-do pays once AI accepts its photo: by the due day, or after it. */
 export const TODO_REWARDS = { onTime: 2, late: 1 };

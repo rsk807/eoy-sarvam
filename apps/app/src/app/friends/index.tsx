@@ -1,0 +1,254 @@
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { Alert, Pressable, Text, TextInput, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+
+import { RoundButton, TYPE, useGoBack } from "@/design";
+import { useAcceptFriend, useAskFriend, useFriends, useRemoveFriend } from "@/friends";
+import type { Friend, Friends } from "@/friends";
+import { CURRENCIES, messageOf } from "@/me";
+import { QueryGate } from "@/me-gate";
+import { Flame, initialsOf } from "@/player";
+import { Button, COINS, ErrorText, Icon, SafeArea, SmallButton } from "@/ui";
+import { USERNAME_INPUT_LENGTH, cleanUsername, isUsername } from "@/username";
+
+const dayStreak = (streak: number) => (streak === 0 ? "No streak yet" : `${streak} day streak`);
+
+/** Picked from the name, so a friend always has the same one. */
+const colorOf = (username: string) => {
+  const sum = username.split("").reduce((total, letter) => total + letter.charCodeAt(0), 0);
+  return COINS[CURRENCIES[sum % CURRENCIES.length] ?? "mind"];
+};
+
+function Person({ username, note, children }: { username: string; note: string; children: ReactNode }) {
+  const { soft, text } = colorOf(username);
+  return (
+    <View className="min-h-[68px] flex-row items-center gap-3 border-t border-line py-2.5">
+      <View className={`h-11 w-11 items-center justify-center rounded-full ${soft}`}>
+        <Text allowFontScaling={false} className={`font-headline text-[14px] leading-5 ${text}`}>
+          {initialsOf(username)}
+        </Text>
+      </View>
+      <View className="flex-1">
+        <Text numberOfLines={1} className="font-strong text-[15px] leading-[22px] text-ink">
+          @{username}
+        </Text>
+        <Text className={`text-ink-soft ${TYPE.note}`}>{note}</Text>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+/** A row's icon button, without the outline that would make a list noisy. */
+function RowAction({
+  icon,
+  label,
+  busy,
+  onPress,
+}: {
+  icon: "ellipsis" | "x";
+  label: string;
+  busy: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: busy, busy }}
+      disabled={busy}
+      onPress={onPress}
+      className={`-mr-3 h-12 w-12 items-center justify-center active:opacity-60 ${busy ? "opacity-50" : ""}`}
+    >
+      <Icon name={icon} color="ink-soft" />
+    </Pressable>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View className="pt-6">
+      <Text accessibilityRole="header" className="pb-2 font-title text-[18px] leading-6 text-ink">
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
+function AddFriend() {
+  const [username, setUsername] = useState("");
+  const ask = useAskFriend();
+  const send = () => {
+    if (isUsername(username) && !ask.isPending) {
+      ask.mutate(username, { onSuccess: () => setUsername("") });
+    }
+  };
+  return (
+    <View className="gap-3 pt-5">
+      <TextInput
+        autoFocus
+        value={username ? `@${username}` : ""}
+        onChangeText={(text) => {
+          ask.reset();
+          setUsername(cleanUsername(text));
+        }}
+        onSubmitEditing={send}
+        submitBehavior="submit"
+        returnKeyType="send"
+        placeholder="@their_username"
+        placeholderTextColorClassName="accent-ink-soft"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="off"
+        maxLength={USERNAME_INPUT_LENGTH}
+        accessibilityLabel="Your friend's username"
+        className="min-h-[56px] rounded-2xl border border-line-deep bg-card px-4 py-3 font-body text-[17px] text-ink focus:border-mind"
+      />
+      {ask.isError ? <ErrorText>{messageOf(ask.error)}</ErrorText> : null}
+      <Button title="Add friend" disabled={!isUsername(username)} busy={ask.isPending} onPress={send} />
+    </View>
+  );
+}
+
+function FriendRow({
+  friend: { username, streak },
+  busy,
+  onRemove,
+}: {
+  friend: Friend;
+  busy: boolean;
+  onRemove: () => void;
+}) {
+  return (
+    <Person username={username} note={dayStreak(streak)}>
+      {streak > 0 ? <Flame streak={streak} /> : null}
+      <RowAction
+        icon="ellipsis"
+        label={`Remove @${username}`}
+        busy={busy}
+        onPress={() =>
+          Alert.alert(`Remove @${username}?`, "You won't see each other's streaks any more.", [
+            { text: "Keep", style: "cancel" },
+            { text: "Remove", style: "destructive", onPress: onRemove },
+          ])
+        }
+      />
+    </Person>
+  );
+}
+
+function People({ data: { friends, requests, asked } }: { data: Friends }) {
+  const accept = useAcceptFriend();
+  const remove = useRemoveFriend();
+  const problem = accept.error ?? remove.error;
+  const removing = (username: string) => remove.isPending && remove.variables === username;
+  const accepting = (username: string) => accept.isPending && accept.variables === username;
+  return (
+    <>
+      {problem ? (
+        <View className="pt-4">
+          <ErrorText>{messageOf(problem)}</ErrorText>
+        </View>
+      ) : null}
+      {requests.length > 0 ? (
+        <Section title="Requests">
+          {requests.map((username) => (
+            <Person key={username} username={username} note="Wants to be friends">
+              <SmallButton
+                title="Accept"
+                label={`Accept @${username}`}
+                busy={accepting(username)}
+                onPress={() => accept.mutate(username)}
+              />
+              <RowAction
+                icon="x"
+                label={`Decline @${username}`}
+                busy={removing(username) || accepting(username)}
+                onPress={() => remove.mutate(username)}
+              />
+            </Person>
+          ))}
+        </Section>
+      ) : null}
+      {friends.length > 0 ? (
+        <View className="pt-5">
+          {friends.map((friend) => (
+            <FriendRow
+              key={friend.username}
+              friend={friend}
+              busy={removing(friend.username)}
+              onRemove={() => remove.mutate(friend.username)}
+            />
+          ))}
+        </View>
+      ) : null}
+      {asked.length > 0 ? (
+        <Section title="Waiting for them">
+          {asked.map((username) => (
+            <Person key={username} username={username} note="Hasn't answered yet">
+              <RowAction
+                icon="x"
+                label={`Take back the request to @${username}`}
+                busy={removing(username)}
+                onPress={() => remove.mutate(username)}
+              />
+            </Person>
+          ))}
+        </Section>
+      ) : null}
+    </>
+  );
+}
+
+export default function FriendsScreen() {
+  const goBack = useGoBack();
+  const query = useFriends();
+  const [adding, setAdding] = useState(false);
+  return (
+    <SafeArea className="flex-1 bg-canvas">
+      <View className="flex-row items-center justify-between px-5 py-3">
+        <RoundButton icon="arrow-left" label="Back" onPress={goBack} />
+        <RoundButton
+          icon={adding ? "x" : "user-plus"}
+          label={adding ? "Stop adding" : "Add a friend"}
+          onPress={() => setAdding(!adding)}
+        />
+      </View>
+      <QueryGate query={query}>
+        {(data) => {
+          const alone = [data.friends, data.requests, data.asked].every((people) => people.length === 0);
+          return (
+            <KeyboardAwareScrollView
+              keyboardShouldPersistTaps="handled"
+              bottomOffset={80}
+              contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32 }}
+            >
+              <Text accessibilityRole="header" className={`text-ink ${TYPE.headlineLarge}`}>
+                Friends
+              </Text>
+              {alone ? (
+                <Text className={`pt-1 text-ink-soft ${TYPE.body}`}>
+                  Add someone by their username. You see each other&apos;s streaks once they accept.
+                </Text>
+              ) : null}
+              {query.isError ? (
+                <View className="pt-4">
+                  <ErrorText>{messageOf(query.error)}</ErrorText>
+                </View>
+              ) : null}
+              {adding ? <AddFriend /> : null}
+              {alone && !adding ? (
+                <View className="pt-6">
+                  <Button title="Add a friend" icon="user-plus" onPress={() => setAdding(true)} />
+                </View>
+              ) : null}
+              <People data={data} />
+            </KeyboardAwareScrollView>
+          );
+        }}
+      </QueryGate>
+    </SafeArea>
+  );
+}
