@@ -100,7 +100,6 @@ const TODO_STATUS = {
 const CHALLENGE_STATUS = {
   not_found: 404,
   not_on_break: 409,
-  already_challenged: 409,
   over: 409,
   refused: 422,
   daily_limit: 429,

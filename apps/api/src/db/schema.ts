@@ -284,10 +284,9 @@ export const friendChallenges = pgTable(
     /** Who has to do it. */
     userId: userId(),
     fromUserId: otherUserId("from_user_id"),
-    /** The break it interrupted. Each one can be interrupted once. */
+    /** The break it interrupted. */
     unlockId: uuid("unlock_id")
       .notNull()
-      .unique()
       .references(() => unlocks.id, { onDelete: "cascade" }),
     title: text().notNull(),
     proof: text().notNull(),
