@@ -11,7 +11,7 @@ import { createBookshelf } from "../src/bookshelf";
 import { IDEAS } from "../src/challenges";
 import type { Idea } from "../src/challenges";
 import { friendChallenges, friends, ledger, sessions, unlocks, users } from "../src/db/schema";
-import { CHALLENGES_DAILY, CHALLENGES_PAID_DAILY } from "../src/economy";
+import { CHALLENGES_DAILY, CHALLENGES_PAID_DAILY, LAST_SECONDS } from "../src/economy";
 import type { Live, LiveChallenge } from "../src/live";
 import type { Ai } from "../src/sarvam";
 import type { TodoText } from "../src/todo-ai";
@@ -29,6 +29,7 @@ let reachable: boolean;
 let received: Array<{ userId: string; challenge: LiveChallenge }>;
 let ending: Array<string>;
 let written: TodoText | { refusal: string };
+let whileWriting: () => void;
 let accepted: boolean;
 
 const live: Live = {
@@ -49,7 +50,10 @@ const ai: Ai = {
   translate: unused,
   writeQuiz: unused,
   listen: unused,
-  writeTodo: async () => written,
+  writeTodo: async () => {
+    whileWriting();
+    return written;
+  },
   checkPhoto: async () => {
     await Bun.sleep(5);
     return { done: accepted, reason: "Photograph the mat." };
@@ -68,6 +72,7 @@ beforeEach(async () => {
   received = [];
   ending = [];
   accepted = true;
+  whileWriting = () => undefined;
   written = {
     title: "Clear your desk",
     proof: "Clear the desk and photograph it.",
@@ -198,7 +203,10 @@ describe("sending", () => {
     const { title, proof, currency } = IDEAS[0];
     // Exact, so nothing else about a person can slip out.
     expect(received).toEqual([
-      { userId: arjun.id, challenge: { id, from: "priya_ai", title, proof, currency, reward: 1 } },
+      {
+        userId: arjun.id,
+        challenge: { id, from: "priya_ai", title, proof, currency, reward: 1, lastSeconds: LAST_SECONDS },
+      },
     ]);
   });
 
@@ -218,6 +226,15 @@ describe("sending", () => {
     });
     expect(received).toEqual([]);
     expect((await listFriends(priya)).friends).toMatchObject([{ challengesLeft: CHALLENGES_DAILY }]);
+  });
+
+  test("a break that ends while the AI is writing is left alone", async () => {
+    const { priya } = await pair();
+    whileWriting = () => onBreak.clear();
+    await expectAnswer(await send(priya, "arjun_r", { words: "clean that desk" }), 409, {
+      error: "not_on_break",
+    });
+    expect(received).toEqual([]);
   });
 
   test("needs a friend who is on a break", async () => {

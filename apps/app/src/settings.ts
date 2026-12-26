@@ -48,13 +48,18 @@ const familySchema = z.array(
 );
 export type FamilyMember = z.infer<typeof familySchema>[number];
 
-const heldBreakSchema = z.object({
+/** A challenge from a friend, as the server sends it. */
+export const challengeSchema = z.object({
   id: z.string(),
   from: z.string(),
   title: z.string(),
   proof: z.string(),
   currency: z.enum(["mind", "health", "strength"]),
   reward: z.number(),
+  /** How long the break goes on after skipping, when half of it is under a minute. */
+  lastSeconds: z.number(),
+});
+const heldBreakSchema = challengeSchema.extend({
   /** What was left of the break when the challenge arrived. */
   seconds: z.number(),
 });

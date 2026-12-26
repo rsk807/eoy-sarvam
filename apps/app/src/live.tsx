@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getSecondsLeft } from "@/blocker";
 import { endBreak, holdBreak, openChallenge } from "@/challenge";
 import { useMe } from "@/me";
-import { useSettings } from "@/settings";
+import { challengeSchema, useSettings } from "@/settings";
 import { openSocket } from "@/socket";
 
 const RETRY_MS = 10_000;
@@ -16,14 +16,7 @@ const messageSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("challenge"),
     id: z.number(),
-    challenge: z.object({
-      id: z.string(),
-      from: z.string(),
-      title: z.string(),
-      proof: z.string(),
-      currency: z.enum(["mind", "health", "strength"]),
-      reward: z.number(),
-    }),
+    challenge: challengeSchema,
   }),
   z.object({ type: z.literal("end") }),
 ]);

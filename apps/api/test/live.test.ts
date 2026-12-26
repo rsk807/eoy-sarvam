@@ -17,6 +17,7 @@ const CHALLENGE = {
   proof: "Photograph the mat.",
   currency: "strength",
   reward: 1,
+  lastSeconds: 15,
 } as const;
 const db = drizzle(new PGlite());
 let userId: string;

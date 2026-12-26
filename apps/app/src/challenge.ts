@@ -27,7 +27,7 @@ export const minutesBack = (seconds: number) => {
   const half = seconds / 2;
   return {
     done: Math.ceil(seconds / MINUTE),
-    /** Zero when half is under a minute. Then the server ends the break after 15 seconds. */
+    /** Zero when half is under a minute. Then the server ends the break after a few seconds. */
     skipped: half < MINUTE ? 0 : Math.round(half / MINUTE),
   };
 };
@@ -79,8 +79,14 @@ export const holdBreak = async (challenge: Omit<HeldBreak, "seconds">) => {
 
 /** The last seconds after a skipped challenge are over. */
 export const endBreak = async () => {
-  // More than that was bought in the meantime.
-  if (getSecondsLeft() > MINUTE) {
+  const seconds = getSecondsLeft();
+  // It ran out already, or more was bought in the meantime.
+  if (seconds <= 0 || seconds > MINUTE) {
+    return;
+  }
+  // They never went back to a blocked app, so there is nothing to cover.
+  if (seconds === MINUTE) {
+    await lockNow();
     return;
   }
   await interrupt(() => router.navigate({ pathname: "/blocked", params: { reason: "expired" } }));
@@ -130,7 +136,7 @@ export const useSkip = (held: HeldBreak, onLeaving: () => void) => {
         .catch(() => undefined);
       onLeaving();
       if (status === "skipped" && ends) {
-        // The server ends this after 15 seconds. If the connection drops, it runs out by itself.
+        // The server ends this after a few seconds. If the connection drops, it runs out by itself.
         await giveBack(held.id, 1);
         return 1;
       }

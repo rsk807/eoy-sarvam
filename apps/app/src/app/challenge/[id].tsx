@@ -11,8 +11,6 @@ import { useSettings } from "@/settings";
 import type { HeldBreak } from "@/settings";
 import { Button, COINS, Icon, SafeArea } from "@/ui";
 
-const LAST_SECONDS = 15;
-
 const minuteText = (minutes: number) => `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
 
 /** What is left once the challenge is over. */
@@ -33,7 +31,7 @@ function Arrived({
   onLeaving: () => void;
 }) {
   const skip = useSkip(held, onLeaving);
-  const { from, title, proof, currency, reward, seconds } = held;
+  const { from, title, proof, currency, reward, lastSeconds, seconds } = held;
   const coin = COINS[currency];
   const { done, skipped } = minutesBack(seconds);
   return (
@@ -61,7 +59,7 @@ function Arrived({
             title={
               skipped > 0
                 ? `Skip and lose ${minuteText(done - skipped)}`
-                : `Skip and stop in ${LAST_SECONDS} seconds`
+                : `Skip and stop in ${lastSeconds} seconds`
             }
             kind="secondary"
             busy={skip.isPending}

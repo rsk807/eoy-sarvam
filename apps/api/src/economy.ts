@@ -57,6 +57,8 @@ export const MATHS_ROUNDS_DAILY = 5;
 export const CHALLENGE_REWARD = 1;
 /** How many one person can send to the same friend in a day. */
 export const CHALLENGES_DAILY = 2;
+/** What is left of a break after skipping, when half of it is under a minute. */
+export const LAST_SECONDS = 15;
 /** Each person is paid for only a few in a day, so two friends cannot farm coins. */
 export const CHALLENGES_PAID_DAILY = 4;
 /** Points of all time, days in a row, and points since Monday. */

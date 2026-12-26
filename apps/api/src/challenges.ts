@@ -2,7 +2,7 @@ import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import type { Database } from "./db";
 import { friendChallenges, friends, ledger, unlocks, users } from "./db/schema";
-import { CHALLENGES_DAILY, CHALLENGES_PAID_DAILY, CHALLENGE_REWARD, dayOf } from "./economy";
+import { CHALLENGES_DAILY, CHALLENGES_PAID_DAILY, CHALLENGE_REWARD, LAST_SECONDS, dayOf } from "./economy";
 import type { TODO_CURRENCIES } from "./economy";
 import type { Live } from "./live";
 import { withinLimit } from "./reading";
@@ -173,13 +173,18 @@ export const createChallenges = (db: Database, ai: Ai | undefined, live: Live) =
     if ((await countSent(db, from.id, friend.id, dayOf(now))) >= CHALLENGES_DAILY) {
       return failed({ error: "daily_limit" } as const);
     }
-    if (!(await live.findOnBreak([friend.id])).has(friend.id)) {
+    const isOnBreak = async () => (await live.findOnBreak([friend.id])).has(friend.id);
+    if (!(await isOnBreak())) {
       return failed({ error: "not_on_break" } as const);
     }
     const ready = IDEAS.find(({ id }) => id === idea);
     const written = ready ? ({ ok: true, task: ready } as const) : await writeTask(from.id, words ?? "", now);
     if (!written.ok) {
       return written;
+    }
+    // The AI takes a while, and by now they may have opened something that nobody should interrupt.
+    if (!ready && !(await isOnBreak())) {
+      return failed({ error: "not_on_break" } as const);
     }
     const { title, proof, currency } = written.task;
     const error = await add(key, from.id, friend.id, written.task, now);
@@ -193,6 +198,7 @@ export const createChallenges = (db: Database, ai: Ai | undefined, live: Live) =
       proof,
       currency,
       reward: CHALLENGE_REWARD,
+      lastSeconds: LAST_SECONDS,
     });
     if (!arrived) {
       await db.delete(friendChallenges).where(eq(friendChallenges.id, key));

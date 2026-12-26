@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { findSession } from "./auth";
 import type { Database } from "./db";
+import { LAST_SECONDS } from "./economy";
 import type { TODO_CURRENCIES } from "./economy";
 import type { Connection, Phone } from "./socket";
 import { bearerToken } from "./tokens";
@@ -15,6 +16,8 @@ export type LiveChallenge = {
   proof: string;
   currency: (typeof TODO_CURRENCIES)[number];
   reward: number;
+  /** What is left after skipping, when half of the break is under a minute. */
+  lastSeconds: number;
 };
 
 export type Live = {
@@ -31,8 +34,7 @@ const TIMES = {
   answerMs: 3000,
   /** Between two looks at the time left. The phone counts it down twice a second. */
   betweenMs: 1600,
-  /** What is left of a break after a skipped challenge when it is nearly over. */
-  lastMs: 15_000,
+  lastMs: LAST_SECONDS * 1000,
   /** Several friends can look at the same time without waking the phone for each of them. */
   cacheMs: 5000,
 };
