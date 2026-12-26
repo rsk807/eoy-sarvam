@@ -6,22 +6,20 @@ import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import { AgentDot } from "@/agent-dot";
 import { getSecondsLeft } from "@/blocker";
 import { BookCover } from "@/book-cover";
-import { useColor } from "@/colors";
-import { TYPE } from "@/design";
+import { CARD, RoundButton, TYPE } from "@/design";
 import { longestBreak, messageOf, useMe } from "@/me";
-import type { Currency, Me } from "@/me";
+import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
 import { Fill, Pop, Rise, RollingNumber } from "@/motion";
 import { useBooks, useShelf } from "@/reading";
-import { FOCUS_TARGET, READING_REWARD, WATER_REWARD } from "@/rewards";
+import { FOCUS_TARGET, READING_REWARD } from "@/rewards";
 import { Scene } from "@/scene";
 import { APPS, useSettings } from "@/settings";
 import { TabPage } from "@/tab-bar";
 import { clockText, useEverySecond } from "@/time";
 import { useTodos } from "@/todos";
 import { COINS, ErrorText, Icon, SmallButton } from "@/ui";
-import type { IconName } from "@/ui";
-import { useDrink } from "@/water";
+import { glassesText, useDrink, useTargetGlasses } from "@/water";
 
 import streakFire from "../../../assets/streak-fire.json";
 
@@ -124,110 +122,54 @@ function Week({ today, activeDays }: Pick<Me, "today" | "activeDays">) {
   );
 }
 
-/** The size of a book cover, so every kind of suggestion takes the same space. */
+/** The size of a book cover. */
 const ART = { width: 104, height: 156 };
-
-/** A sheet of paper for a to-do, in the place where a book has its cover. */
-function TodoArt({ currency }: { currency: Currency }) {
-  const { icon, color } = COINS[currency];
-  return (
-    <View className="flex-1 justify-between p-3.5" style={{ backgroundColor: useColor(color) }}>
-      <Icon name={icon} size={30} color="on-ink" />
-      <View className="gap-2 opacity-60">
-        <View className="h-1.5 rounded-full bg-on-ink" />
-        <View className="h-1.5 rounded-full bg-on-ink" />
-        <View className="h-1.5 w-3/5 rounded-full bg-on-ink" />
-      </View>
-    </View>
-  );
-}
-
-function GlassArt({ filled }: { filled: number }) {
-  return (
-    <View className="flex-1 overflow-hidden rounded-b-3xl rounded-t-md border-[3px] border-t-0 border-ink bg-card/40">
-      <Fill value={filled} color="bg-health" upright />
-    </View>
-  );
-}
 
 type Suggestion = {
   art: ReactNode;
-  /** Water stands upright. Paper and books lie at an angle. */
-  upright?: boolean;
   note: string;
   title: string;
   action: string;
-  icon?: IconName;
-  busy?: boolean;
   onPress: () => void;
 };
 
-/** A to-do that is due, then today's first chapter, then water while it still pays, then more reading. */
-const useSuggestion = (me: Me) => {
+/** The book they are reading, or one to start with. */
+const useSuggestion = (): Suggestion | undefined => {
   const router = useRouter();
-  const todos = useTodos();
   const shelf = useShelf();
-  const { drink, isPending, error } = useDrink();
   const [resume] = shelf.data?.reading ?? [];
   const books = useBooks(undefined, "");
   const pick = books.data?.pages[0]?.books[0];
 
-  const suggest = (): Suggestion | undefined => {
-    // Otherwise a second suggestion would replace the first one while they are reaching for it.
-    if (todos.isLoading || shelf.isLoading || (!resume && books.isLoading)) {
-      return undefined;
-    }
-    const today = todos.data?.today ?? me.today;
-    const due = todos.data?.todos.find((todo) => !todo.doneOn && todo.due <= today);
-    if (due) {
-      return {
-        art: <TodoArt currency={due.currency} />,
-        note: due.due < today ? "Late" : "Due today",
-        title: due.title,
-        action: "Open",
-        onPress: () => router.navigate({ pathname: "/todo/[id]", params: { id: due.id } }),
-      };
-    }
-    const { glasses, cap } = me.water;
-    if (glasses < cap && (shelf.data === undefined || shelf.data.chaptersToday > 0)) {
-      return {
-        art: <GlassArt filled={glasses / cap} />,
-        upright: true,
-        note: `${glasses} of ${cap} glasses`,
-        title: `Drink water for ${WATER_REWARD}\u00A0Health`,
-        action: "Glass",
-        icon: "plus",
-        busy: isPending,
-        onPress: () => drink(),
-      };
-    }
-    if (resume) {
-      return {
-        art: <BookCover {...resume} />,
-        note: "Keep reading",
-        title: resume.title,
-        action: "Read",
-        onPress: () => router.navigate({ pathname: "/read/[id]", params: { id: resume.chapterId } }),
-      };
-    }
+  // Otherwise a second suggestion would replace the first one while they are reaching for it.
+  if (shelf.isLoading || (!resume && books.isLoading)) {
+    return undefined;
+  }
+  if (resume) {
     return {
-      art: pick ? (
-        <BookCover {...pick} />
-      ) : (
-        <View className="flex-1 items-center justify-center bg-mind-soft">
-          <Icon name="book-open" size={32} color="mind" />
-        </View>
-      ),
-      note: "Next up",
-      title: `Read a chapter for ${READING_REWARD}\u00A0Mind`,
+      art: <BookCover {...resume} />,
+      note: "Keep reading",
+      title: resume.title,
       action: "Read",
-      onPress: () =>
-        pick
-          ? router.navigate({ pathname: "/read/book/[bookId]", params: { bookId: pick.id } })
-          : router.navigate("/read"),
+      onPress: () => router.navigate({ pathname: "/read/[id]", params: { id: resume.chapterId } }),
     };
+  }
+  return {
+    art: pick ? (
+      <BookCover {...pick} />
+    ) : (
+      <View className="flex-1 items-center justify-center bg-mind-soft">
+        <Icon name="book-open" size={32} color="mind" />
+      </View>
+    ),
+    note: "Next up",
+    title: `Read a chapter for ${READING_REWARD}\u00A0Mind`,
+    action: "Read",
+    onPress: () =>
+      pick
+        ? router.navigate({ pathname: "/read/book/[bookId]", params: { bookId: pick.id } })
+        : router.navigate("/read"),
   };
-  return { suggestion: suggest(), error };
 };
 
 /** Ends the lock when there are coins for it. */
@@ -264,23 +206,18 @@ function BreakButton({ me }: { me: Me }) {
 }
 
 function NextUp({ me }: { me: Me }) {
-  const { suggestion, error } = useSuggestion(me);
+  const suggestion = useSuggestion();
   if (!suggestion) {
     return <View style={{ height: ART.height }} />;
   }
-  const { art, upright = false, note, title, action, icon, busy = false, onPress } = suggestion;
+  const { art, note, title, action, onPress } = suggestion;
   return (
-    <Rise order={3} className="gap-3">
+    <Rise order={3}>
       <View className="flex-row items-center gap-5">
-        <Pressable accessible={false} disabled={busy} onPress={onPress} className="active:opacity-80">
+        <Pressable accessible={false} onPress={onPress} className="active:opacity-80">
           <View
-            className={upright ? "" : "overflow-hidden rounded-lg bg-sand"}
-            style={[
-              ART,
-              upright
-                ? undefined
-                : { transform: [{ rotate: "-3deg" }], boxShadow: "0 12px 28px rgba(0, 0, 0, 0.35)" },
-            ]}
+            className="overflow-hidden rounded-lg bg-sand"
+            style={[ART, { transform: [{ rotate: "-3deg" }], boxShadow: "0 12px 28px rgba(0, 0, 0, 0.35)" }]}
           >
             {art}
           </View>
@@ -293,23 +230,103 @@ function NextUp({ me }: { me: Me }) {
             {title}
           </Text>
           <View className="mt-3 flex-row flex-wrap gap-2">
-            <SmallButton
-              title={action}
-              label={`${action}, ${title}`}
-              busy={busy}
-              onPress={onPress}
-              {...(icon && { icon })}
-            />
+            <SmallButton title={action} label={`${action}, ${title}`} onPress={onPress} />
             <BreakButton me={me} />
           </View>
         </View>
       </View>
-      {error ? (
-        <View className="rounded-2xl bg-card p-3">
-          <ErrorText>{messageOf(error)}</ErrorText>
-        </View>
-      ) : null}
     </Rise>
+  );
+}
+
+/** What they drank today and how much of the goal is left. */
+function WaterCard({ glasses }: { glasses: number }) {
+  const target = useTargetGlasses();
+  const { drink, isPending, error } = useDrink();
+  const left = Math.max(0, target - glasses);
+  return (
+    <View className={`flex-1 gap-2 p-3 ${CARD}`}>
+      <View className="flex-row items-center justify-between">
+        <View className={`h-9 w-9 items-center justify-center rounded-2xl ${COINS.health.soft}`}>
+          <Icon name={COINS.health.icon} color={COINS.health.color} />
+        </View>
+        <RoundButton
+          icon="plus"
+          label="Add a glass of water"
+          onPress={() => (isPending ? undefined : drink())}
+        />
+      </View>
+      <View accessible>
+        <Text numberOfLines={1} className={`text-ink ${TYPE.title}`} style={TABULAR}>
+          {glasses} of {target} glasses
+        </Text>
+        <Text numberOfLines={1} className={`text-ink-soft ${TYPE.note}`} style={TABULAR}>
+          {left > 0 ? `${left} left, ${glassesText(left)}` : "Goal reached"}
+        </Text>
+      </View>
+      <View className="h-1.5 overflow-hidden rounded-full bg-sand">
+        <Fill value={glasses / target} color="bg-health" />
+      </View>
+      {error ? <ErrorText>{messageOf(error)}</ErrorText> : null}
+    </View>
+  );
+}
+
+/** How many to-dos are left today, and the first of them. */
+const describeTodos = ({ data, isError }: ReturnType<typeof useTodos>) => {
+  if (!data) {
+    return { title: "To-dos", note: isError ? "Couldn't load them" : "Loading", done: 0 };
+  }
+  const { today, todos } = data;
+  const doneToday = todos.filter(({ doneOn }) => doneOn === today).length;
+  const open = todos.filter(({ doneOn }) => !doneOn);
+  const due = open.filter((todo) => todo.due <= today);
+  const all = due.length + doneToday;
+  const done = all > 0 ? doneToday / all : 0;
+  const [first] = due;
+  if (first) {
+    return { title: `${due.length} to-do${due.length === 1 ? "" : "s"} left`, note: first.title, done };
+  }
+  if (doneToday > 0) {
+    return { title: "All done today", note: `${doneToday} finished`, done };
+  }
+  return {
+    title: "Nothing due today",
+    note: open.length > 0 ? `${open.length} coming up` : "Add one",
+    done,
+  };
+};
+
+function TodosCard() {
+  const router = useRouter();
+  const todos = useTodos();
+  const { title, note, done } = describeTodos(todos);
+  const empty = todos.data?.todos.every(({ doneOn }) => doneOn) ?? false;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${note}`}
+      onPress={() => router.navigate(empty ? "/todo/new" : "/tasks")}
+      className={`flex-1 gap-2 p-3 active:opacity-70 ${CARD}`}
+    >
+      <View className="h-12 flex-row items-center justify-between">
+        <View className={`h-9 w-9 items-center justify-center rounded-2xl ${COINS.mind.soft}`}>
+          <Icon name="list-todo" color={COINS.mind.color} />
+        </View>
+        <Icon name={empty ? "plus" : "arrow-right"} color="ink-soft" />
+      </View>
+      <View>
+        <Text numberOfLines={1} className={`text-ink ${TYPE.title}`} style={TABULAR}>
+          {title}
+        </Text>
+        <Text numberOfLines={1} className={`text-ink-soft ${TYPE.note}`}>
+          {note}
+        </Text>
+      </View>
+      <View className="h-1.5 overflow-hidden rounded-full bg-sand">
+        <Fill value={done} color="bg-mind" />
+      </View>
+    </Pressable>
   );
 }
 
@@ -323,7 +340,13 @@ function Dashboard({ me }: { me: Me }) {
           <Week today={me.today} activeDays={me.activeDays} />
         </View>
       </View>
-      <NextUp me={me} />
+      <View className="gap-5">
+        <Rise order={2} className="flex-row gap-3">
+          <WaterCard glasses={me.water.glasses} />
+          <TodosCard />
+        </Rise>
+        <NextUp me={me} />
+      </View>
     </View>
   );
 }
