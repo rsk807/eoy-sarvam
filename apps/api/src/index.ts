@@ -3,6 +3,7 @@ import { createBookshelf } from "./bookshelf";
 import { connect } from "./db";
 import { env } from "./env";
 import { gutenberg } from "./gutenberg";
+import { landingRoutes } from "./landing";
 import { createListener } from "./listen";
 import { createLive } from "./live";
 import { createSarvam } from "./sarvam";
@@ -22,17 +23,12 @@ const app = createApp(db, {
   ai,
   live,
 });
-const page = `${import.meta.dir}/../public`;
 const server = Bun.serve({
   port: env.PORT,
   hostname: "0.0.0.0",
   // Bun hangs up after 10 quiet seconds, and Sarvam can need longer to translate a chapter or write a quiz.
   idleTimeout: 180,
-  routes: {
-    "/": new Response(Bun.file(`${page}/index.html`)),
-    "/style.css": new Response(Bun.file(`${page}/style.css`)),
-    "/icon.svg": new Response(Bun.file(`${page}/icon.svg`)),
-  },
+  routes: landingRoutes(),
   fetch: (request, connection) => {
     if (!env.BEHIND_PROXY) {
       request.headers.set("X-Real-IP", connection.requestIP(request)?.address ?? "unknown");

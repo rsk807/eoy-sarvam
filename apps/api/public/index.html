@@ -3,33 +3,595 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Stop Procrastinating</title>
+    <title>Dopify: earn your scroll</title>
     <meta
       name="description"
-      content="An Android app that blocks Instagram, YouTube and Snapchat until you earn time."
+      content="An Android app that keeps Instagram, YouTube and Snapchat locked until you read a chapter, drink some water or finish a task."
     />
-    <meta name="theme-color" content="#cfd8ff" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css" />
+    <meta name="theme-color" content="#070c11" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script src="scenes.js" defer></script>
+    <script src="landing.js" defer></script>
   </head>
   <body>
-    <main>
-      <img src="/icon.svg" alt="" width="144" height="144" />
-      <h1>Your agent is working. Put the reels down.</h1>
-      <p>
-        Stop Procrastinating blocks Instagram, YouTube and Snapchat until you earn time by reading, working
-        out, learning something or calling family. While your AI agent works, scrolling costs double.
-      </p>
+    <svg width="0" height="0" class="defs" aria-hidden="true">
+      <defs>
+        <linearGradient id="earL" gradientUnits="userSpaceOnUse" x1="215" y1="420" x2="330" y2="395">
+          <stop stop-color="#66CC18" />
+          <stop offset="1" stop-color="#38A008" />
+        </linearGradient>
+        <linearGradient id="earR" gradientUnits="userSpaceOnUse" x1="545" y1="350" x2="640" y2="320">
+          <stop stop-color="#40AB0B" />
+          <stop offset="1" stop-color="#64CB16" />
+        </linearGradient>
+        <linearGradient id="scarf" gradientUnits="userSpaceOnUse" x1="330" y1="715" x2="570" y2="860">
+          <stop stop-color="#6EDA1A" />
+          <stop offset=".5" stop-color="#5AC611" />
+          <stop offset="1" stop-color="#50BB0C" />
+        </linearGradient>
+        <linearGradient id="knot" gradientUnits="userSpaceOnUse" x1="210" y1="705" x2="315" y2="755">
+          <stop stop-color="#74DC20" />
+          <stop offset="1" stop-color="#53BF10" />
+        </linearGradient>
+        <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="260" y1="728" x2="328" y2="728">
+          <stop stop-color="#4DB811" />
+          <stop offset="1" stop-color="#2D980B" />
+        </linearGradient>
+
+        <radialGradient id="ig-warm" cx="6.4" cy="25.8" r="23.8" gradientUnits="userSpaceOnUse">
+          <stop offset=".1" stop-color="#FD5" />
+          <stop offset=".5" stop-color="#FF543E" />
+          <stop offset="1" stop-color="#C837AB" />
+        </radialGradient>
+        <radialGradient id="ig-cool" cx="0" cy="1" r="13" gradientUnits="userSpaceOnUse">
+          <stop offset=".13" stop-color="#3771C8" />
+          <stop offset="1" stop-color="#60F" stop-opacity="0" />
+        </radialGradient>
+        <symbol id="app-instagram" viewBox="0 0 24 24">
+          <path fill="url(#ig-warm)" d="M0 0h24v24H0z" />
+          <path fill="url(#ig-cool)" d="M0 0h24v24H0z" />
+          <path
+            fill="#fff"
+            transform="translate(4.8 4.8) scale(.6)"
+            d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"
+          />
+        </symbol>
+        <symbol id="app-youtube" viewBox="0 0 24 24">
+          <path fill="#DC2626" d="M0 0h24v24H0z" />
+          <path
+            fill="#fff"
+            transform="translate(4.8 4.8) scale(.6)"
+            d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
+          />
+        </symbol>
+        <symbol id="app-snapchat" viewBox="0 0 24 24">
+          <path fill="#FACC15" d="M0 0h24v24H0z" />
+          <path
+            fill="#fff"
+            stroke="#111318"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+            transform="translate(4.8 4.8) scale(.6)"
+            d="M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.075.045.203.09.401.09.3-.016.659-.12 1.033-.301.165-.088.344-.104.464-.104.182 0 .359.029.509.09.45.149.734.479.734.838.015.449-.39.839-1.213 1.168-.089.029-.209.075-.344.119-.45.135-1.139.36-1.333.81-.09.224-.061.524.12.868l.015.015c.06.136 1.526 3.475 4.791 4.014.255.044.435.27.42.509 0 .075-.015.149-.045.225-.24.569-1.273.988-3.146 1.271-.059.091-.12.375-.164.57-.029.179-.074.36-.134.553-.076.271-.27.405-.555.405h-.03c-.135 0-.313-.031-.538-.074-.36-.075-.765-.135-1.273-.135-.3 0-.599.015-.913.074-.6.104-1.123.464-1.723.884-.853.599-1.826 1.288-3.294 1.288-.06 0-.119-.015-.18-.015h-.149c-1.468 0-2.427-.675-3.279-1.288-.599-.42-1.107-.779-1.707-.884-.314-.045-.629-.074-.928-.074-.54 0-.958.089-1.272.149-.211.043-.391.074-.54.074-.374 0-.523-.224-.583-.42-.061-.192-.09-.389-.135-.567-.046-.181-.105-.494-.166-.57-1.918-.222-2.95-.642-3.189-1.226-.031-.063-.052-.15-.055-.225-.015-.243.165-.465.42-.509 3.264-.54 4.73-3.879 4.791-4.02l.016-.029c.18-.345.224-.645.119-.869-.195-.434-.884-.658-1.332-.809-.121-.029-.24-.074-.346-.119-1.107-.435-1.257-.93-1.197-1.273.09-.479.674-.793 1.168-.793.146 0 .27.029.383.074.42.194.789.3 1.104.3.234 0 .384-.06.465-.105l-.046-.569c-.098-1.626-.225-3.651.307-4.837C7.392 1.077 10.739.807 11.727.807l.419-.015h.06z"
+          />
+        </symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24">
+          <rect width="18" height="11" x="3" y="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </symbol>
+        <symbol id="i-drop" viewBox="0 0 24 24">
+          <path
+            d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"
+          />
+        </symbol>
+        <symbol id="i-book" viewBox="0 0 24 24">
+          <path
+            d="M12 5v16M20 19a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4a5 5 0 0 0-4 2 5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"
+          />
+        </symbol>
+        <symbol id="i-gym" viewBox="0 0 24 24">
+          <path
+            d="M17.6 12.8a2 2 0 1 0 2.8-2.9l-1.8-1.7a2 2 0 0 0 2.9-2.9l-2.9-2.8a2 2 0 0 0-2.8 2.8L14 3.6a2 2 0 1 0-2.8 2.8zM2.5 21.5l1.4-1.4M20.1 3.9l1.4-1.4M5.3 21.5a2 2 0 1 0 2.9-2.8l1.7 1.7a2 2 0 1 0 2.9-2.8l-6.4-6.4a2 2 0 1 0-2.8 2.9l1.7 1.7a2 2 0 0 0-2.8 2.9zM9.6 14.4l4.8-4.8"
+          />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+        <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7" /></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24">
+          <path d="M5 5a2 2 0 0 1 3-1.7l12 7a2 2 0 0 1 0 3.4l-12 7A2 2 0 0 1 5 19z" />
+        </symbol>
+        <symbol id="i-flame" viewBox="0 0 24 24">
+          <path
+            d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <template id="cat"
+      ><svg class="cat" viewBox="170 205 690 685" aria-hidden="true">
+        <g class="cat-arm">
+          <path
+            fill="#F7F7F9"
+            d="M670 821C745 775 840 665 840 588C840 548 812 521 778 521C750 521 730 537 720 562C703 603 685 641 655 674L560 720L590 840Z"
+          />
+          <g fill="#58C211">
+            <ellipse cx="753" cy="564.5" rx="12.5" ry="15" transform="rotate(14 753 564.5)" />
+            <ellipse cx="788.5" cy="568.5" rx="13.3" ry="16" transform="rotate(18 788.5 568.5)" />
+            <ellipse cx="811" cy="595.7" rx="12" ry="14.2" transform="rotate(18 811 595.7)" />
+            <path
+              d="M765 586.5C782 586.5 794 600 794 618C794 630 788 639 779 639C770 639 763 631 742 623C737 620 735 615 735 610C736 597 750 586.5 765 586.5Z"
+            />
+          </g>
+          <g fill="#93EC2F" class="cat-waves">
+            <path
+              d="M728.5 309.5L713 361A12 12 0 0 0 735 372L761 325C768 312 757 298 744 298C735 298 730 303 728.5 309.5Z"
+            />
+            <path d="M795 348L751.5 386.5A11.7 11.7 0 0 0 765 405.5L814 377A17.3 17.3 0 0 0 795 348Z" />
+            <path d="M770 424L811 420A14.4 14.4 0 0 1 811 448.7L770 444A10.1 10.1 0 0 1 770 424Z" />
+          </g>
+        </g>
+        <path fill="#1C5E12" d="M300 698L340 708L326 722Z" />
+        <path
+          fill="url(#knot)"
+          d="M326 717C305 700 280 692 253 692C225 692 206 702 206 719C206 745 242 780 289 779L332 738Z"
+        />
+        <path
+          fill="url(#fold)"
+          d="M260 728C275 723 294 724 313 727C314 720 317 715 321 713L334 718V738L316 750L313 742C295 740 275 735 260 728Z"
+        />
+        <path
+          fill="#F7F7F9"
+          d="M329 737C285 775 255 825 243 875V890H685C681 865 676 842 670 821L655 674L560 720Z"
+        />
+        <path
+          fill="#C3C5C4"
+          d="M389 825C378 845 370 866 366 890H385C387 866 390 847 393 829C394 823 391 821 389 825Z"
+        />
+        <path fill="#DEDEE0" d="M328 738C350 785 440 860 530 887H575C615 850 645 780 652 700L560 800Z" />
+        <path
+          fill="url(#scarf)"
+          d="M337 710C440 722 545 700 643 656C652 658 656 667 655 678C647 750 607 822 569 859C561 870 545 871 525 867C460 848 385 790 332 742C323 731 325 716 337 710Z"
+        />
+        <path
+          fill="#FFF"
+          d="M490 723L538 716C566 715 584 738 584 763C584 785 570 802 550 807L497 819.5Q493.5 820 492.5 816L490 797C490 782 500 776 514 764L533 785C550 782 560 775 560 760C559 747 548 739 535 740L492 745.5Q488 746 487.5 742L486.5 728Q486.5 724 490 723Z"
+        />
+        <path
+          fill="#74DB1D"
+          d="M517 748.5L548 761.5Q552 764 549 767L520 796.5Q517.5 798.5 517 795L513.5 752Q513.5 747.5 517 748.5Z"
+        />
+        <g class="cat-head">
+          <path
+            fill="#FAFAFC"
+            d="M225 294C270 294 335 324 390 367C415 356 440 350 468 349C500 285 560 220 612 220C650 220 690 345 685 457C706 480 717 504 717 530C717 580 685 625 643 656C545 700 440 722 337 710C275 699 226 650 226 592Q226 575 231 560C197 510 181 450 181 395C182 340 193 294 225 294Z"
+          />
+          <path
+            fill="url(#earL)"
+            d="M238 338C265 338 305 363 334 395C295 422 263 468 245 516C227 487 215 445 215 402C215 365 222 338 238 338Z"
+          />
+          <path
+            fill="url(#earR)"
+            d="M611 268.5C632 268 662 352 659 428C627 394 590 368 543 353.5C560 308 592 270 611 268.5Z"
+          />
+          <g class="cat-eyes">
+            <g class="cat-eye cat-eye-l">
+              <path
+                fill="#0E141B"
+                d="M352 576C336 562 327 543 327 524C328 490 350 468 378 468C412 468 440 505 440 541C440 565 428 579 411 579C390 579 372 552 372 525C372 500 384 486 398 484C392 481 387 480 382 480C356 480 339 505 339 532C339 550 344 565 352 576Z"
+              />
+              <ellipse
+                fill="#FFF"
+                cx="407.5"
+                cy="504.5"
+                rx="10.8"
+                ry="13"
+                transform="rotate(-22 407.5 504.5)"
+              />
+            </g>
+            <g class="cat-eye cat-eye-r">
+              <path
+                fill="#0E141B"
+                d="M633 520C637 512 639 504 639 495C636 460 610 424 580 424C558 424 544 444 544 470C544 505 566 539 588 539C602 539 611 526 611 506C610 476 590 443 562 443C567 438 573 436 581 436C607 437 634 475 633 520Z"
+              />
+              <ellipse fill="#FFF" cx="562.7" cy="466" rx="9.8" ry="13" transform="rotate(-6 562.7 466)" />
+            </g>
+          </g>
+          <g fill="#0E141B">
+            <path
+              d="M646 531C658 521 678 512 698 511.5C706 512 706 521 699 521.5C682 521 666 526 652 535C647 537 643 534 646 531Z"
+            />
+            <path
+              d="M648 553C665 550 682 552 695 559C701 562 698 570 692 568C679 562 664 560 648 560.5C643 560 643 554 648 553Z"
+            />
+            <path
+              d="M341 590C315 586 288 589 264 600C257 604 262 612 268 609C290 600 314 598 341 598C347 598 347 591 341 590Z"
+            />
+            <path
+              d="M352 614C328 618 304 629 287 646C282 652 289 658 295 653C312 638 331 628 354 621C359 619 358 614 352 614Z"
+            />
+            <path
+              d="M488 524C488 516 503 513 514 513C522 513 524 518 522 523C520 529 516 533 512 535L513 543C524 552 535 554 545 551C549 549 551 546 553 543C555 540 559 542 558 547C558 550 555 552 553.5 553C554 570 552 588 548 602L480 600C473 588 469 578 466 569C462 567 459 565 459 561C460 558 463 557 467 560C476 565 486 565 495 561C502 557 507 551 509 544L507 536C497 535 488 530 488 524Z"
+            />
+          </g>
+          <path
+            fill="#F2798D"
+            d="M480 600C490 584 500 579.5 512 579.5C527 580 541 590 548 602C542 620 533 628 518 628C503 627 489 614 480 600Z"
+          />
+        </g></svg
+    ></template>
+
+    <div class="scene" aria-hidden="true">
+      <canvas></canvas>
+      <div class="scene-dim"></div>
+    </div>
+
+    <header class="nav">
+      <a class="brand" href="#top"><img src="icon.svg" alt="" width="36" height="36" />Dopify</a>
+      <nav aria-label="Page">
+        <a href="#how">How it works</a>
+        <a href="#earn">Ways to earn</a>
+        <a href="#agent">With Claude</a>
+        <a href="#friends">Friends</a>
+      </nav>
       <a
-        class="download"
+        class="button button-small"
         href="https://github.com/yashraj-n/eoy-sarvam/releases/latest/download/stop-procrastinating.apk"
-        >Download for Android</a
+        >Download</a
       >
-      <ol>
-        <li>Install the app on your Android phone.</li>
-        <li>Pair your laptop with the command the app shows you.</li>
-        <li>Give your agent a task. Scrolling now costs double.</li>
-      </ol>
+    </header>
+
+    <main id="top">
+      <!-- The phone stays on screen while its story plays out. -->
+      <section class="stage" data-scene="aurora" data-dim="0.12">
+        <span class="stage-mark" id="how"></span>
+        <div class="stage-view">
+          <div class="panel panel-hero is-on" data-panel="0">
+            <h1 data-split>Earn your scroll</h1>
+            <p>
+              Dopify keeps Instagram, YouTube and Snapchat locked until you do something real. Read a chapter,
+              drink some water, finish a task.
+            </p>
+            <div class="actions">
+              <a
+                class="button"
+                href="https://github.com/yashraj-n/eoy-sarvam/releases/latest/download/stop-procrastinating.apk"
+                >Download for Android</a
+              >
+              <a class="button button-quiet" href="#how">See how it works</a>
+            </div>
+          </div>
+          <div class="panel" data-panel="1">
+            <h2>You open Instagram. You get this.</h2>
+            <p>
+              Your apps start out locked and stay that way. It works without internet too, so airplane mode
+              won't help you.
+            </p>
+          </div>
+          <div class="panel panel-right" data-panel="2">
+            <h2>So you read a chapter instead</h2>
+            <p>Reach the end and 2 Mind coins land in your wallet. Pass the quiz after it for 2 more.</p>
+          </div>
+          <div class="panel" data-panel="3">
+            <h2>Then you buy a few minutes</h2>
+            <p>
+              Five minutes costs 4 Mind. The clock only runs while a locked app is open, so closing it saves
+              the rest.
+            </p>
+          </div>
+          <div class="panel panel-right" data-panel="4">
+            <h2>At zero, the cat is back</h2>
+            <p>Everything locks again by itself. You don't have to be strong about it at midnight.</p>
+          </div>
+
+          <div class="rig" aria-hidden="true">
+            <div class="rig-cat" data-cat></div>
+            <div class="phone">
+              <div class="phone-glass">
+                <div class="status">
+                  <span>9:41</span><span class="status-hole"></span><span class="status-battery"></span>
+                </div>
+
+                <div class="screen screen-lock is-on" data-screen="lock">
+                  <div class="row">
+                    <span>Your shield is on</span
+                    ><span class="streak"
+                      ><svg class="icon"><use href="#i-flame" /></svg>12</span
+                    >
+                  </div>
+                  <div class="lock-middle">
+                    <div class="tiles">
+                      <svg><use href="#app-instagram" /></svg><svg><use href="#app-youtube" /></svg
+                      ><svg><use href="#app-snapchat" /></svg
+                      ><span class="lock"
+                        ><svg class="icon"><use href="#i-lock" /></svg
+                      ></span>
+                    </div>
+                    <strong>3 apps are paused</strong>
+                    <b>Not yet</b>
+                    <span>Do something real to earn a break</span>
+                  </div>
+                  <div class="lock-foot">
+                    <div class="chips">
+                      <span
+                        ><svg class="icon mind"><use href="#i-book" /></svg>Read<i class="mind">+2</i></span
+                      ><span
+                        ><svg class="icon health"><use href="#i-drop" /></svg>Water<i class="health"
+                          >+1</i
+                        ></span
+                      >
+                    </div>
+                    <span class="ui-button">Buy time</span>
+                    <span class="ui-button ui-button-quiet">Back to work</span>
+                  </div>
+                </div>
+
+                <div class="screen screen-read" data-screen="read">
+                  <div class="row"><span>Pride and Prejudice</span><span class="read-page">1 / 9</span></div>
+                  <div class="read-bar"><i></i></div>
+                  <div class="read-window">
+                    <div class="read-text">
+                      <h3>Chapter I</h3>
+                      <p>
+                        It is a truth universally acknowledged, that a single man in possession of a good
+                        fortune must be in want of a wife.
+                      </p>
+                      <p>
+                        However little known the feelings or views of such a man may be on his first entering
+                        a neighbourhood, this truth is so well fixed in the minds of the surrounding families,
+                        that he is considered as the rightful property of some one or other of their
+                        daughters.
+                      </p>
+                      <p>
+                        “My dear Mr. Bennet,” said his lady to him one day, “have you heard that Netherfield
+                        Park is let at last?”
+                      </p>
+                      <p>Mr. Bennet replied that he had not.</p>
+                      <p>
+                        “But it is,” returned she; “for Mrs. Long has just been here, and she told me all
+                        about it.”
+                      </p>
+                      <p>Mr. Bennet made no answer.</p>
+                      <p>“Do not you want to know who has taken it?” cried his wife, impatiently.</p>
+                      <p>“You want to tell me, and I have no objection to hearing it.”</p>
+                    </div>
+                  </div>
+                  <div class="read-done"><span>Chapter done</span><i class="mind">+2 Mind</i></div>
+                </div>
+
+                <div class="screen screen-buy" data-screen="buy">
+                  <div class="sheet">
+                    <b>Buy time</b>
+                    <div class="segment"><span class="is-on">5 min</span><span>10 min</span></div>
+                    <div class="pay is-on">
+                      <span class="pay-icon mind"
+                        ><svg class="icon"><use href="#i-book" /></svg></span
+                      ><span
+                        ><strong>Mind</strong><small>You have <em class="wallet">4</em></small></span
+                      ><i class="mind">4</i>
+                    </div>
+                    <div class="pay">
+                      <span class="pay-icon health"
+                        ><svg class="icon"><use href="#i-drop" /></svg></span
+                      ><span><strong>Health</strong><small>You have 1</small></span
+                      ><i class="health">3</i>
+                    </div>
+                    <div class="pay">
+                      <span class="pay-icon strength"
+                        ><svg class="icon"><use href="#i-gym" /></svg></span
+                      ><span><strong>Strength</strong><small>You have 0</small></span
+                      ><i class="strength">2</i>
+                    </div>
+                    <span class="ui-button buy-button">Unlock for 5 min</span>
+                  </div>
+                </div>
+
+                <div class="screen screen-timer" data-screen="timer">
+                  <div class="timer">
+                    <svg viewBox="0 0 200 200">
+                      <circle cx="100" cy="100" r="90" />
+                      <circle class="timer-ring" cx="100" cy="100" r="90" pathLength="1" />
+                    </svg>
+                    <b class="timer-text">05:00</b><span class="timer-note">left</span>
+                  </div>
+                  <div class="timer-over"><b>Time's up</b><span>Your apps are locked again</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="counts" data-scene="aurora" data-dim="0.2" data-day-at="0.52">
+        <p data-words>
+          Reading counts. Water counts. Ten quick sums count. Opening Instagram to check one thing does not.
+        </p>
+      </section>
+
+      <section class="earn" id="earn" data-scene="aurora" data-tone="day" data-dim="0">
+        <h2 data-split>Small things that pay</h2>
+        <div class="grid">
+          <article class="card card-read reveal">
+            <div class="shelf" aria-hidden="true"><div class="shelf-row"></div></div>
+            <div class="card-text">
+              <h3>Read a book, or have it read to you</h3>
+              <p>
+                About 61,000 books from Project Gutenberg. Sarvam's Bulbul reads them aloud in English and 10
+                Indian languages.
+              </p>
+            </div>
+            <div class="player">
+              <img src="covers/alice.webp" alt="" width="260" height="359" loading="lazy" />
+              <div class="player-main">
+                <strong>Alice's Adventures in Wonderland</strong
+                ><span class="voice">Reading in <em class="voice-name">English</em></span>
+              </div>
+              <div class="wave" aria-hidden="true"></div>
+            </div>
+          </article>
+
+          <article class="card card-water reveal">
+            <div class="card-text">
+              <h3>Drink some water</h3>
+              <p>One Health coin a glass, up to six a day.</p>
+            </div>
+            <button class="glass" type="button" aria-describedby="water-count">
+              <svg viewBox="0 0 160 200" aria-hidden="true">
+                <defs>
+                  <clipPath id="glass-clip">
+                    <path d="M22 14h116l-13 160a14 14 0 0 1-14 12H49a14 14 0 0 1-14-12z" />
+                  </clipPath>
+                </defs>
+                <g clip-path="url(#glass-clip)">
+                  <path fill="#DDF3F0" d="M0 0h160v200H0z" />
+                  <g class="water">
+                    <path
+                      class="water-back"
+                      d="M-160 12q20-12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0v220h-320z"
+                    />
+                    <path
+                      class="water-front"
+                      d="M-160 16q20 12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0v220h-320z"
+                    />
+                  </g>
+                </g>
+                <path class="glass-line" d="M22 14h116l-13 160a14 14 0 0 1-14 12H49a14 14 0 0 1-14-12z" />
+              </svg>
+              <span class="glass-label">I drank a glass</span>
+            </button>
+            <p class="water-count" id="water-count" aria-live="polite">2 of 6</p>
+          </article>
+
+          <article class="card card-maths reveal">
+            <div class="card-text">
+              <h3>Race ten quick sums</h3>
+              <p>Up to 4 Mind a round. Try one.</p>
+            </div>
+            <div class="maths">
+              <p class="maths-sum" aria-live="polite">47 + 38</p>
+              <div class="maths-answers"></div>
+              <p class="maths-note" aria-live="polite">&nbsp;</p>
+            </div>
+          </article>
+
+          <article class="card card-task reveal">
+            <div class="card-text">
+              <h3>Finish a task and prove it</h3>
+              <p>
+                Type or say what you need to do. AI tells you what to photograph, then checks the photo. We
+                don't keep it.
+              </p>
+            </div>
+            <div class="task" data-loop="4">
+              <div class="task-list">
+                <p class="task-you">Water the plants</p>
+                <p class="task-ask">Photograph the wet soil in the pot</p>
+                <p class="task-ok">
+                  <svg class="icon"><use href="#i-check" /></svg>Photo accepted <i>+2 Health</i>
+                </p>
+              </div>
+              <div class="finder" aria-hidden="true">
+                <svg viewBox="0 0 200 200">
+                  <path fill="#D9E6E3" d="M0 0h200v200H0z" />
+                  <path fill="#C6D8D3" d="M0 146h200v54H0z" />
+                  <g class="plant">
+                    <path fill="#3F9A12" d="M98 112C70 104 52 82 54 54c26 6 44 28 46 56z" />
+                    <path fill="#5AC611" d="M102 112c-4-34 12-62 40-74 8 32-8 62-38 76z" />
+                    <path fill="#6EDA1A" d="M100 114c-16-18-20-44-8-66 18 16 22 44 10 66z" />
+                  </g>
+                  <path fill="#5B3A29" d="M66 112h68v10H66z" />
+                  <path fill="#E08A5B" d="M62 116h76l-9 52a8 8 0 0 1-8 7H79a8 8 0 0 1-8-7z" />
+                  <path fill="#C9713F" d="M58 110h84v14H58z" />
+                  <path fill="#6FC3E8" d="M84 106q16-7 34 0 4 4-2 5H88q-8-1-4-5" />
+                </svg>
+                <span class="corners"></span><span class="flash"></span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="agent" id="agent" data-early data-scene="desert" data-dim="0.42">
+        <div class="agent-text">
+          <h2 data-split>Claude is working. Scrolling costs double.</h2>
+          <p>
+            Waiting on an agent is when most of us pick up the phone. Pair your laptop with one command, and
+            prices double until Claude Code is done.
+          </p>
+          <div class="switch" role="group" aria-label="What Claude is doing">
+            <button type="button" data-agent="working" aria-pressed="true">Working</button>
+            <button type="button" data-agent="idle" aria-pressed="false">Idle</button>
+          </div>
+        </div>
+        <div class="agent-show reveal">
+          <div class="terminal" aria-hidden="true">
+            <p><i>$</i> claude</p>
+            <p class="terminal-ask"><i>&gt;</i> fix the login bug and run the tests</p>
+            <p class="terminal-work">
+              <span class="spinner"></span><span class="terminal-status">Reading 14 files</span>
+            </p>
+            <p class="terminal-sent">Sent to your phone: <b>working</b></p>
+          </div>
+          <div class="price">
+            <span>5 minutes</span>
+            <strong><span class="roll" data-roll>8</span> Mind</strong>
+          </div>
+          <p class="agent-note">
+            One word is all that leaves your laptop. Never your prompts, code or file names.
+          </p>
+        </div>
+      </section>
+
+      <section class="friends" id="friends" data-scene="ocean" data-dim="0.3">
+        <div class="duel reveal">
+          <div class="duel-top">
+            <span class="avatar">PA</span><span><strong>@priya_ai</strong><small>challenges you</small></span
+            ><span class="duel-clock" aria-live="polite"><b>4:00</b> left</span>
+          </div>
+          <h3>Finish a bottle of water</h3>
+          <p>Drink it all and photograph the empty bottle.</p>
+          <div class="duel-actions">
+            <button type="button" class="button" data-duel="do">Do it, keep 4 minutes</button>
+            <button type="button" class="button button-quiet" data-duel="skip">Skip, lose 2 minutes</button>
+          </div>
+          <p class="duel-result" aria-live="polite"></p>
+        </div>
+        <div class="friends-text">
+          <h2 data-split>Friends can crash your break</h2>
+          <p>
+            They see that you're on a break, never which app you're in. Do their challenge and you both earn a
+            coin. Skip it and half your time goes. Sharing is off until you turn it on.
+          </p>
+        </div>
+      </section>
+
+      <section class="get" id="get" data-scene="aurora" data-dim="0.1">
+        <div class="get-cat" data-cat aria-hidden="true"></div>
+        <div class="get-text">
+          <h2 data-split>Go on, earn it</h2>
+          <a
+            class="button"
+            href="https://github.com/yashraj-n/eoy-sarvam/releases/latest/download/stop-procrastinating.apk"
+            >Download for Android</a
+          >
+          <ol>
+            <li>
+              <b>Install the APK</b>Android will ask you to allow it, because it isn't on the Play Store
+            </li>
+            <li><b>Sign up with your fingerprint</b>A passkey, so there's no password to remember</li>
+            <li>
+              <b>Let the cat take over</b>There's a free 2-minute emergency pass every day, just in case
+            </li>
+          </ol>
+        </div>
+        <footer>
+          <span>Made for the Sarvam Year-End Hackathon 2026</span>
+          <span><a href="https://github.com/yashraj-n/eoy-sarvam">Code on GitHub</a></span>
+        </footer>
+      </section>
     </main>
   </body>
 </html>
