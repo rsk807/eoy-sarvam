@@ -150,12 +150,7 @@ function Finished({ todo, earned }: { todo: Todo; earned: number }) {
           <Text className={`text-good ${TYPE.label}`}>Photo accepted</Text>
         </View>
       }
-      footer={
-        <Button
-          title="Done"
-          onPress={() => router.dismissTo({ pathname: "/tasks", params: { view: "todos" } })}
-        />
-      }
+      footer={<Button title="Done" onPress={() => router.dismissTo("/tasks")} />}
     >
       <View className="items-center gap-3">
         <View className={`h-24 w-24 items-center justify-center rounded-[28px] ${coin.soft}`}>
