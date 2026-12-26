@@ -5,7 +5,6 @@ export const WATER_REWARD = 1;
 export const READING_REWARD = 2;
 /** Right answers out of four. */
 export const QUIZ_PASS = 3;
-export const SKILL_REWARD = 2;
 export const GYM_REWARD = 4;
 export const CALL_REWARD = 1;
 /** A call has to last this long to count. */

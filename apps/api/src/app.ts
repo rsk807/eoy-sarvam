@@ -17,6 +17,8 @@ import {
   BASE_PRICES,
   BOARDS,
   CURRENCIES,
+  MATHS_LEVELS,
+  MATHS_PROBLEMS,
   WATER_DAILY_CAP,
   WORKING_MULTIPLIER,
   dayOf,
@@ -24,6 +26,7 @@ import {
 } from "./economy";
 import { ENGLISH, LANGUAGES } from "./languages";
 import { packLaptopTool } from "./laptop-tool";
+import { finishMaths, getMaths, startMaths } from "./maths";
 import { getRanks } from "./ranks";
 import { rateLimit } from "./rate-limit";
 import {
@@ -335,6 +338,34 @@ export const createApp = (
           ? c.json(result.result, 200)
           : c.json({ error: result.error }, TODO_STATUS[result.error]);
       })
+
+      .get("/maths", phone, async (c) => c.json(await getMaths(db, c.get("user").id, clock()), 200))
+
+      .post(
+        "/maths",
+        phone,
+        zValidator("json", z.object({ key, level: z.enum(MATHS_LEVELS) })),
+        async (c) => {
+          const round = await startMaths(db, c.get("user").id, c.req.valid("json"), clock());
+          return round ? c.json(round, 200) : c.json({ error: "daily_limit" } as const, 429);
+        },
+      )
+
+      .post(
+        "/maths/:id/finish",
+        phone,
+        zValidator("param", z.object({ id: z.uuid() })),
+        zValidator(
+          "json",
+          z.object({ answers: z.array(z.number().int().min(0).nullable()).length(MATHS_PROBLEMS) }),
+        ),
+        async (c) => {
+          const receivedAt = clock();
+          const { id } = c.req.valid("param");
+          const result = await finishMaths(db, c.get("user").id, id, c.req.valid("json").answers, receivedAt);
+          return result ? c.json(result, 200) : c.json({ error: "not_found" } as const, 404);
+        },
+      )
 
       .get("/shelf", phone, async (c) => c.json(await bookshelf.getShelf(c.get("user").id, clock())))
 

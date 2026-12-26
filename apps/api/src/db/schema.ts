@@ -1,5 +1,6 @@
 import {
   bigint,
+  boolean,
   customType,
   index,
   integer,
@@ -13,8 +14,9 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-import { CURRENCIES } from "../economy";
+import { CURRENCIES, MATHS_LEVELS } from "../economy";
 import { ENGLISH, LANGUAGES } from "../languages";
+import type { Problem } from "../problems";
 
 export const currencyEnum = pgEnum("currency", CURRENCIES);
 
@@ -82,7 +84,7 @@ export const ledger = pgTable(
     userId: userId(),
     currency: currencyEnum().notNull(),
     amount: integer().notNull(),
-    reason: text({ enum: ["water", "read", "quiz", "unlock", "todo"] }).notNull(),
+    reason: text({ enum: ["water", "read", "quiz", "unlock", "todo", "maths"] }).notNull(),
     /** Made by the phone, so a retried request cannot count twice. */
     key: text().notNull(),
     /** The day in India, as YYYY-MM-DD. Daily limits and streaks use it. */
@@ -213,6 +215,30 @@ export const todos = pgTable(
     createdAt: createdAt(),
   },
   (table) => [index().on(table.userId)],
+);
+
+/** A game of quick maths. Every row counts towards the daily limit, also when it was never finished. */
+export const mathsRounds = pgTable(
+  "maths_rounds",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: userId(),
+    /** Made by the phone, so a retried start does not use up a second round. */
+    key: text().notNull(),
+    level: text({ enum: MATHS_LEVELS }).notNull(),
+    problems: jsonb().$type<Array<Problem>>().notNull(),
+    /** The day in India it was started, as YYYY-MM-DD. */
+    day: text().notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    /** These five stay empty until it is finished. */
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    solved: integer(),
+    /** Without the countdown, and with the time added for skipped problems. */
+    timeMs: bigint("time_ms", { mode: "number" }),
+    earned: integer(),
+    newBest: boolean("new_best"),
+  },
+  (table) => [unique().on(table.userId, table.key), index().on(table.userId, table.day)],
 );
 
 /** When a user first opened a chapter that day. A chapter's id is its book's id and its position: "1342-1". */

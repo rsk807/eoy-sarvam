@@ -16,10 +16,10 @@ import { COINS, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
 import { glassesText, useDrink } from "@/water";
 
-/** An action without a screen yet is shown as coming soon. */
+/** An action without a screen yet is shown as coming soon. Without points, what it pays depends on how it goes. */
 const ACTIONS: Array<{ title: string; icon: IconName; currency: Currency; points?: number; to?: Href }> = [
   { title: "Read a chapter", icon: "book-open", currency: "mind", points: READING_REWARD, to: "/read" },
-  { title: "Skill quiz", icon: "graduation-cap", currency: "mind" },
+  { title: "Quick maths", icon: "graduation-cap", currency: "mind", to: "/maths" },
   { title: "Gym timer", icon: "dumbbell", currency: "strength" },
   { title: "Call family", icon: "phone", currency: "charisma" },
 ];
@@ -117,7 +117,7 @@ export default function QuickAddScreen() {
               color={COINS[currency].color}
               soft={COINS[currency].soft}
               pill={
-                to && points !== undefined ? <CoinPill currency={currency} points={points} /> : <SoonPill />
+                to ? <CoinPill currency={currency} {...(points !== undefined && { points })} /> : <SoonPill />
               }
               onPress={to === undefined ? undefined : () => router.replace(to)}
             />

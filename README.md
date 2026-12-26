@@ -31,6 +31,7 @@ You earn four kinds of coins and spend them on 5 or 10 minutes. The clock only r
 | Coin     | How you earn it                                 | Price of 5 minutes | Working? |
 | -------- | ----------------------------------------------- | ------------------ | -------- |
 | Mind     | 2 for a chapter, 2 more for passing its quiz    | 4                  | Yes      |
+|          | 1 to 4 for a round of quick maths, 5 a day      |                    | Yes      |
 | Health   | 1 for a glass of water, up to 6 a day           | 3                  | Yes      |
 | Strength | 4 for a gym session                             | 2                  | Not yet  |
 | Charisma | 1 for a family call of 3 minutes or more        | 1                  | Not yet  |

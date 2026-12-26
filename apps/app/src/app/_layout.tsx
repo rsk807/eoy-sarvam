@@ -116,6 +116,8 @@ export default function RootLayout() {
                 <Stack.Screen name="read/book/[bookId]" />
                 <Stack.Screen name="read/[id]/index" />
                 <Stack.Screen name="read/[id]/quiz" />
+                <Stack.Screen name="maths/index" />
+                <Stack.Screen name="maths/play" />
                 <Stack.Screen name="todo/new" options={SHEET} />
                 <Stack.Screen name="todo/[id]" />
                 <Stack.Screen name="blocked" options={{ animation: "fade" }} />
