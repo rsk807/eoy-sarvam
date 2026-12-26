@@ -18,15 +18,12 @@ const CLOSE_DISTANCE = 100;
 const CLOSE_SPEED = 800;
 
 type SheetProps = {
-  /** The background class that dims the screen behind the sheet. */
-  scrim: string;
   onClose: () => void;
   children: ReactNode;
 };
 
 /** For a route shown as a transparent modal, so that it can open other screens on top of itself. */
 export function SheetScreen({
-  scrim,
   swipeToClose = false,
   onClose,
   children,
@@ -55,7 +52,7 @@ export function SheetScreen({
   });
   const moved = useAnimatedStyle(() => ({ transform: [{ translateY: offset.get() }] }));
   return (
-    <KeyboardAvoidingView behavior="padding" className={`flex-1 justify-end ${scrim}`} style={{ flex: 1 }}>
+    <KeyboardAvoidingView behavior="padding" className="flex-1 justify-end bg-scrim" style={{ flex: 1 }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Close" className="flex-1" onPress={onClose} />
       <GestureDetector gesture={swipe}>
         <Animated.View entering={ENTER} style={moved}>

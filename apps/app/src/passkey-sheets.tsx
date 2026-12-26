@@ -60,7 +60,7 @@ export function PasskeySheet({
   onClose: () => void;
 }) {
   return (
-    <Sheet scrim="bg-night/65" onClose={onClose}>
+    <Sheet onClose={onClose}>
       <View className="flex-row items-center justify-between">
         <Text className={`text-ink-soft ${TYPE.label}`}>Google Password Manager</Text>
         {username === undefined ? null : (
@@ -112,11 +112,11 @@ export function PasskeyHelpSheet({
 }) {
   const { data: level } = useQuery({ queryKey: ["screen-lock"], queryFn: getEnrolledLevelAsync });
   return (
-    <Sheet scrim="bg-ink/45" onClose={onClose}>
+    <Sheet onClose={onClose}>
       <View className="flex-row items-center justify-between gap-2">
         <View className="flex-1 flex-row items-center gap-2">
           <View className="h-9 w-9 items-center justify-center rounded-2xl bg-mind-soft">
-            <Icon name="user-round-key" color="#2F54EB" />
+            <Icon name="user-round-key" color="mind" />
           </View>
           <Text accessibilityRole="header" className={`shrink text-ink ${TYPE.headline}`}>
             Passwordless Passkeys
@@ -136,7 +136,7 @@ export function PasskeyHelpSheet({
       <View className="gap-2">
         <View className="flex-row items-start gap-3 rounded-2xl border border-line bg-canvas p-3">
           <HelpIcon soft="bg-mind-soft">
-            <Icon name="fingerprint-pattern" color="#2F54EB" />
+            <Icon name="fingerprint-pattern" color="mind" />
           </HelpIcon>
           <View className="flex-1 gap-1">
             <Text className={`text-ink ${TYPE.title}`}>No passwords to forget</Text>
@@ -148,7 +148,7 @@ export function PasskeyHelpSheet({
 
         <View className="flex-row items-center gap-3 rounded-2xl border border-line bg-canvas p-3">
           <HelpIcon soft="bg-health-soft">
-            <Icon name="shield-check" color="#15803D" />
+            <Icon name="shield-check" color="good" />
           </HelpIcon>
           <View className="flex-1">
             <Text className={`text-ink ${TYPE.title}`}>Android 9+ & Play Services</Text>
@@ -160,7 +160,7 @@ export function PasskeyHelpSheet({
           </View>
           {level !== undefined && level !== SecurityLevel.NONE ? (
             <View className="flex-row items-center gap-1 rounded-full bg-health-soft px-2 py-1">
-              <Icon name="circle-check" size={14} color="#15803D" />
+              <Icon name="circle-check" size={14} color="good" />
               <Text className={`text-good ${TYPE.label}`}>Ready</Text>
             </View>
           ) : null}
@@ -168,7 +168,7 @@ export function PasskeyHelpSheet({
 
         <View className="gap-2 rounded-2xl border border-line bg-canvas p-3">
           <View className="flex-row items-center gap-2">
-            <Icon name="shield-user" size={18} color="#5A6070" />
+            <Icon name="shield-user" size={18} color="ink-soft" />
             <Text className={`text-ink ${TYPE.title}`}>Need a backup sign-in?</Text>
           </View>
           <Pressable

@@ -20,6 +20,9 @@ export const cutText = (text: string, max: number) => {
   return [...pieces, rest];
 };
 
+/** Bulbul takes 2,500 characters at a time. */
+const MAX_PART = 2400;
+
 /** Puts neighbouring lines together while they fit, counting the line break between them. */
 export const groupLines = (lines: ReadonlyArray<string>, max: number) => {
   const groups: Array<Array<string>> = [];
@@ -36,3 +39,10 @@ export const groupLines = (lines: ReadonlyArray<string>, max: number) => {
   }
   return groups;
 };
+
+/** Groups the paragraphs into parts that are short enough to be read aloud. */
+export const audioParts = (paragraphs: ReadonlyArray<string>) =>
+  groupLines(
+    paragraphs.flatMap((paragraph) => cutText(paragraph, MAX_PART)),
+    MAX_PART,
+  ).map((group) => group.join("\n"));

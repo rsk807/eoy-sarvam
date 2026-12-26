@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { CoinPill } from "@/coins";
+import { useColor } from "@/colors";
 import { CARD, TYPE } from "@/design";
 import { messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
@@ -29,6 +30,7 @@ const viewOf = ({ doneOn, due }: Todo, today: string): ViewId => {
 function TodoCard({ todo, today }: { todo: Todo; today: string }) {
   const router = useRouter();
   const { id, title, proof, currency, due, doneOn, reward } = todo;
+  const ring = useColor(COINS[currency].color);
   const late = !doneOn && due < today;
   const note = doneOn ? (doneOn === today ? "Done today" : "Done") : dueText(due, today);
   return (
@@ -39,9 +41,9 @@ function TodoCard({ todo, today }: { todo: Todo; today: string }) {
       className={`flex-row items-start gap-3 p-4 active:opacity-70 ${CARD}`}
     >
       {doneOn ? (
-        <Icon name="circle-check" size={24} color="#15803D" />
+        <Icon name="circle-check" size={24} color="good" />
       ) : (
-        <View className="h-6 w-6 rounded-full border-2" style={{ borderColor: COINS[currency].color }} />
+        <View className="h-6 w-6 rounded-full border-2" style={{ borderColor: ring }} />
       )}
       <View className="flex-1 gap-1">
         <View className="flex-row items-start justify-between gap-2">

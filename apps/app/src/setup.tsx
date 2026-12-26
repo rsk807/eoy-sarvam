@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { RoundButton, TYPE } from "@/design";
+import { Fill } from "@/motion";
 import { SafeArea } from "@/ui";
 
 const STEPS = 4;
@@ -18,11 +19,11 @@ export function StepHeader({
 }) {
   return (
     <View className="flex-row items-center gap-3 pt-2">
-      <RoundButton icon="arrow-left" label="Back" size={40} onPress={onBack} />
+      <RoundButton icon="arrow-left" label="Back" onPress={onBack} />
       {step === undefined ? null : (
         <>
-          <View className="h-2 flex-1 overflow-hidden rounded-full border border-line bg-sand">
-            <View className="h-full rounded-full bg-ink" style={{ width: `${(step / STEPS) * 100}%` }} />
+          <View className="h-2 flex-1 overflow-hidden rounded-full bg-sand">
+            <Fill value={step / STEPS} from={(step - 1) / STEPS} color="bg-ink" />
           </View>
           <Text className={`text-ink-soft ${TYPE.label}`} style={{ fontVariant: ["tabular-nums"] }}>
             Step {step} of {STEPS}
@@ -69,7 +70,7 @@ export function SetupTitle({ title, text }: { title: string; text: string }) {
       <Text accessibilityRole="header" className={`text-ink ${TYPE.headlineLarge}`}>
         {title}
       </Text>
-      <Text className={`text-ink-soft ${TYPE.note}`}>{text}</Text>
+      <Text className={`text-ink-soft ${TYPE.body}`}>{text}</Text>
     </View>
   );
 }

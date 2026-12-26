@@ -2,11 +2,17 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
 
-import { RAISED, TYPE, useGoBack } from "@/design";
-import { Choices, LIMITS, StepButton, useGymForm } from "@/gym-form";
+import { CARD, TYPE, useGoBack } from "@/design";
+import { LIMITS, StepButton, useGymForm } from "@/gym-form";
+import { Fill, RollingNumber } from "@/motion";
+import { Segmented } from "@/segmented";
 import { EXPERIENCES, GOALS } from "@/settings";
 import { SetupPage, SetupTitle, StepHeader } from "@/setup";
-import { Button, ErrorText, Icon } from "@/ui";
+import { Button, ErrorText } from "@/ui";
+import { MAX_LITERS } from "@/water-goal";
+
+const GOAL_CHOICES = GOALS.map((goal) => ({ id: goal, label: goal }));
+const EXPERIENCE_CHOICES = EXPERIENCES.map((experience) => ({ id: experience, label: experience }));
 
 export default function GymScreen() {
   const router = useRouter();
@@ -28,104 +34,73 @@ export default function GymScreen() {
   return (
     <SetupPage>
       <StepHeader step={3} onBack={goBack} onSkip={next} />
-      <SetupTitle
-        title="Tune your Health & Gym"
-        text="Used to calculate your daily water target and tailor gym suggestions."
-      />
+      <SetupTitle title="Set your water and gym" text="Your weight sets how much water to drink" />
 
       <View className="gap-3">
-        <View className="flex-row gap-3">
-          <View className={`flex-1 gap-1 p-3 ${RAISED}`}>
-            <Text className={`text-ink-soft ${TYPE.label}`}>Weight</Text>
-            <View className="flex-row items-center justify-between">
+        <View className={`flex-row items-center justify-between gap-4 p-5 ${CARD}`}>
+          <View className="gap-1">
+            <Text className={`text-ink-soft ${TYPE.note}`}>Weight</Text>
+            <View className="flex-row items-end gap-1" accessibilityLiveRegion="polite">
+              <RollingNumber value={form.weight} size={44} className="font-code text-ink" />
+              <Text className={`pb-2 text-ink-soft ${TYPE.body}`}>kg</Text>
+            </View>
+            <View className="mt-2 flex-row gap-3">
               <StepButton
                 icon="minus"
-                className="h-8 w-8"
                 label="Decrease weight"
                 disabled={form.weight <= LIMITS.weight.min}
                 onPress={() => change({ weight: form.weight - 1 })}
               />
-              <View className="flex-row items-baseline gap-1" accessibilityLiveRegion="polite">
-                <Text className={`text-ink ${TYPE.headline}`} style={{ fontVariant: ["tabular-nums"] }}>
-                  {form.weight}
-                </Text>
-                <Text className={`text-ink-soft ${TYPE.note}`}>kg</Text>
-              </View>
               <StepButton
                 icon="plus"
-                className="h-8 w-8"
                 label="Increase weight"
                 disabled={form.weight >= LIMITS.weight.max}
                 onPress={() => change({ weight: form.weight + 1 })}
               />
             </View>
           </View>
-          <View className={`flex-1 gap-1 p-3 ${RAISED}`}>
-            <Text className={`text-ink-soft ${TYPE.label}`}>Height</Text>
-            <View className="h-8 flex-row items-center gap-1">
-              <TextInput
-                value={height}
-                onChangeText={(text) => setHeight(text.replaceAll(/\D/g, ""))}
-                keyboardType="number-pad"
-                maxLength={3}
-                selectTextOnFocus
-                accessibilityLabel="Height in centimetres"
-                className="h-12 w-[68px] p-0 font-headline text-[24px] text-ink"
-              />
-              <Text className={`text-ink-soft ${TYPE.note}`}>cm</Text>
+          <View className="items-center gap-2">
+            <View
+              accessible={false}
+              className="h-[136px] w-[72px] overflow-hidden rounded-[20px] border-[3px] border-ink"
+            >
+              <Fill value={Number(goal.liters) / MAX_LITERS} color="bg-health" upright />
             </View>
+            <Text className="font-strong text-[15px] leading-[22px] text-health">{goal.liters} L a day</Text>
           </View>
+        </View>
+
+        <View className="min-h-[52px] flex-row items-center gap-3 rounded-2xl border border-line-deep bg-card px-4">
+          <Text className={`flex-1 text-ink ${TYPE.body}`}>Height</Text>
+          <TextInput
+            value={height}
+            onChangeText={(text) => setHeight(text.replaceAll(/\D/g, ""))}
+            keyboardType="number-pad"
+            maxLength={3}
+            selectTextOnFocus
+            accessibilityLabel="Height in centimetres"
+            className="h-12 w-16 p-0 text-right font-body text-[16px] text-ink"
+          />
+          <Text className={`text-ink-soft ${TYPE.body}`}>cm</Text>
         </View>
         {tried && !heightOk ? (
           <ErrorText>{`Enter a height from ${LIMITS.height.min} to ${LIMITS.height.max} cm.`}</ErrorText>
         ) : null}
 
-        <View className="flex-row items-center gap-2 rounded-full border border-health bg-health-soft px-4 py-2">
-          <Icon name="droplet" size={18} color="#0D9488" />
-          <Text className={`text-ink ${TYPE.label}`} style={{ fontVariant: ["tabular-nums"] }}>
-            Daily water goal: {goal.liters}L ({goal.glasses} glasses)
-          </Text>
-        </View>
-
-        <Choices
-          label="Fitness Goal"
-          labelClass={`text-ink-soft ${TYPE.label}`}
-          className="gap-2 pt-1"
-          items={GOALS}
+        <Text className="pt-2 font-title text-[18px] leading-6 text-ink">Goal</Text>
+        <Segmented
+          label="Goal"
+          options={GOAL_CHOICES}
           value={form.goal}
           onChange={(item) => change({ goal: item })}
-          itemClass={(checked) =>
-            `min-h-[50px] flex-row items-center justify-between rounded-[20px] border-2 bg-card px-4 py-3 ${checked ? "border-ink" : "border-line"}`
-          }
-        >
-          {(item, checked) => (
-            <>
-              <Text className={`text-ink ${TYPE.title}`}>{item}</Text>
-              <View
-                className={`h-[18px] w-[18px] items-center justify-center rounded-full border-2 ${checked ? "border-ink" : "border-line"}`}
-              >
-                {checked ? <View className="h-2.5 w-2.5 rounded-full bg-ink" /> : null}
-              </View>
-            </>
-          )}
-        </Choices>
-
-        <Choices
+        />
+        <Text className="pt-2 font-title text-[18px] leading-6 text-ink">Experience</Text>
+        <Segmented
           label="Experience"
-          labelClass={`text-ink-soft ${TYPE.label}`}
-          className="gap-2 pt-1"
-          row
-          items={EXPERIENCES}
+          options={EXPERIENCE_CHOICES}
           value={form.experience}
           onChange={(item) => change({ experience: item })}
-          itemClass={(checked) =>
-            `min-h-[44px] flex-1 items-center justify-center rounded-full border-2 ${checked ? "border-ink bg-ink" : "border-line bg-card"}`
-          }
-        >
-          {(item, checked) => (
-            <Text className={`${checked ? "text-white" : "text-ink"} ${TYPE.label}`}>{item}</Text>
-          )}
-        </Choices>
+        />
       </View>
 
       <View className="pb-2 pt-1">

@@ -10,6 +10,10 @@ import { pendingUnlock } from "@/settings";
 export const CURRENCIES = ["mind", "health", "strength", "charisma"] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
+/** The lengths of a break that can be bought, in minutes. */
+export const BREAKS = [5, 10] as const;
+export type BreakMinutes = (typeof BREAKS)[number];
+
 /** An error whose message can be shown as it is. */
 export class FriendlyError extends Error {}
 
@@ -72,7 +76,17 @@ export const recoverUnlock = async () => {
   pendingUnlock.clear();
 };
 
-type Purchase = { currency: Currency; minutes: 5 | 10; expectedCost: number };
+/** What a break costs in one kind of coin right now. */
+export const costOf = (me: Me, currency: Currency, minutes: BreakMinutes) =>
+  me.prices[currency] * (minutes / BREAKS[0]) * me.priceMultiplier;
+
+/** The longest break that one kind of coin pays for. Undefined when none does. */
+export const longestBreak = (me: Me) =>
+  BREAKS.findLast((minutes) =>
+    CURRENCIES.some((currency) => me.balances[currency] >= costOf(me, currency, minutes)),
+  );
+
+type Purchase = { currency: Currency; minutes: BreakMinutes; expectedCost: number };
 
 const buyTime = async (purchase: Purchase) => {
   await recoverUnlock();

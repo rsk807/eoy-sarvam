@@ -1,94 +1,65 @@
 import { useRouter } from "expo-router";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
-import { LogoTile, TYPE } from "@/design";
-import { Button, SafeArea } from "@/ui";
-import { WorkspaceArt } from "@/workspace-art";
+import type { ColorName } from "@/colors";
+import { CARD, LogoTile, TYPE } from "@/design";
+import { Rise } from "@/motion";
+import { ScenePage } from "@/scene";
+import { Button, Icon } from "@/ui";
+import type { IconName } from "@/ui";
 
-const STEPS = [
-  { text: "Laptop agent starts working", soft: "bg-mind-soft", color: "text-mind" },
-  { text: "Social apps pause automatically", soft: "bg-ink", color: "text-white" },
+const STEPS: Array<{ text: string; icon: IconName; color: ColorName; soft: string }> = [
+  { text: "Claude starts working", icon: "laptop", color: "mind", soft: "bg-mind-soft" },
   {
-    text: "Read, train, hydrate, or call family to unlock breaks",
-    soft: "bg-health-soft",
-    color: "text-good",
+    text: "Instagram, YouTube and Snapchat lock",
+    icon: "lock",
+    color: "strength",
+    soft: "bg-strength-soft",
   },
+  { text: "Read, move or drink water to unlock", icon: "droplet", color: "health", soft: "bg-health-soft" },
 ];
 
 export default function WelcomeScreen() {
   const router = useRouter();
-  const next = () => router.navigate("/handle");
   return (
-    <SafeArea className="flex-1 bg-canvas">
-      <ScrollView
-        contentContainerStyle={{
-          flexGrow: 1,
-          justifyContent: "space-between",
-          gap: 16,
-          paddingHorizontal: 20,
-          paddingTop: 20,
-          paddingBottom: 24,
-        }}
-      >
-        <View className="flex-row items-center justify-between gap-2">
-          <View className="flex-row items-center gap-2">
-            <LogoTile size={36} radius={16} />
-            <Text className={`text-ink ${TYPE.title}`}>Stop Procrastinating</Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={12}
-            onPress={next}
-            className="rounded-full border border-line bg-sand px-3 py-1 active:opacity-70"
-          >
-            <Text className={`text-ink-soft ${TYPE.label}`}>Skip</Text>
-          </Pressable>
+    <ScenePage
+      climbed={0.55}
+      header={
+        <View className="flex-row items-center gap-3">
+          <LogoTile size={36} radius={10} />
+          <Text className="font-strong text-[15px] leading-[22px] text-ink">Stop Procrastinating</Text>
         </View>
-
-        <View className="gap-4">
-          <View className="rounded-[20px] border border-line bg-card p-2 shadow-sm">
-            <View
-              accessible
-              accessibilityRole="image"
-              accessibilityLabel="A laptop working beside a book, a mug and a desk lamp"
-              className="w-full overflow-hidden rounded-2xl"
-              style={{ aspectRatio: 360 / 220 }}
-            >
-              <WorkspaceArt />
-            </View>
-          </View>
-          <View className="gap-1">
-            <Text accessibilityRole="header" className={`text-ink ${TYPE.headlineLarge}`}>
-              Your AI builds. You stay grounded.
-            </Text>
-            <Text className={`text-ink-soft ${TYPE.body}`}>
-              Turn every coding run into real-world momentum instead of doomscrolling.
-            </Text>
-          </View>
-          <View className="gap-2">
-            {STEPS.map(({ text, soft, color }, index) => (
-              <View
-                key={text}
-                className="flex-row items-center gap-3 rounded-2xl border border-line bg-card p-3"
-              >
-                <View className={`h-7 w-7 items-center justify-center rounded-full ${soft}`}>
-                  <Text className={`${color} ${TYPE.code}`}>{index + 1}</Text>
+      }
+      footer={
+        <>
+          {STEPS.map(({ text, icon, color, soft }, index) => (
+            <Rise key={text} order={2 + index * 5}>
+              <View className={`flex-row items-center gap-3 p-3 ${CARD}`}>
+                <View className={`h-11 w-11 items-center justify-center rounded-2xl ${soft}`}>
+                  <Icon name={icon} color={color} />
                 </View>
-                <Text className={`flex-1 text-ink ${TYPE.body}`}>{text}</Text>
+                <Text className="flex-1 font-strong text-[15px] leading-[22px] text-ink">{text}</Text>
               </View>
-            ))}
+            </Rise>
+          ))}
+          <View className="pt-2">
+            <Button title="Get started" onPress={() => router.navigate("/handle")} />
           </View>
-        </View>
-
-        <View className="gap-3">
-          <View className="flex-row items-center justify-center gap-1" accessibilityElementsHidden>
-            <View className="h-2 w-6 rounded-full bg-ink" />
-            <View className="h-2 w-2 rounded-full bg-line" />
-            <View className="h-2 w-2 rounded-full bg-line" />
-          </View>
-          <Button title="Get Started" onPress={next} />
-        </View>
-      </ScrollView>
-    </SafeArea>
+        </>
+      }
+    >
+      <View className="flex-1 gap-4 pb-10">
+        <Text
+          accessibilityRole="header"
+          maxFontSizeMultiplier={1.2}
+          className="font-headline text-[40px] leading-[46px] tracking-[-1.2px] text-ink"
+        >
+          Your AI builds.{"\n"}You stay grounded.
+        </Text>
+        <Text className={`max-w-[320px] text-ink ${TYPE.body}`}>
+          Social apps stay locked until you do something real.
+        </Text>
+      </View>
+    </ScenePage>
   );
 }

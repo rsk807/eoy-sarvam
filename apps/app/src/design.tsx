@@ -16,10 +16,7 @@ export const TYPE = {
   code: "font-code text-[13px] leading-[18px]",
 };
 
-export const RAISED = "rounded-[20px] border-2 border-b-4 border-line bg-card";
-
-/** A flat card with the thin bottom edge used on most screens. */
-export const CARD = "rounded-[20px] border border-b-2 border-line bg-card";
+export const CARD = "rounded-[20px] border border-line bg-card";
 
 /** The logo with the corner radius the design gives it at each size. */
 export function LogoTile({ size, radius }: { size: number; radius: number }) {
@@ -47,7 +44,7 @@ export function RoundButton({
       accessibilityLabel={label}
       hitSlop={(48 - size) / 2}
       onPress={onPress}
-      className={`items-center justify-center rounded-full border border-line bg-card active:opacity-70 ${size === 48 ? "border-b-2" : ""}`}
+      className="items-center justify-center rounded-full border border-line bg-card active:opacity-70"
       style={{ width: size, height: size }}
     >
       <Icon name={icon} />

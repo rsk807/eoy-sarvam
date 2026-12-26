@@ -23,10 +23,10 @@ import {
 import { AGENT_TIMEOUT_MS, DAILY_LIMITS, RANKS_SHOWN, streakOf } from "../src/economy";
 import type { Board, Currency } from "../src/economy";
 import { LANGUAGES } from "../src/languages";
-import { audioParts, findChapter } from "../src/reading";
+import { findChapter } from "../src/reading";
 import { pickFair } from "../src/sarvam";
 import type { Ai } from "../src/sarvam";
-import { cutText } from "../src/text";
+import { audioParts, cutText } from "../src/text";
 import { translateLines, translateQuiz } from "../src/translation";
 import { createPasskey } from "./authenticator";
 import { createBookSource } from "./book-source";

@@ -12,10 +12,13 @@ import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
 import { signOut } from "@/passkeys";
 import { useReadingProgress } from "@/reading";
+import { Segmented } from "@/segmented";
 import { APPS, useSettings } from "@/settings";
+import type { Appearance } from "@/settings";
 import { TabPage } from "@/tab-bar";
 import { clockText, useEverySecond } from "@/time";
 import { Button, COINS, ErrorText, Icon } from "@/ui";
+import type { IconName } from "@/ui";
 
 import streakFire from "../../../assets/streak-fire.json";
 
@@ -47,6 +50,7 @@ function Week({ today, activeDays, lit }: Pick<Me, "today" | "activeDays"> & { l
   const days = Array.from({ length: 7 }, (_, index) =>
     new Date(end - (6 - index) * DAY_MS).toISOString().slice(0, 10),
   );
+  const ink = lit ? "on-streak" : "ink-soft";
   return (
     <View className="flex-row gap-1.5">
       {days.map((day) => {
@@ -62,18 +66,19 @@ function Week({ today, activeDays, lit }: Pick<Me, "today" | "activeDays"> & { l
             accessibilityLabel={`${day === today ? "Today" : name}, ${active ? "task done" : "no task"}`}
             className={`h-14 flex-1 items-center justify-center gap-0.5 rounded-2xl border-2 ${
               active
-                ? "border-ink bg-ink"
-                : `bg-ink/10 ${day === today ? "border-ink" : "border-transparent"}`
+                ? "border-on-streak bg-on-streak"
+                : `${lit ? "bg-on-streak/10" : "bg-ink/10"} ${day !== today ? "border-transparent" : lit ? "border-on-streak" : "border-ink"}`
             }`}
           >
-            <Text allowFontScaling={false} className={`${TYPE.label} ${active ? "text-white" : "text-ink"}`}>
+            <Text
+              allowFontScaling={false}
+              className={`${TYPE.label} ${active ? "text-streak" : lit ? "text-on-streak" : "text-ink"}`}
+            >
               {name.slice(0, 1)}
             </Text>
-            <Icon
-              name="flame"
-              size={16}
-              color={active ? "#FFB020" : lit ? "rgba(17,19,24,0.4)" : "#5A6070"}
-            />
+            <View style={{ opacity: active ? 1 : 0.5 }}>
+              <Icon name="flame" size={16} color={active ? "streak" : ink} />
+            </View>
           </View>
         );
       })}
@@ -95,12 +100,15 @@ const streakText = ({ streak, today, activeDays }: Me) => {
 function Streak({ me }: { me: Me }) {
   const { username, streak, today, activeDays } = me;
   const lit = streak > 0;
+  const ink = lit ? "text-on-streak" : "text-ink";
   const { title, note } = streakText(me);
   // Three digits have to fit beside the flame too.
   const size = [200, 168, 124][String(streak).length - 1] ?? 96;
   return (
-    <View className={`-mx-4 overflow-hidden rounded-b-[36px] px-5 pb-5 pt-3 ${lit ? "bg-flame" : "bg-sand"}`}>
-      <Text accessibilityRole="header" numberOfLines={1} className={`text-ink ${TYPE.headline}`}>
+    <View
+      className={`-mx-4 overflow-hidden rounded-b-[36px] px-5 pb-5 pt-3 ${lit ? "bg-streak" : "bg-sand"}`}
+    >
+      <Text accessibilityRole="header" numberOfLines={1} className={`${ink} ${TYPE.headline}`}>
         @{username}
       </Text>
       <View className="h-[196px] justify-center">
@@ -109,13 +117,13 @@ function Streak({ me }: { me: Me }) {
             <LottieView source={streakFire} autoPlay loop style={{ width: FLAME_SIZE, height: FLAME_SIZE }} />
           ) : (
             <View className="items-center justify-center" style={{ width: FLAME_SIZE, height: FLAME_SIZE }}>
-              <Icon name="flame" size={132} color="#D6D2C7" />
+              <Icon name="flame" size={132} color="line-deep" />
             </View>
           )}
         </View>
         <Text
           allowFontScaling={false}
-          className="font-headline text-ink"
+          className={`font-headline ${ink}`}
           style={{
             fontSize: size,
             lineHeight: size * 1.1,
@@ -126,8 +134,8 @@ function Streak({ me }: { me: Me }) {
           {streak}
         </Text>
       </View>
-      <Text className={`text-ink ${TYPE.headlineLarge}`}>{title}</Text>
-      <Text className={`mb-4 text-ink ${TYPE.body}`}>{note}</Text>
+      <Text className={`${ink} ${TYPE.headlineLarge}`}>{title}</Text>
+      <Text className={`mb-4 ${ink} ${TYPE.body}`}>{note}</Text>
       <Week today={today} activeDays={activeDays} lit={lit} />
     </View>
   );
@@ -203,7 +211,7 @@ function BlockedApps() {
     <>
       {missing ? (
         <View className={`flex-row items-center gap-3 px-4 py-3 ${CARD}`}>
-          <Icon name="shield-off" size={22} color="#B45309" />
+          <Icon name="shield-off" size={22} color="strength" />
           <RowText title="Blocking is off" note={MISSING[missing].note} />
           <Pressable
             accessibilityRole="button"
@@ -212,7 +220,7 @@ function BlockedApps() {
             onPress={() => void requestPermission[missing]()}
             className="h-9 justify-center rounded-full bg-ink px-4 active:opacity-80"
           >
-            <Text className={`text-white ${TYPE.label}`}>Allow</Text>
+            <Text className={`text-on-ink ${TYPE.label}`}>Allow</Text>
           </Pressable>
         </View>
       ) : null}
@@ -235,7 +243,7 @@ function BlockedApps() {
                 </View>
                 {guarded ? (
                   <View className="absolute -bottom-1.5 -right-1.5 h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-canvas bg-ink">
-                    <Icon name="lock" size={10} color="#FFFFFF" />
+                    <Icon name="lock" size={10} color="on-ink" />
                   </View>
                 ) : null}
               </Pressable>
@@ -245,6 +253,17 @@ function BlockedApps() {
       </View>
     </>
   );
+}
+
+const LOOKS: Array<{ id: Appearance; label: string; icon: IconName }> = [
+  { id: "system", label: "Auto", icon: "smartphone" },
+  { id: "light", label: "Light", icon: "sun" },
+  { id: "dark", label: "Dark", icon: "moon" },
+];
+
+function Look() {
+  const { appearance, setAppearance } = useSettings();
+  return <Segmented label="Appearance" options={LOOKS} value={appearance} onChange={setAppearance} />;
 }
 
 function Laptops({ me: { laptops, agent } }: { me: Me }) {
@@ -261,7 +280,7 @@ function Laptops({ me: { laptops, agent } }: { me: Me }) {
         const working = agent.working && agent.laptop === laptop.name;
         return (
           <Row key={laptop.id} first={index === 0}>
-            <Icon name="laptop" size={22} color={working ? "#2F54EB" : "#111318"} />
+            <Icon name="laptop" size={22} color={working ? "mind" : "ink"} />
             <RowText title={laptop.name} note={working ? "AI agent is working" : "AI agent is idle"} />
             <Pressable
               accessibilityRole="button"
@@ -287,7 +306,7 @@ function Laptops({ me: { laptops, agent } }: { me: Me }) {
             title={laptops.length === 0 ? "Pair a laptop" : "Pair another laptop"}
             note="Time costs more while AI works"
           />
-          <Icon name="arrow-right" color="#5A6070" />
+          <Icon name="arrow-right" color="ink-soft" />
         </Row>
       </Pressable>
       {unpair.isError ? (
@@ -322,7 +341,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <TabPage top={0} statusBar={data && (data.streak > 0 ? "bg-flame" : "bg-sand")}>
+    <TabPage top={0} statusBar={data && (data.streak > 0 ? "bg-streak" : "bg-sand")}>
       <MeGate>
         {(me) => (
           <>
@@ -330,6 +349,7 @@ export default function ProfileScreen() {
             <Coins balances={me.balances} />
             <BlockedApps />
             <Laptops me={me} />
+            <Look />
             <Button title="Sign out" kind="quiet" onPress={confirmSignOut} />
           </>
         )}

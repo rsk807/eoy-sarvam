@@ -8,6 +8,7 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import type { SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useColor } from "@/colors";
 import { SlotFade, useSlide } from "@/sliding-pill";
 import { Icon, SafeArea } from "@/ui";
 import type { IconName } from "@/ui";
@@ -33,12 +34,15 @@ const TABS: Record<string, { label: string; icon: IconName }> = {
 export function TabPage({
   children,
   footer,
+  scene,
   onRefresh,
   top = 20,
-  statusBar = "bg-canvas",
+  statusBar,
 }: {
   children: ReactNode;
   footer?: ReactNode;
+  /** A picture behind the content, instead of the plain background. */
+  scene?: ReactNode;
   /** Adds pull to refresh. */
   onRefresh?: () => Promise<void>;
   top?: number;
@@ -46,6 +50,7 @@ export function TabPage({
   statusBar?: string | undefined;
 }) {
   const { bottom } = useSafeAreaInsets();
+  const canvas = useColor("canvas");
   const [footerSpace, setFooterSpace] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const refresh = async () => {
@@ -54,12 +59,17 @@ export function TabPage({
     setRefreshing(false);
   };
   return (
-    <SafeArea edges={["top"]} className={`flex-1 ${statusBar}`}>
+    <SafeArea edges={["top"]} className={`flex-1 ${statusBar ?? "bg-canvas"}`}>
+      {scene}
       <ScrollView
-        className="bg-canvas"
+        className={statusBar ? "bg-canvas" : ""}
         refreshControl={
           onRefresh && (
-            <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} colors={["#111318"]} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => void refresh()}
+              colorsClassName="accent-ink"
+            />
           )
         }
         contentContainerStyle={{
@@ -73,14 +83,16 @@ export function TabPage({
         {children}
       </ScrollView>
       {/* Hides the content that scrolls behind the floating bar and footer. */}
-      <View
-        pointerEvents="none"
-        className="absolute inset-x-0 bottom-0"
-        style={{ height: TAB_BAR_TOP + 20 + footerSpace + bottom }}
-      >
-        <LinearGradient colors={["rgba(247,246,242,0)", "#F7F6F2"]} style={{ height: 20 }} />
-        <View className="flex-1 bg-canvas" />
-      </View>
+      {scene ? null : (
+        <View
+          pointerEvents="none"
+          className="absolute inset-x-0 bottom-0"
+          style={{ height: TAB_BAR_TOP + 20 + footerSpace + bottom }}
+        >
+          <LinearGradient colors={[`${canvas}00`, canvas]} style={{ height: 20 }} />
+          <View className="flex-1 bg-canvas" />
+        </View>
+      )}
       {footer ? (
         <View
           className="absolute inset-x-4"
@@ -100,7 +112,7 @@ function OpenTile({ position }: { position: SharedValue<number> }) {
   return (
     <View pointerEvents="none" className="absolute inset-1.5 flex-row">
       <Animated.View style={[{ flex: 1 }, style]}>
-        <View className="flex-1 rounded-[20px] bg-sand" />
+        <View className="flex-1 rounded-[20px] bg-bar-on" />
       </Animated.View>
       <View style={{ flex: SLOTS - 1 }} />
     </View>
@@ -117,7 +129,7 @@ function PlusButton() {
         onPress={() => router.navigate("/quick-add")}
         className="h-14 w-14 items-center justify-center rounded-[20px] bg-ink active:opacity-80"
       >
-        <Icon name="plus" size={26} color="#FFFFFF" />
+        <Icon name="plus" size={26} color="on-ink" />
       </Pressable>
     </View>
   );
@@ -129,7 +141,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   return (
     <View
       accessibilityRole="tablist"
-      className="absolute inset-x-4 flex-row items-center rounded-[26px] border border-line bg-card p-1.5"
+      className="absolute inset-x-4 flex-row items-center rounded-[26px] border border-line bg-bar p-1.5"
       style={{ bottom: 16 + bottom, boxShadow: "0 8px 24px rgba(17, 19, 24, 0.08)" }}
     >
       <OpenTile position={position} />
@@ -147,7 +159,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
               className="h-14 flex-1 items-center justify-center active:opacity-60"
             >
               <View>
-                <Icon name={tab.icon} size={25} strokeWidth={1.75} color="#5A6070" />
+                <Icon name={tab.icon} size={25} strokeWidth={1.75} color="ink-soft" />
                 <SlotFade position={position} slot={slot}>
                   <Icon name={tab.icon} size={25} strokeWidth={2.25} />
                 </SlotFade>

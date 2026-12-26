@@ -8,7 +8,7 @@ type Book = { id: number; title: string; author: string; genre: string };
 
 function PlainCover({ title, author, genre, small }: Book & { small: boolean }) {
   return (
-    <View className={`h-full justify-between bg-ink ${small ? "p-2" : "p-3.5"}`}>
+    <View className={`h-full justify-between bg-night ${small ? "p-2" : "p-3.5"}`}>
       {small ? null : (
         <Text
           numberOfLines={1}

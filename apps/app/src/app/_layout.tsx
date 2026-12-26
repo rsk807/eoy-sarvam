@@ -13,7 +13,6 @@ import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { hideAsync, preventAutoHideAsync } from "expo-splash-screen";
-import { StatusBar } from "expo-status-bar";
 import { HeroUINativeProvider } from "heroui-native";
 import { useEffect } from "react";
 import { AppState } from "react-native";
@@ -22,10 +21,12 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { AppLock } from "@/app-lock";
 import { syncBlocker } from "@/blocker";
+import { useColor } from "@/colors";
 import { recoverUnlock } from "@/me";
 import { useSession } from "@/session";
 import { useSettings } from "@/settings";
 import { Splash } from "@/splash";
+import { SystemBars, ThemeFade } from "@/theme";
 import { UpdateScreen } from "@/update-screen";
 
 void preventAutoHideAsync();
@@ -54,6 +55,7 @@ export default function RootLayout() {
   });
   const status = useSession((session) => session.status);
   const { onboarded, unguarded } = useSettings();
+  const canvas = useColor("canvas");
   const signedIn = status === "signedIn";
   // Where a blocked screen sends people, so nobody gets stuck partway through setup.
   const start = !signedIn ? "welcome" : onboarded ? "(tabs)" : "setup/permissions";
@@ -95,9 +97,8 @@ export default function RootLayout() {
       <KeyboardProvider>
         <QueryClientProvider client={queryClient}>
           <HeroUINativeProvider>
-            {/* Before the screens, so a dark screen can ask for light icons and win. */}
-            <StatusBar style="dark" />
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#F7F6F2" } }}>
+            <SystemBars />
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: canvas } }}>
               <Stack.Protected guard={!signedIn} redirectTo={start}>
                 <Stack.Screen name="welcome" />
                 <Stack.Screen name="handle" />
@@ -127,6 +128,7 @@ export default function RootLayout() {
               </Stack.Protected>
             </Stack>
             {signedIn ? <AppLock /> : null}
+            <ThemeFade />
             <Splash />
             <UpdateScreen />
           </HeroUINativeProvider>

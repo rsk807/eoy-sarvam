@@ -25,7 +25,7 @@ export function QueryGate<Data>({
           <Button title="Try again" kind="secondary" busy={isFetching} onPress={() => void refetch()} />
         </>
       ) : (
-        <ActivityIndicator color="#111318" size="large" />
+        <ActivityIndicator colorClassName="accent-ink" size="large" />
       )}
     </View>
   );

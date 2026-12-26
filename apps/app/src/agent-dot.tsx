@@ -7,8 +7,11 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import { useColor } from "@/colors";
+
 /** Breathes while the agent works. */
 export function AgentDot({ working, size }: { working: boolean; size: number }) {
+  const color = useColor(working ? "mind" : "scene-soft");
   const pulse = useSharedValue(0);
 
   useEffect(() => {
@@ -28,7 +31,7 @@ export function AgentDot({ working, size }: { working: boolean; size: number }) 
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: working ? "#2F54EB" : "#D6D2C7",
+          backgroundColor: color,
         },
         style,
       ]}

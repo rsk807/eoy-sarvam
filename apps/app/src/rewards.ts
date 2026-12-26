@@ -10,3 +10,5 @@ export const GYM_REWARD = 4;
 export const CALL_REWARD = 1;
 /** A call has to last this long to count. */
 export const CALL_MINUTES = 3;
+/** Minutes of agent work to aim for in a day. */
+export const FOCUS_TARGET = 60;

@@ -1,10 +1,13 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
+import { useAnimatedStyle } from "react-native-reanimated";
 
 import { BookCover } from "@/book-cover";
 import { RoundButton, TYPE, useGoBack } from "@/design";
 import { messageOf } from "@/me";
+import { MotionView, useGrow } from "@/motion";
 import { useBook } from "@/reading";
 import { READING_REWARD } from "@/rewards";
 import { Tag } from "@/tag";
@@ -15,22 +18,37 @@ type Chapter = Book["contents"][number];
 
 const SUMMARY_LINES = 4;
 
+/** Swings open from its spine. */
+function Cover({ children }: { children: ReactNode }) {
+  const opened = useGrow(1, { duration: 900 });
+  const style = useAnimatedStyle(() => ({
+    opacity: opened.get(),
+    transform: [{ perspective: 900 }, { rotateY: `${(1 - opened.get()) * -55}deg` }],
+  }));
+  return (
+    <MotionView
+      className="my-2 h-60 w-40"
+      style={[
+        { transformOrigin: "left", boxShadow: "0 8px 20px rgba(0, 0, 0, 0.18)", borderRadius: 12 },
+        style,
+      ]}
+    >
+      <View className="flex-1 overflow-hidden rounded-xl">{children}</View>
+    </MotionView>
+  );
+}
+
 function About({ book }: { book: Book }) {
   const { title, author, genre, minutes, summary, contents } = book;
   const [expanded, setExpanded] = useState(false);
   const done = contents.filter((chapter) => chapter.done).length;
   return (
     <View className="items-center gap-4 pb-6">
-      <View className="h-[272px] w-60 items-center justify-center">
-        <View className="absolute h-56 w-56 rounded-full bg-sand" />
-        <View className="h-[252px] w-[168px] rounded-2xl shadow-lg">
-          <View className="flex-1 overflow-hidden rounded-2xl">
-            <BookCover {...book} />
-          </View>
-        </View>
-      </View>
+      <Cover>
+        <BookCover {...book} />
+      </Cover>
       <View className="gap-1">
-        <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headline}`}>
+        <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headlineLarge}`}>
           {title}
         </Text>
         <Text className={`text-center text-ink-soft ${TYPE.body}`}>{author}</Text>
@@ -56,13 +74,10 @@ function About({ book }: { book: Book }) {
         </Pressable>
       ) : null}
       <View className="mt-2 w-full flex-row items-center justify-between">
-        <Text
-          accessibilityRole="header"
-          className="font-strong text-[12px] uppercase leading-4 tracking-[0.6px] text-ink-soft"
-        >
+        <Text accessibilityRole="header" className="font-title text-[18px] leading-6 text-ink">
           Chapters
         </Text>
-        <Text className="font-code-soft text-[12px] leading-4 text-mind">
+        <Text className="font-code-soft text-[12px] leading-4 text-ink-soft">
           {done} of {contents.length} read
         </Text>
       </View>
@@ -84,12 +99,12 @@ function ChapterRow({
       accessibilityRole="button"
       accessibilityLabel={`${chapter.title}, ${chapter.minutes} minutes${chapter.done ? ", read" : ""}`}
       onPress={onPress}
-      className={`min-h-[52px] flex-row items-center gap-3 border-t border-line px-1 py-3 active:opacity-60 ${isNext ? "bg-mind-soft" : ""}`}
+      className="min-h-[52px] flex-row items-center gap-3 border-t border-line py-3 active:opacity-60"
     >
       <Icon
         name={chapter.done ? "circle-check" : "book-open"}
         size={18}
-        color={chapter.done ? "#15803D" : isNext ? "#2F54EB" : "#5A6070"}
+        color={chapter.done ? "good" : isNext ? "mind" : "ink-soft"}
       />
       <Text numberOfLines={2} className={`flex-1 text-ink ${isNext ? TYPE.title : TYPE.body}`}>
         {chapter.title}
@@ -129,7 +144,7 @@ export default function BookIntroScreen() {
           />
           <View className="px-5 pb-6 pt-3">
             <Button
-              title={book.started ? "Continue Reading" : "Get Started"}
+              title={book.started ? "Continue reading" : "Start reading"}
               trailingIcon="arrow-right"
               onPress={() => open(book.nextChapterId)}
             />
@@ -144,7 +159,7 @@ export default function BookIntroScreen() {
             </>
           ) : (
             <>
-              <ActivityIndicator color="#111318" size="large" />
+              <ActivityIndicator colorClassName="accent-ink" size="large" />
               <Text className={`text-center text-ink-soft ${TYPE.body}`}>
                 Opening the book. The first time takes a few seconds.
               </Text>

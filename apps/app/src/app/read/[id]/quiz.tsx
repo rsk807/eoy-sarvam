@@ -1,10 +1,12 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
+import { SlideInRight } from "react-native-reanimated";
 
 import { CARD, TYPE, useGoBack } from "@/design";
 import { messageOf } from "@/me";
-import { Answers, QuestionCard, QuizLoading, QuizPage } from "@/quiz";
+import { EASE, MotionView } from "@/motion";
+import { Answers, Question, QuizLoading, QuizPage } from "@/quiz";
 import { useAnswerQuiz, useQuiz, useReadingProgress } from "@/reading";
 import { QUIZ_PASS } from "@/rewards";
 import { Button, ErrorText, Icon } from "@/ui";
@@ -60,7 +62,7 @@ export default function QuizScreen() {
             return (
               <View key={item.question} className={`gap-1 p-4 ${CARD}`}>
                 <View className="flex-row items-start gap-2">
-                  <Icon name={right ? "circle-check" : "circle-x"} color={right ? "#15803D" : "#DC2626"} />
+                  <Icon name={right ? "circle-check" : "circle-x"} color={right ? "good" : "bad"} />
                   <Text className={`flex-1 text-ink ${TYPE.title}`}>{item.question}</Text>
                 </View>
                 {passed && result ? (
@@ -75,11 +77,11 @@ export default function QuizScreen() {
         </View>
         <View className="gap-3">
           {passed ? (
-            <Button title="Back to the Book" onPress={goBack} />
+            <Button title="Back to the book" onPress={goBack} />
           ) : (
-            <Button title="Try Again" onPress={restart} />
+            <Button title="Try again" onPress={restart} />
           )}
-          <Button title="Back to Dashboard" kind="secondary" onPress={() => router.dismissTo("/")} />
+          <Button title="Back to dashboard" kind="secondary" onPress={() => router.dismissTo("/")} />
         </View>
       </QuizPage>
     );
@@ -113,19 +115,23 @@ export default function QuizScreen() {
       total={questions.length}
       footer={
         <Button
-          title={answers.length + 1 === questions.length ? "See the Result" : "Continue"}
+          title={answers.length + 1 === questions.length ? "See the result" : "Continue"}
           disabled={chosen === undefined}
           onPress={next}
         />
       }
     >
-      <QuestionCard question={question.question} />
-      <View className="gap-3">
+      <MotionView
+        key={answers.length}
+        entering={SlideInRight.duration(300).easing(EASE)}
+        className="flex-1 gap-6"
+      >
+        <Question text={question.question} />
         <Answers options={question.options} chosen={chosen} onChoose={setChosen} />
-        <Text className={`text-center text-ink-soft ${TYPE.note}`}>
-          Written by Sarvam 105B from the chapter
-        </Text>
-      </View>
+      </MotionView>
+      <Text className={`text-center text-ink-soft ${TYPE.note}`}>
+        Written by Sarvam 105B from the chapter
+      </Text>
     </QuizPage>
   );
 }

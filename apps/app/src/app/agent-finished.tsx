@@ -5,95 +5,102 @@ import { CARD, LogoTile, TYPE } from "@/design";
 import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
 import { BLOCKED_LAST_SESSION } from "@/mock/stats";
-import { ResultPage } from "@/result-page";
-import { Button, Icon, SafeArea } from "@/ui";
-
-/** 18m 24s, or 1h 5m from an hour on. */
-const durationText = (seconds: number) => {
-  const minutes = Math.floor(seconds / 60);
-  return minutes < 60
-    ? `${minutes}m ${Math.floor(seconds % 60)}s`
-    : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
-};
+import { Rise, RollingNumber } from "@/motion";
+import { FOCUS_TARGET } from "@/rewards";
+import { ScenePage } from "@/scene";
+import { Button, SafeArea } from "@/ui";
 
 function SummaryRow({
+  order,
   label,
   value,
   color = "text-ink",
-  last = false,
+  prefix,
+  suffix,
 }: {
+  order: number;
   label: string;
-  value: string;
+  value: number;
+  /** The text class. */
   color?: string;
-  last?: boolean;
+  prefix?: string;
+  suffix?: string;
 }) {
   return (
-    <View
-      accessible
-      className={`flex-row items-center justify-between px-4 py-3 ${last ? "" : "border-b border-line"}`}
-    >
-      <Text className={`text-ink-soft ${TYPE.body}`}>{label}</Text>
-      <Text className={`font-code text-[16px] leading-[22px] ${color}`}>{value}</Text>
-    </View>
+    <Rise order={order}>
+      <View
+        className={`min-h-[60px] flex-row items-center justify-between gap-3 ${order > 0 ? "border-t border-line" : ""}`}
+      >
+        <Text className={`flex-1 text-ink ${TYPE.body}`}>{label}</Text>
+        <RollingNumber
+          value={value}
+          rollIn
+          size={20}
+          className={`font-code ${color}`}
+          prefix={prefix}
+          suffix={suffix}
+        />
+      </View>
+    </Rise>
   );
 }
 
-function Recap({ recap, working }: { recap: Me["recap"]; working: boolean }) {
+function Recap({ recap, agent }: { recap: Me["recap"]; agent: Me["agent"] }) {
   const router = useRouter();
-  const price = working
-    ? "It is working again, so minutes cost double."
-    : "Guarded apps stay blocked, and minutes are back to the normal price.";
   return (
-    <ResultPage
-      status={
-        <View className="flex-row items-center gap-1 rounded-full border border-health/30 bg-health-soft px-3 py-1">
-          <Icon name={recap ? "circle-check" : "laptop"} size={16} color="#15803D" />
-          <Text className={`text-good ${TYPE.label}`}>
-            {!recap ? "No run yet" : working ? "Working again" : "Normal price again"}
-          </Text>
+    <ScenePage
+      climbed={agent.secondsToday / 60 / FOCUS_TARGET}
+      header={
+        <View className="flex-row">
+          <LogoTile size={48} radius={14} />
         </View>
       }
       footer={
         <>
-          <Button title="Return to Laptop" onPress={() => BackHandler.exitApp()} />
-          <Button title="Open Dashboard" kind="secondary" onPress={() => router.replace("/")} />
+          <Button title="Open dashboard" onPress={() => router.replace("/")} />
+          <Button title="Back to laptop" kind="secondary" onPress={() => BackHandler.exitApp()} />
         </>
       }
     >
-      <View className="w-full items-center gap-4">
-        <View className="h-[84px] w-[84px] items-center justify-center rounded-[20px] border border-line bg-card">
-          <LogoTile size={64} radius={16} />
-        </View>
-        <View className="gap-1">
-          <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headlineLarge}`}>
-            {recap ? "Your agent finished building" : "No finished run yet"}
+      <View className="gap-6">
+        <View className="gap-3">
+          <Text accessibilityRole="header" className="font-headline text-[36px] leading-[42px] text-ink">
+            {recap ? "Claude finished.\nNice timing." : "No finished run yet"}
           </Text>
-          <Text className={`text-center text-ink-soft ${TYPE.body}`}>
-            {recap
-              ? `Claude Code completed its run on ${recap.laptop}. ${price}`
-              : "When your agent finishes on a paired laptop, its summary shows up here."}
+          <Text className={`text-scene-soft ${TYPE.body}`}>
+            {!recap
+              ? "When your agent finishes on a paired laptop, its summary shows up here."
+              : agent.working
+                ? `That run was on ${recap.laptop}. It is working again, so minutes cost double.`
+                : `That run was on ${recap.laptop}. Minutes are back to the normal price. Your apps stay blocked.`}
           </Text>
         </View>
         {recap ? (
-          <View className={`w-full overflow-hidden ${CARD}`}>
-            <SummaryRow label="Focus Duration" value={durationText(recap.seconds)} />
+          <View className={`px-5 py-1 ${CARD}`}>
             <SummaryRow
-              label="Distractions Blocked"
-              value={String(BLOCKED_LAST_SESSION)}
+              order={0}
+              label="Focused"
+              value={Math.max(1, Math.round(recap.seconds / 60))}
+              suffix=" min"
+            />
+            <SummaryRow
+              order={3}
+              label="Distractions blocked"
+              value={BLOCKED_LAST_SESSION}
               color="text-strength"
             />
-            <SummaryRow label="Break Currency Earned" value={`+${recap.earned}`} color="text-good" last />
+            <SummaryRow order={6} label="Coins earned" value={recap.earned} color="text-good" prefix="+" />
           </View>
         ) : null}
       </View>
-    </ResultPage>
+    </ScenePage>
   );
 }
 
 export default function AgentFinishedScreen() {
   return (
     <SafeArea edges={[]} className="flex-1 bg-canvas">
-      <MeGate>{(me) => <Recap recap={me.recap} working={me.agent.working} />}</MeGate>
+      <MeGate>{(me) => <Recap recap={me.recap} agent={me.agent} />}</MeGate>
     </SafeArea>
   );
 }

@@ -4,30 +4,77 @@
 
 @source "../../../node_modules/heroui-native/lib";
 
-/* From the Stitch design. HeroUI already owns names such as "surface" and "success", so these differ. */
+/*
+ * From the Stitch design, with a light and a dark value for each colour.
+ * HeroUI already owns names such as "surface" and "success", so these differ.
+ */
+@layer theme {
+  :root {
+    @variant light {
+      --color-canvas: #f7f6f2;
+      --color-card: #ffffff;
+      --color-sand: #efece6;
+      --color-line: #e5e2da;
+      --color-line-deep: #d6d2c7;
+      --color-ink: #111318;
+      --color-ink-soft: #5a6070;
+      /* On top of ink, such as the text of the main button. */
+      --color-on-ink: #f8fafc;
+      /* Quiet text on the mountain scene. */
+      --color-scene-soft: #454c5b;
+      --color-bar: #ffffff;
+      --color-bar-on: #efece6;
+      --color-scrim: #11131873;
+      --color-mind: #2f54eb;
+      --color-mind-soft: #eef2ff;
+      --color-health: #0b7a70;
+      --color-health-soft: #e6f7f5;
+      --color-strength: #b45309;
+      --color-strength-soft: #fef3c7;
+      --color-charisma: #6d28d9;
+      --color-charisma-soft: #f3e8ff;
+      /* The top of Profile while a streak is alive. */
+      --color-streak: #ffb020;
+      --color-on-streak: #111318;
+      --color-good: #15803d;
+      --color-good-soft: #dcfce7;
+      --color-bad: #dc2626;
+    }
+    @variant dark {
+      --color-canvas: #0b0d13;
+      --color-card: #141720;
+      --color-sand: #1c202b;
+      --color-line: #262b38;
+      --color-line-deep: #3d4454;
+      --color-ink: #f3f5f8;
+      --color-ink-soft: #a3adbd;
+      --color-on-ink: #0b0d13;
+      --color-scene-soft: #d3dae6;
+      --color-bar: #232836;
+      --color-bar-on: #141720;
+      --color-scrim: #05070ca6;
+      --color-mind: #8ea6ff;
+      --color-mind-soft: #1d2440;
+      --color-health: #2dd4bf;
+      --color-health-soft: #123230;
+      --color-strength: #fbbf24;
+      --color-strength-soft: #352a10;
+      --color-charisma: #b9a2fb;
+      --color-charisma-soft: #2a2342;
+      --color-streak: #2b1e0a;
+      --color-on-streak: #ffc04a;
+      --color-good: #4ade80;
+      --color-good-soft: #133021;
+      --color-bad: #f87171;
+    }
+  }
+}
+
 @theme {
-  --color-canvas: #f7f6f2;
-  --color-card: #ffffff;
-  --color-sand: #efece6;
-  --color-line: #e5e2da;
-  --color-ink: #111318;
-  --color-ink-soft: #5a6070;
-  --color-line-deep: #d6d2c7;
+  /* Dark in both themes. */
   --color-night: #090b10;
   --color-night-card: #13161f;
   --color-night-text: #f8fafc;
-  --color-mind: #2f54eb;
-  --color-mind-soft: #eef2ff;
-  --color-health: #0d9488;
-  --color-health-soft: #e6f7f5;
-  --color-strength: #b45309;
-  --color-strength-soft: #fef3c7;
-  --color-charisma: #6d28d9;
-  --color-charisma-soft: #f3e8ff;
-  --color-flame: #ffb020;
-  --color-good: #15803d;
-  --color-good-soft: #dcfce7;
-  --color-bad: #dc2626;
 
   --font-headline: "BricolageGrotesque_700Bold";
   --font-title: "BricolageGrotesque_600SemiBold";

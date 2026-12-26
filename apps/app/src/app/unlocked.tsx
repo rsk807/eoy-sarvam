@@ -4,26 +4,9 @@ import { Text, View } from "react-native";
 
 import { getSecondsLeft, lockNow, openApp } from "@/blocker";
 import { TYPE } from "@/design";
-import { CURRENCIES, useMe } from "@/me";
-import type { Me } from "@/me";
-import { ResultPage } from "@/result-page";
+import { ScenePage } from "@/scene";
 import { countdownText, useEverySecond } from "@/time";
-import { Button, COINS, Ring } from "@/ui";
-
-function WalletStrip({ balances }: { balances: Me["balances"] }) {
-  return (
-    <View className="w-full flex-row gap-1 rounded-[20px] border border-line bg-card px-3 py-2">
-      {CURRENCIES.map((currency) => (
-        <View key={currency} accessible className="flex-1 items-center">
-          <Text className={`${COINS[currency].text} ${TYPE.label}`}>{balances[currency]}</Text>
-          <Text numberOfLines={1} className={`text-ink-soft ${TYPE.label}`}>
-            {COINS[currency].label}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
+import { Button, Ring } from "@/ui";
 
 export default function UnlockedScreen() {
   const router = useRouter();
@@ -32,36 +15,25 @@ export default function UnlockedScreen() {
     package: id,
     receipt,
   } = useLocalSearchParams<{ app?: string; package?: string; receipt?: string }>();
-  const { data: me } = useMe();
   const [total] = useState(getSecondsLeft);
   const secondsLeft = useEverySecond(getSecondsLeft);
   const over = secondsLeft <= 0;
 
   return (
-    <ResultPage
-      status={
-        <>
-          <View
-            className={`flex-row items-center gap-2 rounded-full border px-4 py-2 ${over ? "border-line bg-sand" : "border-health bg-health-soft"}`}
-          >
-            <View className={`h-2 w-2 rounded-full ${over ? "bg-ink-soft" : "bg-health"}`} />
-            <Text className={`${over ? "text-ink-soft" : "text-good"} ${TYPE.label}`}>
-              {over ? "Blocked again" : `${app ?? "Apps"} unlocked`}
-            </Text>
-          </View>
-          {receipt ? (
-            <View className="rounded-full border border-line bg-card px-3 py-1">
-              <Text className={`text-ink-soft ${TYPE.label}`}>{receipt}</Text>
-            </View>
-          ) : null}
-        </>
+    <ScenePage
+      header={
+        <View className={`self-center rounded-full px-3 py-1 ${over ? "bg-sand" : "bg-good-soft"}`}>
+          <Text className={`${over ? "text-ink-soft" : "text-good"} ${TYPE.label}`}>
+            {over ? "Blocked again" : `${app ?? "Apps"} unlocked`}
+          </Text>
+        </View>
       }
       footer={
         <>
-          <Button title="Return to Dashboard" icon="house" onPress={() => router.replace("/")} />
+          <Button title="Back to dashboard" onPress={() => router.replace("/")} />
           {over ? null : (
             <Button
-              title="Lock Now Early"
+              title="Lock now"
               icon="lock"
               kind="secondary"
               onPress={async () => {
@@ -76,32 +48,27 @@ export default function UnlockedScreen() {
         </>
       }
     >
-      <View className="w-full items-center gap-5">
-        <View className="p-2.5">
-          <Ring
-            size={200}
-            width={12}
-            progress={total > 0 ? secondsLeft / total : 0}
-            colors={["#2F54EB", "#0D9488"]}
+      <View className="items-center gap-8">
+        <Ring size={248} width={12} progress={total > 0 ? secondsLeft / total : 0}>
+          <Text
+            maxFontSizeMultiplier={1.1}
+            className="font-code text-[52px] leading-[64px] tracking-[-2px] text-ink"
           >
-            <Text className={`text-ink ${TYPE.headlineLarge}`} style={{ fontVariant: ["tabular-nums"] }}>
-              {countdownText(secondsLeft)}
-            </Text>
-            <Text className={`pt-1 text-ink-soft ${TYPE.note}`}>remaining</Text>
-          </Ring>
-        </View>
-        <View className="max-w-[290px] items-center gap-1">
-          <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headline}`}>
+            {countdownText(secondsLeft)}
+          </Text>
+          <Text className={`text-scene-soft ${TYPE.body}`}>left</Text>
+        </Ring>
+        <View className="items-center gap-1">
+          <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headlineLarge}`}>
             {over ? "Time's up" : "Enjoy your break"}
           </Text>
-          <Text className={`text-center text-ink-soft ${TYPE.body}`}>
+          <Text className={`max-w-[300px] text-center text-scene-soft ${TYPE.body}`}>
             {over
               ? "Your apps are blocked again."
-              : "Locks automatically when time runs out. Time runs only in blocked apps."}
+              : `${receipt ? `${receipt}. ` : ""}Time runs only in blocked apps, then they lock by themselves.`}
           </Text>
         </View>
-        {me ? <WalletStrip balances={me.balances} /> : null}
       </View>
-    </ResultPage>
+    </ScenePage>
   );
 }

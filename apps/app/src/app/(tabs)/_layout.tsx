@@ -3,6 +3,7 @@ import type { BottomTabNavigationOptions } from "expo-router/js-tabs";
 import { Easing } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
+import { useColor } from "@/colors";
 import { TabBar } from "@/tab-bar";
 
 /** How far a page travels, in the direction of the tab. */
@@ -32,13 +33,14 @@ const SLIDE: BottomTabNavigationOptions = {
 };
 
 export default function TabsLayout() {
+  const canvas = useColor("canvas");
   const reducedMotion = useReducedMotion();
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: "#F7F6F2" },
+        sceneStyle: { backgroundColor: canvas },
         ...(reducedMotion ? null : SLIDE),
       }}
     >

@@ -10,6 +10,8 @@ import Animated, {
 import type { SharedValue } from "react-native-reanimated";
 import { withUniwind } from "uniwind";
 
+import { useColor } from "@/colors";
+import type { ColorName } from "@/colors";
 import { TYPE } from "@/design";
 
 const AnimatedText = withUniwind(Animated.Text);
@@ -69,9 +71,11 @@ export function SlotLabel({
   slot,
   selectedColor,
   children,
-}: SlotProps & { selectedColor: string; children: string }) {
+}: SlotProps & { selectedColor: ColorName; children: string }) {
+  const plain = useColor("ink-soft");
+  const selected = useColor(selectedColor);
   const style = useAnimatedStyle(() => ({
-    color: interpolateColor(closeness(position, slot), [0, 1], ["#5A6070", selectedColor]),
+    color: interpolateColor(closeness(position, slot), [0, 1], [plain, selected]),
   }));
   return (
     <AnimatedText maxFontSizeMultiplier={1.3} className={`text-center ${TYPE.label}`} style={style}>

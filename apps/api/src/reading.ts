@@ -19,11 +19,9 @@ import type { Language } from "./languages";
 import { quizSchema } from "./sarvam";
 import type { Ai, Quiz } from "./sarvam";
 import { shareWork } from "./share-work";
-import { cutText, groupLines } from "./text";
+import { audioParts } from "./text";
 import { translateLines, translateQuiz } from "./translation";
 
-/** Bulbul takes 2,500 characters at a time. */
-const MAX_PART = 2400;
 /** An ordinary reader manages about 230 words a minute. */
 const WORDS_PER_MINUTE = 230;
 /** Nobody reads this fast, so finishing sooner means the chapter was skipped. */
@@ -62,13 +60,6 @@ export const findChapter = async (db: Database, id: string) => {
 export type Chapter = NonNullable<Awaited<ReturnType<typeof findChapter>>>;
 /** The part of a chapter that changes with the language. */
 type ChapterText = Pick<Chapter, "chapter" | "paragraphs">;
-
-/** Groups the paragraphs into parts that are short enough to be read aloud. */
-export const audioParts = (paragraphs: ReadonlyArray<string>) =>
-  groupLines(
-    paragraphs.flatMap((paragraph) => cutText(paragraph, MAX_PART)),
-    MAX_PART,
-  ).map((group) => group.join("\n"));
 
 const readKey = (id: string, day: string) => `read:${id}:${day}`;
 const quizKey = (id: string, day: string) => `quiz:${id}:${day}`;
