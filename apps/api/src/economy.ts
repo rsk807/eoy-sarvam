@@ -18,7 +18,22 @@ export const QUIZ_PASS = 3;
  * What one person can make the server fetch or pay for in a day. Anything already saved is free.
  * A long chapter is about seven parts of audio. A translated chapter and its quiz count as two translations.
  */
-export const DAILY_LIMITS = { audio: 30, quiz: 8, book: 20, translation: 20 };
+export const DAILY_LIMITS = {
+  audio: 30,
+  quiz: 8,
+  book: 20,
+  translation: 20,
+  todo: 30,
+  photo: 20,
+  speech: 40,
+};
+/** What a to-do pays once AI accepts its photo: by the due day, or after it. */
+export const TODO_REWARDS = { onTime: 2, late: 1 };
+/** No Charisma, because the same coins buy four times as many minutes as Mind, so everyone would ask for it. */
+export const TODO_CURRENCIES = ["mind", "health", "strength"] as const;
+/** More can be finished in a day, for no coins. */
+export const TODOS_PAID_DAILY = 4;
+export const TODO_MAX_DAYS = 30;
 /** Points of all time, days in a row, and points since Monday. */
 export const BOARDS = ["score", "streak", "week"] as const;
 export type Board = (typeof BOARDS)[number];
@@ -35,6 +50,10 @@ const indiaDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
 export const dayOf = (date: Date) => indiaDay.format(date);
 
 const DAY_MS = 24 * 60 * 60_000;
+
+/** Takes and returns YYYY-MM-DD. */
+export const addDays = (day: string, count: number) =>
+  new Date(Date.parse(day) + count * DAY_MS).toISOString().slice(0, 10);
 
 export const yesterdayOf = (now: Date) => dayOf(new Date(now.getTime() - DAY_MS));
 

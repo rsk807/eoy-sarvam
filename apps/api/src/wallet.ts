@@ -6,7 +6,7 @@ import { ledger, unlocks, users } from "./db/schema";
 import type { Balances, Currency } from "./economy";
 import { EMERGENCY_MINUTES, WATER_DAILY_CAP, dayOf, priceOf } from "./economy";
 
-const lockUser = (tx: Database, userId: string) =>
+export const lockUser = (tx: Database, userId: string) =>
   tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update");
 
 export const getBalances = async (db: Database, userId: string) => {

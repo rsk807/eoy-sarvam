@@ -12,6 +12,7 @@ import type { createBookshelf } from "./bookshelf";
 import { GENRES } from "./catalogue";
 import type { Database } from "./db";
 import { laptops, pairingCodes } from "./db/schema";
+import { describeError } from "./describe-error";
 import {
   BASE_PRICES,
   BOARDS,
@@ -34,7 +35,8 @@ import {
   withinLimit,
 } from "./reading";
 import type { Ai } from "./sarvam";
-import { createPairingCode, createToken, hashToken } from "./tokens";
+import { createTodos } from "./todos";
+import { bearerToken, createPairingCode, createToken, hashToken } from "./tokens";
 import {
   buyUnlock,
   countGlasses,
@@ -48,6 +50,11 @@ import {
   takeEmergencyPass,
 } from "./wallet";
 
+/** A photo is the only large thing a phone sends. */
+const PHOTO_PATH = /^\/todos\/[^/]+\/photo$/;
+const limitText = bodyLimit({ maxSize: 64 * 1024 });
+const limitPhoto = bodyLimit({ maxSize: 2 * 1024 * 1024 });
+
 const PAIRING_CODE_MS = 10 * 60_000;
 
 const username = z
@@ -60,7 +67,20 @@ const pairingCode = z.string().regex(/^\d{6}$/);
 /** Installed apps from before there were translations send no language. */
 const inLanguage = z.object({ language: z.enum(LANGUAGES).default(ENGLISH) });
 
+const todoId = z.object({ id: z.uuid() });
+const todoWords = z.object({ words: z.string().trim().min(1).max(500) });
+
 const bookId = z.object({ id: z.coerce.number().int().positive().max(99_999_999) });
+
+const TODO_STATUS = {
+  not_found: 404,
+  not_saved: 409,
+  already_saved: 409,
+  already_done: 409,
+  bad_due: 422,
+  refused: 422,
+  daily_limit: 429,
+} as const;
 
 const reportBookError = (error: unknown) => {
   console.error("Could not get a book:", error instanceof Error ? error.message : error);
@@ -68,11 +88,9 @@ const reportBookError = (error: unknown) => {
 };
 
 const reportAiError = (error: unknown) => {
-  console.error("Sarvam request failed:", error instanceof Error ? error.message : error);
+  console.error("Sarvam request failed:", describeError(error));
   return undefined;
 };
-
-const bearerToken = (header: string | undefined) => header?.match(/^Bearer (\S+)$/)?.[1];
 
 type Options = {
   passkeyDomain: string;
@@ -87,6 +105,7 @@ export const createApp = (
 ) => {
   const auth = createAuth(db, passkeyDomain);
   const library = createLibrary(db, ai);
+  const todos = createTodos(db, ai);
   const limitSignIn = rateLimit(30, clock);
   // A pairing code has six digits, so guessing has to be slow.
   const limitPairing = rateLimit(10, clock);
@@ -124,7 +143,7 @@ export const createApp = (
   // Keep routes chained: the mobile app gets its types from this value.
   return (
     new Hono()
-      .use(bodyLimit({ maxSize: 64 * 1024 }))
+      .use((c, next) => (PHOTO_PATH.test(c.req.path) ? limitPhoto : limitText)(c, next))
 
       .get("/health", (c) => c.json({ ok: true }))
 
@@ -244,6 +263,77 @@ export const createApp = (
       .post("/emergency-pass", phone, async (c) => {
         const pass = await takeEmergencyPass(db, c.get("user").id, clock());
         return pass ? c.json(pass, 200) : c.json({ error: "already_used" } as const, 409);
+      })
+
+      .get("/todos", phone, async (c) => c.json(await todos.list(c.get("user").id, clock()), 200))
+
+      .post("/todos/drafts", phone, zValidator("json", todoWords), async (c) => {
+        const result = await todos
+          .draft(c.get("user").id, c.req.valid("json").words, clock())
+          .catch(reportAiError);
+        if (!result) {
+          return c.json({ error: "ai_unavailable" } as const, 503);
+        }
+        return result.ok
+          ? c.json(result.draft, 200)
+          : c.json(result.problem, TODO_STATUS[result.problem.error]);
+      })
+
+      .post(
+        "/todos/:id/change",
+        phone,
+        zValidator("param", todoId),
+        zValidator("json", todoWords),
+        async (c) => {
+          const result = await todos
+            .change(c.get("user").id, c.req.valid("param").id, c.req.valid("json").words, clock())
+            .catch(reportAiError);
+          if (!result) {
+            return c.json({ error: "ai_unavailable" } as const, 503);
+          }
+          return result.ok
+            ? c.json(result.draft, 200)
+            : c.json(result.problem, TODO_STATUS[result.problem.error]);
+        },
+      )
+
+      .post(
+        "/todos/:id/save",
+        phone,
+        zValidator("param", todoId),
+        zValidator("json", z.object({ due: z.iso.date() })),
+        async (c) => {
+          const error = await todos.save(
+            c.get("user").id,
+            c.req.valid("param").id,
+            c.req.valid("json").due,
+            clock(),
+          );
+          return error ? c.json({ error }, TODO_STATUS[error]) : c.json({ ok: true } as const, 200);
+        },
+      )
+
+      .delete("/todos/:id", phone, zValidator("param", todoId), async (c) => {
+        const error = await todos.remove(c.get("user").id, c.req.valid("param").id);
+        return error ? c.json({ error }, TODO_STATUS[error]) : c.json({ ok: true } as const, 200);
+      })
+
+      // The photo is checked in memory. It is never saved or logged.
+      .post("/todos/:id/photo", phone, zValidator("param", todoId), async (c) => {
+        const receivedAt = clock();
+        const photo = Buffer.from(await c.req.arrayBuffer());
+        if (photo[0] !== 0xff || photo[1] !== 0xd8) {
+          return c.json({ error: "not_a_photo" } as const, 400);
+        }
+        const result = await todos
+          .prove(c.get("user").id, c.req.valid("param").id, photo, receivedAt)
+          .catch(reportAiError);
+        if (!result) {
+          return c.json({ error: "ai_unavailable" } as const, 503);
+        }
+        return result.ok
+          ? c.json(result.result, 200)
+          : c.json({ error: result.error }, TODO_STATUS[result.error]);
       })
 
       .get("/shelf", phone, async (c) => c.json(await bookshelf.getShelf(c.get("user").id, clock())))

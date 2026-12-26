@@ -20,7 +20,13 @@ import { glassesText, useDrink, useTargetGlasses } from "@/water";
 import streakFire from "../../../assets/streak-fire.json";
 
 const DAY_MS = 24 * 60 * 60_000;
-const REASONS = { water: "Glass of water", read: "Chapter read", quiz: "Quiz passed", unlock: "Unlock" };
+const REASONS = {
+  water: "Glass of water",
+  read: "Chapter read",
+  quiz: "Quiz passed",
+  todo: "To-do finished",
+  unlock: "Unlock",
+};
 const TABULAR = { fontVariant: ["tabular-nums" as const] };
 const SMALL_SHADOW = { boxShadow: "0 1px 2px rgba(0, 0, 0, 0.05)" };
 

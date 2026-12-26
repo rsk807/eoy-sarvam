@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
 
+import { BilledError } from "./billed-error";
 import type { Database } from "./db";
 import {
   bookChapters,
@@ -195,7 +196,7 @@ export const finishChapter = async (db: Database, userId: string, chapter: Chapt
 
 type Usage = keyof typeof DAILY_LIMITS;
 
-/** Runs work that costs something, unless the user reached today's limit. Work that fails is not counted. */
+/** Runs work that costs something, unless the user reached today's limit. Work that failed for free is not counted. */
 export const withinLimit = async <Value>(
   db: Database,
   userId: string,
@@ -219,6 +220,9 @@ export const withinLimit = async <Value>(
   try {
     return await work();
   } catch (error) {
+    if (error instanceof BilledError) {
+      throw error;
+    }
     await db
       .update(dailyUsage)
       .set({ used: sql`${dailyUsage.used} - 1` })
