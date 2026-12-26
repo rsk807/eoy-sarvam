@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Library</title>
+    <link rel="stylesheet" href="theme.css" />
+    <script src="theme.js"></script>
+    <style>
+      .shelf {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+      }
+      .cov {
+        width: 100%;
+        aspect-ratio: 2/3;
+        object-fit: cover;
+        border-radius: 12px;
+        display: block;
+      }
+      .shelf .b {
+        line-height: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="phone">
+      <div class="body" style="padding-bottom: 24px">
+        <header class="row between">
+          <a class="round" href="tasks.html" aria-label="Back"
+            ><svg
+              class="i"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m12 19-7-7 7-7" />
+              <path d="M19 12H5" /></svg></a
+          ><span class="pill mind">+2 Mind a chapter</span>
+        </header>
+        <h1 style="margin: 16px 0">Library</h1>
+        <label class="input"
+          ><svg
+            class="i"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m21 21-4.34-4.34" />
+            <circle cx="11" cy="11" r="8" /></svg
+          ><input placeholder="Title or author" aria-label="Search books"
+        /></label>
+        <h2 style="margin: 24px 0 12px">Keep reading</h2>
+        <section class="card rise row gap" style="--d: 1; gap: 16px">
+          <img
+            src="covers/pride.jpg"
+            alt=""
+            style="width: 72px; height: 104px; object-fit: cover; border-radius: 8px"
+          />
+          <div class="grow">
+            <div class="b">Pride and Prejudice</div>
+            <div class="sub">Jane Austen, Chapter 3</div>
+            <div class="track mind" style="margin: 12px 0"><i style="--v: 0.34"></i></div>
+            <div class="row between">
+              <span class="sub">4 min left</span><a class="btn in" href="reader.html">Resume</a>
+            </div>
+          </div>
+        </section>
+        <h2 style="margin: 24px 0 12px">Popular</h2>
+        <div class="shelf">
+          <a href="book.html" class="rise" style="--d: 2"
+            ><img class="cov" src="covers/alice.jpg" alt="" />
+            <div class="b" style="margin-top: 8px">Alice in Wonderland</div>
+            <div class="sub">Lewis Carroll</div>
+            <div class="sub" style="color: var(--mind); font-weight: 600">9 min</div></a
+          ><a href="book.html" class="rise" style="--d: 3"
+            ><img class="cov" src="covers/meditations.jpg" alt="" />
+            <div class="b" style="margin-top: 8px">Meditations</div>
+            <div class="sub">Marcus Aurelius</div>
+            <div class="sub" style="color: var(--mind); font-weight: 600">6 min</div></a
+          ><a href="book.html" class="rise" style="--d: 4"
+            ><img class="cov" src="covers/time.jpg" alt="" />
+            <div class="b" style="margin-top: 8px">The Time Machine</div>
+            <div class="sub">H. G. Wells</div>
+            <div class="sub" style="color: var(--mind); font-weight: 600">8 min</div></a
+          >
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

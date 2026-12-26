@@ -1,0 +1,457 @@
+@import url("../assets/base.css");
+:root {
+  --cta: var(--ink);
+  --cta-ink: #f8fafc;
+  --mind-soft: #eef2ff;
+  --health-soft: #e6f7f5;
+  --strength-soft: #fef3c7;
+  --charisma-soft: #f3e8ff;
+  --good: #15803d;
+  --good-soft: #dcfce7;
+  --bad: #dc2626;
+  --bar: #fff;
+  --bar-on: #efece6;
+  --scrim: #11131873;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --canvas: #0b0d13;
+  --card: #141720;
+  --sand: #1c202b;
+  --line: #262b38;
+  --deep: #3d4454;
+  --ink: #f3f5f8;
+  --soft: #a3adbd;
+  --cta-ink: #0b0d13;
+  --mind: #8ea6ff;
+  --health: #2dd4bf;
+  --strength: #fbbf24;
+  --charisma: #b9a2fb;
+  --mind-soft: #1d2440;
+  --health-soft: #123230;
+  --strength-soft: #352a10;
+  --charisma-soft: #2a2342;
+  --good: #4ade80;
+  --good-soft: #133021;
+  --bad: #f87171;
+  --bar: #232836;
+  --bar-on: #141720;
+  --scrim: #05070ca6;
+  color-scheme: dark;
+}
+[data-theme="dark"] body {
+  background: #1b1d23;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:focus-visible {
+  outline: 2px solid var(--mind);
+  outline-offset: 2px;
+}
+h1 {
+  font:
+    700 28px/34px Bric,
+    sans-serif;
+  letter-spacing: -0.5px;
+}
+h2 {
+  font:
+    600 18px/24px Bric,
+    sans-serif;
+}
+.phone {
+  isolation: isolate;
+}
+.btn {
+  background: var(--cta);
+  color: var(--cta-ink);
+  width: 100%;
+}
+.btn.in {
+  width: auto;
+  padding: 0 16px;
+}
+.btn.two {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--deep);
+}
+.btn.quiet {
+  background: none;
+  color: var(--soft);
+}
+.stackb {
+  display: grid;
+  gap: 8px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 16px;
+}
+.sub {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--soft);
+}
+.b {
+  font-weight: 600;
+}
+.round {
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.pic {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--c);
+  background: var(--s);
+}
+.mind {
+  --c: var(--mind);
+  --s: var(--mind-soft);
+}
+.health {
+  --c: var(--health);
+  --s: var(--health-soft);
+}
+.strength {
+  --c: var(--strength);
+  --s: var(--strength-soft);
+}
+.charisma {
+  --c: var(--charisma);
+  --s: var(--charisma-soft);
+}
+.good {
+  --c: var(--good);
+  --s: var(--good-soft);
+}
+.plain {
+  --c: var(--ink);
+  --s: var(--sand);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--c);
+  background: var(--s);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.gap {
+  gap: 12px;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+}
+.full {
+  height: 100%;
+  padding-bottom: 24px;
+}
+.track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--sand);
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--c, var(--ink));
+  transform-origin: 0 50%;
+  transform: scaleX(var(--v));
+  transition: transform 0.5s var(--ease);
+  animation: fill 0.8s var(--ease) 0.2s backwards;
+}
+[dir="rtl"] .track i {
+  transform-origin: 100% 50%;
+}
+nav .tabs {
+  background: var(--bar);
+  position: relative;
+}
+nav .tabs a {
+  flex: 1;
+  border-radius: 26px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--soft);
+  gap: 2px;
+}
+nav .tabs a[aria-current] {
+  background: var(--bar-on);
+  color: var(--ink);
+  font-weight: 600;
+}
+nav .add {
+  background: var(--cta);
+  color: var(--cta-ink);
+}
+nav {
+  background: linear-gradient(transparent, var(--canvas) 40%);
+}
+.on-scene nav {
+  background: none;
+}
+.seg {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--sand);
+  border-radius: 24px;
+  padding: 4px;
+  isolation: isolate;
+}
+.seg::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / var(--n));
+  border-radius: 20px;
+  background: var(--cta);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform 0.28s var(--ease);
+}
+.seg button {
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: color 0.2s var(--ease);
+}
+.seg button[aria-pressed="true"] {
+  color: var(--cta-ink);
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #0b0d13;
+}
+.scene i {
+  position: absolute;
+  inset: 0;
+  background: url(../assets/alpine-twilight.jpg) center/cover;
+}
+.scene .day {
+  background:
+    linear-gradient(#b9cfe9, #e6dcd6 46%, #b7c4d0 70%, #dfe2e2),
+    url(../assets/alpine-twilight.jpg) center/cover;
+  background-blend-mode: screen;
+}
+.scene .night::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0b0d1366, #0b0d1326 40%, #0b0d13b3 75%, #0b0d13e6);
+}
+.scene .night {
+  display: none;
+}
+[data-theme="dark"] .scene .night {
+  display: block;
+}
+[data-theme="dark"] .scene .day {
+  display: none;
+}
+.scene .orb {
+  inset: auto;
+  right: 20px;
+  top: 440px;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: #fff6df;
+  transform: translateY(calc(var(--saved, 0.7) * -290px));
+  animation: climb 1.4s var(--ease) backwards;
+  transition: transform 0.8s var(--ease);
+}
+[data-theme="dark"] .scene .orb {
+  background: #dfe6f5;
+  box-shadow: inset -8px 0 0 #aab6cf;
+}
+.on-scene {
+  --soft: #454c5b;
+}
+[data-theme="dark"] .on-scene {
+  --soft: #d3dae6;
+}
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.ring .v {
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--v) * 100);
+  animation: draw 1.1s var(--ease) backwards;
+  transition: stroke-dashoffset 1s linear;
+}
+.live {
+  animation: live 2s var(--ease) infinite;
+}
+.rise {
+  animation: rise 0.42s var(--ease) calc(var(--d, 0) * 70ms) backwards;
+}
+.pop {
+  animation: pop 0.3s var(--ease) calc(var(--d, 0) * 70ms) backwards;
+}
+.sheet {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--card);
+  border-radius: 24px 24px 0 0;
+  border-top: 1px solid var(--line);
+  padding: 12px 20px 24px;
+  animation: up 0.36s var(--ease) backwards;
+}
+.sheet::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--deep);
+  margin: 0 auto 16px;
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  animation: fade 0.3s var(--ease);
+}
+.input {
+  height: 52px;
+  border-radius: 16px;
+  border: 1px solid var(--deep);
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  width: 100%;
+}
+.input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+.input:focus-within {
+  border-color: var(--mind);
+}
+.input input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.step .track {
+  flex: 1;
+}
+.foot {
+  margin-top: auto;
+  padding-top: 16px;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes climb {
+  from {
+    transform: none;
+    opacity: 0;
+  }
+}
+@keyframes live {
+  50% {
+    opacity: 0.35;
+  }
+}
+::view-transition-group(root) {
+  animation-duration: 0.35s;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

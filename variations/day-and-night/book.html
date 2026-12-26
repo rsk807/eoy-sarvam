@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Book</title>
+    <link rel="stylesheet" href="theme.css" />
+    <script src="theme.js"></script>
+    <style>
+      .hold {
+        perspective: 900px;
+        display: grid;
+        place-items: center;
+        margin: 16px 0 20px;
+      }
+      .hold img {
+        width: 160px;
+        height: 240px;
+        object-fit: cover;
+        border-radius: 4px 12px 12px 4px;
+        transform-origin: 0 50%;
+        box-shadow: 0 8px 20px #0000002e;
+        animation: open 0.9s var(--ease) backwards;
+      }
+      @keyframes open {
+        from {
+          transform: rotateY(-55deg);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="phone">
+      <div class="body col full">
+        <header class="row between">
+          <a class="round" href="library.html" aria-label="Close"
+            ><svg
+              class="i"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" /></svg></a
+          ><span class="sub">Project Gutenberg</span>
+        </header>
+        <div class="hold"><img src="covers/pride.jpg" alt="" /></div>
+        <h1 style="text-align: center">Pride and Prejudice</h1>
+        <p class="muted" style="text-align: center; margin: 4px 0 20px">Jane Austen</p>
+        <div class="row between">
+          <h2>Chapters</h2>
+          <span class="sub num">2 of 61</span>
+        </div>
+        <section style="margin-top: 8px">
+          <a
+            href="reader.html"
+            class="row gap rise"
+            style="--d: 2; min-height: 52px; border-top: 1px solid var(--line)"
+            ><span style="color: var(--good)"
+              ><svg
+                class="i"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="m16 9-5.5 5.5L8 12" /></svg></span
+            ><span class="grow">Chapter 1</span><span class="sub num">4 min</span></a
+          ><a
+            href="reader.html"
+            class="row gap rise"
+            style="--d: 3; min-height: 52px; border-top: 1px solid var(--line)"
+            ><span style="color: var(--good)"
+              ><svg
+                class="i"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="m16 9-5.5 5.5L8 12" /></svg></span
+            ><span class="grow">Chapter 2</span><span class="sub num">4 min</span></a
+          ><a
+            href="reader.html"
+            class="row gap rise"
+            style="--d: 4; min-height: 52px; border-top: 1px solid var(--line)"
+            ><span style="color: var(--mind)"
+              ><svg
+                class="i"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v16" />
+                <path
+                  d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"
+                /></svg></span
+            ><span class="grow b">Chapter 3</span><span class="sub num">8 min</span></a
+          ><a
+            href="reader.html"
+            class="row gap rise"
+            style="--d: 5; min-height: 52px; border-top: 1px solid var(--line)"
+            ><span style="color: var(--soft)"
+              ><svg
+                class="i"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v16" />
+                <path
+                  d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"
+                /></svg></span
+            ><span class="grow">Chapter 4</span><span class="sub num">5 min</span></a
+          ><a
+            href="reader.html"
+            class="row gap rise"
+            style="--d: 6; min-height: 52px; border-top: 1px solid var(--line)"
+            ><span style="color: var(--soft)"
+              ><svg
+                class="i"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v16" />
+                <path
+                  d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"
+                /></svg></span
+            ><span class="grow">Chapter 5</span><span class="sub num">5 min</span></a
+          >
+        </section>
+        <div class="foot">
+          <a class="btn" href="reader.html"
+            >Continue chapter 3<svg
+              class="i"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" /></svg
+          ></a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

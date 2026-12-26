@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Day and night, all 20 screens</title>
+    <link rel="stylesheet" href="theme.css" />
+    <script src="theme.js"></script>
+    <style>
+      body {
+        display: block;
+        place-items: normal;
+        padding: 0 32px 48px;
+      }
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 0;
+        background: #dedbd3;
+      }
+      [data-theme="dark"] .top {
+        background: #1b1d23;
+      }
+      .top .seg {
+        width: 320px;
+        background: var(--card);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, 412px);
+        gap: 40px 32px;
+      }
+      .grid p {
+        min-height: 44px;
+        margin: 4px 0 12px;
+        color: #4a4f5c;
+      }
+      [data-theme="dark"] .grid p {
+        color: #a3adbd;
+      }
+      .grid h2 a {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      iframe {
+        width: 412px;
+        height: 915px;
+        border: 0;
+        border-radius: 32px;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Day and night, all 20 screens</h1>
+      <div class="seg" role="group" aria-label="Theme" style="--n: 3; --i: 0" data-theme-choice>
+        <button aria-pressed="true">Auto</button><button aria-pressed="false">Light</button
+        ><button aria-pressed="false">Dark</button>
+      </div>
+    </header>
+    <div class="grid">
+      <section>
+        <h2><a href="welcome.html">1. Welcome</a></h2>
+        <p>The three steps light up in order, the way the app works.</p>
+        <iframe loading="lazy" data-src="welcome.html" title="Welcome"></iframe>
+      </section>
+      <section>
+        <h2><a href="handle.html">2. Pick a handle</a></h2>
+        <p>The tick draws itself the moment the name is allowed.</p>
+        <iframe loading="lazy" data-src="handle.html" title="Pick a handle"></iframe>
+      </section>
+      <section>
+        <h2><a href="permissions.html">3. Permissions</a></h2>
+        <p>The shield fills by a quarter with each permission you turn on.</p>
+        <iframe loading="lazy" data-src="permissions.html" title="Permissions"></iframe>
+      </section>
+      <section>
+        <h2><a href="pair.html">4. Pair a laptop</a></h2>
+        <p>A dot travels from phone to laptop while waiting, then the line turns solid.</p>
+        <iframe loading="lazy" data-src="pair.html" title="Pair a laptop"></iframe>
+      </section>
+      <section>
+        <h2><a href="gym.html">5. Body and gym</a></h2>
+        <p>Change your weight and the bottle fills to your new water goal.</p>
+        <iframe loading="lazy" data-src="gym.html" title="Body and gym"></iframe>
+      </section>
+      <section>
+        <h2><a href="family.html">6. Family</a></h2>
+        <p>Tap a person and they join your circle at the top.</p>
+        <iframe loading="lazy" data-src="family.html" title="Family"></iframe>
+      </section>
+      <section>
+        <h2><a href="ready.html">7. Ready</a></h2>
+        <p>Everything you set up slides into place, then the sun or moon rises for day one.</p>
+        <iframe loading="lazy" data-src="ready.html" title="Ready"></iframe>
+      </section>
+      <section>
+        <h2><a href="home.html">8. Home</a></h2>
+        <p>
+          The minutes count up and the sun or moon climbs with them. It reaches the top at your daily target.
+        </p>
+        <iframe loading="lazy" data-src="home.html" title="Home"></iframe>
+      </section>
+      <section>
+        <h2><a href="quick-add.html">9. Quick actions</a></h2>
+        <p>The sheet slides up and the tiles arrive in reading order.</p>
+        <iframe loading="lazy" data-src="quick-add.html" title="Quick actions"></iframe>
+      </section>
+      <section>
+        <h2><a href="tasks.html">10. Tasks</a></h2>
+        <p>The glass fills each time you log one, so the next tap has a visible goal.</p>
+        <iframe loading="lazy" data-src="tasks.html" title="Tasks"></iframe>
+      </section>
+      <section>
+        <h2><a href="library.html">11. Library</a></h2>
+        <p>Your place in the current book fills in when the shelf opens.</p>
+        <iframe loading="lazy" data-src="library.html" title="Library"></iframe>
+      </section>
+      <section>
+        <h2><a href="book.html">12. Book</a></h2>
+        <p>The cover swings open once, like picking the book up.</p>
+        <iframe loading="lazy" data-src="book.html" title="Book"></iframe>
+      </section>
+      <section>
+        <h2><a href="reader.html">13. Reader</a></h2>
+        <p>Press play. The paragraph being read stays bright and the rest steps back.</p>
+        <iframe loading="lazy" data-src="reader.html" title="Reader"></iframe>
+      </section>
+      <section>
+        <h2><a href="quiz.html">14. Quiz</a></h2>
+        <p>Each answer slides the next question in and moves the bar one step.</p>
+        <iframe loading="lazy" data-src="quiz.html" title="Quiz"></iframe>
+      </section>
+      <section>
+        <h2><a href="blocked.html">15. Blocked</a></h2>
+        <p>The three apps settle and the lock drops shut. It happens once, then it is still.</p>
+        <iframe loading="lazy" data-src="blocked.html" title="Blocked"></iframe>
+      </section>
+      <section>
+        <h2><a href="buy.html">16. Buy time</a></h2>
+        <p>Switch 5 to 10 minutes and every price rolls to its new cost.</p>
+        <iframe loading="lazy" data-src="buy.html" title="Buy time"></iframe>
+      </section>
+      <section>
+        <h2><a href="unlocked.html">17. Break running</a></h2>
+        <p>A live countdown. The ring drains with the time you have left.</p>
+        <iframe loading="lazy" data-src="unlocked.html" title="Break running"></iframe>
+      </section>
+      <section>
+        <h2><a href="agent-finished.html">18. Agent finished</a></h2>
+        <p>The run adds up line by line, then the price drops back to normal.</p>
+        <iframe loading="lazy" data-src="agent-finished.html" title="Agent finished"></iframe>
+      </section>
+      <section>
+        <h2><a href="ranks.html">19. Ranks</a></h2>
+        <p>The podium grows into place, third to first. The switch slides between boards.</p>
+        <iframe loading="lazy" data-src="ranks.html" title="Ranks"></iframe>
+      </section>
+      <section>
+        <h2><a href="profile.html">20. Profile</a></h2>
+        <p>New Appearance setting. Pick one and the whole app fades between day and night.</p>
+        <iframe loading="lazy" data-src="profile.html" title="Profile"></iframe>
+      </section>
+    </div>
+    <script>
+      const frames = document.querySelectorAll("iframe");
+      for (const frame of frames) {
+        frame.src = `${frame.dataset.src}?theme=${choice}`;
+      }
+      document.querySelector("[data-theme-choice]").addEventListener("pick", ({ detail }) => {
+        for (const frame of frames) {
+          frame.contentWindow?.postMessage({ theme: ["auto", "light", "dark"][detail] }, "*");
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reader</title>
+    <link rel="stylesheet" href="theme.css" />
+    <script src="theme.js"></script>
+    <style>
+      article {
+        margin-top: 20px;
+      }
+      article p {
+        font:
+          400 19px/32px Newsreader,
+          Georgia,
+          serif;
+        margin-top: 20px;
+        transition: opacity 0.4s var(--ease);
+      }
+      article.on p {
+        opacity: 0.38;
+      }
+      article.on p.now {
+        opacity: 1;
+      }
+      .play {
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+        background: var(--cta);
+        color: var(--cta-ink);
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      @font-face {
+        font-family: Newsreader;
+        src: url(newsreader.ttf);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="phone">
+      <div class="body col full">
+        <header class="row between">
+          <a class="round" href="book.html" aria-label="Back"
+            ><svg
+              class="i"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m12 19-7-7 7-7" />
+              <path d="M19 12H5" /></svg></a
+          ><span class="b">Pride and Prejudice</span
+          ><span class="num sub" style="width: 48px; text-align: right">1 / 9</span>
+        </header>
+        <article id="text">
+          <h1>Chapter 3</h1>
+          <p>
+            Not all that Mrs. Bennet, however, with the assistance of her five daughters, could ask on the
+            subject, was sufficient to draw from her husband any satisfactory description of Mr. Bingley.
+          </p>
+          <p>
+            They attacked him in various ways, with barefaced questions, ingenious suppositions, and distant
+            surmises; but he eluded the skill of them all.
+          </p>
+          <p>
+            They were at last obliged to accept the second-hand intelligence of their neighbour, Lady Lucas.
+            Her report was highly favourable.
+          </p>
+        </article>
+        <div class="foot stackb">
+          <div class="card row gap" style="padding: 12px">
+            <button class="play" id="play" aria-label="Play">
+              <span
+                ><svg
+                  class="i"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
+                  /></svg></span
+              ><span hidden
+                ><svg
+                  class="i"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="14" y="3" width="5" height="18" rx="1" />
+                  <rect x="5" y="3" width="5" height="18" rx="1" /></svg
+              ></span>
+            </button>
+            <div class="grow">
+              <div class="b">Listen</div>
+              <div class="track mind" style="margin-top: 8px"><i id="heard" style="--v: 0"></i></div>
+            </div>
+            <button
+              class="round"
+              style="width: auto; padding: 0 12px; display: flex; align-items: center; gap: 8px"
+              aria-label="Change language"
+            >
+              <svg
+                class="i"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m5 8 6 6" />
+                <path d="m4 14 6-6 2-3" />
+                <path d="M2 5h12" />
+                <path d="M7 2h1" />
+                <path d="m22 22-5-10-5 10" />
+                <path d="M14 18h6" /></svg
+              >EN
+            </button>
+          </div>
+          <a class="btn" href="quiz.html">Finish chapter, +2 Mind</a>
+        </div>
+      </div>
+    </main>
+    <script>
+      const text = document.getElementById("text");
+      const lines = [...text.querySelectorAll("p")];
+      const play = document.getElementById("play");
+      let at = 0;
+      let timer;
+      const show = () => {
+        lines.forEach((line, index) => line.classList.toggle("now", index === at));
+        document.getElementById("heard").style.setProperty("--v", (at + 1) / lines.length);
+      };
+      play.addEventListener("click", () => {
+        const playing = text.classList.toggle("on");
+        play.setAttribute("aria-label", playing ? "Pause" : "Play");
+        play.children[0].hidden = playing;
+        play.children[1].hidden = !playing;
+        clearInterval(timer);
+        if (playing) {
+          show();
+          timer = setInterval(() => {
+            at = (at + 1) % lines.length;
+            show();
+          }, 2600);
+        }
+      });
+    </script>
+  </body>
+</html>

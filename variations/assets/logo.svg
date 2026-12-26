@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="sqBg" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#191D29"/>
+      <stop offset="100%" stop-color="#0B0D13"/>
+    </linearGradient>
+    <linearGradient id="sparkGrad" x1="130" y1="114" x2="196" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6C8CFF"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="60" fill="url(#sqBg)"/>
+  <rect x="2" y="2" width="252" height="252" rx="58" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+  <!-- Left Pause Pillar -->
+  <rect x="74" y="64" width="32" height="128" rx="16" fill="#F3F5F8"/>
+  <!-- Right Pause Base -->
+  <rect x="132" y="132" width="32" height="60" rx="16" fill="#F3F5F8" opacity="0.4"/>
+  <!-- Ascending Kinetic Momentum Arrow/Ribbon -->
+  <path d="M132 106L172 66C177 61 186 64.5 186 71.5V106C186 111.5 181.5 116 176 116H142C136.5 116 132 111.5 132 106Z" fill="url(#sparkGrad)"/>
+  <path d="M136 122L168 90" stroke="#0B0D13" stroke-width="6" stroke-linecap="round"/>
+</svg>

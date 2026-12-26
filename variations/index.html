@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home dashboard variations</title>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      body {
+        display: block;
+        place-items: normal;
+        padding: 32px;
+      }
+      h1 {
+        font:
+          700 28px/34px Bric,
+          sans-serif;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, 412px);
+        gap: 40px 32px;
+        margin-top: 24px;
+      }
+      h2 {
+        font:
+          600 18px/24px Bric,
+          sans-serif;
+      }
+      h2 a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      .grid p {
+        min-height: 44px;
+        margin: 4px 0 16px;
+        color: #4a4f5c;
+      }
+      iframe {
+        width: 412px;
+        height: 915px;
+        border: 0;
+        border-radius: 32px;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Home dashboard, five variations</h1>
+    <div class="grid">
+      <section>
+        <h2><a href="1-receipt.html">1. Receipt</a></h2>
+        <p>Your day as a receipt. What you earned, what is in the wallet, and what it buys.</p>
+        <iframe src="1-receipt.html" title="Receipt"></iframe>
+      </section>
+      <section>
+        <h2><a href="2-plain-words.html">2. Plain words</a></h2>
+        <p>The dashboard as three sentences. The underlined words are the buttons.</p>
+        <iframe src="2-plain-words.html" title="Plain words"></iframe>
+      </section>
+      <section>
+        <h2><a href="3-lock-screen.html">3. Lock screen</a></h2>
+        <p>Feels like the lock screen you already check, with your saved minutes as the clock.</p>
+        <iframe src="3-lock-screen.html" title="Lock screen"></iframe>
+      </section>
+      <section>
+        <h2><a href="4-two-tracks.html">4. You and Claude</a></h2>
+        <p>Your day next to the agent's, so the time you used well is easy to see.</p>
+        <iframe src="4-two-tracks.html" title="You and Claude"></iframe>
+      </section>
+      <section>
+        <h2><a href="5-wallet.html">5. Wallet</a></h2>
+        <p>Coins as cards. Tap one to see what it buys and how to earn more.</p>
+        <iframe src="5-wallet.html" title="Wallet"></iframe>
+      </section>
+    </div>
+  </body>
+</html>

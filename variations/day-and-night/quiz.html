@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quiz</title>
+    <link rel="stylesheet" href="theme.css" />
+    <script src="theme.js"></script>
+    <style>
+      .opt {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 60px;
+        width: 100%;
+        padding: 8px 16px;
+        border-radius: 20px;
+        background: var(--card);
+        border: 2px solid var(--line);
+        transition:
+          border-color 0.2s var(--ease),
+          background-color 0.2s var(--ease);
+      }
+      .opt b {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: var(--sand);
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      .opt[aria-pressed="true"] {
+        border-color: var(--mind);
+        background: var(--mind-soft);
+      }
+      .opt[aria-pressed="true"] b {
+        background: var(--mind);
+        color: var(--card);
+      }
+      .slide {
+        animation: slide 0.32s var(--ease);
+      }
+      @keyframes slide {
+        from {
+          opacity: 0;
+          transform: translateX(24px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="phone">
+      <div class="body col full">
+        <div class="step">
+          <a class="round" href="reader.html" aria-label="Close"
+            ><svg
+              class="i"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" /></svg
+          ></a>
+          <div class="track mind" style=""><i id="bar" style="--v: 0.25"></i></div>
+          <span class="num sub"><span id="n">1</span> of 4</span>
+        </div>
+        <section id="q">
+          <h1 id="ask"></h1>
+          <div id="opts" class="stackb" style="margin-top: 24px"></div>
+        </section>
+        <div class="foot">
+          <p class="sub" style="text-align: center; margin-bottom: 12px">
+            Written by Sarvam 105B from the chapter
+          </p>
+          <button class="btn" id="next" disabled>Continue</button>
+        </div>
+      </div>
+    </main>
+    <script>
+      const quiz = [
+        ["Who tells the Bennets about Mr. Bingley?", ["Lady Lucas", "Mr. Darcy", "Mr. Collins", "Jane"]],
+        [
+          "How does Mr. Bennet answer the questions?",
+          ["He avoids them", "He gets angry", "He tells all", "He leaves"],
+        ],
+        ["What was the report on Mr. Bingley like?", ["Very good", "Very bad", "Mixed", "There was none"]],
+        ["How many Bennet daughters are there?", ["Five", "Three", "Four", "Six"]],
+      ];
+      let at = 0;
+      const next = document.getElementById("next");
+      const draw = () => {
+        const [ask, options] = quiz[at];
+        document.getElementById("ask").textContent = ask;
+        document.getElementById("n").textContent = at + 1;
+        document.getElementById("bar").style.setProperty("--v", (at + 1) / 4);
+        const list = document.getElementById("opts");
+        list.replaceChildren(
+          ...options.map((option, index) => {
+            const button = document.createElement("button");
+            const letter = document.createElement("b");
+            letter.textContent = "ABCD"[index];
+            button.className = "opt";
+            button.append(letter, option);
+            button.addEventListener("click", () => {
+              for (const other of list.children) {
+                other.setAttribute("aria-pressed", other === button);
+              }
+              next.disabled = false;
+            });
+            return button;
+          }),
+        );
+        const card = document.getElementById("q");
+        card.classList.remove("slide");
+        void card.offsetWidth;
+        card.classList.add("slide");
+        next.disabled = true;
+        next.textContent = at === 3 ? "See the result" : "Continue";
+      };
+      next.addEventListener("click", () => {
+        at = (at + 1) % 4;
+        draw();
+      });
+      draw();
+    </script>
+  </body>
+</html>

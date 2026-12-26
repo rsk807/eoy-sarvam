@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pick a handle</title>
+    <link rel="stylesheet" href="theme.css" />
+    <script src="theme.js"></script>
+    <style>
+      #ok path {
+        stroke-dasharray: 100;
+        stroke-dashoffset: 100;
+        transition: stroke-dashoffset 0.35s var(--ease);
+      }
+      #ok.yes path {
+        stroke-dashoffset: 0;
+      }
+      .off {
+        opacity: 0.45;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="phone">
+      <div class="body col full">
+        <header class="row between">
+          <a class="round" href="welcome.html" aria-label="Close"
+            ><svg
+              class="i"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" /></svg></a
+          ><button class="round" aria-label="Help">
+            <svg
+              class="i"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" />
+              <path d="M12 17h.01" />
+            </svg>
+          </button>
+        </header>
+        <section style="margin-top: 56px">
+          <h1 style="font-size: 36px; line-height: 40px">Pick your handle</h1>
+          <p class="muted" style="margin: 8px 0 32px">Your name on streaks and ranks</p>
+          <label class="input" style="height: 64px; border-radius: 20px; font-size: 20px"
+            ><span class="muted">@</span
+            ><input
+              id="name"
+              value="sam_builds"
+              maxlength="20"
+              aria-label="Username"
+              autocapitalize="none"
+              autocomplete="off"
+              spellcheck="false" /><svg
+              id="ok"
+              width="28"
+              height="28"
+              viewBox="0 0 28 28"
+              fill="none"
+              stroke="var(--good)"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path pathLength="100" d="M6 15l6 6L23 8" /></svg
+          ></label>
+          <p class="sub" id="say" role="status" style="margin-top: 8px"></p>
+        </section>
+        <section class="foot stackb">
+          <a class="btn" id="make" href="permissions.html"
+            ><svg
+              class="i"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+              <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+              <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+              <path d="M2 12a10 10 0 0 1 18-6" />
+              <path d="M2 16h.01" />
+              <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+              <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
+              <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+              <path d="M9 6.8a6 6 0 0 1 9 5.2v2" /></svg
+            >Create account</a
+          ><a class="btn two" href="home.html">Sign in with passkey</a>
+        </section>
+      </div>
+    </main>
+    <script>
+      const input = document.getElementById("name");
+      const check = () => {
+        input.value = input.value.toLowerCase().replaceAll(/[@\s]/g, "");
+        const valid = /^[a-z0-9_]{3,20}$/.test(input.value);
+        document.getElementById("ok").classList.toggle("yes", valid);
+        document.getElementById("make").classList.toggle("off", !valid);
+        document.getElementById("say").textContent = valid ? "Looks good" : "3 to 20 letters, numbers or _";
+      };
+      input.addEventListener("input", check);
+      setTimeout(check, 400);
+    </script>
+  </body>
+</html>

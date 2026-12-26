@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent finished</title>
+    <link rel="stylesheet" href="theme.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body>
+    <main class="phone on-scene">
+      <div class="scene" aria-hidden="true">
+        <i class="day"></i><i class="night"></i><i class="orb" style="--saved: 0.95"></i>
+      </div>
+      <div class="body col full">
+        <header>
+          <img
+            src="../assets/logo.svg"
+            width="48"
+            height="48"
+            alt=""
+            style="border-radius: 14px; flex: none"
+          />
+        </header>
+        <section style="margin: auto 0">
+          <h1 style="font-size: 40px; line-height: 44px">Claude finished.<br />Nice timing.</h1>
+          <p class="muted" style="margin: 12px 0 24px">
+            Minutes are back to the normal price. Your apps stay blocked.
+          </p>
+          <div class="card" style="padding: 4px 20px">
+            <div class="rise row between" style="--d: 2; min-height: 60px">
+              <span>Focused</span
+              ><span class="num" style="font-size: 20px; font-weight: 700; color: var(--ink)"
+                ><span data-count="18">18</span> min</span
+              >
+            </div>
+            <div class="rise row between" style="--d: 5; min-height: 60px; border-top: 1px solid var(--line)">
+              <span>Distractions blocked</span
+              ><span class="num" style="font-size: 20px; font-weight: 700; color: var(--strength)"
+                ><span data-count="7">7</span></span
+              >
+            </div>
+            <div class="rise row between" style="--d: 8; min-height: 60px; border-top: 1px solid var(--line)">
+              <span>Coins earned</span
+              ><span class="num" style="font-size: 20px; font-weight: 700; color: var(--good)"
+                >+<span data-count="6">6</span></span
+              >
+            </div>
+          </div>
+        </section>
+        <section class="stackb">
+          <a class="btn" href="home.html">Open dashboard</a><button class="btn two">Back to laptop</button>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

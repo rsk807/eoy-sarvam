@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Buy time</title>
+    <link rel="stylesheet" href="theme.css" />
+    <script src="theme.js"></script>
+    <style>
+      .pay {
+        width: 100%;
+        min-height: 68px;
+        padding: 12px 16px;
+        border-radius: 20px;
+        border: 2px solid var(--line);
+        transition:
+          border-color 0.2s var(--ease),
+          opacity 0.2s var(--ease);
+      }
+      .pay[aria-pressed="true"] {
+        border-color: var(--ink);
+      }
+      .pay:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .cost {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--c);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="phone">
+      <div class="scene" aria-hidden="true"><i class="day"></i><i class="night"></i></div>
+      <div class="scrim"></div>
+      <section class="sheet">
+        <div class="row between">
+          <h1 style="font-size: 24px">Buy time</h1>
+          <a class="round" href="home.html" aria-label="Close"
+            ><svg
+              class="i"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" /></svg
+          ></a>
+        </div>
+        <div style="margin: 16px 0 12px">
+          <div class="seg" role="group" aria-label="Minutes" style="--n: 2; --i: 0" id="mins">
+            <button aria-pressed="true">5 min</button><button aria-pressed="false">10 min</button>
+          </div>
+        </div>
+        <p class="sub" style="margin-bottom: 12px">Double price while Claude works</p>
+        <div id="rows" class="stackb">
+          <button class="pay row gap strength" data-have="4" data-base="4">
+            <span class="pic"
+              ><svg
+                class="i"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"
+                />
+                <path d="m2.5 21.5 1.4-1.4" />
+                <path d="m20.1 3.9 1.4-1.4" />
+                <path
+                  d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"
+                />
+                <path d="m9.6 14.4 4.8-4.8" /></svg></span
+            ><span class="grow"><span class="b">Strength</span><br /><span class="sub">You have 4</span></span
+            ><span class="num cost" data-now="4">4</span></button
+          ><button class="pay row gap charisma" data-have="2" data-base="2">
+            <span class="pic"
+              ><svg
+                class="i"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"
+                /></svg></span
+            ><span class="grow"><span class="b">Charisma</span><br /><span class="sub">You have 2</span></span
+            ><span class="num cost" data-now="2">2</span></button
+          ><button class="pay row gap mind" data-have="6" data-base="8">
+            <span class="pic"
+              ><svg
+                class="i"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v16" />
+                <path
+                  d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"
+                /></svg></span
+            ><span class="grow"><span class="b">Mind</span><br /><span class="sub">You have 6</span></span
+            ><span class="num cost" data-now="8">8</span></button
+          ><button class="pay row gap health" data-have="4" data-base="6">
+            <span class="pic"
+              ><svg
+                class="i"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"
+                /></svg></span
+            ><span class="grow"><span class="b">Health</span><br /><span class="sub">You have 4</span></span
+            ><span class="num cost" data-now="6">6</span>
+          </button>
+        </div>
+        <button class="btn" id="go" style="margin-top: 16px">Unlock</button>
+      </section>
+    </main>
+    <script>
+      const rows = [...document.querySelectorAll(".pay")];
+      const go = document.getElementById("go");
+      let minutes = 5;
+      const choose = (row) => {
+        rows.forEach((other) => other.setAttribute("aria-pressed", other === row));
+        go.textContent = row ? `Unlock for ${minutes} min` : "Earn coins first";
+      };
+      const price = () => {
+        for (const row of rows) {
+          const cost = Number(row.dataset.base) * (minutes / 5);
+          roll(row.querySelector(".cost"), cost, 300);
+          row.disabled = Number(row.dataset.have) < cost;
+        }
+        choose(rows.find((row) => !row.disabled));
+      };
+      rows.forEach((row) => row.addEventListener("click", () => choose(row)));
+      document.getElementById("mins").addEventListener("pick", ({ detail }) => {
+        minutes = detail ? 10 : 5;
+        price();
+      });
+      go.addEventListener("click", () => {
+        const paid = rows.some((row) => row.getAttribute("aria-pressed") === "true");
+        location.href = `${paid ? "unlocked" : "tasks"}.html?theme=${choice}`;
+      });
+      price();
+    </script>
+  </body>
+</html>

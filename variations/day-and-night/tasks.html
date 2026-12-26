@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tasks</title>
+    <link rel="stylesheet" href="theme.css" />
+    <script src="theme.js"></script>
+    <style>
+      .glass {
+        width: 72px;
+        height: 104px;
+        border: 3px solid var(--ink);
+        border-top: 0;
+        border-radius: 4px 4px 16px 16px;
+        overflow: hidden;
+        position: relative;
+        flex: none;
+      }
+      .glass i {
+        position: absolute;
+        inset: 0;
+        background: var(--health);
+        transform-origin: 50% 100%;
+        transform: scaleY(var(--v));
+        transition: transform 0.6s var(--ease);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="phone">
+      <div class="body col" style="gap: 12px">
+        <header class="rise">
+          <h1>Earn break time</h1>
+          <p class="muted" style="margin-top: 4px">Do something real, get minutes back</p>
+        </header>
+        <section class="card rise row" style="--d: 1; gap: 20px; padding: 20px; margin: 8px 0">
+          <div class="glass" role="img" aria-label="Glass of water"><i id="level" style="--v: 0.83"></i></div>
+          <div class="grow">
+            <h2>Water</h2>
+            <div class="sub"><span id="count">5</span> of 6 glasses count today</div>
+            <button class="btn in" id="drink" style="margin-top: 12px">
+              <svg
+                class="i"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+                <path d="M12 5v14" /></svg
+              ><span>Glass, +1 Health</span>
+            </button>
+          </div>
+        </section>
+        <div class="card rise row gap" style="--d: 2">
+          <span class="pic mind"
+            ><svg
+              class="i"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v16" />
+              <path
+                d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"
+              /></svg
+          ></span>
+          <div class="grow">
+            <div class="b">Read a book</div>
+            <div class="sub">+2 Mind a chapter</div>
+          </div>
+          <a class="btn in" href="library.html">Start</a>
+        </div>
+        <div class="card rise row gap" style="--d: 3">
+          <span class="pic mind"
+            ><svg
+              class="i"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"
+              />
+              <path d="M22 10v6" />
+              <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg
+          ></span>
+          <div class="grow">
+            <div class="b">Learn a skill</div>
+            <div class="sub">2 min lesson</div>
+          </div>
+          <span class="pill plain" style="color: var(--soft)">Soon</span>
+        </div>
+        <div class="card rise row gap" style="--d: 4">
+          <span class="pic strength"
+            ><svg
+              class="i"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"
+              />
+              <path d="m2.5 21.5 1.4-1.4" />
+              <path d="m20.1 3.9 1.4-1.4" />
+              <path
+                d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"
+              />
+              <path d="m9.6 14.4 4.8-4.8" /></svg
+          ></span>
+          <div class="grow">
+            <div class="b">Hit the gym</div>
+            <div class="sub">Verified workout</div>
+          </div>
+          <span class="pill plain" style="color: var(--soft)">Soon</span>
+        </div>
+        <div class="card rise row gap" style="--d: 5">
+          <span class="pic charisma"
+            ><svg
+              class="i"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"
+              /></svg
+          ></span>
+          <div class="grow">
+            <div class="b">Call family</div>
+            <div class="sub">3 min or longer</div>
+          </div>
+          <span class="pill plain" style="color: var(--soft)">Soon</span>
+        </div>
+      </div>
+      <nav aria-label="Main">
+        <div class="tabs">
+          <a href="home.html"
+            ><svg
+              class="i"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+              <path
+                d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+              /></svg
+            >Home</a
+          ><a href="tasks.html" aria-current="page"
+            ><svg
+              class="i"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="m16 9-5.5 5.5L8 12" /></svg
+            >Tasks</a
+          ><a href="ranks.html"
+            ><svg
+              class="i"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 21v-6" />
+              <path d="M12 21V3" />
+              <path d="M19 21V9" /></svg
+            >Ranks</a
+          ><a href="profile.html"
+            ><svg
+              class="i"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" /></svg
+            >Profile</a
+          >
+        </div>
+        <a class="add" href="quick-add.html" aria-label="Quick actions"
+          ><svg
+            class="i"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14" />
+            <path d="M12 5v14" /></svg
+        ></a>
+      </nav>
+    </main>
+    <script>
+      document.getElementById("drink").addEventListener("click", ({ currentTarget }) => {
+        document.getElementById("count").textContent = 6;
+        document.getElementById("level").style.setProperty("--v", 1);
+        currentTarget.lastElementChild.textContent = "Done for today";
+        currentTarget.disabled = true;
+      });
+    </script>
+  </body>
+</html>

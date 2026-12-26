@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Break running</title>
+    <link rel="stylesheet" href="theme.css" />
+    <script src="theme.js"></script>
+    <style>
+      .t {
+        font-size: 56px;
+        line-height: 64px;
+        font-weight: 700;
+        letter-spacing: -2px;
+      }
+      .ring .v {
+        animation: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="phone on-scene">
+      <div class="scene" aria-hidden="true"><i class="day"></i><i class="night"></i></div>
+      <div class="body col full">
+        <header style="text-align: center"><span class="pill good">Instagram unlocked</span></header>
+        <section style="margin: auto; text-align: center">
+          <div class="ring" id="r" style="width: 248px; height: 248px; --v: 1">
+            <svg viewBox="0 0 248 248" fill="none">
+              <circle cx="124" cy="124" r="118" stroke="var(--line)" stroke-width="12" />
+              <circle
+                class="v"
+                cx="124"
+                cy="124"
+                r="118"
+                pathLength="100"
+                stroke="var(--ink)"
+                stroke-width="12"
+                stroke-linecap="round"
+              />
+            </svg>
+            <div style="text-align: center">
+              <div class="num t" id="t">05:00</div>
+              <div class="muted">left</div>
+            </div>
+          </div>
+          <h1 style="margin-top: 32px">Enjoy your break</h1>
+          <p class="muted" style="margin-top: 4px">4 Strength spent. Locks again by itself.</p>
+        </section>
+        <section class="stackb">
+          <a class="btn" href="home.html">Back to dashboard</a
+          ><a class="btn two" href="home.html"
+            ><svg
+              class="i"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+            >Lock now</a
+          >
+        </section>
+      </div>
+    </main>
+    <script>
+      let left = 300;
+      setInterval(() => {
+        left = Math.max(0, left - 1);
+        document.getElementById("t").textContent =
+          `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+        document.getElementById("r").style.setProperty("--v", left / 300);
+      }, 1000);
+    </script>
+  </body>
+</html>

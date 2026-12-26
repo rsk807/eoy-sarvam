@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Permissions</title>
+    <link rel="stylesheet" href="theme.css" />
+    <script src="theme.js"></script>
+    <style>
+      #sh {
+        flex: none;
+      }
+      .f {
+        transform: translateY(calc((1 - var(--v, 0)) * 104px));
+        transition: transform 0.6s var(--ease);
+      }
+      .off {
+        opacity: 0.45;
+        pointer-events: none;
+      }
+      .en.done {
+        background: var(--good-soft);
+        color: var(--good);
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="phone">
+      <div class="body col full">
+        <div class="step">
+          <a class="round" href="handle.html" aria-label="Back"
+            ><svg
+              class="i"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m12 19-7-7 7-7" />
+              <path d="M19 12H5" /></svg
+          ></a>
+          <div class="track" style=""><i style="--v: 0.25"></i></div>
+          <span class="num sub">1 of 4</span>
+        </div>
+        <section class="row" style="gap: 20px; margin-bottom: 24px">
+          <svg id="sh" width="88" height="104" viewBox="0 0 88 104" aria-hidden="true">
+            <defs>
+              <clipPath id="cp"><path d="M44 4 82 18v32c0 26-16 42-38 50C22 92 6 76 6 50V18Z" /></clipPath>
+            </defs>
+            <g clip-path="url(#cp)">
+              <rect width="88" height="104" fill="var(--sand)" />
+              <rect class="f" width="88" height="104" fill="var(--good)" />
+            </g>
+            <path
+              d="M44 4 82 18v32c0 26-16 42-38 50C22 92 6 76 6 50V18Z"
+              fill="none"
+              stroke="var(--ink)"
+              stroke-width="3"
+            />
+          </svg>
+          <div>
+            <h1>Build your shield</h1>
+            <p class="muted" style="margin-top: 4px">The first two are needed to block apps</p>
+          </div>
+        </section>
+        <section class="stackb">
+          <div class="card row gap rise" style="--d: 1; padding: 12px">
+            <span class="pic plain"
+              ><svg
+                class="i"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 16v5" />
+                <path d="M16 14.639V21" />
+                <path d="M20 10.656V21" />
+                <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" />
+                <path d="M4 18.463V21" />
+                <path d="M8 14.656V21" /></svg
+            ></span>
+            <div class="grow">
+              <div class="b">Usage access</div>
+              <div class="sub">Sees when a blocked app opens</div>
+            </div>
+            <button class="btn in en" aria-label="Turn on Usage access">Turn on</button>
+          </div>
+          <div class="card row gap rise" style="--d: 2; padding: 12px">
+            <span class="pic plain"
+              ><svg
+                class="i"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+                />
+                <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+                <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg
+            ></span>
+            <div class="grow">
+              <div class="b">Show over other apps</div>
+              <div class="sub">Puts the lock screen on top</div>
+            </div>
+            <button class="btn in en" aria-label="Turn on Show over other apps">Turn on</button>
+          </div>
+          <div class="card row gap rise" style="--d: 3; padding: 12px">
+            <span class="pic plain"
+              ><svg
+                class="i"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+                <path d="M22 8c0-2.3-.8-4.3-2-6" />
+                <path
+                  d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+                />
+                <path d="M4 2C2.8 3.7 2 5.7 2 8" /></svg
+            ></span>
+            <div class="grow">
+              <div class="b">Notifications</div>
+              <div class="sub">Tells you when Claude is done</div>
+            </div>
+            <button class="btn in en" aria-label="Turn on Notifications">Turn on</button>
+          </div>
+          <div class="card row gap rise" style="--d: 4; padding: 12px">
+            <span class="pic plain"
+              ><svg
+                class="i"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M10 9v6" />
+                <path d="M12.543 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3.605" />
+                <path d="M22 14v-4" />
+                <path d="M7 12h6" />
+                <path d="M7.606 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.606" /></svg
+            ></span>
+            <div class="grow">
+              <div class="b">Battery</div>
+              <div class="sub">Keeps the shield awake</div>
+            </div>
+            <button class="btn in en" aria-label="Turn on Battery">Turn on</button>
+          </div>
+        </section>
+        <div class="foot"><a class="btn off" id="next" href="pair.html">Continue</a></div>
+      </div>
+    </main>
+    <script>
+      const buttons = [...document.querySelectorAll(".en")];
+      buttons.forEach((button) =>
+        button.addEventListener("click", () => {
+          button.classList.add("done");
+          button.textContent = "On";
+          button.disabled = true;
+          const on = buttons.filter((other) => other.disabled).length;
+          document.getElementById("sh").style.setProperty("--v", on / 4);
+          document
+            .getElementById("next")
+            .classList.toggle("off", !(buttons[0].disabled && buttons[1].disabled));
+        }),
+      );
+    </script>
+  </body>
+</html>
