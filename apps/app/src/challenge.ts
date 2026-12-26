@@ -3,12 +3,11 @@ import { applicationId } from "expo-application";
 import { File } from "expo-file-system";
 import { NotificationFeedbackType, notificationAsync } from "expo-haptics";
 import { router } from "expo-router";
-import { BackHandler } from "react-native";
 
 import { api } from "@/api";
 import { addMinutes, getSecondsLeft, lockNow, openApp } from "@/blocker";
 import { FriendlyError } from "@/me";
-import { useSettings } from "@/settings";
+import { lastBlocked, useSettings } from "@/settings";
 import type { HeldBreak } from "@/settings";
 
 /** The server may ask a second AI model when the first one fails. */
@@ -92,10 +91,18 @@ export const endBreak = async () => {
   await interrupt(() => router.navigate({ pathname: "/blocked", params: { reason: "expired" } }));
 };
 
-/** Puts the app away, which shows the app that was open before it. */
-export const leaveApp = () => {
-  router.dismissTo("/");
-  BackHandler.exitApp();
+/**
+ * Goes back to the app that the break is for. Android closes our screen when it is only put away, and then no
+ * challenge can arrive.
+ */
+export const continueBreak = () => {
+  const app = lastBlocked.get();
+  if (app) {
+    router.dismissTo("/");
+    openApp(app);
+  } else {
+    router.replace("/unlocked");
+  }
 };
 
 const fetchStatus = async (id: string) => {
@@ -144,7 +151,7 @@ export const useSkip = (held: HeldBreak, onLeaving: () => void) => {
     },
     onSuccess: (minutes) => {
       if (minutes > 0) {
-        leaveApp();
+        continueBreak();
       } else {
         router.replace({ pathname: "/blocked", params: { reason: "expired" } });
       }

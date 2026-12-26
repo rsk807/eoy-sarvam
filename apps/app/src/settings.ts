@@ -27,6 +27,7 @@ const FAMILY = "family";
 const APPEARANCE = "appearance";
 const BACKGROUND = "background";
 const HELD_BREAK = "held-break";
+const LAST_BLOCKED = "last-blocked";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -159,5 +160,13 @@ export const pendingUnlock = {
   },
   clear: () => {
     storage.remove(PENDING_UNLOCK);
+  },
+};
+
+/** The app that the blocker stopped last, which is most likely the one a break is for. */
+export const lastBlocked = {
+  get: () => APPS.find(({ id }) => id === storage.getString(LAST_BLOCKED))?.id,
+  set: (id: string) => {
+    storage.set(LAST_BLOCKED, id);
   },
 };

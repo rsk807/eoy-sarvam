@@ -55,7 +55,7 @@ function AllowCamera({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => void }) 
     <View className="flex-1 items-center justify-center gap-4 px-6">
       <Icon name="camera" size={32} color="night-text" />
       <Text className={`text-center text-night-text ${TYPE.body}`}>
-        The camera takes the photo that proves your to-do is done.
+        The camera takes the photo that proves you did it.
       </Text>
       <Button
         title={canAsk ? "Allow camera" : "Open settings"}

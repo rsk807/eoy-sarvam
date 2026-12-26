@@ -2,7 +2,14 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 
-import { leaveApp, minutesBack, settle, useChallengeStatus, useProveChallenge, useSkip } from "@/challenge";
+import {
+  continueBreak,
+  minutesBack,
+  settle,
+  useChallengeStatus,
+  useProveChallenge,
+  useSkip,
+} from "@/challenge";
 import { CARD, RoundButton, TYPE } from "@/design";
 import { AcceptedPill, PhotoCheck } from "@/photo-check";
 import { initialsOf } from "@/player";
@@ -123,7 +130,7 @@ function Done({ held: { seconds, currency, from }, earned }: { held: HeldBreak; 
       header={<AcceptedPill />}
       footer={
         <>
-          <Button title="Continue break" onPress={leaveApp} />
+          <Button title="Continue break" onPress={continueBreak} />
           <Button title="Save it for later" kind="secondary" onPress={() => router.dismissTo("/")} />
         </>
       }

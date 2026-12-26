@@ -2,11 +2,11 @@ import { randomUUID } from "expo-crypto";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
 
 import { useIdeas, useSendChallenge } from "@/challenge";
 import type { Idea } from "@/challenge";
-import { CARD, RoundButton, TYPE, useGoBack } from "@/design";
+import { RoundButton, TYPE, useGoBack } from "@/design";
 import { useFriends } from "@/friends";
 import { messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
@@ -19,6 +19,8 @@ const IDEA_ICONS: Record<Idea["id"], IconName> = {
   walk: "footprints",
   write: "book-open",
 };
+/** The send button moves up with the keyboard, and the text field has to stay above it. */
+const FOOTER_SPACE = 104;
 /** The longest text the server takes. */
 const MAX_LENGTH = 500;
 
@@ -84,7 +86,7 @@ function Pick({ username, ideas }: { username: string; ideas: ReadonlyArray<Idea
       <KeyboardAwareScrollView
         className="flex-1"
         keyboardShouldPersistTaps="handled"
-        bottomOffset={24}
+        bottomOffset={FOOTER_SPACE}
         contentContainerStyle={{ gap: 10, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24 }}
       >
         <View className="gap-1 pb-3">
@@ -106,7 +108,9 @@ function Pick({ username, ideas }: { username: string; ideas: ReadonlyArray<Idea
             />
           ))}
         </View>
-        <View className={`min-h-[64px] flex-row items-center gap-3.5 px-4 ${CARD}`}>
+        <View
+          className={`min-h-[64px] flex-row items-center gap-3.5 rounded-[20px] border-2 bg-card px-4 ${typed ? "border-ink" : "border-line"}`}
+        >
           <Icon name="pencil" color="ink-soft" />
           <TextInput
             value={words}
@@ -121,15 +125,17 @@ function Pick({ username, ideas }: { username: string; ideas: ReadonlyArray<Idea
           />
         </View>
       </KeyboardAwareScrollView>
-      <View className="gap-3 px-5 pb-6 pt-2">
-        {send.isError ? <ErrorText>{messageOf(send.error)}</ErrorText> : null}
-        <Button
-          title={send.isPending ? "Sending…" : "Send challenge"}
-          disabled={!typed && !chosen}
-          busy={send.isPending}
-          onPress={submit}
-        />
-      </View>
+      <KeyboardStickyView>
+        <View className="gap-3 bg-canvas px-5 pb-4 pt-2">
+          {send.isError ? <ErrorText>{messageOf(send.error)}</ErrorText> : null}
+          <Button
+            title={send.isPending ? "Sending…" : "Send challenge"}
+            disabled={!typed && !chosen}
+            busy={send.isPending}
+            onPress={submit}
+          />
+        </View>
+      </KeyboardStickyView>
     </>
   );
 }

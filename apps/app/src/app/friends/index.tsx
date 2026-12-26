@@ -35,7 +35,7 @@ function Person({
   children,
 }: {
   username: string;
-  note: string;
+  note: string | undefined;
   /** For a friend on a break, who has a card of their own. */
   highlight?: boolean;
   children: ReactNode;
@@ -54,7 +54,9 @@ function Person({
         <Text numberOfLines={1} className="font-strong text-[15px] leading-[22px] text-ink">
           @{username}
         </Text>
-        <Text className={`${highlight ? "text-strength" : "text-ink-soft"} ${TYPE.note}`}>{note}</Text>
+        {note ? (
+          <Text className={`${highlight ? "text-strength" : "text-ink-soft"} ${TYPE.note}`}>{note}</Text>
+        ) : null}
       </View>
       {children}
     </View>
@@ -139,8 +141,9 @@ const SENT = {
   skipped: "Skipped your challenge",
 };
 
+/** Nothing for most friends, because the flame already shows their streak. */
 const noteFor = ({ streak, muted, sent }: Friend) =>
-  muted ? "Muted" : sent ? SENT[sent] : streak === 0 ? "No streak yet" : `${streak} day streak`;
+  muted ? "Muted" : sent ? SENT[sent] : streak === 0 ? "No streak yet" : undefined;
 
 type FriendRowProps = {
   friend: Friend;
@@ -171,6 +174,7 @@ function FriendMenu({ friend: { username, muted }, busy, onMute, onRemove }: Fri
             { text: "Cancel", style: "cancel" },
             { text: muted ? "Unmute" : "Mute", onPress: () => onMute(!muted) },
           ],
+          { cancelable: true },
         )
       }
     />
