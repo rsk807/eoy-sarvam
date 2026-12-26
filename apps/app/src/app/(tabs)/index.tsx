@@ -158,7 +158,7 @@ function BreakNote({ me }: { me: Me }) {
     return (
       <Note order={3}>
         <NoteText title="No break saved up" text="Do a task to earn one" />
-        <SmallButton title="Earn" label="Earn coins" onPress={() => router.navigate("/tasks")} />
+        <SmallButton title="Earn" label="Earn coins" onPress={() => router.navigate("/quick-add")} />
       </Note>
     );
   }

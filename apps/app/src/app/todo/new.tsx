@@ -215,10 +215,7 @@ export default function NewTodoScreen() {
           disabled={write.isPending || changing}
           onPress={() => {
             write.reset();
-            save.mutate(
-              { id: draft.id, due },
-              { onSuccess: () => router.dismissTo({ pathname: "/tasks", params: { view: "todos" } }) },
-            );
+            save.mutate({ id: draft.id, due }, { onSuccess: () => router.dismissTo("/tasks") });
           }}
         />
       ) : null}

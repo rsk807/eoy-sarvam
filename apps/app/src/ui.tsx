@@ -47,13 +47,15 @@ export function Icon({
   name,
   size = 20,
   color = "ink",
+  strokeWidth = 2,
 }: {
   name: IconName;
   size?: number;
   color?: ColorName;
+  strokeWidth?: number;
 }) {
   const Glyph = ICONS[name];
-  return <Glyph size={size} color={useColor(color)} />;
+  return <Glyph size={size} color={useColor(color)} strokeWidth={strokeWidth} />;
 }
 
 export function Logo({ size }: { size: number }) {

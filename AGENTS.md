@@ -29,7 +29,7 @@ If `gh` is not logged in, use the git identity (`git config user.name` and `user
 - It comes from the installed app on a **real phone or an Android emulator**. A browser preview, mockup or design export does not count.
 - It says which one it is. Our APKs are built for ARM, so they run on phones and on emulators on Apple Silicon Macs, but not on most Windows and Linux emulators.
 - It shows **this version** of the change. If you change the behavior afterwards, take new ones.
-- It covers every screen you changed, including the loading, empty and error states you touched. For a UI change, show before and after.
+- It covers every screen you changed, including the loading, empty and error states you touched. For a UI change, show before and after, and the new version in both light and dark theme.
 - For a change with no UI, such as an API route, it shows the part of the app that uses it still working.
 - Blocking, permissions, timers and animations need a **screen recording**, because a still image cannot prove them.
 - It shows no private information. This repo is public, so hide contacts, phone numbers, notifications and pairing codes.
@@ -129,6 +129,7 @@ Never say something was tested when it was only type-checked, built or previewed
 - Sign-up and sign-in go through `useSignUp` and `useSignIn` in `src/passkeys.ts`. A screen never calls the passkey library itself.
 - Install Expo and native packages with `bunx expo install`, from `apps/app`. It picks the version that fits our SDK.
 - Style with Uniwind classes and existing HeroUI Native components.
+- **Every screen, sheet and component works in both light and dark theme.** Use the colour names in `src/global.css`, such as `bg-canvas` and `text-ink`, and `<Icon color="ink-soft">` or `useColor` where a class does not work. Do not write a hex colour, `bg-white` or `text-black` in a screen. A new colour gets a light and a dark value in `global.css`. Fixed colours are only for brand logos, pictures and things over a camera or photo.
 - Animate with Reanimated, not with React state on every frame.
 - Give icon-only buttons an accessibility label, and make tap targets at least 48 dp.
 - Anything in an `EXPO_PUBLIC_` variable ships inside the APK, so it is public.

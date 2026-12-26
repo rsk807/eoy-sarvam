@@ -11,10 +11,10 @@ import { QueryGate } from "@/me-gate";
 import { Segmented } from "@/segmented";
 import { dueText } from "@/todos";
 import type { Todo, Todos } from "@/todos";
-import { COINS, ErrorText, Icon, SmallButton } from "@/ui";
+import { COINS, ErrorText, Icon } from "@/ui";
 
 const VIEWS = {
-  today: { label: "Today", empty: "Nothing due today. Add one thing you want to get done." },
+  today: { label: "Today", empty: "Nothing due today. Tap + to add a to-do." },
   upcoming: { label: "Upcoming", empty: "Nothing coming up." },
   done: { label: "Done", empty: "Finish a to-do and it shows up here." },
 };
@@ -60,7 +60,6 @@ function TodoCard({ todo, today }: { todo: Todo; today: string }) {
 }
 
 function Board({ data: { today, paid, todos } }: { data: Todos }) {
-  const router = useRouter();
   const [view, setView] = useState<ViewId>("today");
   const inView = (id: ViewId) => todos.filter((todo) => viewOf(todo, today) === id);
   const options = (["today", "upcoming", "done"] as const).map((id) => {
@@ -70,16 +69,13 @@ function Board({ data: { today, paid, todos } }: { data: Todos }) {
   const shown = inView(view);
   return (
     <>
-      <View className="flex-row items-center justify-between gap-3">
-        <View className="flex-1 gap-1">
-          <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
-            AI To-Dos
-          </Text>
-          <Text className={`text-ink-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
-            {paid.used} of {paid.limit} paid today
-          </Text>
-        </View>
-        <SmallButton title="New" label="New to-do" icon="plus" onPress={() => router.navigate("/todo/new")} />
+      <View className="gap-1">
+        <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
+          Tasks
+        </Text>
+        <Text className={`text-ink-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
+          {paid.used} of {paid.limit} paid today
+        </Text>
       </View>
       <Segmented options={options} value={view} onChange={setView} />
       {shown.length === 0 ? (

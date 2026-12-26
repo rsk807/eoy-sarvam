@@ -16,6 +16,8 @@ export type ColorName =
   | "health"
   | "strength"
   | "charisma"
+  | "streak"
+  | "on-streak"
   | "good"
   | "bad";
 

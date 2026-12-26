@@ -33,6 +33,9 @@
       --color-strength-soft: #fef3c7;
       --color-charisma: #6d28d9;
       --color-charisma-soft: #f3e8ff;
+      /* The top of Profile while a streak is alive. */
+      --color-streak: #ffb020;
+      --color-on-streak: #111318;
       --color-good: #15803d;
       --color-good-soft: #dcfce7;
       --color-bad: #dc2626;
@@ -58,6 +61,8 @@
       --color-strength-soft: #352a10;
       --color-charisma: #b9a2fb;
       --color-charisma-soft: #2a2342;
+      --color-streak: #2b1e0a;
+      --color-on-streak: #ffc04a;
       --color-good: #4ade80;
       --color-good-soft: #133021;
       --color-bad: #f87171;
