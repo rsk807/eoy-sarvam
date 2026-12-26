@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import LottieView from "lottie-react-native";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
@@ -15,6 +16,8 @@ import { TabPage } from "@/tab-bar";
 import { clockText, useEverySecond } from "@/time";
 import { COINS, ErrorText, Icon, Ring } from "@/ui";
 import { glassesText, useDrink, useTargetGlasses } from "@/water";
+
+import streakFire from "../../../assets/streak-fire.json";
 
 const DAY_MS = 24 * 60 * 60_000;
 const REASONS = { water: "Glass of water", read: "Chapter read", quiz: "Quiz passed", unlock: "Unlock" };
@@ -65,7 +68,8 @@ function Header({ me }: { me: Me }) {
           className="flex-row items-center gap-1 rounded-full border border-line bg-card px-2 py-1"
           style={SMALL_SHADOW}
         >
-          <Icon name="flame" size={18} color="#D97706" />
+          {/* The drawing has wide empty edges, which the margin takes back. */}
+          <LottieView source={streakFire} autoPlay loop style={{ width: 38, height: 38, margin: -9 }} />
           <Text className="font-code text-[15px] leading-5 text-ink">{me.streak}</Text>
         </View>
       </View>
