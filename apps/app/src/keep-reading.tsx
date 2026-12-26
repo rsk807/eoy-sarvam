@@ -107,13 +107,9 @@ function CurrentBook({ book, busy, onRemove }: CardProps) {
           </View>
           <View className="gap-2.5">
             <View className="gap-1.5">
-              <View className="flex-row justify-between gap-2">
-                <Text numberOfLines={1} className={`shrink text-night-text/80 ${TYPE.label}`}>
-                  {place}
-                </Text>
-                <Text numberOfLines={1} className={`text-night-text/80 ${TYPE.label}`}>
-                  {timeLeft}
-                </Text>
+              <View className="flex-row flex-wrap justify-between gap-x-2">
+                <Text className={`text-night-text/80 ${TYPE.label}`}>{place}</Text>
+                <Text className={`text-night-text/80 ${TYPE.label}`}>{timeLeft}</Text>
               </View>
               <View className="h-1 overflow-hidden rounded-full bg-night-text/25">
                 <Fill value={progress} color="bg-night-text" />
