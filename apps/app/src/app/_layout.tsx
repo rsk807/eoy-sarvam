@@ -58,7 +58,7 @@ export default function RootLayout() {
   });
   const { t } = useTranslation();
   const status = useSession((session) => session.status);
-  const { onboarded, unguarded } = useSettings();
+  const onboarded = useSettings((settings) => settings.onboarded);
   const canvas = useColor("canvas");
   const signedIn = status === "signedIn";
   // Where a blocked screen sends people, so nobody gets stuck partway through setup.
@@ -81,9 +81,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (signedIn && onboarded) {
-      syncBlocker(unguarded, t);
+      syncBlocker(t);
     }
-  }, [signedIn, onboarded, unguarded, t]);
+  }, [signedIn, onboarded, t]);
 
   useEffect(() => {
     if (signedIn) {

@@ -42,11 +42,11 @@ function Row({ first = false, children }: { first?: boolean; children: ReactNode
   );
 }
 
-function RowText({ title, note }: { title: string; note: string }) {
+function RowText({ title, note }: { title: string; note?: string }) {
   return (
     <View className="flex-1">
       <Text className={`text-ink ${TYPE.title}`}>{title}</Text>
-      <Text className={`text-ink-soft ${TYPE.note}`}>{note}</Text>
+      {note ? <Text className={`text-ink-soft ${TYPE.note}`}>{note}</Text> : null}
     </View>
   );
 }
@@ -178,7 +178,7 @@ function Coins({ balances }: Pick<Me, "balances">) {
 
 function BlockedApps() {
   const { t } = useTranslation();
-  const { unguarded, setGuarded } = useSettings();
+  const router = useRouter();
   const secondsLeft = useEverySecond(getSecondsLeft);
   const { data: granted } = useQuery({
     queryKey: ["permissions"],
@@ -187,24 +187,10 @@ function BlockedApps() {
     subscribed: useIsFocused(),
   });
   const missing = granted && (!granted.usage ? "usage" : !granted.overlay ? "overlay" : undefined);
-  const locked = APPS.length - unguarded.length;
-  const lockedText =
-    locked === 0
-      ? t("profile.nothingLocked")
-      : secondsLeft > 0
-        ? t("profile.unlocked", { time: clockText(secondsLeft) })
-        : t("common.appsLocked", { count: locked });
-
-  const change = ({ id, name }: (typeof APPS)[number]) => {
-    if (unguarded.includes(id)) {
-      setGuarded(id, true);
-      return;
-    }
-    Alert.alert(t("profile.stopTitle", { app: name }), t("profile.stopText"), [
-      { text: t("profile.keepLocked"), style: "cancel" },
-      { text: t("profile.stopBlocking"), style: "destructive", onPress: () => setGuarded(id, false) },
-    ]);
-  };
+  const onBreak = secondsLeft > 0;
+  const lockedText = onBreak
+    ? t("profile.unlocked", { time: clockText(secondsLeft) })
+    : t("common.appsLocked", { count: APPS.length });
 
   return (
     <>
@@ -224,30 +210,37 @@ function BlockedApps() {
         </View>
       ) : null}
       <View className="flex-row items-center gap-3 px-1 py-2">
-        <RowText title={missing ? t("profile.appsToBlock") : lockedText} note={t("profile.tapToChange")} />
+        {missing ? (
+          <RowText title={t("profile.appsToBlock")} />
+        ) : (
+          <RowText title={lockedText} note={t(onBreak ? "profile.tapToSeeBreak" : "profile.tapToUnlock")} />
+        )}
         <View className="flex-row gap-2">
-          {APPS.map((app) => {
-            const guarded = !unguarded.includes(app.id);
-            return (
-              <Pressable
-                key={app.id}
-                accessibilityRole="switch"
-                accessibilityLabel={t("profile.blockApp", { app: app.name })}
-                accessibilityState={{ checked: guarded }}
-                onPress={() => change(app)}
-                className="active:opacity-70"
-              >
-                <View style={{ opacity: guarded ? 1 : 0.3 }}>
-                  <AppTile id={app.id} size={48} />
+          {APPS.map(({ id, name }) => (
+            <Pressable
+              key={id}
+              accessibilityRole="button"
+              accessibilityLabel={
+                onBreak ? `${name}, ${t("home.showsBreak")}` : t("profile.unlockApp", { app: name })
+              }
+              // Without the permission nothing is blocked, so there is nothing to spend coins on.
+              disabled={missing !== undefined}
+              onPress={() =>
+                router.navigate({
+                  pathname: onBreak ? "/unlocked" : "/buy",
+                  params: { app: name, package: id },
+                })
+              }
+              className="active:opacity-70"
+            >
+              <AppTile id={id} size={48} />
+              {missing || onBreak ? null : (
+                <View className="absolute -bottom-1.5 -right-1.5 h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-canvas bg-ink">
+                  <Icon name="lock" size={10} color="on-ink" />
                 </View>
-                {guarded ? (
-                  <View className="absolute -bottom-1.5 -right-1.5 h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-canvas bg-ink">
-                    <Icon name="lock" size={10} color="on-ink" />
-                  </View>
-                ) : null}
-              </Pressable>
-            );
-          })}
+              )}
+            </Pressable>
+          ))}
         </View>
       </View>
     </>

@@ -17,7 +17,7 @@ import { Fill, Pop, Rise, RollingNumber } from "@/motion";
 import { useBooks, useShelf } from "@/reading";
 import { FOCUS_TARGET, READING_REWARD } from "@/rewards";
 import { Scene } from "@/scene";
-import { APPS, useLanguage, useSettings } from "@/settings";
+import { useLanguage } from "@/settings";
 import { TabPage } from "@/tab-bar";
 import { clockText, useEverySecond } from "@/time";
 import { useTodos } from "@/todos";
@@ -188,11 +188,7 @@ const useSuggestion = (): Suggestion | undefined => {
 function BreakButton({ me }: { me: Me }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const nothingLocked = useSettings(({ unguarded }) => unguarded.length === APPS.length);
   const secondsLeft = useEverySecond(getSecondsLeft);
-  if (nothingLocked) {
-    return <SmallButton outline title={t("home.lockApps")} onPress={() => router.navigate("/profile")} />;
-  }
   if (secondsLeft > 0) {
     return (
       <SmallButton
