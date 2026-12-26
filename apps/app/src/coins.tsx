@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
 import { TYPE } from "@/design";
@@ -22,19 +23,21 @@ export function CoinPill({
   /** Says that today's limit is why it pays nothing. */
   capped?: boolean;
 }) {
+  const { t } = useTranslation();
   const { box, text } = LOOKS[look];
   const coin = COINS[currency];
+  const label = t(`coins.${currency}`);
   if (points === 0) {
     return (
       <View className={`shrink-0 rounded-full border border-line bg-sand px-2 ${box}`}>
-        <Text className={`text-ink-soft ${text}`}>{capped ? "0 pts · Cap" : "0 pts"}</Text>
+        <Text className={`text-ink-soft ${text}`}>{t(capped ? "coins.capped" : "coins.none")}</Text>
       </View>
     );
   }
   return (
     <View className={`shrink-0 rounded-full px-2 ${box} ${coin.soft}`}>
       <Text className={`${text} ${currency === "health" ? "text-good" : coin.text}`}>
-        {points === undefined ? coin.label : `+${points} ${coin.label}`}
+        {points === undefined ? label : `+${points} ${label}`}
       </Text>
     </View>
   );
@@ -42,9 +45,10 @@ export function CoinPill({
 
 /** Stands where the reward goes on a task that has no screen yet. */
 export function SoonPill() {
+  const { t } = useTranslation();
   return (
     <View className="shrink-0 rounded-full border border-line bg-sand px-2 py-1">
-      <Text className={`text-ink-soft ${TYPE.label}`}>Soon</Text>
+      <Text className={`text-ink-soft ${TYPE.label}`}>{t("coins.soon")}</Text>
     </View>
   );
 }

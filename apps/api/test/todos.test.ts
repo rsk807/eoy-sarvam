@@ -27,6 +27,7 @@ let asked: Array<TodoRequest>;
 let answer: TodoText | { refusal: string } | Error;
 let verdict: { done: boolean; reason: string } | Error;
 let photosChecked: number;
+let reasonIn: string | undefined;
 
 const orThrow = <Value>(value: Value | Error) => {
   if (value instanceof Error) {
@@ -43,7 +44,8 @@ const ai: Ai = {
     asked.push(request);
     return orThrow(answer);
   },
-  checkPhoto: async () => {
+  checkPhoto: async (_todo, _jpeg, language) => {
+    reasonIn = language;
     photosChecked += 1;
     const answered = orThrow(verdict);
     await Bun.sleep(5);
@@ -67,6 +69,7 @@ beforeEach(async () => {
   };
   verdict = { done: true, reason: "The room looks tidy." };
   photosChecked = 0;
+  reasonIn = undefined;
   app = createApp(db, {
     passkeyDomain: "localhost",
     bookshelf: createBookshelf(db, createBookSource()),
@@ -386,4 +389,32 @@ describe("limits", () => {
     expect((await api().drafts.$post({ json: { words: "asdf" } }, phone)).status).toBe(503);
     expect((await db.select().from(dailyUsage)).map(({ used }) => used)).toEqual([1]);
   });
+});
+
+test("the AI answers in the language of the app, and in English to apps that send none", async () => {
+  const phone = await signIn();
+  const { id } = await draft(phone);
+  expect(asked.at(-1)?.language).toBe("en-IN");
+  expect((await save(phone, id)).status).toBe(200);
+  verdict = { done: false, reason: "No room in the photo." };
+  await prove(phone, id);
+  expect(String(reasonIn)).toBe("en-IN");
+
+  const marathi = await api().drafts.$post({ json: { words: "खोली साफ कर", language: "mr-IN" } }, phone);
+  expect(marathi.status).toBe(200);
+  expect(asked.at(-1)?.language).toBe("mr-IN");
+  const photo = await app.request(`/todos/${id}/photo?language=od-IN`, {
+    method: "POST",
+    headers: phone.headers,
+    body: JPEG,
+  });
+  expect(photo.status).toBe(200);
+  expect(String(reasonIn)).toBe("od-IN");
+
+  const unknown = await app.request("/todos/drafts", {
+    method: "POST",
+    headers: { ...phone.headers, "Content-Type": "application/json" },
+    body: JSON.stringify({ words: "clean the room", language: "fr-FR" }),
+  });
+  expect(unknown.status).toBe(400);
 });

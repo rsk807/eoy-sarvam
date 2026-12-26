@@ -1,6 +1,13 @@
+import { getLocales } from "expo-localization";
 import { createMMKV } from "react-native-mmkv";
 import { z } from "zod";
 import { create } from "zustand";
+
+import { isLanguage, pickLanguage } from "@/languages";
+import type { Language } from "@/languages";
+
+/** The same in every language. */
+export const APP_NAME = "Stop Procrastinating";
 
 export const APPS = [
   { id: "com.instagram.android", name: "Instagram" },
@@ -26,6 +33,7 @@ const GYM = "gym";
 const FAMILY = "family";
 const APPEARANCE = "appearance";
 const BACKGROUND = "background";
+const LANGUAGE = "language";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -58,6 +66,12 @@ const readAppearance = () =>
 const readBackground = () =>
   BACKGROUNDS.find((background) => background === storage.getString(BACKGROUND)) ?? "daily";
 
+/** Follows the phone until they choose one. */
+const readLanguage = (): Language => {
+  const saved = storage.getString(LANGUAGE);
+  return isLanguage(saved) ? saved : pickLanguage(getLocales().map(({ languageCode }) => languageCode));
+};
+
 const readUnguarded = () => (storage.getString(UNGUARDED) ?? "").split(",").filter(Boolean);
 
 type Settings = {
@@ -65,6 +79,9 @@ type Settings = {
   setAppearance: (appearance: Appearance) => void;
   background: Background;
   setBackground: (background: Background) => void;
+  /** What the whole app is shown in. */
+  language: Language;
+  setLanguage: (language: Language) => void;
   onboarded: boolean;
   /** The apps the user switched off. Storing these keeps new apps guarded by default. */
   unguarded: Array<string>;
@@ -89,6 +106,11 @@ export const useSettings = create<Settings>((set, get) => ({
     storage.set(BACKGROUND, background);
     set({ background });
   },
+  language: readLanguage(),
+  setLanguage: (language) => {
+    storage.set(LANGUAGE, language);
+    set({ language });
+  },
   onboarded: storage.getBoolean(ONBOARDED) ?? false,
   unguarded: readUnguarded(),
   gym: readSaved(GYM, gymSchema),
@@ -112,10 +134,14 @@ export const useSettings = create<Settings>((set, get) => ({
     set({ unguarded });
   },
   reset: () => {
+    const chosenLanguage = storage.getString(LANGUAGE);
     storage.clearAll();
-    // The look belongs to the phone and not to the account, so it survives signing out.
+    // The look and the language belong to the phone and not to the account, so they survive signing out.
     storage.set(APPEARANCE, get().appearance);
     storage.set(BACKGROUND, get().background);
+    if (chosenLanguage !== undefined) {
+      storage.set(LANGUAGE, chosenLanguage);
+    }
     set({ onboarded: false, unguarded: [], gym: undefined, family: [] });
   },
 }));
@@ -130,3 +156,5 @@ export const pendingUnlock = {
     storage.remove(PENDING_UNLOCK);
   },
 };
+
+export const useLanguage = () => useSettings((settings) => settings.language);

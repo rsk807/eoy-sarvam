@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { BackHandler, Text, View } from "react-native";
 
 import { CARD, LogoTile, TYPE } from "@/design";
@@ -46,6 +47,7 @@ function SummaryRow({
 }
 
 function Recap({ recap, agent }: { recap: Me["recap"]; agent: Me["agent"] }) {
+  const { t } = useTranslation();
   const router = useRouter();
   return (
     <ScenePage
@@ -57,39 +59,43 @@ function Recap({ recap, agent }: { recap: Me["recap"]; agent: Me["agent"] }) {
       }
       footer={
         <>
-          <Button title="Open dashboard" onPress={() => router.replace("/")} />
-          <Button title="Back to laptop" kind="secondary" onPress={() => BackHandler.exitApp()} />
+          <Button title={t("recap.openDashboard")} onPress={() => router.replace("/")} />
+          <Button title={t("recap.backToLaptop")} kind="secondary" onPress={() => BackHandler.exitApp()} />
         </>
       }
     >
       <View className="gap-6">
         <View className="gap-3">
-          <Text accessibilityRole="header" className="font-headline text-[36px] leading-[42px] text-ink">
-            {recap ? "Claude finished.\nNice timing." : "No finished run yet"}
+          <Text accessibilityRole="header" className="font-headline text-[36px] leading-[48px] text-ink">
+            {recap ? `${t("recap.finished")}\n${t("recap.timing")}` : t("recap.empty")}
           </Text>
           <Text className={`text-scene-soft ${TYPE.body}`}>
-            {!recap
-              ? "When your agent finishes on a paired laptop, its summary shows up here."
-              : agent.working
-                ? `That run was on ${recap.laptop}. It is working again, so minutes cost double.`
-                : `That run was on ${recap.laptop}. Minutes are back to the normal price. Your apps stay blocked.`}
+            {recap
+              ? t(agent.working ? "recap.workingAgain" : "recap.idle", { laptop: recap.laptop })
+              : t("recap.emptyText")}
           </Text>
         </View>
         {recap ? (
           <View className={`px-5 py-1 ${CARD}`}>
             <SummaryRow
               order={0}
-              label="Focused"
+              label={t("recap.focused")}
               value={Math.max(1, Math.round(recap.seconds / 60))}
-              suffix=" min"
+              suffix={` ${t("units.min")}`}
             />
             <SummaryRow
               order={3}
-              label="Distractions blocked"
+              label={t("recap.blocked")}
               value={BLOCKED_LAST_SESSION}
               color="text-strength"
             />
-            <SummaryRow order={6} label="Coins earned" value={recap.earned} color="text-good" prefix="+" />
+            <SummaryRow
+              order={6}
+              label={t("recap.coins")}
+              value={recap.earned}
+              color="text-good"
+              prefix="+"
+            />
           </View>
         ) : null}
       </View>

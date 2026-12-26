@@ -2,6 +2,7 @@ import { audioParts } from "@playcosi/api/text";
 import { useMutation } from "@tanstack/react-query";
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { useEffect, useEffectEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { TYPE } from "@/design";
@@ -42,6 +43,7 @@ export function ListenBar({
   onSpeak: (paragraph: number | undefined) => void;
   onPickLanguage: () => void;
 }) {
+  const { t } = useTranslation();
   const [part, setPart] = useState<number>();
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const player = useAudioPlayer(null);
@@ -111,11 +113,11 @@ export function ListenBar({
 
   return (
     <View className="gap-2">
-      {prepare.isError ? <ErrorText>{messageOf(prepare.error)}</ErrorText> : null}
+      {prepare.isError ? <ErrorText>{messageOf(prepare.error, t)}</ErrorText> : null}
       <View className="flex-row items-center gap-2 rounded-[20px] border border-line bg-card px-3 py-2">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={status.playing ? "Pause" : "Listen with Bulbul"}
+          accessibilityLabel={t(status.playing ? "reader.pause" : "reader.listen")}
           hitSlop={6}
           onPress={toggle}
           className="h-9 w-9 items-center justify-center rounded-full bg-ink active:opacity-80"
@@ -128,17 +130,17 @@ export function ListenBar({
         </Pressable>
         <View className="flex-1 gap-1">
           <View className="flex-row items-center justify-between">
-            <Text numberOfLines={1} className={`shrink text-ink ${TYPE.label}`}>
-              {loading ? "Getting the audio ready" : "Listen with Bulbul"}
+            <Text numberOfLines={2} className={`shrink text-ink ${TYPE.label}`}>
+              {t(loading ? "reader.gettingAudio" : "reader.listen")}
             </Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Speed ${speed}`}
+              accessibilityLabel={t("reader.speed", { speed })}
               hitSlop={15}
               onPress={nextSpeed}
             >
               <Text className={`text-ink-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
-                {speed === 1 ? "1.0" : speed}x
+                {`${speed === 1 ? "1.0" : speed}x`}
               </Text>
             </Pressable>
           </View>
@@ -148,7 +150,7 @@ export function ListenBar({
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Reading in ${LANGUAGES[language].english}. Change language`}
+          accessibilityLabel={t("reader.languageLabel", { language: LANGUAGES[language].name })}
           hitSlop={{ top: 12, bottom: 12, left: 4, right: 12 }}
           onPress={onPickLanguage}
           className="flex-row items-center gap-1 rounded-full border border-line bg-sand px-2 py-1 active:opacity-70"

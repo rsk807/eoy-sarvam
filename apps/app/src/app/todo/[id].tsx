@@ -5,6 +5,7 @@ import { Image } from "expo-image";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert, AppState, Linking, Pressable, Text, View } from "react-native";
 
 import { CoinPill } from "@/coins";
@@ -12,6 +13,7 @@ import { RoundButton, TYPE, useGoBack } from "@/design";
 import { messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { ScenePage } from "@/scene";
+import { useLanguage } from "@/settings";
 import { dueText, useCheckPhoto, useDeleteTodo, useTodos } from "@/todos";
 import type { Todo } from "@/todos";
 import { Button, COINS, ErrorText, Icon, SafeArea } from "@/ui";
@@ -57,14 +59,13 @@ const usePhoto = () => {
 };
 
 function AllowCamera({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => void }) {
+  const { t } = useTranslation();
   return (
     <View className="flex-1 items-center justify-center gap-4 px-6">
       <Icon name="camera" size={32} color="night-text" />
-      <Text className={`text-center text-night-text ${TYPE.body}`}>
-        The camera takes the photo that proves your to-do is done.
-      </Text>
+      <Text className={`text-center text-night-text ${TYPE.body}`}>{t("todos.cameraWhy")}</Text>
       <Button
-        title={canAsk ? "Allow camera" : "Open settings"}
+        title={t(canAsk ? "todos.allowCamera" : "common.openSettings")}
         kind="secondary"
         onPress={canAsk ? onAsk : () => void Linking.openSettings()}
       />
@@ -73,6 +74,7 @@ function AllowCamera({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => void }) 
 }
 
 function Viewfinder({ onPhoto }: { onPhoto: (uri: string) => void }) {
+  const { t } = useTranslation();
   const camera = useRef<CameraView>(null);
   const [permission, askPermission, readPermission] = useCameraPermissions();
   const [ready, setReady] = useState(false);
@@ -112,21 +114,17 @@ function Viewfinder({ onPhoto }: { onPhoto: (uri: string) => void }) {
         style={{ flex: 1 }}
         onCameraReady={() => setReady(true)}
         onMountError={() => setBroken(true)}
-        accessibilityLabel="Camera"
+        accessibilityLabel={t("todos.camera")}
       />
       <View className="absolute inset-x-0 bottom-0 items-center gap-3 pb-6">
         {broken || shoot.isError ? (
           <View className="rounded-full bg-card px-4 py-2">
-            <ErrorText>
-              {broken
-                ? "The camera didn't open. Go back and try again."
-                : "Couldn't take the photo. Try again."}
-            </ErrorText>
+            <ErrorText>{t(broken ? "todos.cameraBroken" : "todos.photoFailed")}</ErrorText>
           </View>
         ) : null}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Take photo"
+          accessibilityLabel={t("todos.takePhoto")}
           accessibilityState={{ disabled: !ready || shoot.isPending, busy: shoot.isPending }}
           disabled={!ready || shoot.isPending}
           onPress={() => shoot.mutate()}
@@ -140,6 +138,7 @@ function Viewfinder({ onPhoto }: { onPhoto: (uri: string) => void }) {
 }
 
 function Finished({ todo, earned }: { todo: Todo; earned: number }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const coin = COINS[todo.currency];
   return (
@@ -147,22 +146,20 @@ function Finished({ todo, earned }: { todo: Todo; earned: number }) {
       header={
         <View className="flex-row self-center items-center gap-2 rounded-full border border-good bg-good-soft px-4 py-2">
           <Icon name="badge-check" size={16} color="good" />
-          <Text className={`text-good ${TYPE.label}`}>Photo accepted</Text>
+          <Text className={`text-good ${TYPE.label}`}>{t("todos.accepted")}</Text>
         </View>
       }
-      footer={<Button title="Done" onPress={() => router.dismissTo("/tasks")} />}
+      footer={<Button title={t("common.done")} onPress={() => router.dismissTo("/tasks")} />}
     >
       <View className="items-center gap-3">
         <View className={`h-24 w-24 items-center justify-center rounded-[28px] ${coin.soft}`}>
           <Icon name={coin.icon} size={44} color={coin.color} />
         </View>
         <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headlineLarge}`}>
-          {earned > 0 ? `+${earned} ${coin.label}` : "Done"}
+          {earned > 0 ? `+${earned} ${t(`coins.${todo.currency}`)}` : t("todos.done")}
         </Text>
         <Text className={`max-w-[290px] text-center text-scene-soft ${TYPE.body}`}>
-          {earned > 0
-            ? todo.title
-            : `${todo.title}. You've reached today's limit for paid to-dos, so this one paid nothing.`}
+          {earned > 0 ? todo.title : t("todos.paidNothing", { title: todo.title })}
         </Text>
       </View>
     </ScenePage>
@@ -170,8 +167,10 @@ function Finished({ todo, earned }: { todo: Todo; earned: number }) {
 }
 
 function Prove({ todo, today }: { todo: Todo; today: string }) {
+  const { t } = useTranslation();
   const goBack = useGoBack();
   const [photo, setPhoto] = usePhoto();
+  const language = useLanguage();
   const check = useCheckPhoto(todo.id);
   const remove = useDeleteTodo();
   const retake = () => {
@@ -179,10 +178,10 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
     setPhoto(undefined);
   };
   const confirmDelete = () =>
-    Alert.alert("Delete this to-do?", todo.title, [
-      { text: "Keep", style: "cancel" },
+    Alert.alert(t("todos.deleteTitle"), todo.title, [
+      { text: t("todos.keep"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("todos.delete"),
         style: "destructive",
         onPress: () => remove.mutate(todo.id, { onSuccess: goBack }),
       },
@@ -192,16 +191,17 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
     return <Finished todo={todo} earned={check.data.earned} />;
   }
   const late = todo.due < today;
+  const due = dueText(todo.due, today, t, language);
   const refusal = check.data?.reason;
   const problem = check.error ?? remove.error;
   return (
     <SafeArea className="flex-1 bg-canvas">
       <View className="flex-row items-center justify-between px-4 py-3">
-        <RoundButton icon="arrow-left" label="Back" onPress={goBack} />
+        <RoundButton icon="arrow-left" label={t("common.back")} onPress={goBack} />
         <Text accessibilityRole="header" className={`text-ink ${TYPE.title}`}>
-          Prove it
+          {t("todos.prove")}
         </Text>
-        <RoundButton icon="trash-2" label="Delete to-do" onPress={confirmDelete} />
+        <RoundButton icon="trash-2" label={t("todos.deleteLabel")} onPress={confirmDelete} />
       </View>
       <View className="gap-1 px-5 pb-4">
         <View className="flex-row items-start justify-between gap-2">
@@ -210,7 +210,7 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
         </View>
         <Text className={`text-ink ${TYPE.body}`}>{todo.proof}</Text>
         <Text className={`${late ? "text-strength" : "text-ink-soft"} ${TYPE.note}`}>
-          {late ? `Late · ${dueText(todo.due, today)}` : dueText(todo.due, today)}
+          {late ? t("todos.late", { due }) : due}
         </Text>
       </View>
       <View className="mx-4 flex-1 overflow-hidden rounded-[24px] bg-night">
@@ -220,7 +220,7 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
             cachePolicy="none"
             contentFit="cover"
             style={{ flex: 1 }}
-            accessibilityLabel="Your photo"
+            accessibilityLabel={t("todos.yourPhoto")}
           />
         ) : (
           <Viewfinder onPhoto={setPhoto} />
@@ -236,19 +236,19 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
             <Text className={`flex-1 text-ink ${TYPE.note}`}>{refusal}</Text>
           </View>
         ) : null}
-        {problem ? <ErrorText>{messageOf(problem)}</ErrorText> : null}
+        {problem ? <ErrorText>{messageOf(problem, t)}</ErrorText> : null}
         {photo ? (
           <>
             {refusal ? null : (
               <Button
-                title={check.isPending ? "Checking…" : "Check Photo"}
+                title={t(check.isPending ? "todos.checking" : "todos.check")}
                 icon="sparkles"
                 busy={check.isPending}
                 onPress={() => check.mutate(photo)}
               />
             )}
             <Button
-              title={refusal ? "Try Again" : "Retake"}
+              title={t(refusal ? "common.tryAgain" : "todos.retake")}
               kind={refusal ? "primary" : "quiet"}
               icon="camera"
               disabled={check.isPending}
@@ -256,9 +256,7 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
             />
           </>
         ) : (
-          <Text className={`text-center text-ink-soft ${TYPE.note}`}>
-            {"AI checks this photo. We don't keep it."}
-          </Text>
+          <Text className={`text-center text-ink-soft ${TYPE.note}`}>{t("todos.photoPrivate")}</Text>
         )}
       </View>
     </SafeArea>
@@ -266,6 +264,7 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
 }
 
 export default function ProveTodoScreen() {
+  const { t } = useTranslation();
   const goBack = useGoBack();
   const { id } = useLocalSearchParams<{ id: string }>();
   const todos = useTodos();
@@ -278,8 +277,8 @@ export default function ProveTodoScreen() {
             <Prove todo={todo} today={data.today} />
           ) : (
             <View className="flex-1 items-center justify-center gap-4 px-6">
-              <Text className={`text-center text-ink ${TYPE.body}`}>This to-do no longer exists.</Text>
-              <Button title="Back" kind="secondary" onPress={goBack} />
+              <Text className={`text-center text-ink ${TYPE.body}`}>{t("errors.todoGone")}</Text>
+              <Button title={t("common.back")} kind="secondary" onPress={goBack} />
             </View>
           );
         }}

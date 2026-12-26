@@ -1,6 +1,7 @@
 import { useKeepAwake } from "expo-keep-awake";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import type { NativeScrollEvent, ScrollViewInstance } from "react-native";
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
@@ -11,17 +12,18 @@ import { ENGLISH, LANGUAGES } from "@/languages";
 import type { Language } from "@/languages";
 import { ListenBar } from "@/listen-bar";
 import { messageOf } from "@/me";
-import { useChapter, useFinishChapter, useReadingProgress } from "@/reading";
+import { useChapter, useFinishChapter, useReadingLanguage, useReadingProgress } from "@/reading";
 import { READING_REWARD } from "@/rewards";
 import { Button, ErrorText, Icon, SafeArea } from "@/ui";
 
 function ReaderHeader({ title, pages }: { title: string; pages: string }) {
+  const { t } = useTranslation();
   const goBack = useGoBack();
   return (
     <View className="mx-6 flex-row items-center gap-2 border-b border-line pb-3 pt-7">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Back"
+        accessibilityLabel={t("common.back")}
         hitSlop={6}
         onPress={goBack}
         className="h-9 w-9 items-center justify-center rounded-full active:opacity-70"
@@ -123,9 +125,11 @@ const usePages = (id: string, finished: boolean) => {
 
 export default function ReaderScreen() {
   useKeepAwake();
+  const { t } = useTranslation();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { forget, language, setLanguage } = useReadingProgress();
+  const { forget, setLanguage } = useReadingProgress();
+  const language = useReadingLanguage();
   const { data: chapter, isError, error, refetch, isFetching } = useChapter(id, language);
   const finish = useFinishChapter(id);
   const { pages, restoreAgain, scrollProps } = usePages(id, finish.isSuccess);
@@ -149,10 +153,15 @@ export default function ReaderScreen() {
         <View className="flex-1 justify-center gap-4 p-8">
           {isError ? (
             <>
-              <ErrorText>{messageOf(error)}</ErrorText>
-              <Button title="Try again" kind="secondary" busy={isFetching} onPress={() => void refetch()} />
+              <ErrorText>{messageOf(error, t)}</ErrorText>
+              <Button
+                title={t("common.tryAgain")}
+                kind="secondary"
+                busy={isFetching}
+                onPress={() => void refetch()}
+              />
               {language === ENGLISH ? null : (
-                <TextLink title="Read in English" onPress={() => chooseLanguage(ENGLISH)} />
+                <TextLink title={t("reader.readInEnglish")} onPress={() => chooseLanguage(ENGLISH)} />
               )}
             </>
           ) : (
@@ -161,10 +170,9 @@ export default function ReaderScreen() {
               {language === ENGLISH ? null : (
                 <>
                   <Text accessibilityLiveRegion="polite" className={`text-center text-ink-soft ${TYPE.body}`}>
-                    Getting the {LANGUAGES[language].english} version ready. The first time takes a little
-                    longer.
+                    {t("reader.translating", { language: LANGUAGES[language].name })}
                   </Text>
-                  <TextLink title="Read in English" onPress={() => chooseLanguage(ENGLISH)} />
+                  <TextLink title={t("reader.readInEnglish")} onPress={() => chooseLanguage(ENGLISH)} />
                 </>
               )}
             </>
@@ -189,7 +197,7 @@ export default function ReaderScreen() {
         ))}
         {finish.isSuccess ? null : (
           <View className="pt-4">
-            <Button title="Take the quiz" kind="secondary" onPress={openQuiz} />
+            <Button title={t("reader.takeQuiz")} kind="secondary" onPress={openQuiz} />
           </View>
         )}
       </ScrollView>
@@ -205,35 +213,42 @@ export default function ReaderScreen() {
             onPickLanguage={() => setPicking(true)}
           />
         ) : null}
-        {finish.isError ? <ErrorText>{messageOf(finish.error)}</ErrorText> : null}
+        {finish.isError ? <ErrorText>{messageOf(finish.error, t)}</ErrorText> : null}
         {finish.isSuccess ? (
           <>
             <Text accessibilityLiveRegion="polite" className={`text-center text-good ${TYPE.note}`}>
               {finish.data.earned > 0
-                ? `You earned ${finish.data.earned} Mind.`
-                : "You already earned Mind for this chapter today."}
+                ? t("common.earned", { points: finish.data.earned, coin: t("coins.mind") })
+                : t("reader.alreadyEarned", { coin: t("coins.mind") })}
             </Text>
             {nextId ? (
               <Button
-                title="Next chapter"
+                title={t("reader.nextChapter")}
                 trailingIcon="arrow-right"
                 onPress={() => router.replace({ pathname: "/read/[id]", params: { id: nextId } })}
               />
             ) : (
-              <Text className={`text-center text-ink ${TYPE.title}`}>{"That's the end of the book."}</Text>
+              <Text className={`text-center text-ink ${TYPE.title}`}>{t("reader.endOfBook")}</Text>
             )}
-            <TextLink title="Take the quiz" onPress={openQuiz} />
+            <TextLink title={t("reader.takeQuiz")} onPress={openQuiz} />
           </>
         ) : (
           <Button
-            title={`Finish chapter, +${READING_REWARD} Mind`}
+            title={t("reader.finish", { points: READING_REWARD, coin: t("coins.mind") })}
             busy={finish.isPending}
             onPress={() => finish.mutate(undefined, { onSuccess: () => forget(id) })}
           />
         )}
       </View>
       {picking ? (
-        <LanguageSheet language={language} onChoose={chooseLanguage} onClose={() => setPicking(false)} />
+        <LanguageSheet
+          title={t("reader.readIn")}
+          note={t("reader.readInNote")}
+          englishNote={t("reader.original")}
+          language={language}
+          onChoose={chooseLanguage}
+          onClose={() => setPicking(false)}
+        />
       ) : null}
     </SafeArea>
   );

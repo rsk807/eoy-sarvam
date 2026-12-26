@@ -21,6 +21,11 @@ export default defineConfig({
       rules: { "typescript/no-require-imports": "off" },
     },
     {
+      // Every text is in src/i18n/locales, or people who chose another language would see English.
+      files: ["apps/app/src/**/*.tsx"],
+      rules: { "react/jsx-no-literals": "error" },
+    },
+    {
       // An async event handler is fine as long as it handles its own errors.
       files: ["**/*.tsx"],
       rules: {

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
 import { TYPE, useGoBack } from "@/design";
@@ -10,13 +11,11 @@ const LETTERS = ["A", "B", "C", "D"];
 
 /** Spreads its sections over the height of the screen, and scrolls when they do not fit. */
 export function QuizPage({
-  label,
   step,
   total,
   footer,
   children,
 }: {
-  label: string;
   /** Undefined while there is no question to show. */
   step?: number;
   total: number;
@@ -24,6 +23,7 @@ export function QuizPage({
   footer?: ReactNode;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const goBack = useGoBack();
   return (
     <SafeArea className="flex-1 bg-canvas">
@@ -41,7 +41,7 @@ export function QuizPage({
           <View className="flex-row items-center gap-3">
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Close"
+              accessibilityLabel={t("common.close")}
               hitSlop={6}
               onPress={goBack}
               className="h-9 w-9 items-center justify-center rounded-full border border-line bg-card active:opacity-70"
@@ -58,17 +58,15 @@ export function QuizPage({
                   style={{ fontVariant: ["tabular-nums"] }}
                   accessible={false}
                 >
-                  {step} of {total}
+                  {t("common.stepOf", { step, total })}
                 </Text>
               </>
             )}
           </View>
           {step === undefined ? null : (
             <View className="flex-row items-center justify-between">
-              <Text className={`text-ink-soft ${TYPE.label}`}>
-                Question {step} of {total}
-              </Text>
-              <Tag label={label} tone="mind" />
+              <Text className={`text-ink-soft ${TYPE.label}`}>{t("quiz.question", { step, total })}</Text>
+              <Tag label={t("quiz.label")} tone="mind" />
             </View>
           )}
         </View>

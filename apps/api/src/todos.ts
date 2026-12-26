@@ -3,6 +3,7 @@ import { and, count, desc, eq, gte, isNotNull, isNull, or } from "drizzle-orm";
 import type { Database } from "./db";
 import { ledger, todos } from "./db/schema";
 import { TODOS_PAID_DAILY, TODO_MAX_DAYS, TODO_REWARDS, addDays, dayOf } from "./economy";
+import type { Language } from "./languages";
 import { withinLimit } from "./reading";
 import type { Ai } from "./sarvam";
 import { shareWork } from "./share-work";
@@ -40,6 +41,9 @@ const countPaid = async (db: Database, userId: string, day: string) => {
     .where(and(eq(ledger.userId, userId), eq(ledger.day, day), eq(ledger.reason, "todo")));
   return row?.paid ?? 0;
 };
+
+/** What they said, and the language to answer in. */
+type Said = { words: string; language: Language };
 
 type Proof =
   | { ok: true; result: { done: true; earned: number } | { done: false; reason: string } }
@@ -131,11 +135,11 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
       };
     },
 
-    draft: async (userId: string, words: string, now: Date) => {
+    draft: async (userId: string, said: Said, now: Date) => {
       const today = dayOf(now);
       const others = await listOthers(userId, today);
       const written = await withinLimit(db, userId, "todo", now, () =>
-        requireAi().writeTodo({ words, today, others }),
+        requireAi().writeTodo({ ...said, today, others }),
       );
       if (written === "limit") {
         return failed({ error: "daily_limit" } as const);
@@ -163,7 +167,7 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
     },
 
     /** The coin stays the same, or people would ask for the one that buys the most time. */
-    change: async (userId: string, id: string, words: string, now: Date) => {
+    change: async (userId: string, id: string, said: Said, now: Date) => {
       const todo = await find(db, userId, id);
       if (!todo) {
         return failed({ error: "not_found" } as const);
@@ -175,7 +179,7 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
       const others = await listOthers(userId, today);
       const previous = { title: todo.title, proof: todo.proof, due: todo.due };
       const written = await withinLimit(db, userId, "todo", now, () =>
-        requireAi().writeTodo({ words, today, others, previous }),
+        requireAi().writeTodo({ ...said, today, others, previous }),
       );
       if (written === "limit") {
         return failed({ error: "daily_limit" } as const);
@@ -226,7 +230,7 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
       return (await find(db, userId, id)) ? ("already_done" as const) : ("not_found" as const);
     },
 
-    prove: async (userId: string, id: string, jpeg: Buffer, now: Date) => {
+    prove: async (userId: string, id: string, jpeg: Buffer, language: Language, now: Date) => {
       const todo = await find(db, userId, id);
       if (!todo) {
         return { ok: false, error: "not_found" } as const;
@@ -239,7 +243,9 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
       }
       // A retry while the first photo is still being checked waits for that answer.
       return shareCheck(id, async () => {
-        const verdict = await withinLimit(db, userId, "photo", now, () => requireAi().checkPhoto(todo, jpeg));
+        const verdict = await withinLimit(db, userId, "photo", now, () =>
+          requireAi().checkPhoto(todo, jpeg, language),
+        );
         if (verdict === "limit") {
           return { ok: false, error: "daily_limit" };
         }

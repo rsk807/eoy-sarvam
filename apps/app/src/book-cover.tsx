@@ -1,12 +1,15 @@
 import { Image } from "expo-image";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
+import { genreText } from "@/genres";
 import { coverSource } from "@/reading";
 
 type Book = { id: number; title: string; author: string; genre: string };
 
 function PlainCover({ title, author, genre, small }: Book & { small: boolean }) {
+  const { t } = useTranslation();
   return (
     <View className={`h-full justify-between bg-night ${small ? "p-2" : "p-3.5"}`}>
       {small ? null : (
@@ -14,7 +17,7 @@ function PlainCover({ title, author, genre, small }: Book & { small: boolean }) 
           numberOfLines={1}
           className="font-code-soft text-[10px] uppercase leading-4 tracking-[1px] text-white/70"
         >
-          {genre}
+          {genreText(genre, t)}
         </Text>
       )}
       <View className="gap-1">

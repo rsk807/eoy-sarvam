@@ -9,39 +9,36 @@ import { useSession } from "@/session";
 const loadPasskeys = async () => {
   // Loading the library without its native half is a crash that cannot be caught, so ask first.
   if (!requireOptionalNativeModule("ReactNativePasskeys")) {
-    throw new FriendlyError("This version of the app is too old for passkeys. Install the new one.");
+    throw new FriendlyError((t) => t("passkeys.tooOld"));
   }
   const passkeys = await import("react-native-passkeys");
   if (!passkeys.isSupported()) {
-    throw new FriendlyError("Passkeys need Android 9 or newer.");
+    throw new FriendlyError((t) => t("passkeys.needsAndroid9"));
   }
   return passkeys;
 };
 
 const REASONS = [
-  ["UserCancelled", "You closed the passkey window. Try again when you're ready."],
-  ["NoCredentials", "There is no passkey for this app on this phone. Create an account first."],
-  ["NotConfigured", "Turn on a screen lock, update Google Play services, then try again."],
-  [
-    "NotSupported",
-    "The app couldn't open passkeys on this phone. Update Google Play services, then try again.",
-  ],
+  ["UserCancelled", "passkeys.cancelled"],
+  ["NoCredentials", "passkeys.none"],
+  ["NotConfigured", "passkeys.notConfigured"],
+  ["NotSupported", "passkeys.notSupported"],
 ] as const;
 
 const explain = (cause: unknown): never => {
   const text = cause instanceof Error ? cause.message : "";
   const reason = REASONS.find(([name]) => text.includes(name));
-  throw new FriendlyError(reason?.[1] ?? "Your phone couldn't use the passkey. Try again.", { cause });
+  throw new FriendlyError((t) => t(reason?.[1] ?? "passkeys.failed"), { cause });
 };
 
 const refusal = (status: number) => {
   switch (status) {
     case 401:
-      return new FriendlyError("That passkey didn't work. Try again.");
+      return new FriendlyError((t) => t("passkeys.refused"));
     case 409:
-      return new FriendlyError("That username is taken. Try another one.");
+      return new FriendlyError((t) => t("passkeys.usernameTaken"));
     case 429:
-      return new FriendlyError("Too many tries. Wait a minute and try again.");
+      return new FriendlyError((t) => t("passkeys.slowDown"));
     default:
       return new Error(`Passkey request failed: ${status}`);
   }
@@ -56,7 +53,7 @@ const createAccount = async (username: string) => {
   const { challengeId, options } = await started.json();
   const response = await passkeys.create(options).catch(explain);
   if (!response) {
-    throw new FriendlyError("Your phone didn't create a passkey. Try again.");
+    throw new FriendlyError((t) => t("passkeys.notCreated"));
   }
   const finished = await api["sign-up"].finish.$post({ json: { challengeId, response } });
   if (finished.status !== 201) {
@@ -74,7 +71,7 @@ const openAccount = async () => {
   const { challengeId, options } = await started.json();
   const response = await passkeys.get(options).catch(explain);
   if (!response) {
-    throw new FriendlyError("Your phone didn't return a passkey. Try again.");
+    throw new FriendlyError((t) => t("passkeys.notReturned"));
   }
   const finished = await api["sign-in"].finish.$post({ json: { challengeId, response } });
   if (finished.status !== 200) {

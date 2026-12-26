@@ -1,4 +1,5 @@
 import "../global.css";
+import "@/i18n";
 import { BricolageGrotesque_600SemiBold } from "@expo-google-fonts/bricolage-grotesque/600SemiBold";
 import { BricolageGrotesque_700Bold } from "@expo-google-fonts/bricolage-grotesque/700Bold";
 import { DMSans_400Regular } from "@expo-google-fonts/dm-sans/400Regular";
@@ -15,6 +16,7 @@ import { Stack } from "expo-router";
 import { hideAsync, preventAutoHideAsync } from "expo-splash-screen";
 import { HeroUINativeProvider } from "heroui-native";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { AppState } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
@@ -53,6 +55,7 @@ export default function RootLayout() {
     Newsreader_400Regular,
     Newsreader_700Bold,
   });
+  const { t } = useTranslation();
   const status = useSession((session) => session.status);
   const { onboarded, unguarded } = useSettings();
   const canvas = useColor("canvas");
@@ -77,9 +80,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (signedIn && onboarded) {
-      syncBlocker(unguarded);
+      syncBlocker(unguarded, t);
     }
-  }, [signedIn, onboarded, unguarded]);
+  }, [signedIn, onboarded, unguarded, t]);
 
   useEffect(() => {
     if (signedIn) {

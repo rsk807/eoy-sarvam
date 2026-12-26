@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
 import { getSecondsLeft, lockNow, openApp } from "@/blocker";
@@ -9,6 +10,7 @@ import { countdownText, useEverySecond } from "@/time";
 import { Button, Ring } from "@/ui";
 
 export default function UnlockedScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const {
     app,
@@ -24,16 +26,20 @@ export default function UnlockedScreen() {
       header={
         <View className={`self-center rounded-full px-3 py-1 ${over ? "bg-sand" : "bg-good-soft"}`}>
           <Text className={`${over ? "text-ink-soft" : "text-good"} ${TYPE.label}`}>
-            {over ? "Blocked again" : `${app ?? "Apps"} unlocked`}
+            {over
+              ? t("blocking.blockedAgain")
+              : app
+                ? t("blocking.appUnlocked", { app })
+                : t("blocking.appsUnlocked")}
           </Text>
         </View>
       }
       footer={
         <>
-          <Button title="Back to dashboard" onPress={() => router.replace("/")} />
+          <Button title={t("common.dashboard")} onPress={() => router.replace("/")} />
           {over ? null : (
             <Button
-              title="Lock now"
+              title={t("blocking.lockNow")}
               icon="lock"
               kind="secondary"
               onPress={async () => {
@@ -43,7 +49,7 @@ export default function UnlockedScreen() {
             />
           )}
           {app && id && !over ? (
-            <Button title={`Open ${app}`} kind="quiet" onPress={() => openApp(id)} />
+            <Button title={t("blocking.openApp", { app })} kind="quiet" onPress={() => openApp(id)} />
           ) : null}
         </>
       }
@@ -56,16 +62,16 @@ export default function UnlockedScreen() {
           >
             {countdownText(secondsLeft)}
           </Text>
-          <Text className={`text-scene-soft ${TYPE.body}`}>left</Text>
+          <Text className={`text-scene-soft ${TYPE.body}`}>{t("blocking.left")}</Text>
         </Ring>
         <View className="items-center gap-1">
           <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headlineLarge}`}>
-            {over ? "Time's up" : "Enjoy your break"}
+            {t(over ? "common.timesUp" : "blocking.enjoy")}
           </Text>
           <Text className={`max-w-[300px] text-center text-scene-soft ${TYPE.body}`}>
             {over
-              ? "Your apps are blocked again."
-              : `${receipt ? `${receipt}. ` : ""}Time runs only in blocked apps, then they lock by themselves.`}
+              ? t("blocking.blockedAgainText")
+              : `${receipt ? `${receipt}. ` : ""}${t("blocking.runsOnly")}`}
           </Text>
         </View>
       </View>

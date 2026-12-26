@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
 import { TYPE } from "@/design";
@@ -14,5 +15,6 @@ export function QuietPill({ label }: { label: string }) {
 }
 
 export function RoundsPill({ left, limit }: { left: number; limit: number }) {
-  return <QuietPill label={`${left} of ${limit} left today`} />;
+  const { t } = useTranslation();
+  return <QuietPill label={t("common.leftToday", { left, limit })} />;
 }

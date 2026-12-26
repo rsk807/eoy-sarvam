@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   FlatList,
@@ -12,6 +13,8 @@ import {
 
 import { BookCover } from "@/book-cover";
 import { RoundButton, TYPE, useGoBack } from "@/design";
+import { genreText } from "@/genres";
+import { numberText } from "@/i18n/format";
 import { messageOf, useMe } from "@/me";
 import { Fill } from "@/motion";
 import { useBooks, useReadingProgress, useShelf } from "@/reading";
@@ -54,6 +57,7 @@ function SectionTitle({ title, right, blue = false }: { title: string; right?: s
 }
 
 function ContinueCard({ book, width }: { book: BookInProgress; width: number }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const scrolled = useReadingProgress((state) => state.scrolled[book.chapterId] ?? 0);
   const progress = (book.done + scrolled) / (book.chapters ?? 1);
@@ -73,23 +77,25 @@ function ContinueCard({ book, width }: { book: BookInProgress; width: number }) 
           {book.title}
         </Text>
         <Text numberOfLines={1} className="mt-0.5 font-body text-[12px] leading-4 text-ink-soft">
-          {book.author} · {book.chapter}
+          {`${book.author} · ${book.chapter}`}
         </Text>
         <View className="mt-3 h-1.5 overflow-hidden rounded-full bg-sand">
           <Fill value={progress} color="bg-mind" />
         </View>
-        <View className="mt-3 flex-row items-center justify-between">
-          <Text className="font-code-soft text-[12px] leading-4 text-ink-soft">
-            ~{Math.max(1, Math.ceil(book.chapterMinutes * (1 - scrolled)))} min left
+        <View className="mt-3 flex-row items-center justify-between gap-2">
+          <Text className="shrink font-code-soft text-[12px] leading-4 text-ink-soft">
+            {t("library.minutesLeft", {
+              minutes: Math.max(1, Math.ceil(book.chapterMinutes * (1 - scrolled))),
+            })}
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Resume ${book.title}`}
+            accessibilityLabel={t("library.resumeBook", { title: book.title })}
             hitSlop={12}
             onPress={resume}
             className="rounded-full bg-ink px-4 py-2 active:opacity-80"
           >
-            <Text className="font-strong text-[12px] leading-4 text-on-ink">Resume</Text>
+            <Text className="font-strong text-[12px] leading-4 text-on-ink">{t("library.resume")}</Text>
           </Pressable>
         </View>
       </View>
@@ -98,6 +104,7 @@ function ContinueCard({ book, width }: { book: BookInProgress; width: number }) 
 }
 
 function ContinueReading({ books }: { books: Array<BookInProgress> }) {
+  const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const [first] = books;
   if (!first) {
@@ -107,7 +114,7 @@ function ContinueReading({ books }: { books: Array<BookInProgress> }) {
   const percent = Math.round((first.done / (first.chapters ?? 1)) * 100);
   return (
     <View className="mb-6 gap-2.5">
-      <SectionTitle title="Keep reading" right={`${percent}% complete`} blue />
+      <SectionTitle title={t("home.keepReading")} right={t("library.complete", { percent })} blue />
       {books.length === 1 ? (
         <ContinueCard book={first} width={full} />
       ) : (
@@ -127,11 +134,12 @@ function ContinueReading({ books }: { books: Array<BookInProgress> }) {
 }
 
 function GridCard({ book, width }: { book: BookCard; width: number }) {
+  const { t } = useTranslation();
   const router = useRouter();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${book.title} by ${book.author}`}
+      accessibilityLabel={t("library.bookBy", { title: book.title, author: book.author })}
       onPress={() => router.navigate({ pathname: "/read/book/[bookId]", params: { bookId: book.id } })}
       className="mb-5 active:opacity-80"
       style={{ width }}
@@ -146,7 +154,7 @@ function GridCard({ book, width }: { book: BookCard; width: number }) {
         {book.author}
       </Text>
       <Text className="font-strong text-[12px] leading-4 text-mind">
-        {book.minutes === null ? "New" : `${book.minutes} min`}
+        {book.minutes === null ? t("library.new") : `${book.minutes} ${t("units.min")}`}
       </Text>
     </Pressable>
   );
@@ -161,6 +169,7 @@ function Filters({
   value: Genre | undefined;
   onChange: (genre: Genre | undefined) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <ScrollView
       horizontal
@@ -178,12 +187,12 @@ function Filters({
             accessibilityState={{ selected }}
             hitSlop={{ top: 7, bottom: 7 }}
             onPress={() => onChange(genre)}
-            className={`h-[34px] justify-center rounded-full border px-4 ${selected ? "border-ink bg-ink" : "border-line bg-card"}`}
+            className={`min-h-[34px] justify-center rounded-full border px-4 ${selected ? "border-ink bg-ink" : "border-line bg-card"}`}
           >
             <Text
               className={`text-[12px] leading-4 ${selected ? "font-strong text-on-ink" : "font-note text-ink-soft"}`}
             >
-              {genre ?? "All picks"}
+              {genre ? genreText(genre, t) : t("library.allPicks")}
             </Text>
           </Pressable>
         );
@@ -193,6 +202,7 @@ function Filters({
 }
 
 export default function ShelfScreen() {
+  const { t } = useTranslation();
   const goBack = useGoBack();
   const cover = (useWindowDimensions().width - MARGIN * 2 - GAP * (COLUMNS - 1)) / COLUMNS;
   const [typed, setTyped] = useState("");
@@ -225,29 +235,35 @@ export default function ShelfScreen() {
         ListHeaderComponent={
           <>
             <View className="mb-5 flex-row items-center justify-between">
-              <RoundButton icon="arrow-left" label="Back" onPress={goBack} />
-              <Tag label={`+${READING_REWARD} Mind a chapter`} tone="mind" />
+              <RoundButton icon="arrow-left" label={t("common.back")} onPress={goBack} />
+              <Tag
+                label={t("library.rewardPerChapter", { points: READING_REWARD, coin: t("coins.mind") })}
+                tone="mind"
+              />
             </View>
             <View className="mb-4 gap-1">
-              <Text accessibilityRole="header" className="font-headline text-[28px] leading-[34px] text-ink">
-                Library
+              <Text accessibilityRole="header" className="font-headline text-[28px] leading-[38px] text-ink">
+                {t("library.title")}
               </Text>
               <Text className="font-body text-[14px] leading-5 text-ink-soft">
-                {working ? "Good reads while your agent builds." : "Good reads for a quiet break."}
+                {t(working ? "library.working" : "library.quiet")}
               </Text>
             </View>
-            <SearchBox label="Search books" placeholder="Title or author" value={typed} onChange={setTyped} />
+            <SearchBox
+              label={t("library.search")}
+              placeholder={t("library.searchHint")}
+              value={typed}
+              onChange={setTyped}
+            />
             <View className="mb-4 mt-2">
               <Filters genres={shelf.data?.genres ?? []} value={genre} onChange={setGenre} />
             </View>
             {picks ? <ContinueReading books={shelf.data?.reading ?? []} /> : null}
             <View className="mb-3">
               <SectionTitle
-                title={search ? "Results" : (genre ?? "Popular")}
+                title={search ? t("library.results") : genre ? genreText(genre, t) : t("library.popular")}
                 right={
-                  books.isSuccess
-                    ? `${total.toLocaleString("en-IN")} ${total === 1 ? "title" : "titles"}`
-                    : ""
+                  books.isSuccess ? t("library.titles", { count: total, amount: numberText(total) }) : ""
                 }
               />
             </View>
@@ -256,9 +272,9 @@ export default function ShelfScreen() {
         ListEmptyComponent={
           books.isError ? (
             <View className="gap-4 py-8">
-              <ErrorText>{messageOf(books.error)}</ErrorText>
+              <ErrorText>{messageOf(books.error, t)}</ErrorText>
               <Button
-                title="Try again"
+                title={t("common.tryAgain")}
                 kind="secondary"
                 busy={books.isFetching}
                 onPress={() => void Promise.all([books.refetch(), shelf.refetch()])}
@@ -268,7 +284,7 @@ export default function ShelfScreen() {
             <ActivityIndicator colorClassName="accent-ink" size="large" className="py-16" />
           ) : (
             <Text className={`py-10 text-center text-ink-soft ${TYPE.body}`}>
-              {picks ? "The library is filling up. Try again in a minute." : "No books match that."}
+              {t(picks ? "library.filling" : "library.noMatch")}
             </Text>
           )
         }

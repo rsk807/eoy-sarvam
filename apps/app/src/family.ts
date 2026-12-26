@@ -4,17 +4,17 @@ import { parsePhoneNumberFromString } from "libphonenumber-js";
 import type { FamilyMember } from "@/settings";
 
 const RELATIONS = [
-  { label: "Mother", names: /\b(mom|mum|mummy|mommy|mother|maa|ma|amma|ammi|aai)\b/i },
-  { label: "Father", names: /\b(dad|daddy|father|papa|baba|appa|abbu|pitaji)\b/i },
-  { label: "Sister", names: /\b(sister|sis|didi|akka|behen)\b/i },
-  { label: "Brother", names: /\b(brother|bro|bhai|bhaiya|anna)\b/i },
-];
+  { id: "mother", names: /\b(mom|mum|mummy|mommy|mother|maa|ma|amma|ammi|aai)\b/i },
+  { id: "father", names: /\b(dad|daddy|father|papa|baba|appa|abbu|pitaji)\b/i },
+  { id: "sister", names: /\b(sister|sis|didi|akka|behen)\b/i },
+  { id: "brother", names: /\b(brother|bro|bhai|bhaiya|anna)\b/i },
+] as const;
 
 /** Guessed from how the contact is saved, such as "Mom" or "Rahul Bhaiya". */
-const relationOf = (name: string) => RELATIONS.find(({ names }) => names.test(name))?.label;
+const relationOf = (name: string) => RELATIONS.find(({ names }) => names.test(name))?.id;
 
-/** What this person is called next to their name. Empty when it cannot be guessed. */
-export const tagOf = ({ name }: FamilyMember) => relationOf(name) ?? "";
+/** Who this person is to the user. Undefined when it cannot be guessed. */
+export const tagOf = ({ name }: FamilyMember) => relationOf(name);
 
 /** +91 98201 ••••12 */
 export const maskPhone = (phone: string) => {

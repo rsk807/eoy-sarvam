@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 import { FadeInUp } from "react-native-reanimated";
 
@@ -74,9 +75,10 @@ function LockedApps() {
 
 /** The blocker opens this screen with the name of the app it stopped. */
 export default function BlockedScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { reason } = useLocalSearchParams<{ reason?: string }>();
-  const { name, guarded, guardedText, target } = useBlockedApp();
+  const { guarded, pausedText, target } = useBlockedApp();
   const { data: me } = useMe();
   const clock = useFocusClock(me);
   const water = useDrink();
@@ -84,22 +86,19 @@ export default function BlockedScreen() {
 
   const problem = water.error ?? emergency.error;
   const waterDone = me !== undefined && me.water.glasses >= me.water.cap;
-  const title =
-    guarded === 0
-      ? "No apps are locked"
-      : `${name ?? guardedText} ${name || guarded === 1 ? "is" : "are"} paused`;
+  const title = guarded === 0 ? t("blocking.noneLocked") : pausedText;
 
   return (
     <ScenePage
       header={
         <View className="flex-row items-center justify-between gap-3">
           <Text className="flex-1 font-strong text-[15px] leading-[22px] text-ink">
-            {me?.agent.working ? "Claude Code is working" : "Your shield is on"}
+            {t(me?.agent.working ? "common.agentWorking" : "blocking.shieldOn")}
           </Text>
           {me ? (
             <View
               accessible
-              accessibilityLabel={`${me.streak} day streak`}
+              accessibilityLabel={t("common.streak", { count: me.streak })}
               className="flex-row items-center gap-1"
             >
               <Icon name="flame" size={16} color="strength" />
@@ -112,31 +111,34 @@ export default function BlockedScreen() {
         <>
           {problem ? (
             <View className="rounded-2xl bg-card p-3">
-              <ErrorText>{messageOf(problem)}</ErrorText>
+              <ErrorText>{messageOf(problem, t)}</ErrorText>
             </View>
           ) : null}
           <View className="flex-row gap-2">
             <TaskChip
               currency="mind"
-              title="Read"
+              title={t("blocking.read")}
               reward={`+${READING_REWARD}`}
-              label={`Read a chapter for ${READING_REWARD} Mind`}
+              label={t("common.readFor", { points: READING_REWARD, coin: t("coins.mind") })}
               onPress={() => router.navigate("/read")}
             />
             <TaskChip
               currency="health"
-              title="Water"
-              reward={waterDone ? "Done" : `+${WATER_REWARD}`}
-              label="I drank a glass of water"
+              title={t("blocking.water")}
+              reward={waterDone ? t("common.done") : `+${WATER_REWARD}`}
+              label={t("blocking.drank")}
               busy={water.isPending}
               onPress={() => water.drink()}
             />
           </View>
-          <Button title="Buy time" onPress={() => router.navigate({ pathname: "/buy", params: target })} />
-          <Button title="Back to work" kind="secondary" onPress={() => router.replace("/")} />
+          <Button
+            title={t("blocking.buyTime")}
+            onPress={() => router.navigate({ pathname: "/buy", params: target })}
+          />
+          <Button title={t("blocking.backToWork")} kind="secondary" onPress={() => router.replace("/")} />
           {me?.emergencyPass ? (
             <Button
-              title="Emergency, 2 free minutes"
+              title={t("blocking.emergency")}
               kind="quiet"
               busy={emergency.isPending}
               onPress={() =>
@@ -144,7 +146,7 @@ export default function BlockedScreen() {
                   onSuccess: () =>
                     router.replace({
                       pathname: "/unlocked",
-                      params: { ...target, receipt: "Emergency pass used" },
+                      params: { ...target, receipt: t("blocking.emergencyUsed") },
                     }),
                 })
               }
@@ -164,14 +166,16 @@ export default function BlockedScreen() {
           maxFontSizeMultiplier={1}
           className={`mt-1 text-ink ${clock ? "font-code text-[48px] leading-[60px] tracking-[-2px]" : "font-headline text-[40px] leading-[52px]"}`}
         >
-          {clock ?? (reason === "expired" ? "Time's up" : "Not yet")}
+          {clock ?? t(reason === "expired" ? "common.timesUp" : "blocking.overlayTitle")}
         </Text>
         <Text className={`text-center text-scene-soft ${TYPE.body}`}>
-          {clock
-            ? reason === "expired"
-              ? "Your break is over. This is your focus so far."
-              : "focused so far"
-            : "Do something real to earn a break"}
+          {t(
+            !clock
+              ? "blocking.doSomething"
+              : reason === "expired"
+                ? "blocking.breakOver"
+                : "blocking.focusedSoFar",
+          )}
         </Text>
       </View>
     </ScenePage>
