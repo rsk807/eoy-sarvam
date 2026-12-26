@@ -2,12 +2,14 @@
 import AlarmClockPlusIcon from "lucide-react-native/icons/alarm-clock-plus";
 import ArrowLeftIcon from "lucide-react-native/icons/arrow-left";
 import ArrowRightIcon from "lucide-react-native/icons/arrow-right";
+import ArrowUpIcon from "lucide-react-native/icons/arrow-up";
 import AtSignIcon from "lucide-react-native/icons/at-sign";
 import AwardIcon from "lucide-react-native/icons/award";
 import BadgeCheckIcon from "lucide-react-native/icons/badge-check";
 import BatteryPlusIcon from "lucide-react-native/icons/battery-plus";
 import BellRingIcon from "lucide-react-native/icons/bell-ring";
 import BookOpenIcon from "lucide-react-native/icons/book-open";
+import CameraIcon from "lucide-react-native/icons/camera";
 import ChartNoAxesColumnIcon from "lucide-react-native/icons/chart-no-axes-column";
 import ChartNoAxesCombinedIcon from "lucide-react-native/icons/chart-no-axes-combined";
 import CheckIcon from "lucide-react-native/icons/check";
@@ -28,6 +30,7 @@ import LayersIcon from "lucide-react-native/icons/layers";
 import ListTodoIcon from "lucide-react-native/icons/list-todo";
 import LockIcon from "lucide-react-native/icons/lock";
 import LockOpenIcon from "lucide-react-native/icons/lock-open";
+import MicIcon from "lucide-react-native/icons/mic";
 import MinusIcon from "lucide-react-native/icons/minus";
 import PauseIcon from "lucide-react-native/icons/pause";
 import PhoneIcon from "lucide-react-native/icons/phone";
@@ -38,6 +41,9 @@ import ShieldIcon from "lucide-react-native/icons/shield";
 import ShieldCheckIcon from "lucide-react-native/icons/shield-check";
 import ShieldOffIcon from "lucide-react-native/icons/shield-off";
 import ShieldUserIcon from "lucide-react-native/icons/shield-user";
+import SparklesIcon from "lucide-react-native/icons/sparkles";
+import SquareIcon from "lucide-react-native/icons/square";
+import Trash2Icon from "lucide-react-native/icons/trash-2";
 import UserIcon from "lucide-react-native/icons/user";
 import UserRoundKeyIcon from "lucide-react-native/icons/user-round-key";
 import XIcon from "lucide-react-native/icons/x";
@@ -47,12 +53,14 @@ export const ICONS = {
   "alarm-clock-plus": AlarmClockPlusIcon,
   "arrow-left": ArrowLeftIcon,
   "arrow-right": ArrowRightIcon,
+  "arrow-up": ArrowUpIcon,
   "at-sign": AtSignIcon,
   award: AwardIcon,
   "badge-check": BadgeCheckIcon,
   "battery-plus": BatteryPlusIcon,
   "bell-ring": BellRingIcon,
   "book-open": BookOpenIcon,
+  camera: CameraIcon,
   "chart-no-axes-column": ChartNoAxesColumnIcon,
   "chart-no-axes-combined": ChartNoAxesCombinedIcon,
   check: CheckIcon,
@@ -73,6 +81,7 @@ export const ICONS = {
   "list-todo": ListTodoIcon,
   lock: LockIcon,
   "lock-open": LockOpenIcon,
+  mic: MicIcon,
   minus: MinusIcon,
   pause: PauseIcon,
   phone: PhoneIcon,
@@ -83,6 +92,9 @@ export const ICONS = {
   "shield-check": ShieldCheckIcon,
   "shield-off": ShieldOffIcon,
   "shield-user": ShieldUserIcon,
+  sparkles: SparklesIcon,
+  square: SquareIcon,
+  "trash-2": Trash2Icon,
   user: UserIcon,
   "user-round-key": UserRoundKeyIcon,
   x: XIcon,

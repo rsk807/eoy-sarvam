@@ -1,15 +1,18 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
 import { CoinPill, SoonPill } from "@/coins";
 import { CARD, TYPE } from "@/design";
-import { messageOf } from "@/me";
+import { messageOf, useMe } from "@/me";
 import type { Currency, Me } from "@/me";
-import { MeGate } from "@/me-gate";
+import { QueryGate } from "@/me-gate";
 import { useShelf } from "@/reading";
 import { CALL_MINUTES, CALL_REWARD, GYM_REWARD, READING_REWARD, SKILL_REWARD, WATER_REWARD } from "@/rewards";
+import { Segmented } from "@/segmented";
 import { TabPage } from "@/tab-bar";
+import { TodoList } from "@/todo-list";
+import { useTodos } from "@/todos";
 import { COINS, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
 import { useDrink } from "@/water";
@@ -138,10 +141,27 @@ function Habits({ water }: { water: Me["water"] }) {
   );
 }
 
+const VIEWS = [
+  { id: "habits", label: "Habits" },
+  { id: "todos", label: "To-Dos" },
+] as const;
+
 export default function TasksScreen() {
+  const router = useRouter();
+  const { view = "habits" } = useLocalSearchParams<{ view?: "habits" | "todos" }>();
+  const todos = useTodos();
+  const me = useMe();
+  const refresh = async () => {
+    await (view === "todos" ? todos : me).refetch();
+  };
   return (
-    <TabPage>
-      <MeGate>{(me) => <Habits water={me.water} />}</MeGate>
+    <TabPage onRefresh={refresh}>
+      <Segmented options={VIEWS} value={view} onChange={(next) => router.setParams({ view: next })} />
+      {view === "todos" ? (
+        <TodoList query={todos} />
+      ) : (
+        <QueryGate query={me}>{(data) => <Habits water={data.water} />}</QueryGate>
+      )}
     </TabPage>
   );
 }
