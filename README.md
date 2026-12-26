@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/yashraj-n/eoy-sarvam/releases/latest/download/stop-procrastinating.apk"><img src="docs/readme/download.webp" alt="Download for Android" height="48" /></a>
+  <a href="https://github.com/yashraj-n/dopify/releases/latest/download/stop-procrastinating.apk"><img src="docs/readme/download.webp" alt="Download for Android" height="48" /></a>
 </p>
 
 <p align="center">
@@ -98,8 +98,8 @@ The app shows an `npx` command with a six-digit code. Run it on your laptop, whi
 You need [Bun](https://bun.sh) and Docker.
 
 ```sh
-git clone https://github.com/yashraj-n/eoy-sarvam.git
-cd eoy-sarvam
+git clone https://github.com/yashraj-n/dopify.git
+cd dopify
 bun install
 
 cp apps/api/.env.example apps/api/.env
