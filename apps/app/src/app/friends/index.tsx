@@ -12,15 +12,21 @@ import { Flame, initialsOf } from "@/player";
 import { Button, COINS, ErrorText, Icon, SafeArea, SmallButton } from "@/ui";
 import { USERNAME_INPUT_LENGTH, cleanUsername, isUsername } from "@/username";
 
-const dayStreak = (streak: number) => (streak === 0 ? "No streak yet" : `${streak} day streak`);
-
 /** Picked from the name, so a friend always has the same one. */
 const colorOf = (username: string) => {
   const sum = username.split("").reduce((total, letter) => total + letter.charCodeAt(0), 0);
   return COINS[CURRENCIES[sum % CURRENCIES.length] ?? "mind"];
 };
 
-function Person({ username, note, children }: { username: string; note: string; children: ReactNode }) {
+function Person({
+  username,
+  note,
+  children,
+}: {
+  username: string;
+  note: string | undefined;
+  children: ReactNode;
+}) {
   const { soft, text } = colorOf(username);
   return (
     <View className="min-h-[68px] flex-row items-center gap-3 border-t border-line py-2.5">
@@ -33,7 +39,7 @@ function Person({ username, note, children }: { username: string; note: string; 
         <Text numberOfLines={1} className="font-strong text-[15px] leading-[22px] text-ink">
           @{username}
         </Text>
-        <Text className={`text-ink-soft ${TYPE.note}`}>{note}</Text>
+        {note ? <Text className={`text-ink-soft ${TYPE.note}`}>{note}</Text> : null}
       </View>
       {children}
     </View>
@@ -122,17 +128,22 @@ function FriendRow({
   onRemove: () => void;
 }) {
   return (
-    <Person username={username} note={dayStreak(streak)}>
+    <Person username={username} note={streak === 0 ? "No streak yet" : undefined}>
       {streak > 0 ? <Flame streak={streak} /> : null}
       <RowAction
         icon="ellipsis"
         label={`Remove @${username}`}
         busy={busy}
         onPress={() =>
-          Alert.alert(`Remove @${username}?`, "You won't see each other's streaks any more.", [
-            { text: "Keep", style: "cancel" },
-            { text: "Remove", style: "destructive", onPress: onRemove },
-          ])
+          Alert.alert(
+            `Remove @${username}?`,
+            "You won't see each other's streaks any more.",
+            [
+              { text: "Keep", style: "cancel" },
+              { text: "Remove", style: "destructive", onPress: onRemove },
+            ],
+            { cancelable: true },
+          )
         }
       />
     </Person>
