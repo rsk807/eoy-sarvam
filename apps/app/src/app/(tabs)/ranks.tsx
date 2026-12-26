@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
 
 import { CoinPill } from "@/coins";
 import { LogoTile, RAISED, TYPE } from "@/design";
@@ -8,7 +8,7 @@ import type { Currency } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { useRanks } from "@/ranks";
 import type { Board, Player, You } from "@/ranks";
-import { SlidingPill, SlotLabel, useSlide } from "@/sliding-pill";
+import { Segmented } from "@/segmented";
 import { TabPage } from "@/tab-bar";
 import { COINS, ErrorText, Icon } from "@/ui";
 
@@ -32,6 +32,7 @@ const BOARDS: Record<Board, { label: string; empty: string; unranked: string }> 
   },
 };
 const BOARD_ORDER: Array<Board> = ["score", "streak", "week"];
+const BOARD_OPTIONS = BOARD_ORDER.map((id) => ({ id, label: BOARDS[id].label }));
 
 /** Below this width, or with text that is large for it, a row has no room for a name beside both pills. */
 const ROOMY_WIDTH = 380;
@@ -54,29 +55,6 @@ const initialsOf = (username: string) => {
   const [first = "", second = ""] = username.split("_").filter(Boolean);
   return (second ? first.slice(0, 1) + second.slice(0, 1) : username.slice(0, 2)).toUpperCase();
 };
-
-function BoardSwitch({ board, onChange }: { board: Board; onChange: (board: Board) => void }) {
-  const position = useSlide(BOARD_ORDER.indexOf(board));
-  return (
-    <View accessibilityRole="tablist" className="flex-row gap-1 rounded-full border border-line bg-sand p-1">
-      <SlidingPill position={position} slots={BOARD_ORDER.length} color="bg-ink" />
-      {BOARD_ORDER.map((id, index) => (
-        <Pressable
-          key={id}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: id === board }}
-          hitSlop={4}
-          onPress={() => onChange(id)}
-          className="min-h-[40px] flex-1 items-center justify-center rounded-full px-1 py-1"
-        >
-          <SlotLabel position={position} slot={index} selectedColor="#FFFFFF">
-            {BOARDS[id].label}
-          </SlotLabel>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
 
 function Flame({ streak, text = "text-ink" }: { streak: number; text?: string }) {
   return (
@@ -244,7 +222,7 @@ export default function RanksScreen() {
           Global Focus Ranks
         </Text>
       </View>
-      <BoardSwitch board={board} onChange={setBoard} />
+      <Segmented options={BOARD_OPTIONS} value={board} onChange={setBoard} />
       <QueryGate query={ranks}>
         {({ players }) => (
           <>

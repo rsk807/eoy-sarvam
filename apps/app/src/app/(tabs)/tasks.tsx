@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
@@ -9,7 +9,10 @@ import type { Currency, Me } from "@/me";
 import { MeGate } from "@/me-gate";
 import { useShelf } from "@/reading";
 import { CALL_MINUTES, CALL_REWARD, GYM_REWARD, READING_REWARD, SKILL_REWARD, WATER_REWARD } from "@/rewards";
+import { Segmented } from "@/segmented";
 import { TabPage } from "@/tab-bar";
+import { TodoList } from "@/todo-list";
+import { useTodos } from "@/todos";
 import { COINS, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
 import { useDrink } from "@/water";
@@ -138,10 +141,22 @@ function Habits({ water }: { water: Me["water"] }) {
   );
 }
 
+const VIEWS = [
+  { id: "habits", label: "Habits" },
+  { id: "todos", label: "To-Dos" },
+] as const;
+
 export default function TasksScreen() {
+  const router = useRouter();
+  const { view = "habits" } = useLocalSearchParams<{ view?: "habits" | "todos" }>();
+  const todos = useTodos();
+  const refresh = async () => {
+    await todos.refetch();
+  };
   return (
-    <TabPage>
-      <MeGate>{(me) => <Habits water={me.water} />}</MeGate>
+    <TabPage {...(view === "todos" ? { onRefresh: refresh } : null)}>
+      <Segmented options={VIEWS} value={view} onChange={(next) => router.setParams({ view: next })} />
+      {view === "todos" ? <TodoList query={todos} /> : <MeGate>{(me) => <Habits water={me.water} />}</MeGate>}
     </TabPage>
   );
 }

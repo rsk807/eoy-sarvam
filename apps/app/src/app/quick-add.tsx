@@ -96,18 +96,19 @@ export default function QuickAddScreen() {
           </Text>
         </View>
         <View className="flex-row flex-wrap gap-2">
-          <View
-            accessible
-            className="w-full flex-row items-center justify-between gap-2 rounded-[20px] border border-line bg-canvas px-3 py-2 opacity-50"
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.replace("/todo/new")}
+            className="w-full flex-row items-center justify-between gap-2 rounded-[20px] border border-line bg-canvas p-3 active:opacity-70"
           >
             <View className="flex-row items-center gap-2">
               <View className="h-9 w-9 items-center justify-center rounded-2xl bg-mind-soft">
-                <Icon name="alarm-clock-plus" color="#2F54EB" />
+                <Icon name="sparkles" color="#2F54EB" />
               </View>
               <Text className={`text-ink ${TYPE.title}`}>New AI To-Do</Text>
             </View>
-            <SoonPill />
-          </View>
+            <Icon name="arrow-right" color="#5A6070" />
+          </Pressable>
           <WaterTile water={water} />
           {ACTIONS.map(({ title, icon, currency, points, to }) => (
             <Tile
