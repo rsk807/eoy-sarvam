@@ -12,6 +12,12 @@ export const APPS = [
 export const APPEARANCES = ["system", "light", "dark"] as const;
 export type Appearance = (typeof APPEARANCES)[number];
 
+export const SCENES = ["lake", "ocean", "aurora", "desert"] as const;
+export type SceneName = (typeof SCENES)[number];
+/** Daily shows another scene each day. */
+export const BACKGROUNDS = ["daily", ...SCENES] as const;
+export type Background = (typeof BACKGROUNDS)[number];
+
 const storage = createMMKV({ id: "settings" });
 const ONBOARDED = "onboarded";
 const UNGUARDED = "unguarded";
@@ -19,6 +25,7 @@ const PENDING_UNLOCK = "pending-unlock";
 const GYM = "gym";
 const FAMILY = "family";
 const APPEARANCE = "appearance";
+const BACKGROUND = "background";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -48,11 +55,16 @@ const readSaved = <Value>(key: string, schema: z.ZodType<Value>) => {
 const readAppearance = () =>
   APPEARANCES.find((appearance) => appearance === storage.getString(APPEARANCE)) ?? "system";
 
+const readBackground = () =>
+  BACKGROUNDS.find((background) => background === storage.getString(BACKGROUND)) ?? "daily";
+
 const readUnguarded = () => (storage.getString(UNGUARDED) ?? "").split(",").filter(Boolean);
 
 type Settings = {
   appearance: Appearance;
   setAppearance: (appearance: Appearance) => void;
+  background: Background;
+  setBackground: (background: Background) => void;
   onboarded: boolean;
   /** The apps the user switched off. Storing these keeps new apps guarded by default. */
   unguarded: Array<string>;
@@ -71,6 +83,11 @@ export const useSettings = create<Settings>((set, get) => ({
   setAppearance: (appearance) => {
     storage.set(APPEARANCE, appearance);
     set({ appearance });
+  },
+  background: readBackground(),
+  setBackground: (background) => {
+    storage.set(BACKGROUND, background);
+    set({ background });
   },
   onboarded: storage.getBoolean(ONBOARDED) ?? false,
   unguarded: readUnguarded(),
@@ -98,6 +115,7 @@ export const useSettings = create<Settings>((set, get) => ({
     storage.clearAll();
     // The look belongs to the phone and not to the account, so it survives signing out.
     storage.set(APPEARANCE, get().appearance);
+    storage.set(BACKGROUND, get().background);
     set({ onboarded: false, unguarded: [], gym: undefined, family: [] });
   },
 }));

@@ -42,6 +42,7 @@ import ShieldIcon from "lucide-react-native/icons/shield";
 import ShieldCheckIcon from "lucide-react-native/icons/shield-check";
 import ShieldOffIcon from "lucide-react-native/icons/shield-off";
 import ShieldUserIcon from "lucide-react-native/icons/shield-user";
+import ShuffleIcon from "lucide-react-native/icons/shuffle";
 import SmartphoneIcon from "lucide-react-native/icons/smartphone";
 import SparklesIcon from "lucide-react-native/icons/sparkles";
 import SquareIcon from "lucide-react-native/icons/square";
@@ -96,6 +97,7 @@ export const ICONS = {
   "shield-check": ShieldCheckIcon,
   "shield-off": ShieldOffIcon,
   "shield-user": ShieldUserIcon,
+  shuffle: ShuffleIcon,
   smartphone: SmartphoneIcon,
   sparkles: SparklesIcon,
   square: SquareIcon,
