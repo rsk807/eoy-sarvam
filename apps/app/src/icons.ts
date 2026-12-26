@@ -17,6 +17,7 @@ import CircleCheckIcon from "lucide-react-native/icons/circle-check";
 import CircleQuestionMarkIcon from "lucide-react-native/icons/circle-question-mark";
 import CircleXIcon from "lucide-react-native/icons/circle-x";
 import CopyIcon from "lucide-react-native/icons/copy";
+import DeleteIcon from "lucide-react-native/icons/delete";
 import DropletIcon from "lucide-react-native/icons/droplet";
 import DumbbellIcon from "lucide-react-native/icons/dumbbell";
 import FingerprintPatternIcon from "lucide-react-native/icons/fingerprint-pattern";
@@ -72,6 +73,7 @@ export const ICONS = {
   "circle-question-mark": CircleQuestionMarkIcon,
   "circle-x": CircleXIcon,
   copy: CopyIcon,
+  delete: DeleteIcon,
   droplet: DropletIcon,
   dumbbell: DumbbellIcon,
   "fingerprint-pattern": FingerprintPatternIcon,

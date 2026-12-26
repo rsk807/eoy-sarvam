@@ -34,6 +34,23 @@ export const TODO_CURRENCIES = ["mind", "health", "strength"] as const;
 /** More can be finished in a day, for no coins. */
 export const TODOS_PAID_DAILY = 4;
 export const TODO_MAX_DAYS = 30;
+export const MATHS_LEVELS = ["easy", "medium", "hard"] as const;
+export type MathsLevel = (typeof MATHS_LEVELS)[number];
+/** What a round of quick maths pays, and what it pays when it takes less than `fastSeconds`. */
+export const MATHS_REWARDS: Record<MathsLevel, { coins: number; fastCoins: number; fastSeconds: number }> = {
+  easy: { coins: 1, fastCoins: 2, fastSeconds: 30 },
+  medium: { coins: 2, fastCoins: 3, fastSeconds: 60 },
+  hard: { coins: 3, fastCoins: 4, fastSeconds: 120 },
+};
+export const MATHS_PROBLEMS = 10;
+/** Solving fewer pays nothing, or skipping everything would earn coins. */
+export const MATHS_PASS = 8;
+/** Added to the time for each problem that was not solved. */
+export const MATHS_SKIP_SECONDS = 5;
+/** The phone counts down before it shows the first problem, and that is not part of the time. */
+export const MATHS_COUNTDOWN_SECONDS = 3;
+/** Across all levels. */
+export const MATHS_ROUNDS_DAILY = 5;
 /** Points of all time, days in a row, and points since Monday. */
 export const BOARDS = ["score", "streak", "week"] as const;
 export type Board = (typeof BOARDS)[number];
