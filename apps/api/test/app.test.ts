@@ -48,7 +48,11 @@ const markLines = (text: string, language: string) =>
     .join("\n");
 let source: ReturnType<typeof createBookSource>;
 let bookshelf: ReturnType<typeof createBookshelf>;
+const unused = () => Promise.reject(new Error("not used here"));
 const ai: Ai = {
+  listen: unused,
+  writeTodo: unused,
+  checkPhoto: unused,
   speak: async (text) => {
     spoken.push(text);
     return Buffer.from("mp3");

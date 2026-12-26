@@ -9,3 +9,5 @@ export const createPairingCode = (): string => {
   const [value = limit] = crypto.getRandomValues(new Uint32Array(1));
   return value < limit ? String(value % 1_000_000).padStart(6, "0") : createPairingCode();
 };
+
+export const bearerToken = (header: string | undefined) => header?.match(/^Bearer (\S+)$/)?.[1];

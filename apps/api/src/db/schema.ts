@@ -82,7 +82,7 @@ export const ledger = pgTable(
     userId: userId(),
     currency: currencyEnum().notNull(),
     amount: integer().notNull(),
-    reason: text({ enum: ["water", "read", "quiz", "unlock"] }).notNull(),
+    reason: text({ enum: ["water", "read", "quiz", "unlock", "todo"] }).notNull(),
     /** Made by the phone, so a retried request cannot count twice. */
     key: text().notNull(),
     /** The day in India, as YYYY-MM-DD. Daily limits and streaks use it. */
@@ -188,10 +188,31 @@ export const dailyUsage = pgTable(
   {
     userId: userId(),
     day: text().notNull(),
-    kind: text({ enum: ["audio", "quiz", "book", "translation"] }).notNull(),
+    kind: text({ enum: ["audio", "quiz", "book", "translation", "todo", "photo", "speech"] }).notNull(),
     used: integer().notNull(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.day, table.kind] })],
+);
+
+/** Written by AI and proved with a photo. The photo itself is never saved. */
+export const todos = pgTable(
+  "todos",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: userId(),
+    title: text().notNull(),
+    /** What to do, and what the photo has to show. */
+    proof: text().notNull(),
+    currency: currencyEnum().notNull(),
+    /** The last day in India that pays in full, as YYYY-MM-DD. */
+    due: text().notNull(),
+    /** Null while it is a draft. Each person has one draft at most. */
+    savedAt: timestamp("saved_at", { withTimezone: true }),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    earned: integer(),
+    createdAt: createdAt(),
+  },
+  (table) => [index().on(table.userId)],
 );
 
 /** When a user first opened a chapter that day. A chapter's id is its book's id and its position: "1342-1". */

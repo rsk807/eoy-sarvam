@@ -4,6 +4,10 @@ import { z } from "zod";
 
 import { ENGLISH } from "./languages";
 import type { Language } from "./languages";
+import { createTodoAi } from "./todo-ai";
+import type { TodoAi } from "./todo-ai";
+import { createVoice } from "./voice";
+import type { Listen } from "./voice";
 
 export const quizSchema = z
   .array(
@@ -42,7 +46,8 @@ export type Ai = {
   /** Translates up to 2,000 characters of English, and keeps the line breaks. */
   translate: (text: string, language: Language) => Promise<string>;
   writeQuiz: (title: string, text: string) => Promise<Quiz>;
-};
+  listen: Listen;
+} & TodoAi;
 
 /** A storytelling voice for each language. Bulbul has none of its own for Malayalam and Odia, but any voice can speak them. */
 const VOICES: Record<Language, SarvamAI.TextToSpeechSpeaker> = {
@@ -148,6 +153,9 @@ export const createSarvam = (apiKey: string): Ai => {
   };
 
   return {
+    ...createTodoAi(client),
+    listen: createVoice(client, apiKey),
+
     speak: async (text, language) => {
       const { audios } = await client.textToSpeech.convert(
         {
