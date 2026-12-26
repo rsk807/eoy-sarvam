@@ -9,7 +9,7 @@ import type { AppType } from "../src/app";
 import { createApp } from "../src/app";
 import { createBookshelf } from "../src/bookshelf";
 import { friends, ledger, sessions, users } from "../src/db/schema";
-import { DAILY_LIMITS } from "../src/economy";
+import { CHALLENGES_DAILY, DAILY_LIMITS } from "../src/economy";
 import { hashToken } from "../src/tokens";
 import { createBookSource } from "./book-source";
 
@@ -75,7 +75,8 @@ const befriend = async (one: Phone, other: Phone) => {
   expect((await accept(other, one.username)).status).toBe(200);
 };
 
-const NOBODY = { friends: [], requests: [], asked: [] };
+const NOBODY = { sharing: false, friends: [], requests: [], asked: [] };
+const NEW = { muted: false, challengesLeft: CHALLENGES_DAILY, sent: null };
 
 test("needs a session", async () => {
   expect((await app.request("/friends")).status).toBe(401);
@@ -94,8 +95,8 @@ describe("asking", () => {
     expect(await list(priya)).toEqual({ ...NOBODY, requests: ["arjun_r"] });
 
     expect((await accept(priya, "arjun_r")).status).toBe(200);
-    expect(await list(arjun)).toEqual({ ...NOBODY, friends: [{ username: "priya_ai", streak: 2 }] });
-    expect(await list(priya)).toEqual({ ...NOBODY, friends: [{ username: "arjun_r", streak: 0 }] });
+    expect(await list(arjun)).toEqual({ ...NOBODY, friends: [{ username: "priya_ai", streak: 2, ...NEW }] });
+    expect(await list(priya)).toEqual({ ...NOBODY, friends: [{ username: "arjun_r", streak: 0, ...NEW }] });
   });
 
   test("the username can be typed with capitals and spaces around it", async () => {
@@ -116,7 +117,7 @@ describe("asking", () => {
   test("asking at the same moment leaves one friendship and no requests", async () => {
     const [arjun, priya] = [await signIn("arjun_r"), await signIn("priya_ai")];
     await Promise.all([ask(arjun, "priya_ai"), ask(priya, "arjun_r")]);
-    expect(await list(arjun)).toEqual({ ...NOBODY, friends: [{ username: "priya_ai", streak: 0 }] });
+    expect(await list(arjun)).toEqual({ ...NOBODY, friends: [{ username: "priya_ai", streak: 0, ...NEW }] });
     expect(await db.select().from(friends)).toHaveLength(2);
   });
 
@@ -215,8 +216,8 @@ test("the longest streak comes first, and then the username", async () => {
     }
   }
   expect((await list(arjun)).friends).toEqual([
-    { username: "priya_ai", streak: 2 },
-    { username: "bela", streak: 0 },
-    { username: "zoya", streak: 0 },
+    { username: "priya_ai", streak: 2, ...NEW },
+    { username: "bela", streak: 0, ...NEW },
+    { username: "zoya", streak: 0, ...NEW },
   ]);
 });

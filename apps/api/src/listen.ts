@@ -1,10 +1,11 @@
-import type { Server, ServerWebSocket, WebSocketHandler } from "bun";
+import type { Server } from "bun";
 import { z } from "zod";
 
 import { findSession } from "./auth";
 import type { Database } from "./db";
 import { describeError } from "./describe-error";
 import { withinLimit } from "./reading";
+import type { Connection, Phone } from "./socket";
 import { bearerToken } from "./tokens";
 import type { Listen, Voice } from "./voice";
 
@@ -16,7 +17,7 @@ const BYTES_PER_SAMPLE = 2;
 /** Sarvam refuses any other sample rate. */
 const query = z.object({ rate: z.enum(["8000", "16000"]).transform(Number) });
 
-export type Recording = {
+type Recording = {
   userId: string;
   rate: number;
   /** Missing until Sarvam is ready. */
@@ -28,15 +29,13 @@ export type Recording = {
   left: boolean;
   timer?: Timer;
 };
-type Phone = ServerWebSocket<Recording>;
 
 const fail = (phone: Phone, error: "daily_limit" | "ai_unavailable") => {
   phone.send(JSON.stringify({ error }));
   phone.close(1011);
 };
 
-const stop = (phone: Phone) => {
-  const recording = phone.data;
+const stop = (phone: Phone, recording: Recording) => {
   if (recording.stopped) {
     return;
   }
@@ -56,12 +55,9 @@ export const createListener = (
   clock: () => Date = () => new Date(),
   longestMs = LONGEST_MS,
 ) => {
-  const websocket: WebSocketHandler<Recording> = {
-    maxPayloadLength: 64 * 1024,
-
+  const connectionFor = (recording: Recording): Connection => ({
     open: async (phone) => {
-      const recording = phone.data;
-      recording.timer = setTimeout(() => stop(phone), longestMs);
+      recording.timer = setTimeout(() => stop(phone, recording), longestMs);
       try {
         const voice = await withinLimit(db, recording.userId, "speech", clock(), () => {
           if (!listen) {
@@ -102,10 +98,9 @@ export const createListener = (
     },
 
     message: (phone, message) => {
-      const recording = phone.data;
       if (typeof message === "string") {
         if (message === "stop") {
-          stop(phone);
+          stop(phone, recording);
         }
         return;
       }
@@ -114,7 +109,7 @@ export const createListener = (
       }
       recording.bytes += message.byteLength;
       if (recording.bytes > recording.rate * BYTES_PER_SAMPLE * (LONGEST_MS / 1000)) {
-        stop(phone);
+        stop(phone, recording);
       } else if (recording.voice) {
         recording.voice.send(message);
       } else {
@@ -122,16 +117,16 @@ export const createListener = (
       }
     },
 
-    close: ({ data: recording }) => {
+    close: () => {
       recording.left = true;
       clearTimeout(recording.timer);
       recording.voice?.close();
     },
-  };
+  });
 
   return {
     /** Returns nothing once the phone is connected. */
-    connect: async (request: Request, server: Server<Recording>) => {
+    connect: async (request: Request, server: Server<Connection>) => {
       const token = bearerToken(request.headers.get("Authorization") ?? undefined);
       const session = token ? await findSession(db, token, clock()) : undefined;
       if (!session) {
@@ -141,18 +136,17 @@ export const createListener = (
       if (!asked.success) {
         return Response.json({ error: "bad_rate" }, { status: 400 });
       }
-      const data: Recording = {
+      const data = connectionFor({
         userId: session.user.id,
         rate: asked.data.rate,
         waiting: [],
         bytes: 0,
         stopped: false,
         left: false,
-      };
+      });
       return server.upgrade(request, { data })
         ? undefined
         : Response.json({ error: "not_a_websocket" }, { status: 426 });
     },
-    websocket,
   };
 };

@@ -1,14 +1,24 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Alert, Pressable, Text, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
-import { RoundButton, TYPE, useGoBack } from "@/design";
-import { useAcceptFriend, useAskFriend, useFriends, useRemoveFriend } from "@/friends";
+import { CARD, RoundButton, TYPE, useGoBack } from "@/design";
+import {
+  useAcceptFriend,
+  useAskFriend,
+  useBreaks,
+  useFriends,
+  useMuteFriend,
+  useRemoveFriend,
+  useSetSharing,
+} from "@/friends";
 import type { Friend, Friends } from "@/friends";
 import { CURRENCIES, messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { Flame, initialsOf } from "@/player";
+import { SwitchRow } from "@/switch-row";
 import { Button, COINS, ErrorText, Icon, SafeArea, SmallButton } from "@/ui";
 import { USERNAME_INPUT_LENGTH, cleanUsername, isUsername } from "@/username";
 
@@ -21,15 +31,20 @@ const colorOf = (username: string) => {
 function Person({
   username,
   note,
+  highlight = false,
   children,
 }: {
   username: string;
   note: string | undefined;
+  /** For a friend on a break, who has a card of their own. */
+  highlight?: boolean;
   children: ReactNode;
 }) {
   const { soft, text } = colorOf(username);
   return (
-    <View className="min-h-[68px] flex-row items-center gap-3 border-t border-line py-2.5">
+    <View
+      className={`min-h-[68px] flex-row items-center gap-3 py-2.5 ${highlight ? "" : "border-t border-line"}`}
+    >
       <View className={`h-11 w-11 items-center justify-center rounded-full ${soft}`}>
         <Text allowFontScaling={false} className={`font-headline text-[14px] leading-5 ${text}`}>
           {initialsOf(username)}
@@ -39,7 +54,9 @@ function Person({
         <Text numberOfLines={1} className="font-strong text-[15px] leading-[22px] text-ink">
           @{username}
         </Text>
-        {note ? <Text className={`text-ink-soft ${TYPE.note}`}>{note}</Text> : null}
+        {note ? (
+          <Text className={`${highlight ? "text-strength" : "text-ink-soft"} ${TYPE.note}`}>{note}</Text>
+        ) : null}
       </View>
       {children}
     </View>
@@ -118,44 +135,114 @@ function AddFriend() {
   );
 }
 
-function FriendRow({
-  friend: { username, streak },
-  busy,
-  onRemove,
-}: {
+const SENT = {
+  open: "Has your challenge now",
+  done: "Did your challenge",
+  skipped: "Skipped your challenge",
+};
+
+/** Nothing for most friends, because the flame already shows their streak. */
+const noteFor = ({ streak, muted, sent }: Friend) =>
+  muted ? "Muted" : sent ? SENT[sent] : streak === 0 ? "No streak yet" : undefined;
+
+type FriendRowProps = {
   friend: Friend;
   busy: boolean;
+  onMute: (muted: boolean) => void;
   onRemove: () => void;
-}) {
+};
+
+function FriendMenu({ friend: { username, muted }, busy, onMute, onRemove }: FriendRowProps) {
+  const confirmRemove = () =>
+    Alert.alert(`Remove @${username}?`, "You won't see each other's streaks any more.", [
+      { text: "Keep", style: "cancel" },
+      { text: "Remove", style: "destructive", onPress: onRemove },
+    ]);
   return (
-    <Person username={username} note={streak === 0 ? "No streak yet" : undefined}>
+    <RowAction
+      icon="ellipsis"
+      label={`Mute or remove @${username}`}
+      busy={busy}
+      onPress={() =>
+        Alert.alert(
+          `@${username}`,
+          muted
+            ? "You get no challenges from them, and they aren't told."
+            : "Mute them to get no more challenges. They aren't told.",
+          [
+            { text: "Remove", style: "destructive", onPress: confirmRemove },
+            { text: "Cancel", style: "cancel" },
+            { text: muted ? "Unmute" : "Mute", onPress: () => onMute(!muted) },
+          ],
+          { cancelable: true },
+        )
+      }
+    />
+  );
+}
+
+function FriendRow(props: FriendRowProps) {
+  const { username, streak, muted } = props.friend;
+  return (
+    <Person username={username} note={noteFor(props.friend)}>
+      {muted ? <Icon name="bell-off" size={18} color="ink-soft" /> : null}
       {streak > 0 ? <Flame streak={streak} /> : null}
-      <RowAction
-        icon="ellipsis"
-        label={`Remove @${username}`}
-        busy={busy}
-        onPress={() =>
-          Alert.alert(
-            `Remove @${username}?`,
-            "You won't see each other's streaks any more.",
-            [
-              { text: "Keep", style: "cancel" },
-              { text: "Remove", style: "destructive", onPress: onRemove },
-            ],
-            { cancelable: true },
-          )
-        }
-      />
+      <FriendMenu {...props} />
     </Person>
+  );
+}
+
+function OnBreakCard(props: FriendRowProps) {
+  const router = useRouter();
+  const { username, streak, challengesLeft } = props.friend;
+  return (
+    <View className={`px-4 pb-4 pt-1.5 ${CARD}`}>
+      <Person username={username} note="On a break" highlight>
+        {streak > 0 ? <Flame streak={streak} /> : null}
+        <FriendMenu {...props} />
+      </Person>
+      <Button
+        title={challengesLeft > 0 ? "Challenge" : "No challenges left today"}
+        disabled={challengesLeft === 0}
+        onPress={() => router.navigate({ pathname: "/challenge/new", params: { username } })}
+      />
+    </View>
+  );
+}
+
+function Sharing({ sharing }: { sharing: boolean }) {
+  const change = useSetSharing();
+  return (
+    <View className="gap-2 px-5 pb-5 pt-2">
+      {change.isError ? <ErrorText>{messageOf(change.error)}</ErrorText> : null}
+      <SwitchRow
+        title="Show when I'm on a break"
+        note="Friends can challenge you. They never see which app."
+        on={change.isPending ? change.variables : sharing}
+        busy={change.isPending}
+        onChange={(on) => change.mutate(on)}
+      />
+    </View>
   );
 }
 
 function People({ data: { friends, requests, asked } }: { data: Friends }) {
   const accept = useAcceptFriend();
   const remove = useRemoveFriend();
-  const problem = accept.error ?? remove.error;
+  const mute = useMuteFriend();
+  const breaks = useBreaks(friends.length > 0).data ?? [];
+  const problem = accept.error ?? remove.error ?? mute.error;
   const removing = (username: string) => remove.isPending && remove.variables === username;
   const accepting = (username: string) => accept.isPending && accept.variables === username;
+  const rowFor = (friend: Friend) => ({
+    friend,
+    busy: removing(friend.username) || (mute.isPending && mute.variables.username === friend.username),
+    onMute: (muted: boolean) => mute.mutate({ username: friend.username, muted }),
+    onRemove: () => remove.mutate(friend.username),
+  });
+  // Someone who was just challenged is not on that break any more.
+  const onBreak = friends.filter(({ username, sent }) => breaks.includes(username) && sent !== "open");
+  const others = friends.filter((friend) => !onBreak.includes(friend));
   return (
     <>
       {problem ? (
@@ -183,15 +270,17 @@ function People({ data: { friends, requests, asked } }: { data: Friends }) {
           ))}
         </Section>
       ) : null}
-      {friends.length > 0 ? (
+      {onBreak.length > 0 ? (
+        <View className="gap-3 pt-5">
+          {onBreak.map((friend) => (
+            <OnBreakCard key={friend.username} {...rowFor(friend)} />
+          ))}
+        </View>
+      ) : null}
+      {others.length > 0 ? (
         <View className="pt-5">
-          {friends.map((friend) => (
-            <FriendRow
-              key={friend.username}
-              friend={friend}
-              busy={removing(friend.username)}
-              onRemove={() => remove.mutate(friend.username)}
-            />
+          {others.map((friend) => (
+            <FriendRow key={friend.username} {...rowFor(friend)} />
           ))}
         </View>
       ) : null}
@@ -231,32 +320,36 @@ export default function FriendsScreen() {
         {(data) => {
           const alone = [data.friends, data.requests, data.asked].every((people) => people.length === 0);
           return (
-            <KeyboardAwareScrollView
-              keyboardShouldPersistTaps="handled"
-              bottomOffset={80}
-              contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32 }}
-            >
-              <Text accessibilityRole="header" className={`text-ink ${TYPE.headlineLarge}`}>
-                Friends
-              </Text>
-              {alone ? (
-                <Text className={`pt-1 text-ink-soft ${TYPE.body}`}>
-                  Add someone by their username. You see each other&apos;s streaks once they accept.
+            <>
+              <KeyboardAwareScrollView
+                className="flex-1"
+                keyboardShouldPersistTaps="handled"
+                bottomOffset={80}
+                contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32 }}
+              >
+                <Text accessibilityRole="header" className={`text-ink ${TYPE.headlineLarge}`}>
+                  Friends
                 </Text>
-              ) : null}
-              {query.isError ? (
-                <View className="pt-4">
-                  <ErrorText>{messageOf(query.error)}</ErrorText>
-                </View>
-              ) : null}
-              {adding ? <AddFriend /> : null}
-              {alone && !adding ? (
-                <View className="pt-6">
-                  <Button title="Add a friend" icon="user-plus" onPress={() => setAdding(true)} />
-                </View>
-              ) : null}
-              <People data={data} />
-            </KeyboardAwareScrollView>
+                {alone ? (
+                  <Text className={`pt-1 text-ink-soft ${TYPE.body}`}>
+                    Add someone by their username. You see each other&apos;s streaks once they accept.
+                  </Text>
+                ) : null}
+                {query.isError ? (
+                  <View className="pt-4">
+                    <ErrorText>{messageOf(query.error)}</ErrorText>
+                  </View>
+                ) : null}
+                {adding ? <AddFriend /> : null}
+                {alone && !adding ? (
+                  <View className="pt-6">
+                    <Button title="Add a friend" icon="user-plus" onPress={() => setAdding(true)} />
+                  </View>
+                ) : null}
+                <People data={data} />
+              </KeyboardAwareScrollView>
+              <Sharing sharing={data.sharing} />
+            </>
           );
         }}
       </QueryGate>

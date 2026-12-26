@@ -1,155 +1,21 @@
-import { useMutation } from "@tanstack/react-query";
-import { CameraView, useCameraPermissions } from "expo-camera";
-import { Directory, File, Paths } from "expo-file-system";
-import { Image } from "expo-image";
-import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
-import { Alert, AppState, Linking, Pressable, Text, View } from "react-native";
+import { Alert, Text, View } from "react-native";
 
 import { CoinPill } from "@/coins";
 import { RoundButton, TYPE, useGoBack } from "@/design";
-import { messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
+import { AcceptedPill, PhotoCheck } from "@/photo-check";
 import { ScenePage } from "@/scene";
 import { dueText, useCheckPhoto, useDeleteTodo, useTodos } from "@/todos";
 import type { Todo } from "@/todos";
-import { Button, COINS, ErrorText, Icon, SafeArea } from "@/ui";
-
-/** Enough for the AI to see what is there, and quick to send. */
-const LONGEST_SIDE = 1000;
-
-const deletePhoto = (uri: string | undefined) => {
-  const file = uri === undefined ? undefined : new File(uri);
-  if (file?.exists) {
-    file.delete();
-  }
-};
-
-/** Photos left behind when Android closed the app in the middle. */
-const deleteOldPhotos = () => {
-  const folder = new Directory(Paths.cache, "ImageManipulator");
-  if (folder.exists) {
-    folder.delete();
-  }
-};
-
-/** The photo only ever exists as this one small file, which goes when it is replaced or the screen closes. */
-const usePhoto = () => {
-  const [uri, setUri] = useState<string>();
-  const open = useRef(false);
-  useEffect(() => {
-    open.current = true;
-    deleteOldPhotos();
-    return () => {
-      open.current = false;
-    };
-  }, []);
-  useEffect(() => () => deletePhoto(uri), [uri]);
-  const setPhoto = (next: string | undefined) => {
-    if (open.current) {
-      setUri(next);
-    } else {
-      deletePhoto(next);
-    }
-  };
-  return [uri, setPhoto] as const;
-};
-
-function AllowCamera({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => void }) {
-  return (
-    <View className="flex-1 items-center justify-center gap-4 px-6">
-      <Icon name="camera" size={32} color="night-text" />
-      <Text className={`text-center text-night-text ${TYPE.body}`}>
-        The camera takes the photo that proves your to-do is done.
-      </Text>
-      <Button
-        title={canAsk ? "Allow camera" : "Open settings"}
-        kind="secondary"
-        onPress={canAsk ? onAsk : () => void Linking.openSettings()}
-      />
-    </View>
-  );
-}
-
-function Viewfinder({ onPhoto }: { onPhoto: (uri: string) => void }) {
-  const camera = useRef<CameraView>(null);
-  const [permission, askPermission, readPermission] = useCameraPermissions();
-  const [ready, setReady] = useState(false);
-  const [broken, setBroken] = useState(false);
-  // They may have just allowed it in Android settings.
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", (next) => {
-      if (next === "active") {
-        void readPermission();
-      }
-    });
-    return () => subscription.remove();
-  }, [readPermission]);
-  const shoot = useMutation({
-    mutationFn: async () => {
-      const photo = await camera.current?.takePictureAsync({ pictureRef: true });
-      if (!photo) {
-        throw new Error("The camera gave no photo");
-      }
-      const side = photo.width > photo.height ? { width: LONGEST_SIDE } : { height: LONGEST_SIDE };
-      const small = await ImageManipulator.manipulate(photo).resize(side).renderAsync();
-      const { uri } = await small.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
-      return uri;
-    },
-    onSuccess: onPhoto,
-  });
-  if (!permission) {
-    return <View className="flex-1" />;
-  }
-  if (!permission.granted) {
-    return <AllowCamera canAsk={permission.canAskAgain} onAsk={() => void askPermission()} />;
-  }
-  return (
-    <>
-      <CameraView
-        ref={camera}
-        style={{ flex: 1 }}
-        onCameraReady={() => setReady(true)}
-        onMountError={() => setBroken(true)}
-        accessibilityLabel="Camera"
-      />
-      <View className="absolute inset-x-0 bottom-0 items-center gap-3 pb-6">
-        {broken || shoot.isError ? (
-          <View className="rounded-full bg-card px-4 py-2">
-            <ErrorText>
-              {broken
-                ? "The camera didn't open. Go back and try again."
-                : "Couldn't take the photo. Try again."}
-            </ErrorText>
-          </View>
-        ) : null}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Take photo"
-          accessibilityState={{ disabled: !ready || shoot.isPending, busy: shoot.isPending }}
-          disabled={!ready || shoot.isPending}
-          onPress={() => shoot.mutate()}
-          className={`h-20 w-20 items-center justify-center rounded-full border-4 border-white active:opacity-70 ${ready && !shoot.isPending ? "" : "opacity-50"}`}
-        >
-          <View className="h-[60px] w-[60px] rounded-full bg-white" />
-        </Pressable>
-      </View>
-    </>
-  );
-}
+import { Button, COINS, Icon, SafeArea } from "@/ui";
 
 function Finished({ todo, earned }: { todo: Todo; earned: number }) {
   const router = useRouter();
   const coin = COINS[todo.currency];
   return (
     <ScenePage
-      header={
-        <View className="flex-row self-center items-center gap-2 rounded-full border border-good bg-good-soft px-4 py-2">
-          <Icon name="badge-check" size={16} color="good" />
-          <Text className={`text-good ${TYPE.label}`}>Photo accepted</Text>
-        </View>
-      }
+      header={<AcceptedPill />}
       footer={<Button title="Done" onPress={() => router.dismissTo("/tasks")} />}
     >
       <View className="items-center gap-3">
@@ -171,13 +37,8 @@ function Finished({ todo, earned }: { todo: Todo; earned: number }) {
 
 function Prove({ todo, today }: { todo: Todo; today: string }) {
   const goBack = useGoBack();
-  const [photo, setPhoto] = usePhoto();
   const check = useCheckPhoto(todo.id);
   const remove = useDeleteTodo();
-  const retake = () => {
-    check.reset();
-    setPhoto(undefined);
-  };
   const confirmDelete = () =>
     Alert.alert("Delete this to-do?", todo.title, [
       { text: "Keep", style: "cancel" },
@@ -192,8 +53,6 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
     return <Finished todo={todo} earned={check.data.earned} />;
   }
   const late = todo.due < today;
-  const refusal = check.data?.reason;
-  const problem = check.error ?? remove.error;
   return (
     <SafeArea className="flex-1 bg-canvas">
       <View className="flex-row items-center justify-between px-4 py-3">
@@ -213,54 +72,7 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
           {late ? `Late · ${dueText(todo.due, today)}` : dueText(todo.due, today)}
         </Text>
       </View>
-      <View className="mx-4 flex-1 overflow-hidden rounded-[24px] bg-night">
-        {photo ? (
-          <Image
-            source={photo}
-            cachePolicy="none"
-            contentFit="cover"
-            style={{ flex: 1 }}
-            accessibilityLabel="Your photo"
-          />
-        ) : (
-          <Viewfinder onPhoto={setPhoto} />
-        )}
-      </View>
-      <View className="gap-3 px-5 pb-4 pt-4">
-        {refusal ? (
-          <View
-            accessibilityLiveRegion="polite"
-            className="flex-row items-center gap-3 rounded-2xl bg-strength-soft p-3"
-          >
-            <Icon name="circle-question-mark" color="strength" />
-            <Text className={`flex-1 text-ink ${TYPE.note}`}>{refusal}</Text>
-          </View>
-        ) : null}
-        {problem ? <ErrorText>{messageOf(problem)}</ErrorText> : null}
-        {photo ? (
-          <>
-            {refusal ? null : (
-              <Button
-                title={check.isPending ? "Checking…" : "Check Photo"}
-                icon="sparkles"
-                busy={check.isPending}
-                onPress={() => check.mutate(photo)}
-              />
-            )}
-            <Button
-              title={refusal ? "Try Again" : "Retake"}
-              kind={refusal ? "primary" : "quiet"}
-              icon="camera"
-              disabled={check.isPending}
-              onPress={retake}
-            />
-          </>
-        ) : (
-          <Text className={`text-center text-ink-soft ${TYPE.note}`}>
-            {"AI checks this photo. We don't keep it."}
-          </Text>
-        )}
-      </View>
+      <PhotoCheck check={check} problem={remove.error} />
     </SafeArea>
   );
 }

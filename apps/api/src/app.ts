@@ -10,12 +10,14 @@ import { ASSET_LINKS } from "./android-apps";
 import { createAuth, endSession, findSession, signInResponse, signUpResponse } from "./auth";
 import type { createBookshelf } from "./bookshelf";
 import { GENRES } from "./catalogue";
+import { IDEAS, IDEA_IDS, createChallenges } from "./challenges";
 import type { Database } from "./db";
 import { laptops, pairingCodes } from "./db/schema";
 import { describeError } from "./describe-error";
 import {
   BASE_PRICES,
   BOARDS,
+  CHALLENGE_REWARD,
   CURRENCIES,
   MATHS_LEVELS,
   MATHS_PROBLEMS,
@@ -24,9 +26,18 @@ import {
   dayOf,
   streakOf,
 } from "./economy";
-import { acceptFriend, askFriend, getFriends, removeFriend } from "./friends";
+import {
+  acceptFriend,
+  askFriend,
+  getFriends,
+  getSharing,
+  muteFriend,
+  removeFriend,
+  setSharing,
+} from "./friends";
 import { ENGLISH, LANGUAGES } from "./languages";
 import { packLaptopTool } from "./laptop-tool";
+import type { Live } from "./live";
 import { finishMaths, getMaths, startMaths } from "./maths";
 import { getRanks } from "./ranks";
 import { rateLimit } from "./rate-limit";
@@ -55,7 +66,7 @@ import {
 } from "./wallet";
 
 /** A photo is the only large thing a phone sends. */
-const PHOTO_PATH = /^\/todos\/[^/]+\/photo$/;
+const PHOTO_PATH = /^\/(todos|challenges)\/[^/]+\/photo$/;
 const limitText = bodyLimit({ maxSize: 64 * 1024 });
 const limitPhoto = bodyLimit({ maxSize: 2 * 1024 * 1024 });
 
@@ -86,6 +97,22 @@ const TODO_STATUS = {
   daily_limit: 429,
 } as const;
 
+const CHALLENGE_STATUS = {
+  not_found: 404,
+  not_on_break: 409,
+  already_challenged: 409,
+  over: 409,
+  refused: 422,
+  daily_limit: 429,
+  ai_limit: 429,
+} as const;
+
+const NOBODY_LIVE: Live = {
+  findOnBreak: async () => new Set(),
+  challenge: async () => false,
+  endSoon: () => undefined,
+};
+
 const reportBookError = (error: unknown) => {
   console.error("Could not get a book:", error instanceof Error ? error.message : error);
   return undefined;
@@ -100,16 +127,19 @@ type Options = {
   passkeyDomain: string;
   bookshelf: ReturnType<typeof createBookshelf>;
   ai?: Ai | undefined;
+  /** The phones that are connected right now. */
+  live?: Live;
   clock?: () => Date;
 };
 
 export const createApp = (
   db: Database,
-  { passkeyDomain, bookshelf, ai, clock = () => new Date() }: Options,
+  { passkeyDomain, bookshelf, ai, live = NOBODY_LIVE, clock = () => new Date() }: Options,
 ) => {
   const auth = createAuth(db, passkeyDomain);
   const library = createLibrary(db, ai);
   const todos = createTodos(db, ai);
+  const challenges = createChallenges(db, ai, live);
   const limitSignIn = rateLimit(30, clock);
   // A pairing code has six digits, so guessing has to be slow.
   const limitPairing = rateLimit(10, clock);
@@ -195,25 +225,28 @@ export const createApp = (
       .get("/me", phone, async (c) => {
         const user = c.get("user");
         const now = clock();
-        const [balances, glasses, activeDays, recent, agent, emergencyPass, paired] = await Promise.all([
-          getBalances(db, user.id),
-          countGlasses(db, user.id, dayOf(now)),
-          getActiveDays(db, user.id),
-          getRecentEarnings(db, user.id),
-          getAgent(db, user.id, now),
-          hasEmergencyPass(db, user.id, now),
-          db
-            .select({ id: laptops.id, name: laptops.name })
-            .from(laptops)
-            .where(eq(laptops.userId, user.id))
-            .orderBy(laptops.createdAt),
-        ]);
+        const [balances, glasses, activeDays, recent, agent, emergencyPass, sharing, paired] =
+          await Promise.all([
+            getBalances(db, user.id),
+            countGlasses(db, user.id, dayOf(now)),
+            getActiveDays(db, user.id),
+            getRecentEarnings(db, user.id),
+            getAgent(db, user.id, now),
+            hasEmergencyPass(db, user.id, now),
+            getSharing(db, user.id),
+            db
+              .select({ id: laptops.id, name: laptops.name })
+              .from(laptops)
+              .where(eq(laptops.userId, user.id))
+              .orderBy(laptops.createdAt),
+          ]);
         const { lastSession, ...current } = agent;
         return c.json({
           username: user.username,
           balances,
           prices: BASE_PRICES,
           priceMultiplier: current.working ? WORKING_MULTIPLIER : 1,
+          sharing,
           water: { glasses, cap: WATER_DAILY_CAP },
           streak: streakOf(activeDays, now),
           activeDays: activeDays.slice(0, 7),
@@ -263,6 +296,87 @@ export const createApp = (
       .delete("/friends/:username", phone, zValidator("param", z.object({ username })), async (c) => {
         await removeFriend(db, c.get("user").id, c.req.valid("param").username);
         return c.json({ ok: true } as const, 200);
+      })
+
+      // Apart from the list, because the phones need a few seconds to answer.
+      .get("/friends/breaks", phone, async (c) => c.json(await challenges.getBreaks(c.get("user").id), 200))
+
+      .put(
+        "/friends/:username/mute",
+        phone,
+        zValidator("param", z.object({ username })),
+        zValidator("json", z.object({ muted: z.boolean() })),
+        async (c) => {
+          const { username: friend } = c.req.valid("param");
+          const muted = await muteFriend(db, c.get("user").id, friend, c.req.valid("json").muted);
+          return muted ? c.json({ ok: true } as const, 200) : c.json({ error: "not_found" } as const, 404);
+        },
+      )
+
+      .put("/sharing", phone, zValidator("json", z.object({ on: z.boolean() })), async (c) => {
+        await setSharing(db, c.get("user").id, c.req.valid("json").on);
+        return c.json({ ok: true } as const, 200);
+      })
+
+      .get("/challenges", phone, (c) => c.json({ ideas: IDEAS, reward: CHALLENGE_REWARD }, 200))
+
+      .post(
+        "/challenges",
+        phone,
+        zValidator(
+          "json",
+          z.union([
+            z.strictObject({ key, username, idea: z.enum(IDEA_IDS) }),
+            z.strictObject({ key, username, words: todoWords.shape.words }),
+          ]),
+        ),
+        async (c) => {
+          const result = await challenges
+            .send(c.get("user"), c.req.valid("json"), clock())
+            .catch(reportAiError);
+          if (!result) {
+            return c.json({ error: "ai_unavailable" } as const, 503);
+          }
+          return result.ok
+            ? c.json({ title: result.title }, 200)
+            : c.json(result.problem, CHALLENGE_STATUS[result.problem.error]);
+        },
+      )
+
+      .get("/challenges/:id", phone, zValidator("param", todoId), async (c) => {
+        const status = await challenges.getStatus(c.get("user").id, c.req.valid("param").id, clock());
+        return status ? c.json({ status }, 200) : c.json({ error: "not_found" } as const, 404);
+      })
+
+      .post(
+        "/challenges/:id/skip",
+        phone,
+        zValidator("param", todoId),
+        // Whether the phone has so little time left that the break ends in a few seconds.
+        zValidator("json", z.object({ ends: z.boolean() })),
+        async (c) => {
+          const { id } = c.req.valid("param");
+          const status = await challenges.skip(c.get("user").id, id, c.req.valid("json").ends, clock());
+          return status ? c.json({ status }, 200) : c.json({ error: "not_found" } as const, 404);
+        },
+      )
+
+      // The photo is checked in memory. It is never saved or logged.
+      .post("/challenges/:id/photo", phone, zValidator("param", todoId), async (c) => {
+        const receivedAt = clock();
+        const photo = Buffer.from(await c.req.arrayBuffer());
+        if (photo[0] !== 0xff || photo[1] !== 0xd8) {
+          return c.json({ error: "not_a_photo" } as const, 400);
+        }
+        const result = await challenges
+          .prove(c.get("user").id, c.req.valid("param").id, photo, receivedAt)
+          .catch(reportAiError);
+        if (!result) {
+          return c.json({ error: "ai_unavailable" } as const, 503);
+        }
+        return result.ok
+          ? c.json(result.result, 200)
+          : c.json({ error: result.error }, CHALLENGE_STATUS[result.error]);
       })
 
       .post("/water", phone, zValidator("json", z.object({ key })), async (c) =>

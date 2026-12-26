@@ -7,6 +7,7 @@ import AtSignIcon from "lucide-react-native/icons/at-sign";
 import AwardIcon from "lucide-react-native/icons/award";
 import BadgeCheckIcon from "lucide-react-native/icons/badge-check";
 import BatteryPlusIcon from "lucide-react-native/icons/battery-plus";
+import BellOffIcon from "lucide-react-native/icons/bell-off";
 import BellRingIcon from "lucide-react-native/icons/bell-ring";
 import BookOpenIcon from "lucide-react-native/icons/book-open";
 import CameraIcon from "lucide-react-native/icons/camera";
@@ -23,6 +24,7 @@ import DumbbellIcon from "lucide-react-native/icons/dumbbell";
 import EllipsisIcon from "lucide-react-native/icons/ellipsis";
 import FingerprintPatternIcon from "lucide-react-native/icons/fingerprint-pattern";
 import FlameIcon from "lucide-react-native/icons/flame";
+import FootprintsIcon from "lucide-react-native/icons/footprints";
 import GlassWaterIcon from "lucide-react-native/icons/glass-water";
 import GraduationCapIcon from "lucide-react-native/icons/graduation-cap";
 import HouseIcon from "lucide-react-native/icons/house";
@@ -36,6 +38,7 @@ import MicIcon from "lucide-react-native/icons/mic";
 import MinusIcon from "lucide-react-native/icons/minus";
 import MoonIcon from "lucide-react-native/icons/moon";
 import PauseIcon from "lucide-react-native/icons/pause";
+import PencilIcon from "lucide-react-native/icons/pencil";
 import PhoneIcon from "lucide-react-native/icons/phone";
 import PlayIcon from "lucide-react-native/icons/play";
 import PlusIcon from "lucide-react-native/icons/plus";
@@ -66,6 +69,7 @@ export const ICONS = {
   award: AwardIcon,
   "badge-check": BadgeCheckIcon,
   "battery-plus": BatteryPlusIcon,
+  "bell-off": BellOffIcon,
   "bell-ring": BellRingIcon,
   "book-open": BookOpenIcon,
   camera: CameraIcon,
@@ -82,6 +86,7 @@ export const ICONS = {
   ellipsis: EllipsisIcon,
   "fingerprint-pattern": FingerprintPatternIcon,
   flame: FlameIcon,
+  footprints: FootprintsIcon,
   "glass-water": GlassWaterIcon,
   "graduation-cap": GraduationCapIcon,
   house: HouseIcon,
@@ -95,6 +100,7 @@ export const ICONS = {
   minus: MinusIcon,
   moon: MoonIcon,
   pause: PauseIcon,
+  pencil: PencilIcon,
   phone: PhoneIcon,
   play: PlayIcon,
   plus: PlusIcon,
