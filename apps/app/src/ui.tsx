@@ -188,6 +188,7 @@ export function SmallButton({
   title,
   label = title,
   icon,
+  outline = false,
   busy = false,
   onPress,
 }: {
@@ -195,6 +196,8 @@ export function SmallButton({
   /** Read aloud instead of the title when that is too short to stand alone. */
   label?: string;
   icon?: IconName;
+  /** The quieter one of two. */
+  outline?: boolean;
   busy?: boolean;
   onPress: () => void;
 }) {
@@ -206,10 +209,12 @@ export function SmallButton({
       disabled={busy}
       hitSlop={4}
       onPress={onPress}
-      className={`min-h-[40px] flex-row items-center justify-center gap-1.5 rounded-full bg-ink px-4 active:opacity-80 ${busy ? "opacity-50" : ""}`}
+      className={`min-h-[40px] flex-row items-center justify-center gap-1.5 rounded-full px-4 active:opacity-80 ${outline ? "border border-scene-soft" : "bg-ink"} ${busy ? "opacity-50" : ""}`}
     >
-      {icon ? <Icon name={icon} size={16} color="on-ink" /> : null}
-      <Text className="font-strong text-[14px] leading-5 text-on-ink">{title}</Text>
+      {icon ? <Icon name={icon} size={16} color={outline ? "ink" : "on-ink"} /> : null}
+      <Text className={`font-strong text-[14px] leading-5 ${outline ? "text-ink" : "text-on-ink"}`}>
+        {title}
+      </Text>
     </Pressable>
   );
 }
