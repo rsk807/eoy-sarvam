@@ -76,7 +76,7 @@ export function TabPage({
           flexGrow: 1,
           gap: 12,
           paddingHorizontal: 16,
-          paddingTop: 20,
+          paddingTop: top,
           paddingBottom: TAB_BAR_SPACE + footerSpace + bottom,
         }}
       >

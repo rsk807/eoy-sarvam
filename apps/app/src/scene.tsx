@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
+import { useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import type { ReactNode } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
@@ -82,9 +83,11 @@ export function Scene({
 
 /** Behind a sheet, which dims it. The status bar icons are light because of that. */
 export function SceneBackdrop({ children }: { children?: ReactNode }) {
+  const focused = useIsFocused();
   return (
     <View className="absolute inset-0">
-      <StatusBar style="light" />
+      {/* Another page can open on top of the sheet, and then this must not decide its icons. */}
+      {focused ? <StatusBar style="light" /> : null}
       <Scene />
       {children}
     </View>

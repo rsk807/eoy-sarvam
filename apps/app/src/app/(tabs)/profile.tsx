@@ -66,8 +66,8 @@ function Week({ today, activeDays, lit }: Pick<Me, "today" | "activeDays"> & { l
             accessibilityLabel={`${day === today ? "Today" : name}, ${active ? "task done" : "no task"}`}
             className={`h-14 flex-1 items-center justify-center gap-0.5 rounded-2xl border-2 ${
               active
-                ? "border-ink bg-ink"
-                : `bg-ink/10 ${day === today ? "border-ink" : "border-transparent"}`
+                ? "border-on-streak bg-on-streak"
+                : `${lit ? "bg-on-streak/10" : "bg-ink/10"} ${day !== today ? "border-transparent" : lit ? "border-on-streak" : "border-ink"}`
             }`}
           >
             <Text

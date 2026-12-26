@@ -5,7 +5,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { CoinPill, SoonPill } from "@/coins";
 import type { ColorName } from "@/colors";
-import { RoundButton, TYPE, useGoBack } from "@/design";
+import { TYPE, useGoBack } from "@/design";
 import { messageOf, useMe } from "@/me";
 import type { Currency } from "@/me";
 import { Pop } from "@/motion";
@@ -94,12 +94,9 @@ export default function QuickAddScreen() {
     <View className="flex-1">
       <SceneBackdrop />
       <SheetScreen swipeToClose onClose={close}>
-        <View className="flex-row items-center justify-between">
-          <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
-            What now?
-          </Text>
-          <RoundButton icon="x" label="Close" onPress={close} />
-        </View>
+        <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
+          What now?
+        </Text>
         <View className="flex-row flex-wrap gap-3">
           <Tile
             order={0}
