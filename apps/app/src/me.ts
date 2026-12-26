@@ -40,7 +40,7 @@ const useRefreshMe = () => {
 };
 
 export const useLogWater = () => {
-  const refresh = useRefreshMe();
+  const client = useQueryClient();
   return useMutation({
     // The key is made once per tap, so a retry cannot count the glass twice.
     mutationFn: async (key: string) => {
@@ -52,7 +52,7 @@ export const useLogWater = () => {
     },
     retry: 2,
     onSuccess: () => notificationAsync(NotificationFeedbackType.Success),
-    onSettled: refresh,
+    onSettled: () => Promise.all(["me", "ranks"].map((key) => client.invalidateQueries({ queryKey: [key] }))),
   });
 };
 

@@ -19,6 +19,11 @@ export const QUIZ_PASS = 3;
  * A long chapter is about seven parts of audio. A translated chapter and its quiz count as two translations.
  */
 export const DAILY_LIMITS = { audio: 30, quiz: 8, book: 20, translation: 20 };
+/** Points of all time, days in a row, and points since Monday. */
+export const BOARDS = ["score", "streak", "week"] as const;
+export type Board = (typeof BOARDS)[number];
+/** How many people each board lists. */
+export const RANKS_SHOWN = 50;
 /** A laptop that has been silent for this long counts as idle, so a crash cannot leave prices doubled. */
 export const AGENT_TIMEOUT_MS = 15 * 60_000;
 
@@ -30,6 +35,14 @@ const indiaDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
 export const dayOf = (date: Date) => indiaDay.format(date);
 
 const DAY_MS = 24 * 60 * 60_000;
+
+export const yesterdayOf = (now: Date) => dayOf(new Date(now.getTime() - DAY_MS));
+
+/** The Monday of this week in India, as YYYY-MM-DD. */
+export const weekStartOf = (now: Date) => {
+  const daysSinceMonday = (new Date(dayOf(now)).getUTCDay() + 6) % 7;
+  return dayOf(new Date(now.getTime() - daysSinceMonday * DAY_MS));
+};
 
 /** Days in a row with a finished task. Today does not break the streak until it is over. */
 export const streakOf = (activeDays: Iterable<string>, now: Date) => {

@@ -3,10 +3,12 @@ import AlarmClockPlusIcon from "lucide-react-native/icons/alarm-clock-plus";
 import ArrowLeftIcon from "lucide-react-native/icons/arrow-left";
 import ArrowRightIcon from "lucide-react-native/icons/arrow-right";
 import AtSignIcon from "lucide-react-native/icons/at-sign";
+import AwardIcon from "lucide-react-native/icons/award";
 import BadgeCheckIcon from "lucide-react-native/icons/badge-check";
 import BatteryPlusIcon from "lucide-react-native/icons/battery-plus";
 import BellRingIcon from "lucide-react-native/icons/bell-ring";
 import BookOpenIcon from "lucide-react-native/icons/book-open";
+import ChartNoAxesColumnIcon from "lucide-react-native/icons/chart-no-axes-column";
 import ChartNoAxesCombinedIcon from "lucide-react-native/icons/chart-no-axes-combined";
 import CheckIcon from "lucide-react-native/icons/check";
 import CircleCheckIcon from "lucide-react-native/icons/circle-check";
@@ -46,10 +48,12 @@ export const ICONS = {
   "arrow-left": ArrowLeftIcon,
   "arrow-right": ArrowRightIcon,
   "at-sign": AtSignIcon,
+  award: AwardIcon,
   "badge-check": BadgeCheckIcon,
   "battery-plus": BatteryPlusIcon,
   "bell-ring": BellRingIcon,
   "book-open": BookOpenIcon,
+  "chart-no-axes-column": ChartNoAxesColumnIcon,
   "chart-no-axes-combined": ChartNoAxesCombinedIcon,
   check: CheckIcon,
   "circle-check": CircleCheckIcon,

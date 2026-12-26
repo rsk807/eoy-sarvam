@@ -147,7 +147,7 @@ export const useChapter = (id: string, language: Language) =>
 const useRefreshReading = () => {
   const client = useQueryClient();
   return () =>
-    Promise.all(["me", "shelf", "book"].map((key) => client.invalidateQueries({ queryKey: [key] })));
+    Promise.all(["me", "shelf", "book", "ranks"].map((key) => client.invalidateQueries({ queryKey: [key] })));
 };
 
 export const useFinishChapter = (id: string) => {

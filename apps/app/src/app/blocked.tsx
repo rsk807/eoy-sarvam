@@ -12,7 +12,6 @@ import { messageOf, useEmergencyPass, useMe } from "@/me";
 import type { Currency } from "@/me";
 import { READING_REWARD, WATER_REWARD } from "@/rewards";
 import { Button, COINS, ErrorText, Icon, SafeArea } from "@/ui";
-import type { IconName } from "@/ui";
 import { useDrink } from "@/water";
 
 import twilight from "../../assets/alpine-twilight.jpg";
@@ -31,20 +30,6 @@ function TopShade() {
         <Rect width="100%" height="100%" fill="url(#shade)" />
       </Svg>
     </View>
-  );
-}
-
-function HeaderTile({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={4}
-      onPress={onPress}
-      className="h-10 w-10 items-center justify-center rounded-xl border border-line bg-card active:opacity-80"
-    >
-      <Icon name={icon} />
-    </Pressable>
   );
 }
 
@@ -129,13 +114,12 @@ export default function BlockedScreen() {
         />
         <TopShade />
         <SafeArea edges={["top"]} className="flex-1">
-          <View className="flex-row items-center justify-between px-5 pt-6">
-            <HeaderTile icon="x" label="Close blocker" onPress={goHome} />
-            <Text accessibilityRole="header" className="font-headline text-[18px] leading-7 text-white">
-              Screen Blocker
-            </Text>
-            <HeaderTile icon="shield" label="Guarded apps" onPress={() => router.navigate("/profile")} />
-          </View>
+          <Text
+            accessibilityRole="header"
+            className="px-5 pt-6 text-center font-headline text-[18px] leading-7 text-white"
+          >
+            Screen Blocker
+          </Text>
           <View className="flex-1 items-center justify-center gap-4 px-5 py-4">
             <FocusRing small={small}>
               {clock ? (

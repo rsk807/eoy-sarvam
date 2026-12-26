@@ -15,11 +15,13 @@ import {
   challenges,
   chapterAudio,
   chapterTranslations,
+  ledger,
   quizTranslations,
   quizzes,
   users,
 } from "../src/db/schema";
-import { AGENT_TIMEOUT_MS, DAILY_LIMITS, streakOf } from "../src/economy";
+import { AGENT_TIMEOUT_MS, DAILY_LIMITS, RANKS_SHOWN, streakOf } from "../src/economy";
+import type { Board, Currency } from "../src/economy";
 import { LANGUAGES } from "../src/languages";
 import { audioParts, findChapter } from "../src/reading";
 import { pickFair } from "../src/sarvam";
@@ -402,6 +404,125 @@ describe("unlocks", () => {
     expect((await me(phone)).emergencyPass).toBe(false);
     advance(24 * 60 * MINUTE);
     expect((await me(phone)).emergencyPass).toBe(true);
+  });
+});
+
+const ranks = async (phone: ReturnType<typeof bearer>, by: Board) => {
+  const response = await api().ranks.$get({ query: { by } }, phone);
+  if (response.status !== 200) {
+    throw new Error(`/ranks failed: ${response.status}`);
+  }
+  return response.json();
+};
+/** Adds somebody who earned the same amount on each of these days. */
+const addPlayer = async (username: string, days: Array<string>, amount = 1, currency: Currency = "mind") => {
+  const [user] = await db.insert(users).values({ username }).returning({ id: users.id });
+  if (user && days.length > 0) {
+    const row = { userId: user.id, currency, amount, reason: "read" as const };
+    await db.insert(ledger).values(days.map((day) => ({ ...row, day, key: newKey() })));
+  }
+};
+const names = ({ players }: Awaited<ReturnType<typeof ranks>>) => players.map(({ username }) => username);
+
+describe("ranks", () => {
+  test("needs a session and a known board", async () => {
+    expect((await api().ranks.$get({ query: { by: "score" } })).status).toBe(401);
+    const { headers } = await signUp();
+    expect((await app.request("/ranks?by=coins", { headers })).status).toBe(400);
+    expect((await app.request("/ranks", { headers })).status).toBe(400);
+  });
+
+  test("a score is everything earned, and spending does not lower it", async () => {
+    const phone = await signUp();
+    await drink(phone, 5);
+    expect((await buy(phone, 3)).status).toBe(200);
+    expect((await me(phone)).balances.health).toBe(2);
+    const { players, you } = await ranks(phone, "score");
+    // Exact, so nothing else about a person can slip out.
+    expect(players).toEqual([{ rank: 1, username: "arjun_dev", points: 5, streak: 1, strongest: "health" }]);
+    expect(you).toEqual({ rank: 1, username: "arjun_dev", points: 5, streak: 1, strongest: "health" });
+  });
+
+  test("the strongest coin is the one earned most", async () => {
+    const phone = await signUp();
+    await drink(phone, 1);
+    await addPlayer("priya_ai", ["2026-12-25", "2026-12-24"], 2, "charisma");
+    const { players } = await ranks(phone, "score");
+    expect(players.map(({ strongest }) => strongest)).toEqual(["charisma", "health"]);
+  });
+
+  test("a week starts on Monday at midnight in India", async () => {
+    const phone = await signUp();
+    now = new Date("2026-12-27T18:29:00Z");
+    await drink(phone, 2);
+    await addPlayer("last_sunday", ["2026-12-20"], 9);
+    await addPlayer("this_monday", ["2026-12-21"], 1);
+    const sunday = await ranks(phone, "week");
+    expect(sunday.players.map(({ username, points }) => [username, points])).toEqual([
+      ["arjun_dev", 2],
+      ["this_monday", 1],
+    ]);
+
+    advance(MINUTE);
+    expect((await ranks(phone, "week")).players).toEqual([]);
+    await drink(phone, 1);
+    expect((await ranks(phone, "week")).you).toMatchObject({ rank: 1, points: 1, streak: 2 });
+    expect((await ranks(phone, "score")).you?.points).toBe(3);
+  });
+
+  test("streaks match streakOf, and today is not over yet", async () => {
+    const histories: Record<string, Array<string>> = {
+      through_today: ["2026-12-25", "2026-12-24", "2026-12-23", "2026-12-21"],
+      through_yesterday: ["2026-12-24", "2026-12-23"],
+      new_today: ["2026-12-25", "2026-12-23", "2026-12-22"],
+      broken: ["2026-12-23", "2026-12-22", "2026-12-21"],
+    };
+    for (const [username, days] of Object.entries(histories)) {
+      await addPlayer(username, days);
+    }
+    const phone = await signUp();
+    const { players } = await ranks(phone, "streak");
+    expect(players.map(({ username, streak }) => [username, streak])).toEqual([
+      ["through_today", 3],
+      ["through_yesterday", 2],
+      ["new_today", 1],
+    ]);
+    for (const { username, streak } of (await ranks(phone, "score")).players) {
+      expect(streak).toBe(streakOf(histories[username] ?? [], now));
+    }
+  });
+
+  test("ties go to the other number and then to the username", async () => {
+    await addPlayer("zoya", ["2026-12-25"], 4);
+    await addPlayer("bela", ["2026-12-25"], 4);
+    await addPlayer("mira", ["2026-12-25", "2026-12-24"], 2);
+    await addPlayer("tara", ["2026-12-25", "2026-12-24"], 1);
+    const phone = await signUp();
+    expect(names(await ranks(phone, "score"))).toEqual(["mira", "bela", "zoya", "tara"]);
+    expect(names(await ranks(phone, "streak"))).toEqual(["mira", "tara", "bela", "zoya"]);
+  });
+
+  test("the list is cut off, but the caller still sees their own rank", async () => {
+    for (let index = 0; index <= RANKS_SHOWN; index += 1) {
+      await addPlayer(`player_${index}`, ["2026-12-25"], 10 + index);
+    }
+    const phone = await signUp();
+    await drink(phone, 1);
+    const { players, you } = await ranks(phone, "score");
+    expect(players).toHaveLength(RANKS_SHOWN);
+    expect(names({ players, you })).not.toContain("arjun_dev");
+    expect(you).toMatchObject({ rank: RANKS_SHOWN + 2, points: 1 });
+  });
+
+  test("somebody with nothing on a board has no rank and is not listed", async () => {
+    await addPlayer("idle_user", []);
+    const phone = await signUp();
+    for (const by of ["score", "streak", "week"] as const) {
+      expect(await ranks(phone, by)).toEqual({
+        players: [],
+        you: { rank: null, username: "arjun_dev", points: 0, streak: 0, strongest: null },
+      });
+    }
   });
 });
 
