@@ -12,8 +12,7 @@ import { useGrow } from "@/motion";
 import { PasskeyHelpSheet, PasskeySheet } from "@/passkey-sheets";
 import { useSignIn, useSignUp } from "@/passkeys";
 import { Button, SafeArea } from "@/ui";
-
-const VALID = /^[a-z0-9_]{3,20}$/;
+import { USERNAME_INPUT_LENGTH, cleanUsername, isUsername } from "@/username";
 
 const TICK_LENGTH = 24;
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -45,7 +44,7 @@ export default function HandleScreen() {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [sheet, setSheet] = useState<"create" | "signIn" | "help">();
-  const valid = VALID.test(username);
+  const valid = isUsername(username);
   const signUp = useSignUp();
   const signIn = useSignIn();
   const verify = sheet === "create" ? signUp : signIn;
@@ -90,13 +89,13 @@ export default function HandleScreen() {
             <View className="justify-center">
               <TextInput
                 value={username ? `@${username}` : ""}
-                onChangeText={(text) => setUsername(text.toLowerCase().replaceAll(/[@\s]/g, ""))}
+                onChangeText={(text) => setUsername(cleanUsername(text))}
                 placeholder="@your_handle"
                 placeholderTextColorClassName="accent-ink-soft"
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="off"
-                maxLength={21}
+                maxLength={USERNAME_INPUT_LENGTH}
                 accessibilityLabel="Username"
                 className="min-h-[56px] rounded-2xl border border-line-deep bg-card py-3 pl-4 pr-12 font-body text-[17px] text-ink focus:border-mind"
               />

@@ -36,6 +36,13 @@
       "when": 1798272394602,
       "tag": "0004_nostalgic_harry_osborn",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798286426729,
+      "tag": "0005_narrow_madelyne_pryor",
+      "breakpoints": true
     }
   ]
 }

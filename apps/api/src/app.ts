@@ -24,6 +24,7 @@ import {
   dayOf,
   streakOf,
 } from "./economy";
+import { acceptFriend, askFriend, getFriends, removeFriend } from "./friends";
 import { ENGLISH, LANGUAGES } from "./languages";
 import { packLaptopTool } from "./laptop-tool";
 import { finishMaths, getMaths, startMaths } from "./maths";
@@ -235,6 +236,34 @@ export const createApp = (
       .get("/ranks", phone, zValidator("query", z.object({ by: z.enum(BOARDS) })), async (c) =>
         c.json(await getRanks(db, c.get("user").id, c.req.valid("query").by, clock())),
       )
+
+      .get("/friends", phone, async (c) => c.json(await getFriends(db, c.get("user").id, clock()), 200))
+
+      .post("/friends", phone, zValidator("json", z.object({ username })), async (c) => {
+        const user = c.get("user");
+        const asked = c.req.valid("json").username;
+        if (asked === user.username) {
+          return c.json({ error: "yourself" } as const, 422);
+        }
+        const result = await withinLimit(db, user.id, "friend", clock(), () =>
+          askFriend(db, user.id, asked, clock()),
+        );
+        if (result === "limit") {
+          return c.json({ error: "daily_limit" } as const, 429);
+        }
+        return result ? c.json(result, 200) : c.json({ error: "not_found" } as const, 404);
+      })
+
+      .post("/friends/:username/accept", phone, zValidator("param", z.object({ username })), async (c) => {
+        const accepted = await acceptFriend(db, c.get("user").id, c.req.valid("param").username, clock());
+        return accepted ? c.json({ ok: true } as const, 200) : c.json({ error: "not_found" } as const, 404);
+      })
+
+      // Also declines a request, or takes back one that was sent.
+      .delete("/friends/:username", phone, zValidator("param", z.object({ username })), async (c) => {
+        await removeFriend(db, c.get("user").id, c.req.valid("param").username);
+        return c.json({ ok: true } as const, 200);
+      })
 
       .post("/water", phone, zValidator("json", z.object({ key })), async (c) =>
         c.json(await logWater(db, c.get("user").id, c.req.valid("json").key, clock())),

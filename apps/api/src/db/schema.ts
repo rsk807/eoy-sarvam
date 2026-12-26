@@ -190,7 +190,9 @@ export const dailyUsage = pgTable(
   {
     userId: userId(),
     day: text().notNull(),
-    kind: text({ enum: ["audio", "quiz", "book", "translation", "todo", "photo", "speech"] }).notNull(),
+    kind: text({
+      enum: ["audio", "quiz", "book", "translation", "todo", "photo", "speech", "friend"],
+    }).notNull(),
     used: integer().notNull(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.day, table.kind] })],
@@ -239,6 +241,34 @@ export const mathsRounds = pgTable(
     newBest: boolean("new_best"),
   },
   (table) => [unique().on(table.userId, table.key), index().on(table.userId, table.day)],
+);
+
+const otherUserId = (name: string) =>
+  uuid(name)
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" });
+
+/** Asked, and not answered yet. */
+export const friendRequests = pgTable(
+  "friend_requests",
+  {
+    userId: userId(),
+    /** Who has to say yes. */
+    toUserId: otherUserId("to_user_id"),
+    createdAt: createdAt(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.toUserId] }), index().on(table.toUserId)],
+);
+
+/** Two rows for each friendship, one for each person. */
+export const friends = pgTable(
+  "friends",
+  {
+    userId: userId(),
+    friendId: otherUserId("friend_id"),
+    createdAt: createdAt(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.friendId] })],
 );
 
 /** When a user first opened a chapter that day. A chapter's id is its book's id and its position: "1342-1". */
