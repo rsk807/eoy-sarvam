@@ -11,7 +11,7 @@ import {
 } from "react-native";
 
 import { BookCover } from "@/book-cover";
-import { RoundButton, TYPE, useGoBack } from "@/design";
+import { BackButton, TYPE, useGoBack } from "@/design";
 import { KeepReading } from "@/keep-reading";
 import { messageOf } from "@/me";
 import { useBooks, useShelf } from "@/reading";
@@ -208,7 +208,7 @@ export default function LibraryScreen() {
     <SafeArea edges={["top"]} className="flex-1 bg-canvas">
       <View className="gap-4 px-5 pb-3 pt-4">
         <View className="flex-row items-center gap-3">
-          <RoundButton icon="arrow-left" label="Back" onPress={goBack} />
+          <BackButton onPress={goBack} />
           <Text accessibilityRole="header" className={`flex-1 text-ink ${TYPE.headline}`}>
             Library
           </Text>

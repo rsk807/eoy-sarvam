@@ -4,7 +4,7 @@ import { Redirect, useLocalSearchParams, usePreventRemove, useRouter } from "exp
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
 
-import { RoundButton, TYPE, useGoBack } from "@/design";
+import { BackButton, RoundButton, TYPE, useGoBack } from "@/design";
 import {
   LEVELS,
   NO_ROUNDS,
@@ -288,7 +288,7 @@ function Play({ level }: { level: Level }) {
   return (
     <SafeArea className="flex-1 bg-canvas">
       <View className="px-5 py-3">
-        <RoundButton icon="arrow-left" label="Back" onPress={goBack} />
+        <BackButton onPress={goBack} />
       </View>
       {isError ? (
         <View className="flex-1 justify-center gap-4 px-8">

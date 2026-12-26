@@ -52,6 +52,21 @@ export function RoundButton({
   );
 }
 
+/** Its arrow lines up with the text below it. The area that takes a tap is larger than it looks. */
+export function BackButton({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Back"
+      hitSlop={{ top: 4, bottom: 4, left: 16, right: 12 }}
+      onPress={onPress}
+      className="-ml-2 h-10 w-6 items-center justify-center active:opacity-50"
+    >
+      <Icon name="chevron-left" size={24} strokeWidth={2.25} />
+    </Pressable>
+  );
+}
+
 /** Goes back, or home when the screen was opened from a notification and there is nothing behind it. */
 export const useGoBack = () => {
   const router = useRouter();

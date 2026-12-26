@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-nati
 import type { NativeScrollEvent, ScrollViewInstance } from "react-native";
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
 
-import { TYPE, useGoBack } from "@/design";
+import { BackButton, TYPE, useGoBack } from "@/design";
 import { LanguageSheet } from "@/language-sheet";
 import { ENGLISH, LANGUAGES } from "@/languages";
 import type { Language } from "@/languages";
@@ -13,21 +13,15 @@ import { ListenBar } from "@/listen-bar";
 import { messageOf } from "@/me";
 import { useChapter, useFinishChapter, useReadingProgress } from "@/reading";
 import { READING_REWARD } from "@/rewards";
-import { Button, ErrorText, Icon, SafeArea } from "@/ui";
+import { Button, ErrorText, SafeArea } from "@/ui";
 
 function ReaderHeader({ title, pages }: { title: string; pages: string }) {
   const goBack = useGoBack();
   return (
     <View className="mx-6 flex-row items-center gap-2 border-b border-line pb-3 pt-7">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Back"
-        hitSlop={6}
-        onPress={goBack}
-        className="h-9 w-9 items-center justify-center rounded-full active:opacity-70"
-      >
-        <Icon name="arrow-left" color="ink-soft" />
-      </Pressable>
+      <View className="w-9">
+        <BackButton onPress={goBack} />
+      </View>
       <Text numberOfLines={1} className={`flex-1 text-center text-ink-soft ${TYPE.note}`}>
         {title}
       </Text>
