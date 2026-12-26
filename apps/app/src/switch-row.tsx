@@ -3,17 +3,21 @@ import { useAnimatedStyle } from "react-native-reanimated";
 
 import { CARD, TYPE } from "@/design";
 import { MotionView, useGrow } from "@/motion";
+import { Icon } from "@/ui";
+import type { IconName } from "@/ui";
 
 /** How far the knob slides. */
 const TRAVEL = 20;
 
 export function SwitchRow({
+  icon,
   title,
   note,
   on,
   busy = false,
   onChange,
 }: {
+  icon?: IconName;
   title: string;
   note: string;
   on: boolean;
@@ -31,6 +35,7 @@ export function SwitchRow({
       onPress={() => onChange(!on)}
       className={`flex-row items-center gap-4 px-4 py-3.5 active:opacity-80 ${CARD}`}
     >
+      {icon ? <Icon name={icon} size={22} /> : null}
       <View className="flex-1">
         <Text className="font-strong text-[15px] leading-[22px] text-ink">{title}</Text>
         <Text className={`text-ink-soft ${TYPE.note}`}>{note}</Text>

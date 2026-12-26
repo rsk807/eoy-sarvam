@@ -188,11 +188,14 @@ export function ScenePage({
   header,
   children,
   footer,
+  pinned,
 }: {
   climbed?: number;
   header: ReactNode;
   children: ReactNode;
   footer: ReactNode;
+  /** Stays at the bottom of the screen, whatever the rest does. */
+  pinned?: ReactNode;
 }) {
   return (
     <View className="flex-1 bg-canvas">
@@ -211,6 +214,7 @@ export function ScenePage({
           <View>{children}</View>
           <View className="gap-2">{footer}</View>
         </ScrollView>
+        {pinned ? <View className="px-5 pb-6">{pinned}</View> : null}
       </SafeArea>
     </View>
   );

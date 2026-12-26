@@ -35,6 +35,7 @@ const BACKGROUND = "background";
 const LANGUAGE = "language";
 const HELD_BREAK = "held-break";
 const LAST_BLOCKED = "last-blocked";
+const BEDTIME_MODE = "bedtime-mode";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -101,6 +102,9 @@ type Settings = {
   /** What the whole app is shown in. */
   language: Language;
   setLanguage: (language: Language) => void;
+  /** A longer breath on the blocked screen at night. */
+  bedtimeMode: boolean;
+  setBedtimeMode: (on: boolean) => void;
   onboarded: boolean;
   /** Undefined until the user fills it in. Body details and contacts never leave this phone. */
   gym: Gym | undefined;
@@ -129,6 +133,11 @@ export const useSettings = create<Settings>((set, get) => ({
   setLanguage: (language) => {
     storage.set(LANGUAGE, language);
     set({ language });
+  },
+  bedtimeMode: storage.getBoolean(BEDTIME_MODE) ?? true,
+  setBedtimeMode: (bedtimeMode) => {
+    storage.set(BEDTIME_MODE, bedtimeMode);
+    set({ bedtimeMode });
   },
   onboarded: storage.getBoolean(ONBOARDED) ?? false,
   gym: readSaved(GYM, gymSchema),
@@ -163,7 +172,7 @@ export const useSettings = create<Settings>((set, get) => ({
     if (chosenLanguage !== undefined) {
       storage.set(LANGUAGE, chosenLanguage);
     }
-    set({ onboarded: false, gym: undefined, family: [], heldBreak: undefined });
+    set({ bedtimeMode: true, onboarded: false, gym: undefined, family: [], heldBreak: undefined });
   },
 }));
 

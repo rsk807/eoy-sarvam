@@ -1,5 +1,5 @@
 import { nativeApplicationVersion } from "expo-application";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import Animated, {
@@ -13,6 +13,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
+import { create } from "zustand";
 
 import { LogoTile, TYPE } from "@/design";
 import { APP_NAME } from "@/settings";
@@ -69,13 +70,15 @@ function Dot({ delay, color }: { delay: number; color: string }) {
   );
 }
 
+export const useSplash = create(() => ({ shown: true }));
+
 /** Covers the app for a moment each time it starts. */
 export function Splash() {
   const { t } = useTranslation();
-  const [shown, setShown] = useState(true);
+  const shown = useSplash((state) => state.shown);
 
   useEffect(() => {
-    const timer = setTimeout(() => setShown(false), SHOWN_MS);
+    const timer = setTimeout(() => useSplash.setState({ shown: false }), SHOWN_MS);
     return () => clearTimeout(timer);
   }, []);
 

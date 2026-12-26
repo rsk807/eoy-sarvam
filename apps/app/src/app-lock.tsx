@@ -1,7 +1,8 @@
 import { SecurityLevel, authenticateAsync, getEnrolledLevelAsync } from "expo-local-authentication";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
+import { create } from "zustand";
 
 import { APP_NAME } from "@/settings";
 import { Button, Logo } from "@/ui";
@@ -15,29 +16,30 @@ const confirmOwner = async (promptMessage: string) => {
 };
 
 // Lasts until the app is closed, so moving between apps does not ask again.
-let unlocked = false;
+export const useAppLock = create(() => ({ open: false }));
 
 /** Call after sign-up, which has just asked for the fingerprint. */
 export const skipNextLock = () => {
-  unlocked = true;
+  useAppLock.setState({ open: true });
 };
 
 const askToOpen = async (promptMessage: string) => {
-  unlocked = unlocked || (await confirmOwner(promptMessage).catch(() => false));
-  return unlocked;
+  if (await confirmOwner(promptMessage).catch(() => false)) {
+    useAppLock.setState({ open: true });
+  }
 };
 
 export function AppLock() {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(unlocked);
+  const open = useAppLock((state) => state.open);
 
   const unlock = () => {
-    void askToOpen(t("start.openApp", { app: APP_NAME })).then(setOpen);
+    void askToOpen(t("start.openApp", { app: APP_NAME }));
   };
 
   const askFirst = useEffectEvent(unlock);
   useEffect(() => {
-    if (!unlocked) {
+    if (!useAppLock.getState().open) {
       askFirst();
     }
   }, []);

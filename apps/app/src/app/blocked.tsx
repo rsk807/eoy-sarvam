@@ -1,21 +1,26 @@
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
-import { FadeInUp } from "react-native-reanimated";
+import { FadeIn, FadeInUp } from "react-native-reanimated";
 
 import { AppTile } from "@/app-logos";
 import { useBlockedApp, useFocusClock } from "@/blocked-app";
+import { BreathCircle, useBreath } from "@/breath-circle";
 import { TYPE } from "@/design";
+import { nthText } from "@/i18n/format";
 import { messageOf, useEmergencyPass, useMe } from "@/me";
 import type { Currency } from "@/me";
 import { EASE, MotionView, Pop } from "@/motion";
 import { READING_REWARD, WATER_REWARD } from "@/rewards";
 import { ScenePage } from "@/scene";
-import { APPS, lastBlocked, useSettings } from "@/settings";
+import { APPS, lastBlocked, useLanguage, useSettings } from "@/settings";
+import { dayInIndia, useNow } from "@/time";
+import { triesOn, useTries } from "@/tries";
 import { Button, COINS, ErrorText, Icon } from "@/ui";
 import { useDrink } from "@/water";
 
+const APPEAR = FadeIn.duration(400);
 const LOCK_DROP = FadeInUp.duration(400).delay(500).easing(EASE);
 
 function TaskChip({
@@ -73,11 +78,52 @@ function LockedApps() {
   );
 }
 
+/** All apps together. */
+const useTriesToday = () => {
+  const tries = useTries((state) => state.tries);
+  const today = dayInIndia(useNow());
+  return [...triesOn(tries, today).values()].reduce((sum, count) => sum + count, 0);
+};
+
+function TryCount({ count, clock }: { count: number; clock: string | undefined }) {
+  const { t } = useTranslation();
+  const language = useLanguage();
+  const { pausedText } = useBlockedApp();
+  return (
+    <>
+      <Text className={`mt-4 text-center text-scene-soft ${TYPE.body}`}>{pausedText}</Text>
+      <Text
+        accessibilityRole="header"
+        className="mt-1 text-center font-headline text-[32px] leading-[40px] tracking-[-0.5px] text-ink"
+      >
+        {count === 1 ? t("blocking.firstTry") : t("blocking.nthTry", { nth: nthText(count, language) })}
+      </Text>
+      <Text className={`mt-2 text-center text-scene-soft ${TYPE.body}`}>
+        {clock ? (
+          <Trans
+            t={t}
+            i18nKey="blocking.focusedFor"
+            values={{ time: clock }}
+            components={{ clock: <Text className="font-code text-ink" /> }}
+          />
+        ) : (
+          t("blocking.doSomething")
+        )}
+      </Text>
+    </>
+  );
+}
+
 /** The blocker opens this screen with the name of the app it stopped. */
 export default function BlockedScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { reason } = useLocalSearchParams<{ reason?: string }>();
+  const expired = reason === "expired";
+  const heldBreak = useSettings((settings) => settings.heldBreak);
+  const tries = useTriesToday();
+  // A friend's challenge has its own screen, and a break that ran out is not a try.
+  const { breathing, phase, hidden, breathed } = useBreath(!expired && !heldBreak);
   const { pausedText, target } = useBlockedApp();
   const { data: me } = useMe();
   const clock = useFocusClock(me);
@@ -90,7 +136,6 @@ export default function BlockedScreen() {
     }
   }, [target.package]);
 
-  const heldBreak = useSettings((settings) => settings.heldBreak);
   if (heldBreak) {
     return <Redirect href={{ pathname: "/challenge/[id]", params: { id: heldBreak.id } }} />;
   }
@@ -98,10 +143,25 @@ export default function BlockedScreen() {
   const problem = water.error ?? emergency.error;
   const waterDone = me !== undefined && me.water.glasses >= me.water.cap;
 
+  // Only after a breath. On a screen that just opened, a fade keeps the layout from before the insets are known.
+  const appear = breathed ? APPEAR : undefined;
+  // It keeps its place in both views, so nothing else can turn up under a thumb.
+  const backToWork = (
+    <Button title={t("blocking.backToWork")} kind="secondary" onPress={() => router.replace("/")} />
+  );
+  if (breathing || hidden) {
+    return (
+      <ScenePage header={null} footer={null} pinned={backToWork}>
+        {hidden ? null : <BreathCircle phase={phase} />}
+      </ScenePage>
+    );
+  }
+
   return (
     <ScenePage
+      pinned={backToWork}
       header={
-        <View className="flex-row items-center justify-between gap-3">
+        <MotionView entering={appear} className="flex-row items-center justify-between gap-3">
           <Text className="flex-1 font-strong text-[15px] leading-[22px] text-ink">
             {t(me?.agent.working ? "common.agentWorking" : "blocking.shieldOn")}
           </Text>
@@ -115,10 +175,10 @@ export default function BlockedScreen() {
               <Text className="font-code text-[15px] leading-5 text-ink">{me.streak}</Text>
             </View>
           ) : null}
-        </View>
+        </MotionView>
       }
       footer={
-        <>
+        <MotionView entering={appear} className="gap-2">
           {problem ? (
             <View className="rounded-2xl bg-card p-3">
               <ErrorText>{messageOf(problem, t)}</ErrorText>
@@ -145,7 +205,6 @@ export default function BlockedScreen() {
             title={t("blocking.buyTime")}
             onPress={() => router.navigate({ pathname: "/buy", params: target })}
           />
-          <Button title={t("blocking.backToWork")} kind="secondary" onPress={() => router.replace("/")} />
           {me?.emergencyPass ? (
             <Button
               title={t("blocking.emergency")}
@@ -162,32 +221,32 @@ export default function BlockedScreen() {
               }
             />
           ) : null}
-        </>
+        </MotionView>
       }
     >
-      <View className="items-center">
+      <MotionView entering={appear} className="items-center">
         <LockedApps />
-        <Text accessibilityRole="header" className={`mt-4 text-center text-ink ${TYPE.headline}`}>
-          {pausedText}
-        </Text>
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          maxFontSizeMultiplier={1}
-          className={`mt-1 text-ink ${clock ? "font-code text-[48px] leading-[60px] tracking-[-2px]" : "font-headline text-[40px] leading-[52px]"}`}
-        >
-          {clock ?? t(reason === "expired" ? "common.timesUp" : "blocking.overlayTitle")}
-        </Text>
-        <Text className={`text-center text-scene-soft ${TYPE.body}`}>
-          {t(
-            !clock
-              ? "blocking.doSomething"
-              : reason === "expired"
-                ? "blocking.breakOver"
-                : "blocking.focusedSoFar",
-          )}
-        </Text>
-      </View>
+        {tries > 0 && !expired ? (
+          <TryCount count={tries} clock={clock} />
+        ) : (
+          <>
+            <Text accessibilityRole="header" className={`mt-4 text-center text-ink ${TYPE.headline}`}>
+              {pausedText}
+            </Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={1}
+              className={`mt-1 text-ink ${clock ? "font-code text-[48px] leading-[60px] tracking-[-2px]" : "font-headline text-[40px] leading-[52px]"}`}
+            >
+              {clock ?? t(expired ? "common.timesUp" : "blocking.overlayTitle")}
+            </Text>
+            <Text className={`text-center text-scene-soft ${TYPE.body}`}>
+              {t(!clock ? "blocking.doSomething" : expired ? "blocking.breakOver" : "blocking.focusedSoFar")}
+            </Text>
+          </>
+        )}
+      </MotionView>
     </ScenePage>
   );
 }
