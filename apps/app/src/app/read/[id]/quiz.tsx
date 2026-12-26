@@ -5,15 +5,16 @@ import { Text, View } from "react-native";
 import { CARD, TYPE } from "@/design";
 import { messageOf } from "@/me";
 import { Answers, QuestionCard, QuizLoading, QuizPage } from "@/quiz";
-import { useAnswerQuiz, useQuiz } from "@/reading";
+import { useAnswerQuiz, useQuiz, useReadingProgress } from "@/reading";
 import { QUIZ_PASS } from "@/rewards";
 import { Button, ErrorText, Icon } from "@/ui";
 
 export default function QuizScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const quiz = useQuiz(id);
-  const hand = useAnswerQuiz(id);
+  const language = useReadingProgress((state) => state.language);
+  const quiz = useQuiz(id, language);
+  const hand = useAnswerQuiz(id, language);
   const [answers, setAnswers] = useState<Array<number>>([]);
   const [chosen, setChosen] = useState<number>();
   const questions = quiz.data ?? [];

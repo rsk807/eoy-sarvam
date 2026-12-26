@@ -1,49 +1,72 @@
+import { useMutation } from "@tanstack/react-query";
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { TYPE } from "@/design";
-import { audioSource } from "@/reading";
-import { Icon } from "@/ui";
+import { LANGUAGES } from "@/languages";
+import type { Language } from "@/languages";
+import { messageOf } from "@/me";
+import { audioSource, prepareAudio } from "@/reading";
+import { ErrorText, Icon } from "@/ui";
 
 const SPEEDS = [1, 1.25, 1.5] as const;
 
 /** Plays the chapter part by part. Nothing is made or downloaded until the first tap. */
-export function ListenBar({ id, parts }: { id: string; parts: number }) {
+export function ListenBar({
+  id,
+  language,
+  parts,
+  onPickLanguage,
+}: {
+  id: string;
+  language: Language;
+  parts: number;
+  onPickLanguage: () => void;
+}) {
   const [part, setPart] = useState<number>();
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
-  const started = part !== undefined;
-  const loading = started && !status.isLoaded;
+  // The player keeps quiet about failures, so each part is asked for first and played once it is ready.
+  const prepare = useMutation({ mutationFn: (next: number) => prepareAudio(id, language, next) });
+  const loading = prepare.isPending || (prepare.isSuccess && !status.isLoaded);
 
   const playPart = (next: number) => {
     setPart(next);
-    player.replace(audioSource(id, next));
-    player.setPlaybackRate(speed);
-    player.play();
+    prepare.mutate(next, {
+      onSuccess: () => {
+        player.replace(audioSource(id, language, next));
+        player.setPlaybackRate(speed);
+        player.play();
+      },
+    });
   };
 
   useEffect(() => {
     void setAudioModeAsync({ playsInSilentMode: true });
   }, []);
 
+  const playNext = useEffectEvent(() => {
+    if (part !== undefined && part + 1 < parts) {
+      playPart(part + 1);
+    }
+  });
   useEffect(() => {
     const subscription = player.addListener("playbackStatusUpdate", ({ didJustFinish }) => {
-      if (didJustFinish && part !== undefined && part + 1 < parts) {
-        const next = part + 1;
-        setPart(next);
-        player.replace(audioSource(id, next));
-        player.setPlaybackRate(speed);
-        player.play();
+      if (didJustFinish) {
+        playNext();
       }
     });
     return () => subscription.remove();
-  }, [player, part, parts, id, speed]);
+  }, [player]);
 
   const toggle = () => {
-    if (part === undefined) {
-      playPart(0);
+    if (loading) {
+      return;
+    }
+    if (part === undefined || prepare.isError) {
+      playPart(part ?? 0);
     } else if (status.playing) {
       player.pause();
     } else if (status.didJustFinish) {
@@ -63,45 +86,52 @@ export function ListenBar({ id, parts }: { id: string; parts: number }) {
   const progress = part === undefined ? 0 : (part + listened) / parts;
 
   return (
-    <View className="flex-row items-center gap-2 rounded-[20px] border border-line bg-card px-3 py-2">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={status.playing ? "Pause" : "Listen with Bulbul"}
-        hitSlop={6}
-        onPress={toggle}
-        className="h-9 w-9 items-center justify-center rounded-full bg-ink active:opacity-80"
-      >
-        {loading ? (
-          <ActivityIndicator size="small" color="#FFFFFF" />
-        ) : (
-          <Icon name={status.playing ? "pause" : "play"} color="#FFFFFF" size={16} />
-        )}
-      </Pressable>
-      <View className="flex-1 gap-1">
-        <View className="flex-row items-center justify-between">
-          <Text numberOfLines={1} className={`shrink text-ink ${TYPE.label}`}>
-            {loading ? "Getting the audio ready" : "Listen with Bulbul"}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Speed ${speed}`}
-            hitSlop={15}
-            onPress={nextSpeed}
-          >
-            <Text className={`text-ink-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
-              {speed === 1 ? "1.0" : speed}x
+    <View className="gap-2">
+      {prepare.isError ? <ErrorText>{messageOf(prepare.error)}</ErrorText> : null}
+      <View className="flex-row items-center gap-2 rounded-[20px] border border-line bg-card px-3 py-2">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={status.playing ? "Pause" : "Listen with Bulbul"}
+          hitSlop={6}
+          onPress={toggle}
+          className="h-9 w-9 items-center justify-center rounded-full bg-ink active:opacity-80"
+        >
+          {loading ? (
+            <ActivityIndicator size="small" color="#FFFFFF" />
+          ) : (
+            <Icon name={status.playing ? "pause" : "play"} color="#FFFFFF" size={16} />
+          )}
+        </Pressable>
+        <View className="flex-1 gap-1">
+          <View className="flex-row items-center justify-between">
+            <Text numberOfLines={1} className={`shrink text-ink ${TYPE.label}`}>
+              {loading ? "Getting the audio ready" : "Listen with Bulbul"}
             </Text>
-          </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Speed ${speed}`}
+              hitSlop={15}
+              onPress={nextSpeed}
+            >
+              <Text className={`text-ink-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
+                {speed === 1 ? "1.0" : speed}x
+              </Text>
+            </Pressable>
+          </View>
+          <View className="h-1 overflow-hidden rounded-full bg-sand">
+            <View className="h-full rounded-full bg-ink" style={{ width: `${progress * 100}%` }} />
+          </View>
         </View>
-        <View className="h-1 overflow-hidden rounded-full bg-sand">
-          <View className="h-full rounded-full bg-ink" style={{ width: `${progress * 100}%` }} />
-        </View>
-      </View>
-      <View
-        className="rounded-full border border-line bg-sand px-2 py-1"
-        accessibilityLabel="Read in English"
-      >
-        <Text className={`text-ink ${TYPE.label}`}>EN</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Reading in ${LANGUAGES[language].english}. Change language`}
+          hitSlop={{ top: 12, bottom: 12, left: 4, right: 12 }}
+          onPress={onPickLanguage}
+          className="flex-row items-center gap-1 rounded-full border border-line bg-sand px-2 py-1 active:opacity-70"
+        >
+          <Icon name="languages" size={14} />
+          <Text className={`text-ink ${TYPE.label}`}>{LANGUAGES[language].short}</Text>
+        </Pressable>
       </View>
     </View>
   );

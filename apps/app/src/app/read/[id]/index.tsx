@@ -5,6 +5,9 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-nati
 import type { NativeScrollEvent, ScrollViewInstance } from "react-native";
 
 import { TYPE, useGoBack } from "@/design";
+import { LanguageSheet } from "@/language-sheet";
+import { ENGLISH, LANGUAGES } from "@/languages";
+import type { Language } from "@/languages";
 import { ListenBar } from "@/listen-bar";
 import { messageOf } from "@/me";
 import { ROME } from "@/mock/rome";
@@ -90,6 +93,11 @@ const usePages = (id: string, finished: boolean) => {
 
   return {
     pages,
+    /** Finds the place again in a translation, where the text is longer or shorter. */
+    restoreAgain: () => {
+      restored.current = false;
+      heights.current = { screen: 0, content: 0 };
+    },
     scrollProps: {
       ref: scroller,
       scrollEventThrottle: 100,
@@ -105,11 +113,21 @@ export default function ReaderScreen() {
   useKeepAwake();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: chapter, isError, error, refetch, isFetching } = useChapter(id);
-  const finish = useFinishChapter(id);
-  const { save: forget, finishRome } = useReadingProgress();
-  const { pages, scrollProps } = usePages(id, finish.isSuccess);
+  const { save: forget, finishRome, language: preferred, setLanguage } = useReadingProgress();
   const isRome = id === ROME.id;
+  // The server does not know this chapter, so it cannot translate it.
+  const language = isRome ? ENGLISH : preferred;
+  const { data: chapter, isError, error, refetch, isFetching } = useChapter(id, language);
+  const finish = useFinishChapter(id);
+  const { pages, restoreAgain, scrollProps } = usePages(id, finish.isSuccess);
+  const [picking, setPicking] = useState(false);
+  const chooseLanguage = (next: Language) => {
+    setPicking(false);
+    if (next !== language) {
+      restoreAgain();
+      setLanguage(next);
+    }
+  };
   const openQuiz = () =>
     router.navigate({ pathname: isRome ? "/skill/[id]/quiz" : "/read/[id]/quiz", params: { id } });
 
@@ -134,9 +152,23 @@ export default function ReaderScreen() {
             <>
               <ErrorText>{messageOf(error)}</ErrorText>
               <Button title="Try again" kind="secondary" busy={isFetching} onPress={() => void refetch()} />
+              {language === ENGLISH ? null : (
+                <TextLink title="Read in English" onPress={() => chooseLanguage(ENGLISH)} />
+              )}
             </>
           ) : (
-            <ActivityIndicator color="#111318" size="large" />
+            <>
+              <ActivityIndicator color="#111318" size="large" />
+              {language === ENGLISH ? null : (
+                <>
+                  <Text accessibilityLiveRegion="polite" className={`text-center text-ink-soft ${TYPE.body}`}>
+                    Getting the {LANGUAGES[language].english} version ready. The first time takes a little
+                    longer.
+                  </Text>
+                  <TextLink title="Read in English" onPress={() => chooseLanguage(ENGLISH)} />
+                </>
+              )}
+            </>
           )}
         </View>
       </SafeArea>
@@ -150,7 +182,7 @@ export default function ReaderScreen() {
         {...scrollProps}
         contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 24, gap: 16 }}
       >
-        <Text accessibilityRole="header" className="font-reader-strong text-[24px] leading-[30px] text-ink">
+        <Text accessibilityRole="header" className="font-reader-strong text-[24px] leading-[36px] text-ink">
           {chapter.chapter}
         </Text>
         {chapter.paragraphs.map((paragraph, index) => (
@@ -165,7 +197,15 @@ export default function ReaderScreen() {
         )}
       </ScrollView>
       <View className="gap-3 px-6 pb-7 pt-3">
-        {chapter.audioParts > 0 ? <ListenBar id={id} parts={chapter.audioParts} /> : null}
+        {chapter.audioParts > 0 ? (
+          <ListenBar
+            key={language}
+            id={id}
+            language={language}
+            parts={chapter.audioParts}
+            onPickLanguage={() => setPicking(true)}
+          />
+        ) : null}
         {finish.isError ? <ErrorText>{messageOf(finish.error)}</ErrorText> : null}
         {finish.isSuccess ? (
           <>
@@ -184,6 +224,9 @@ export default function ReaderScreen() {
           />
         )}
       </View>
+      {picking ? (
+        <LanguageSheet language={language} onChoose={chooseLanguage} onClose={() => setPicking(false)} />
+      ) : null}
     </SafeArea>
   );
 }

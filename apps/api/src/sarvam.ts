@@ -1,5 +1,9 @@
 import { SarvamAIClient } from "sarvamai";
+import type { SarvamAI } from "sarvamai";
 import { z } from "zod";
+
+import { ENGLISH } from "./languages";
+import type { Language } from "./languages";
 
 export const quizSchema = z
   .array(
@@ -34,8 +38,25 @@ const checkSchema = z.object({ checks: z.array(z.object({ correct: z.array(z.str
 
 export type Ai = {
   /** Reads up to 2,500 characters aloud, as MP3. */
-  speak: (text: string) => Promise<Buffer>;
+  speak: (text: string, language: Language) => Promise<Buffer>;
+  /** Translates up to 2,000 characters of English, and keeps the line breaks. */
+  translate: (text: string, language: Language) => Promise<string>;
   writeQuiz: (title: string, text: string) => Promise<Quiz>;
+};
+
+/** A storytelling voice for each language. Bulbul has none of its own for Malayalam and Odia, but any voice can speak them. */
+const VOICES: Record<Language, SarvamAI.TextToSpeechSpeaker> = {
+  "en-IN": "shubh_en_audiobook",
+  "hi-IN": "shilpa_hi_narration",
+  "bn-IN": "arnab_bn_conversation",
+  "gu-IN": "bhavik_gu_conversation",
+  "kn-IN": "suchitra_kn_narration",
+  "ml-IN": "shubh_en_audiobook",
+  "mr-IN": "ritu_mr_narration",
+  "od-IN": "shubh_en_audiobook",
+  "pa-IN": "harpreet_pa_narration",
+  "ta-IN": "vijay_ta_narration",
+  "te-IN": "tarun_te_narration",
 };
 
 const shuffle = <Item>(items: ReadonlyArray<Item>) =>
@@ -127,13 +148,13 @@ export const createSarvam = (apiKey: string): Ai => {
   };
 
   return {
-    speak: async (text) => {
+    speak: async (text, language) => {
       const { audios } = await client.textToSpeech.convert(
         {
           text,
-          language_code: "en-IN",
+          language_code: language,
           model: "bulbul:v4-flash",
-          speaker: "shubh_en_audiobook",
+          speaker: VOICES[language],
           output_audio_codec: "mp3",
         },
         { timeoutInSeconds: 60 },
@@ -143,6 +164,22 @@ export const createSarvam = (apiKey: string): Ai => {
         throw new Error("Bulbul returned no audio");
       }
       return Buffer.from(audio, "base64");
+    },
+
+    translate: async (text, language) => {
+      const { translated_text: translated } = await client.text.translate(
+        {
+          input: text,
+          source_language_code: ENGLISH,
+          target_language_code: language,
+          model: "sarvam-translate:v1",
+        },
+        { timeoutInSeconds: 60 },
+      );
+      if (translated.trim() === "") {
+        throw new Error("Sarvam Translate returned no text");
+      }
+      return translated.trim();
     },
 
     writeQuiz: async (title, text) => {

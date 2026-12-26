@@ -6,6 +6,8 @@ import { z } from "zod";
 import { create } from "zustand";
 
 import { API_URL, api } from "@/api";
+import { ENGLISH, LANGUAGES, isLanguage } from "@/languages";
+import type { Language } from "@/languages";
 import { FriendlyError } from "@/me";
 import { RETIRED } from "@/mock/books";
 import { ROME } from "@/mock/rome";
@@ -16,10 +18,21 @@ const progressSchema = z.record(z.string(), z.number());
 
 const dayOf = (date: Date) => format(date, "yyyy-MM-dd");
 
+const readLanguage = (): Language => {
+  const saved = storage.getString("language");
+  return isLanguage(saved) ? saved : ENGLISH;
+};
+
+/** Translating, recording and writing questions can take longer than other requests. */
+const SLOW: RequestInit & { timeout: number } = { timeout: 120_000 };
+
 type ReadingProgress = {
   /** How far each chapter was scrolled, from 0 to 1. Kept on this phone. */
   progress: z.infer<typeof progressSchema>;
   save: (id: string, progress: number) => void;
+  /** What books are read, heard and quizzed in. */
+  language: Language;
+  setLanguage: (language: Language) => void;
   /** The day the chapter that only this app knows was last finished. */
   romeReadOn: string | undefined;
   finishRome: () => void;
@@ -33,6 +46,11 @@ export const useReadingProgress = create<ReadingProgress>((set, get) => ({
     storage.set("progress", JSON.stringify(progress));
     set({ progress });
   },
+  language: readLanguage(),
+  setLanguage: (language) => {
+    storage.set("language", language);
+    set({ language });
+  },
   romeReadOn: storage.getString("romeReadOn"),
   finishRome: () => {
     const today = dayOf(new Date());
@@ -42,7 +60,7 @@ export const useReadingProgress = create<ReadingProgress>((set, get) => ({
   },
   reset: () => {
     storage.clearAll();
-    set({ progress: {}, romeReadOn: undefined });
+    set({ progress: {}, language: ENGLISH, romeReadOn: undefined });
   },
 }));
 
@@ -66,19 +84,29 @@ export const useChapters = () => {
   });
 };
 
-export const useChapter = (id: string) =>
+export const useChapter = (id: string, language: Language) =>
   useQuery({
-    queryKey: ["chapter", id],
+    queryKey: ["chapter", id, language],
     queryFn: async () => {
       if (id === ROME.id) {
         return ROME;
       }
-      const response = await api.chapters[":id"].$get({ param: { id } });
+      const response = await api.chapters[":id"].$get({ param: { id }, query: { language } }, { init: SLOW });
+      if (response.status === 429) {
+        throw new FriendlyError("That's all the new translations for today. You can still read in English.");
+      }
+      if (response.status === 503) {
+        throw new FriendlyError(
+          `The ${LANGUAGES[language].english} version isn't ready. Try again in a moment.`,
+        );
+      }
       if (response.status !== 200) {
         throw new Error("/chapters/:id failed");
       }
       return response.json();
     },
+    // The server already tried and said why it could not, so only the user asks again.
+    retry: (failures, error) => !(error instanceof FriendlyError) && failures < 3,
     staleTime: Infinity,
     // Opening a chapter starts its clock on the server, so always ask again.
     gcTime: 0,
@@ -118,13 +146,17 @@ export const useFinishChapter = (id: string) => {
   });
 };
 
-export const useQuiz = (id: string) =>
+export const useQuiz = (id: string, language: Language) =>
   useQuery({
-    queryKey: ["quiz", id],
+    queryKey: ["quiz", id, language],
     queryFn: async () => {
-      // Writing and checking new questions can take longer than other requests.
-      const init: RequestInit & { timeout: number } = { timeout: 60_000 };
-      const response = await api.chapters[":id"].quiz.$get({ param: { id } }, { init });
+      const response = await api.chapters[":id"].quiz.$get(
+        { param: { id }, query: { language } },
+        { init: SLOW },
+      );
+      if (response.status === 429) {
+        throw new FriendlyError("That's all the new quizzes for today. Come back tomorrow for this one.");
+      }
       if (response.status !== 200) {
         throw new FriendlyError("The quiz isn't ready. Try again in a moment.");
       }
@@ -134,11 +166,15 @@ export const useQuiz = (id: string) =>
     retry: false,
   });
 
-export const useAnswerQuiz = (id: string) => {
+export const useAnswerQuiz = (id: string, language: Language) => {
   const refresh = useRefreshCoins();
   return useMutation({
     mutationFn: async (answers: Array<number>) => {
-      const response = await api.chapters[":id"].quiz.$post({ param: { id }, json: { answers } });
+      const response = await api.chapters[":id"].quiz.$post({
+        param: { id },
+        query: { language },
+        json: { answers },
+      });
       if (response.status !== 200) {
         throw new Error("/quiz failed");
       }
@@ -150,7 +186,21 @@ export const useAnswerQuiz = (id: string) => {
   });
 };
 
-export const audioSource = (id: string, part: number) => ({
-  uri: `${API_URL}/chapters/${id}/audio/${part}`,
+/** Makes the server record this part if nobody has listened to it yet, without downloading it. */
+export const prepareAudio = async (id: string, language: Language, part: number) => {
+  const response = await api.chapters[":id"].audio[":part"].$get(
+    { param: { id, part: String(part) }, query: { language } },
+    { init: { ...SLOW, method: "HEAD" } },
+  );
+  if (response.status === 429) {
+    throw new FriendlyError("That's all the new audio for today. You can still read the chapter.");
+  }
+  if (response.status !== 200) {
+    throw new FriendlyError("The audio isn't ready. Tap play to try again.");
+  }
+};
+
+export const audioSource = (id: string, language: Language, part: number) => ({
+  uri: `${API_URL}/chapters/${id}/audio/${part}?language=${language}`,
   headers: { Authorization: `Bearer ${useSession.getState().token ?? ""}` },
 });
