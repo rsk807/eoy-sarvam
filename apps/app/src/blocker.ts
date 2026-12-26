@@ -17,6 +17,7 @@ import { AndroidImportance, requestPermissionsAsync, setNotificationChannelAsync
 import type { TFunction } from "i18next";
 
 import { APP_NAME, APPS } from "@/settings";
+import { useTries } from "@/tries";
 
 /** The texts are kept on the phone, so the lock screen needs no internet and does not wait for the app. */
 export const syncBlocker = (t: TFunction) => {
@@ -43,10 +44,12 @@ export const getSecondsLeft = () => getRemainingUnlockTime();
 
 /** The library replaces the time that is left, so add it back. It only takes whole minutes. */
 export const addMinutes = async (minutes: number) => {
+  useTries.getState().startBreak();
   await temporaryUnlock(Math.ceil(getSecondsLeft() / 60) + minutes);
 };
 
 export const lockNow = async () => {
+  useTries.getState().endBreak();
   await relockApps();
 };
 

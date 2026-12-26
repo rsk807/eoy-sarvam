@@ -23,13 +23,13 @@ import { Segmented } from "@/segmented";
 import { APPS, BACKGROUNDS, useLanguage, useSettings } from "@/settings";
 import type { Appearance } from "@/settings";
 import { TabPage } from "@/tab-bar";
-import { clockText, useEverySecond } from "@/time";
+import { DAY_MS, clockText, useEverySecond } from "@/time";
+import { useTries } from "@/tries";
 import { Button, COINS, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
 
 import streakFire from "../../../assets/streak-fire.json";
 
-const DAY_MS = 24 * 60 * 60_000;
 const FLAME_SIZE = 236;
 
 function Row({ first = false, children }: { first?: boolean; children: ReactNode }) {
@@ -408,6 +408,7 @@ export default function ProfileScreen() {
           stopBlocker();
           reset();
           useReadingProgress.getState().reset();
+          useTries.getState().reset();
           client.clear();
           await signOut();
         },
