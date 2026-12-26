@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
 
+export const DAY_MS = 24 * 60 * 60_000;
+const INDIA_AHEAD_MS = 5.5 * 60 * 60_000;
+
+/** The day in India at that moment, such as 2026-12-26. The server's limits start again at the same midnight. */
+export const dayInIndia = (at: number) => new Date(at + INDIA_AHEAD_MS).toISOString().slice(0, 10);
+
 const pad = (value: number) => String(value).padStart(2, "0");
 
 /** 4:18, or 1:04:18 from an hour on. */

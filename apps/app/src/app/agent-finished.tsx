@@ -5,10 +5,10 @@ import { BackHandler, Text, View } from "react-native";
 import { CARD, LogoTile, TYPE } from "@/design";
 import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
-import { BLOCKED_LAST_SESSION } from "@/mock/stats";
 import { Rise, RollingNumber } from "@/motion";
 import { FOCUS_TARGET } from "@/rewards";
 import { ScenePage } from "@/scene";
+import { countTriesBetween, useTries } from "@/tries";
 import { Button, SafeArea } from "@/ui";
 
 function SummaryRow({
@@ -49,6 +49,8 @@ function SummaryRow({
 function Recap({ recap, agent }: { recap: Me["recap"]; agent: Me["agent"] }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const tries = useTries((state) => state.tries);
+  const endedAt = recap ? new Date(recap.endedAt).getTime() : 0;
   return (
     <ScenePage
       climbed={agent.secondsToday / 60 / FOCUS_TARGET}
@@ -86,7 +88,7 @@ function Recap({ recap, agent }: { recap: Me["recap"]; agent: Me["agent"] }) {
             <SummaryRow
               order={3}
               label={t("recap.blocked")}
-              value={BLOCKED_LAST_SESSION}
+              value={countTriesBetween(tries, endedAt - recap.seconds * 1000, endedAt)}
               color="text-strength"
             />
             <SummaryRow

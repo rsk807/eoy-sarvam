@@ -30,6 +30,7 @@ import { useSession } from "@/session";
 import { useSettings } from "@/settings";
 import { Splash } from "@/splash";
 import { SystemBars, ThemeFade } from "@/theme";
+import { useTries } from "@/tries";
 import { UpdateScreen } from "@/update-screen";
 
 void preventAutoHideAsync();
@@ -67,8 +68,12 @@ export default function RootLayout() {
 
   useEffect(() => {
     void useSession.getState().restore();
+    useTries.getState().read();
     const subscription = AppState.addEventListener("change", (state) => {
       focusManager.setFocused(state === "active");
+      if (state === "active") {
+        useTries.getState().read();
+      }
     });
     return () => subscription.remove();
   }, []);
