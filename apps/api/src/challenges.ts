@@ -44,9 +44,13 @@ export type Idea = (typeof IDEAS)[number]["id"];
 
 type Row = typeof friendChallenges.$inferSelect;
 
+type Status = "open" | "done" | "skipped";
+
 /** One that is still open at midnight counts as skipped. */
-export const statusOf = ({ doneAt, skippedAt, day }: Pick<Row, "doneAt" | "skippedAt" | "day">, now: Date) =>
-  doneAt ? "done" : skippedAt || day !== dayOf(now) ? "skipped" : "open";
+export const statusOf = (
+  { doneAt, skippedAt, day }: Pick<Row, "doneAt" | "skippedAt" | "day">,
+  now: Date,
+): Status => (doneAt ? "done" : skippedAt || day !== dayOf(now) ? "skipped" : "open");
 
 type Proof =
   | { ok: true; result: { done: true; earned: number } | { done: false; reason: string } }
@@ -228,15 +232,21 @@ export const createChallenges = (db: Database, ai: Ai | undefined, live: Live) =
         .groupBy(ledger.userId);
       const canEarn = (person: string) =>
         (paid.find((row) => row.userId === person)?.times ?? 0) < CHALLENGES_PAID_DAILY;
-      const rows = both.filter(canEarn).map((person) => ({
-        userId: person,
-        currency: challenge.currency,
-        amount: CHALLENGE_REWARD,
-        reason: "challenge" as const,
-        key: `challenge:${id}`,
-        day,
-        createdAt: now,
-      }));
+      const rows = both.flatMap((person) =>
+        canEarn(person)
+          ? [
+              {
+                userId: person,
+                currency: challenge.currency,
+                amount: CHALLENGE_REWARD,
+                reason: "challenge" as const,
+                key: `challenge:${id}`,
+                day,
+                createdAt: now,
+              },
+            ]
+          : [],
+      );
       if (rows.length > 0) {
         await tx.insert(ledger).values(rows);
       }

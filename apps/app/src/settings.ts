@@ -26,6 +26,7 @@ const GYM = "gym";
 const FAMILY = "family";
 const APPEARANCE = "appearance";
 const BACKGROUND = "background";
+const HELD_BREAK = "held-break";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -46,6 +47,19 @@ const familySchema = z.array(
   }),
 );
 export type FamilyMember = z.infer<typeof familySchema>[number];
+
+const heldBreakSchema = z.object({
+  id: z.string(),
+  from: z.string(),
+  title: z.string(),
+  proof: z.string(),
+  currency: z.enum(["mind", "health", "strength"]),
+  reward: z.number(),
+  /** What was left of the break when the challenge arrived. */
+  seconds: z.number(),
+});
+/** A break that a friend's challenge paused. */
+export type HeldBreak = z.infer<typeof heldBreakSchema>;
 
 const readSaved = <Value>(key: string, schema: z.ZodType<Value>) => {
   const saved = storage.getString(key);
@@ -73,6 +87,9 @@ type Settings = {
   family: Array<FamilyMember>;
   saveGym: (gym: Gym) => void;
   saveFamily: (family: Array<FamilyMember>) => void;
+  /** Kept on the phone, so the time comes back even after a restart. */
+  heldBreak: HeldBreak | undefined;
+  setHeldBreak: (held: HeldBreak | undefined) => void;
   finishOnboarding: () => void;
   setGuarded: (id: string, guarded: boolean) => void;
   reset: () => void;
@@ -101,6 +118,15 @@ export const useSettings = create<Settings>((set, get) => ({
     storage.set(FAMILY, JSON.stringify(family));
     set({ family });
   },
+  heldBreak: readSaved(HELD_BREAK, heldBreakSchema),
+  setHeldBreak: (heldBreak) => {
+    if (heldBreak) {
+      storage.set(HELD_BREAK, JSON.stringify(heldBreak));
+    } else {
+      storage.remove(HELD_BREAK);
+    }
+    set({ heldBreak });
+  },
   finishOnboarding: () => {
     storage.set(ONBOARDED, true);
     set({ onboarded: true });
@@ -116,7 +142,7 @@ export const useSettings = create<Settings>((set, get) => ({
     // The look belongs to the phone and not to the account, so it survives signing out.
     storage.set(APPEARANCE, get().appearance);
     storage.set(BACKGROUND, get().background);
-    set({ onboarded: false, unguarded: [], gym: undefined, family: [] });
+    set({ onboarded: false, unguarded: [], gym: undefined, family: [], heldBreak: undefined });
   },
 }));
 

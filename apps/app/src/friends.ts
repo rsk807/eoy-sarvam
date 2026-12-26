@@ -25,6 +25,24 @@ export const useFriends = () =>
     gcTime: Infinity,
   });
 
+/** Usernames of friends whose break is running now. The phones need a few seconds to answer. */
+export const useBreaks = (enabled: boolean) =>
+  useQuery({
+    queryKey: ["breaks"],
+    queryFn: async () => {
+      const response = await api.friends.breaks.$get();
+      if (response.status !== 200) {
+        throw new Error(`/friends/breaks: ${response.status}`);
+      }
+      return (await response.json()).onBreak;
+    },
+    enabled,
+    refetchInterval: 10_000,
+    subscribed: useIsFocused(),
+    // A break that has ended must not still look open.
+    gcTime: 0,
+  });
+
 const useRefreshFriends = () => {
   const client = useQueryClient();
   return () => client.invalidateQueries({ queryKey: ["friends"] });
@@ -82,5 +100,33 @@ export const useRemoveFriend = () => {
       }
     },
     onSettled: refresh,
+  });
+};
+
+export const useMuteFriend = () => {
+  const refresh = useRefreshFriends();
+  return useMutation({
+    mutationFn: async ({ username, muted }: { username: string; muted: boolean }) => {
+      const response = await api.friends[":username"].mute.$put({ param: { username }, json: { muted } });
+      if (!response.ok) {
+        throw new Error(`/friends/mute: ${response.status}`);
+      }
+    },
+    onSettled: refresh,
+  });
+};
+
+export const useSetSharing = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (on: boolean) => {
+      const response = await api.sharing.$put({ json: { on } });
+      if (!response.ok) {
+        throw new Error(`/sharing: ${response.status}`);
+      }
+    },
+    // The account decides whether this phone stays connected.
+    onSettled: () =>
+      Promise.all(["friends", "me"].map((key) => client.invalidateQueries({ queryKey: [key] }))),
   });
 };

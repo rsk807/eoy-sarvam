@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { FadeInUp } from "react-native-reanimated";
 
@@ -81,6 +81,11 @@ export default function BlockedScreen() {
   const clock = useFocusClock(me);
   const water = useDrink();
   const emergency = useEmergencyPass();
+
+  const heldBreak = useSettings((settings) => settings.heldBreak);
+  if (heldBreak) {
+    return <Redirect href={{ pathname: "/challenge/[id]", params: { id: heldBreak.id } }} />;
+  }
 
   const problem = water.error ?? emergency.error;
   const waterDone = me !== undefined && me.water.glasses >= me.water.cap;
