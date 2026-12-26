@@ -19,6 +19,8 @@ const page = `${import.meta.dir}/../public`;
 const server = Bun.serve({
   port: env.PORT,
   hostname: "0.0.0.0",
+  // Bun hangs up after 10 quiet seconds, and Sarvam can need longer to translate a chapter or write a quiz.
+  idleTimeout: 180,
   routes: {
     "/": new Response(Bun.file(`${page}/index.html`)),
     "/style.css": new Response(Bun.file(`${page}/style.css`)),

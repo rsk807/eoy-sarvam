@@ -10,11 +10,22 @@ import type { AppType } from "../src/app";
 import { createApp } from "../src/app";
 import { SESSION_MS } from "../src/auth";
 import { createBookshelf } from "../src/bookshelf";
-import { books, challenges, chapterAudio, quizzes, users } from "../src/db/schema";
+import {
+  books,
+  challenges,
+  chapterAudio,
+  chapterTranslations,
+  quizTranslations,
+  quizzes,
+  users,
+} from "../src/db/schema";
 import { AGENT_TIMEOUT_MS, DAILY_LIMITS, streakOf } from "../src/economy";
-import { audioParts } from "../src/reading";
+import { LANGUAGES } from "../src/languages";
+import { audioParts, findChapter } from "../src/reading";
 import { pickFair } from "../src/sarvam";
 import type { Ai } from "../src/sarvam";
+import { cutText } from "../src/text";
+import { translateLines, translateQuiz } from "../src/translation";
 import { createPasskey } from "./authenticator";
 import { createBookSource } from "./book-source";
 
@@ -25,13 +36,24 @@ const bearer = (token: string) => ({ headers: { Authorization: `Bearer ${token}`
 let app: AppType;
 let now: Date;
 let spoken: Array<string>;
+let translated: Array<string>;
 let quizzesWritten: number;
+/** Marks every line, the way a translation changes every line but keeps the line breaks. */
+const markLines = (text: string, language: string) =>
+  text
+    .split("\n")
+    .map((line) => `${language} ${line}`)
+    .join("\n");
 let source: ReturnType<typeof createBookSource>;
 let bookshelf: ReturnType<typeof createBookshelf>;
 const ai: Ai = {
   speak: async (text) => {
     spoken.push(text);
     return Buffer.from("mp3");
+  },
+  translate: async (text, language) => {
+    translated.push(text);
+    return markLines(text, language);
   },
   writeQuiz: async () => {
     quizzesWritten += 1;
@@ -54,9 +76,12 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await db.execute(sql`truncate ${users}, ${challenges}, ${chapterAudio}, ${quizzes}, ${books} cascade`);
+  await db.execute(
+    sql`truncate ${users}, ${challenges}, ${chapterAudio}, ${chapterTranslations}, ${quizzes}, ${quizTranslations}, ${books} cascade`,
+  );
   now = new Date("2026-12-25T06:00:00Z");
   spoken = [];
+  translated = [];
   quizzesWritten = 0;
   source = createBookSource();
   bookshelf = createBookshelf(db, source);
@@ -540,13 +565,13 @@ describe("library", () => {
     await bookshelf.stock(now, 0);
     const shelf = async () => (await api().shelf.$get({}, phone)).json();
     const read = async (id: string) => {
-      await api().chapters[":id"].$get({ param: { id } }, phone);
+      await api().chapters[":id"].$get({ param: { id }, query: {} }, phone);
       advance(5 * MINUTE);
       return (await api().chapters[":id"].finish.$post({ param: { id } }, phone)).status;
     };
     expect((await shelf()).reading).toEqual([]);
     expect(await read("1342-1")).toBe(200);
-    await api().chapters[":id"].$get({ param: { id: "345-2" } }, phone);
+    await api().chapters[":id"].$get({ param: { id: "345-2" }, query: {} }, phone);
     const { reading, chaptersToday } = await shelf();
     expect(chaptersToday).toBe(1);
     expect(reading).toMatchObject([
@@ -565,7 +590,7 @@ describe("reading", () => {
   test("a chapter pays once a day, and only after enough time to read it", async () => {
     const phone = await signUp();
     expect((await api().chapters[":id"].finish.$post({ param }, phone)).status).toBe(409);
-    await api().chapters[":id"].$get({ param }, phone);
+    await api().chapters[":id"].$get({ param, query: {} }, phone);
     advance(20_000);
     expect((await api().chapters[":id"].finish.$post({ param }, phone)).status).toBe(409);
     advance(2 * MINUTE);
@@ -583,7 +608,7 @@ describe("reading", () => {
   test("the same minutes cannot pay for two chapters", async () => {
     const phone = await signUp();
     for (const id of ["1342-1", "1342-2"]) {
-      await api().chapters[":id"].$get({ param: { id } }, phone);
+      await api().chapters[":id"].$get({ param: { id }, query: {} }, phone);
     }
     advance(5 * MINUTE);
     const finish = async (id: string) =>
@@ -596,7 +621,7 @@ describe("reading", () => {
   test("audio is made once, even when two people ask together", async () => {
     const phone = await signUp();
     const listen = (part = "0") =>
-      api().chapters[":id"].audio[":part"].$get({ param: { ...param, part } }, phone);
+      api().chapters[":id"].audio[":part"].$get({ param: { ...param, part }, query: {} }, phone);
     const both = await Promise.all([listen(), listen()]);
     expect(both.map((response) => response.status)).toEqual([200, 200]);
     expect(await (await listen()).text()).toBe("mp3");
@@ -610,7 +635,7 @@ describe("reading", () => {
       sql`insert into daily_usage select id, '2026-12-25', 'quiz', ${DAILY_LIMITS.quiz - 1} from ${users}`,
     );
     const quiz = async (id: string) =>
-      (await api().chapters[":id"].quiz.$get({ param: { id } }, phone)).status;
+      (await api().chapters[":id"].quiz.$get({ param: { id }, query: {} }, phone)).status;
     expect([await quiz("1342-1"), await quiz("1342-2"), await quiz("1342-1")]).toEqual([200, 429, 200]);
     advance(24 * 60 * MINUTE);
     expect(await quiz("1342-2")).toBe(200);
@@ -641,15 +666,145 @@ describe("reading", () => {
 
   test("a quiz hides its answers, and pays once a day from three right answers", async () => {
     const phone = await signUp();
-    const quiz = await api().chapters[":id"].quiz.$get({ param }, phone);
+    const quiz = await api().chapters[":id"].quiz.$get({ param, query: {} }, phone);
     expect(await quiz.text()).not.toContain("answer");
     const hand = async (answers: Array<number>) =>
-      (await api().chapters[":id"].quiz.$post({ param, json: { answers } }, phone)).json();
+      (await api().chapters[":id"].quiz.$post({ param, query: {}, json: { answers } }, phone)).json();
     expect(await hand([0, 1, 0, 0])).toMatchObject({ correct: 2, passed: false, earned: 0 });
     expect(await hand([0, 1, 2, 0])).toMatchObject({ correct: 3, passed: true, earned: 2 });
     expect(await hand([0, 1, 2, 3])).toMatchObject({ correct: 4, passed: true, earned: 0 });
-    await api().chapters[":id"].quiz.$get({ param }, phone);
+    await api().chapters[":id"].quiz.$get({ param, query: {} }, phone);
     expect(quizzesWritten).toBe(1);
+  });
+});
+
+describe("reading in other languages", () => {
+  const param = { id: "1342-1" };
+  beforeEach(() => bookshelf.stock(now, 0));
+  const hindi = { param, query: { language: "hi-IN" } } as const;
+
+  test("a chapter is translated once, paragraph by paragraph, and stays in English by default", async () => {
+    const phone = await signUp();
+    const open = () => api().chapters[":id"].$get(hindi, phone);
+    const both = await Promise.all([open(), open()]);
+    expect(both.map((response) => response.status)).toEqual([200, 200]);
+    const paid = translated.length;
+    const chapter = await findChapter(db, "1342-1");
+    const saved = await open();
+    if (saved.status !== 200) {
+      throw new Error(`the translation did not open: ${saved.status}`);
+    }
+    const hindiChapter = await saved.json();
+    expect(hindiChapter).toMatchObject({
+      title: chapter?.title ?? "",
+      chapter: `hi-IN ${chapter?.chapter}`,
+    });
+    // A paragraph over Sarvam's limit is sent in pieces, and each piece gets a mark.
+    const unmarked = hindiChapter.paragraphs.map((paragraph) => paragraph.replaceAll("hi-IN ", ""));
+    expect(unmarked).toEqual(chapter?.paragraphs ?? []);
+    expect(hindiChapter.paragraphs.every((paragraph) => paragraph.startsWith("hi-IN "))).toBe(true);
+    expect(translated).toHaveLength(paid);
+    const english = await api().chapters[":id"].$get({ param, query: {} }, phone);
+    expect(await english.json()).toMatchObject({ paragraphs: chapter?.paragraphs ?? [] });
+    expect(translated).toHaveLength(paid);
+  });
+
+  test("the audio reads the translation, and each language keeps its own", async () => {
+    const phone = await signUp();
+    const listen = (language: "en-IN" | "hi-IN") =>
+      api().chapters[":id"].audio[":part"].$get(
+        { param: { id: "1342-1", part: "0" }, query: { language } },
+        phone,
+      );
+    for (const language of ["hi-IN", "en-IN", "hi-IN"] as const) {
+      expect((await listen(language)).status).toBe(200);
+    }
+    expect(spoken).toHaveLength(2);
+    expect(spoken[0]).toStartWith("hi-IN ");
+    expect(spoken[1]).not.toContain("hi-IN");
+  });
+
+  test("a translated quiz has the same answers, and cannot be used to earn twice", async () => {
+    const phone = await signUp();
+    const quiz = await api().chapters[":id"].quiz.$get(hindi, phone);
+    expect(await quiz.json()).toContainEqual({
+      question: "hi-IN Question 0",
+      options: ["hi-IN a", "hi-IN b", "hi-IN c", "hi-IN d"],
+    });
+    const answers = { answers: [0, 1, 2, 3] };
+    const first = await api().chapters[":id"].quiz.$post({ ...hindi, json: answers }, phone);
+    expect(await first.json()).toMatchObject({ correct: 4, earned: 2 });
+    const again = await api().chapters[":id"].quiz.$post({ param, query: {}, json: answers }, phone);
+    expect(await again.json()).toMatchObject({ correct: 4, earned: 0 });
+    expect(quizzesWritten).toBe(1);
+  });
+
+  test("new translations stop at the daily limit, but saved ones stay free", async () => {
+    const phone = await signUp();
+    const open = async (id: string, language: (typeof LANGUAGES)[number]) =>
+      (await api().chapters[":id"].$get({ param: { id }, query: { language } }, phone)).status;
+    const wanted = ["1342-1", "1342-2", "1342-3"].flatMap((id) =>
+      LANGUAGES.filter((language) => language !== "en-IN").map((language) => ({ id, language })),
+    );
+    const statuses: Array<number> = [];
+    for (const { id, language } of wanted) {
+      statuses.push(await open(id, language));
+    }
+    expect(statuses.filter((status) => status === 200)).toHaveLength(DAILY_LIMITS.translation);
+    expect(statuses.at(-1)).toBe(429);
+    expect(await open("1342-1", "hi-IN")).toBe(200);
+    expect(await open("1342-3", "en-IN")).toBe(200);
+    advance(24 * 60 * MINUTE);
+    expect(await open("1342-3", "te-IN")).toBe(200);
+  });
+
+  test("a failed translation is not saved or counted, and English still opens", async () => {
+    const broken: Ai = { ...ai, translate: () => Promise.reject(new Error("offline")) };
+    app = createApp(db, { passkeyDomain: "localhost", bookshelf, ai: broken, clock: () => now });
+    const phone = await signUp();
+    for (let attempt = 0; attempt <= DAILY_LIMITS.translation; attempt += 1) {
+      expect((await api().chapters[":id"].$get(hindi, phone)).status).toBe(503);
+    }
+    expect((await api().chapters[":id"].$get({ param, query: {} }, phone)).status).toBe(200);
+    const unknown = await app.request("/chapters/1342-1?language=fr-FR", phone);
+    expect(unknown.status).toBe(400);
+  });
+
+  test("paragraphs still match when the translator merges lines", async () => {
+    const merging = {
+      translate: async (text: string, language: string) => markLines(text.replaceAll("\n", " "), language),
+    };
+    expect(await translateLines(merging, ["One.", "Two."], "ta-IN")).toEqual(["ta-IN One.", "ta-IN Two."]);
+    const poem = ["Roses\nViolets", "Prose."];
+    for (const translate of [merging.translate, ai.translate]) {
+      expect(await translateLines({ translate }, poem, "ta-IN")).toEqual([
+        "ta-IN Roses\nta-IN Violets",
+        "ta-IN Prose.",
+      ]);
+    }
+  });
+
+  test("a paragraph longer than the limit is cut between sentences and stays one paragraph", async () => {
+    const long = "A short sentence. ".repeat(300).trim();
+    const pieces = cutText(long, 1900);
+    expect(pieces.every((piece) => piece.length <= 1900 && piece.endsWith("."))).toBe(true);
+    expect(pieces.join(" ")).toBe(long);
+    expect(await translateLines({ translate: async (text) => text }, [long, "End."], "bn-IN")).toEqual([
+      long,
+      "End.",
+    ]);
+  });
+
+  test("a question stays in English when two of its options would read the same", async () => {
+    const question = {
+      question: "Where?",
+      options: ["home", "house", "inn", "road"],
+      answer: 0,
+      why: "Text.",
+    };
+    const quiz = [question, question, question, question];
+    const same = { translate: async (text: string) => text.replaceAll("house", "home") };
+    expect(await translateQuiz(same, quiz, "gu-IN")).toEqual(quiz);
   });
 });
 

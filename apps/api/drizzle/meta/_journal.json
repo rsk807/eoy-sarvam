@@ -15,6 +15,13 @@
       "when": 1798210741590,
       "tag": "0001_watery_nekra",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798259349095,
+      "tag": "0002_silky_alex_power",
+      "breakpoints": true
     }
   ]
 }

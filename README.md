@@ -17,6 +17,13 @@ We are building it for the Sarvam Year-End Hackathon, 25–30 December 2026. It 
 
 These are the designs, not screenshots. The app is built from them but doesn't match them everywhere yet.
 
+Books can also be read and heard in 10 Indian languages. These two are screenshots from an Android phone:
+
+<p>
+  <img src="docs/screenshots/reader-bengali.png" alt="Alice's Adventures in Wonderland in Bengali, being read aloud" width="24%" />
+  <img src="docs/screenshots/reader-marathi.png" alt="Alice's Adventures in Wonderland in Marathi, being read aloud" width="24%" />
+</p>
+
 ## How it works
 
 You earn four kinds of coins and spend them on 5 or 10 minutes. The clock only runs while a blocked app is open, and when it hits zero the block comes back.
@@ -30,7 +37,7 @@ You earn four kinds of coins and spend them on 5 or 10 minutes. The clock only r
 
 Prices double while Claude is working. If the laptop goes quiet for 15 minutes, they go back to normal. There is also one free 2-minute emergency pass a day.
 
-Sarvam does the AI parts: Bulbul reads the chapters aloud and Sarvam 105B writes the quizzes.
+Sarvam does the AI parts: Bulbul reads the chapters aloud, Sarvam 105B writes the quizzes, and Sarvam Translate puts both into Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam and Punjabi.
 
 The books come from [Project Gutenberg](https://www.gutenberg.org), about 61,000 of them in English. The API loads the catalogue once a week, and downloads a book the first time someone opens it. After that the book comes from our own database.
 

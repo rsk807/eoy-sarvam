@@ -4,6 +4,8 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { TYPE } from "@/design";
+import { LANGUAGES } from "@/languages";
+import type { Language } from "@/languages";
 import { messageOf } from "@/me";
 import { audioSource, prepareAudio } from "@/reading";
 import { ErrorText, Icon } from "@/ui";
@@ -11,20 +13,30 @@ import { ErrorText, Icon } from "@/ui";
 const SPEEDS = [1, 1.25, 1.5] as const;
 
 /** Plays the chapter part by part. Nothing is made or downloaded until the first tap. */
-export function ListenBar({ id, parts }: { id: string; parts: number }) {
+export function ListenBar({
+  id,
+  language,
+  parts,
+  onPickLanguage,
+}: {
+  id: string;
+  language: Language;
+  parts: number;
+  onPickLanguage: () => void;
+}) {
   const [part, setPart] = useState<number>();
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
   // The player keeps quiet about failures, so each part is asked for first and played once it is ready.
-  const prepare = useMutation({ mutationFn: (next: number) => prepareAudio(id, next) });
+  const prepare = useMutation({ mutationFn: (next: number) => prepareAudio(id, language, next) });
   const loading = prepare.isPending || (prepare.isSuccess && !status.isLoaded);
 
   const playPart = (next: number) => {
     setPart(next);
     prepare.mutate(next, {
       onSuccess: () => {
-        player.replace(audioSource(id, next));
+        player.replace(audioSource(id, language, next));
         player.setPlaybackRate(speed);
         player.play();
       },
@@ -110,12 +122,16 @@ export function ListenBar({ id, parts }: { id: string; parts: number }) {
             <View className="h-full rounded-full bg-ink" style={{ width: `${progress * 100}%` }} />
           </View>
         </View>
-        <View
-          className="rounded-full border border-line bg-sand px-2 py-1"
-          accessibilityLabel="Read in English"
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Reading in ${LANGUAGES[language].english}. Change language`}
+          hitSlop={{ top: 12, bottom: 12, left: 4, right: 12 }}
+          onPress={onPickLanguage}
+          className="flex-row items-center gap-1 rounded-full border border-line bg-sand px-2 py-1 active:opacity-70"
         >
-          <Text className={`text-ink ${TYPE.label}`}>EN</Text>
-        </View>
+          <Icon name="languages" size={14} />
+          <Text className={`text-ink ${TYPE.label}`}>{LANGUAGES[language].short}</Text>
+        </Pressable>
       </View>
     </View>
   );

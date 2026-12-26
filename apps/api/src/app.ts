@@ -13,6 +13,7 @@ import { GENRES } from "./catalogue";
 import type { Database } from "./db";
 import { laptops, pairingCodes } from "./db/schema";
 import { BASE_PRICES, CURRENCIES, WATER_DAILY_CAP, WORKING_MULTIPLIER, dayOf, streakOf } from "./economy";
+import { ENGLISH, LANGUAGES } from "./languages";
 import { packLaptopTool } from "./laptop-tool";
 import { rateLimit } from "./rate-limit";
 import {
@@ -47,6 +48,8 @@ const username = z
   .regex(/^[a-z0-9_]{3,20}$/, "Use 3 to 20 letters, numbers or underscores.");
 const key = z.uuid();
 const pairingCode = z.string().regex(/^\d{6}$/);
+/** Installed apps from before there were translations send no language. */
+const inLanguage = z.object({ language: z.enum(LANGUAGES).default(ENGLISH) });
 
 const bookId = z.object({ id: z.coerce.number().int().positive().max(99_999_999) });
 
@@ -277,11 +280,22 @@ export const createApp = (
 
       .get("/chapters", phone, async (c) => c.json(await listFirstChapters(db, c.get("user").id, clock())))
 
-      .get("/chapters/:id", phone, async (c) => {
+      .get("/chapters/:id", phone, zValidator("query", inLanguage), async (c) => {
         const chapter = await findChapter(db, c.req.param("id"));
-        return chapter
-          ? c.json(await openChapter(db, c.get("user").id, chapter, clock()), 200)
-          : c.json({ error: "not_found" } as const, 404);
+        if (!chapter) {
+          return c.json({ error: "not_found" } as const, 404);
+        }
+        const userId = c.get("user").id;
+        const { language } = c.req.valid("query");
+        const text = await library.getText(userId, chapter, language, clock()).catch(reportAiError);
+        if (text === "limit") {
+          return c.json({ error: "daily_limit" } as const, 429);
+        }
+        if (!text) {
+          return c.json({ error: "no_translation" } as const, 503);
+        }
+        // The reading clock starts here, so waiting for the translation does not count as reading.
+        return c.json(await openChapter(db, userId, chapter, text, clock()), 200);
       })
 
       .post("/chapters/:id/finish", phone, async (c) => {
@@ -295,11 +309,13 @@ export const createApp = (
           : c.json({ error: "too_fast", secondsLeft: result.secondsLeft } as const, 409);
       })
 
-      .get("/chapters/:id/audio/:part", phone, async (c) => {
+      .get("/chapters/:id/audio/:part", phone, zValidator("query", inLanguage), async (c) => {
         const chapter = await findChapter(db, c.req.param("id"));
         const part = Number(c.req.param("part"));
         const mp3 = chapter
-          ? await library.getAudio(c.get("user").id, chapter, part, clock()).catch(reportAiError)
+          ? await library
+              .getAudio(c.get("user").id, chapter, c.req.valid("query").language, part, clock())
+              .catch(reportAiError)
           : undefined;
         if (mp3 === "limit") {
           return c.json({ error: "daily_limit" } as const, 429);
@@ -313,10 +329,12 @@ export const createApp = (
         });
       })
 
-      .get("/chapters/:id/quiz", phone, async (c) => {
+      .get("/chapters/:id/quiz", phone, zValidator("query", inLanguage), async (c) => {
         const chapter = await findChapter(db, c.req.param("id"));
         const quiz = chapter
-          ? await library.getQuiz(c.get("user").id, chapter, clock()).catch(reportAiError)
+          ? await library
+              .getQuiz(c.get("user").id, chapter, c.req.valid("query").language, clock())
+              .catch(reportAiError)
           : undefined;
         if (quiz === "limit") {
           return c.json({ error: "daily_limit" } as const, 429);
@@ -332,11 +350,14 @@ export const createApp = (
       .post(
         "/chapters/:id/quiz",
         phone,
+        zValidator("query", inLanguage),
         zValidator("json", z.object({ answers: z.array(z.number().int().min(0).max(3)).length(4) })),
         async (c) => {
           const chapter = await findChapter(db, c.req.param("id"));
+          const { language } = c.req.valid("query");
+          const { answers } = c.req.valid("json");
           const result = chapter
-            ? await library.answerQuiz(c.get("user").id, chapter, c.req.valid("json").answers, clock())
+            ? await library.answerQuiz(c.get("user").id, chapter, language, answers, clock())
             : undefined;
           return result ? c.json(result, 200) : c.json({ error: "not_found" } as const, 404);
         },
