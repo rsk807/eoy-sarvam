@@ -132,4 +132,4 @@ Copy `apps/app/.env.example` to `apps/app/.env`, set the API address in it and r
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) first. A pull request needs a screenshot from a phone or emulator, and big or native changes need an approved issue before you write code.
+Read [AGENTS.md](AGENTS.md) first. A pull request needs a screenshot from a phone or emulator, and big or native changes stay a draft until Yashraj says yes on their issue.

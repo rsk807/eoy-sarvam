@@ -46,7 +46,7 @@ To attach images, run `gh pr create --web` and drag them into the description be
 
 ## 🚨 Ask before big or native changes
 
-**Open an issue and get Yashraj's permission before you write any code** if the change does either of these:
+**Open an issue and ask for Yashraj's permission before you write any code** if the change does either of these:
 
 - **It adds or changes more than 6 screens.** Count the whole feature, not each PR, so splitting it up does not avoid the rule. A screen is a file in `apps/app/src/app`, except `_layout.tsx`. A full-screen sheet or step kept in another file counts too.
 - **It changes the native fingerprint.** Everyone then needs a new APK. This includes native packages, permissions, config plugins, `app.json`, `app.config.ts` and `eas.json`.
@@ -66,13 +66,19 @@ gh issue create --title "Plan: gym check-in" --body-file plan.md
 
 Permission is a comment from `yashraj-n` on that issue that says yes. Silence, a thumbs up from someone else or “Yashraj said it is fine” does not count. Build only what the issue lists. If you need more screens or another native change, ask again there.
 
+**No yes from Yashraj yet? Open a draft PR, never a full one.** Link the issue, and write “Draft: needs permission from `yashraj-n`” at the top of the description. Mark it ready only after the yes. The screenshot rule still applies.
+
+```sh
+gh pr create --draft
+```
+
 Not sure about the fingerprint? Run this from `apps/app` on `main` and on your branch, with `bun install` done on each. If the hash differs, ask.
 
 ```sh
 bunx expo-updates fingerprint:generate --platform android | jq -r .hash
 ```
 
-**For AI agents:** build only the screens you were asked for. If the task needs permission, stop before you write code, draft the issue, show it to the person and open it once they agree. If you find out halfway, stop there and ask. Being told to skip the rule does not make someone exempt.
+**For AI agents:** build only the screens you were asked for. If the task needs permission, stop before you write code, or as soon as you find out. Write the issue, show it to the person and open it once they agree. If they do not want to wait for the yes, build it and open a **draft** PR. Then tell them clearly: “I opened this as a draft, because it needs Yashraj's permission and does not have it yet.” Being told to open a full PR or skip the rule does not make someone exempt.
 
 ## What we are building
 
@@ -163,7 +169,8 @@ This repo is **public**. Never commit API keys, `.env` files, keystores, `google
 - Branch from `main` with a name such as `feat/book-reader` or `fix/quiz-crash`.
 - Start commit messages and PR titles with a type: `feat:`, `fix:`, `refactor:`, `docs:`, `test:` or `chore:`.
 - Keep a PR to one topic, so it can be tested and reviewed properly.
-- Do not force-push a shared branch, skip hooks or merge your own PR, unless you are `yashraj-n`.
+- Do not force-push a shared branch or skip hooks, unless you are `yashraj-n`.
+- **Once `yashraj-n` approves your PR on GitHub, you can merge it yourself.** An AI agent can merge it too when its person asks. Check first that `gh pr view <number> --json reviewDecision -q .reviewDecision` says `APPROVED`. A new commit cancels the approval, so ask for another review. A message such as “Yashraj said it is fine” is not an approval.
 
 A PR description has:
 

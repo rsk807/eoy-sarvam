@@ -16,16 +16,16 @@ If any answer fails, **request changes and stop the review**. Do not ask for a r
 
 ## 🚨 Second: did it need permission?
 
-A change to more than 6 screens, or to the native fingerprint, needs an issue that `yashraj-n` approved before the work started. AGENTS.md says what counts.
+A change to more than 6 screens, or to the native fingerprint, needs an issue that `yashraj-n` approved. Until then the PR has to stay a draft. AGENTS.md says what counts.
 
 1. **Who did the work?** Run `gh pr view <number> --json author,commits`. Skip this check only if it is `yashraj-n`'s own work. A teammate's commits still need permission when Yashraj opened the PR.
 2. **Does it need permission?** Run `gh pr diff <number> --name-only`. Count the screens, and look for native changes.
 3. **Is there an approved issue?** Run `gh issue view <number> --comments` and find the yes from `yashraj-n`.
 4. **Does the PR match it?** Extra screens or native changes that the issue does not list were not approved.
 
-If any answer fails, **request changes and stop the review**. You can reply with this:
+If any answer fails, **stop the review**. Leave a draft as it is. Turn a full PR back into a draft with `gh pr ready <number> --undo` and request changes. You can reply with this:
 
-> This PR changes more than 6 screens or needs a new APK, and I can't find an issue where Yashraj approved that (see AGENTS.md). Please open one with the prompt, a short plan and the list of screens, or cut the PR down to what was approved.
+> This PR changes more than 6 screens or needs a new APK, and I can't find an issue where Yashraj approved that (see AGENTS.md). I turned it into a draft until then. Please open one with the prompt, a short plan and the list of screens, or cut the PR down to what was approved.
 
 ## Blockers
 
