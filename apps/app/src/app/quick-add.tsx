@@ -4,15 +4,12 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { getSecondsLeft } from "@/blocker";
 import { CoinPill, SoonPill } from "@/coins";
 import { TYPE, useGoBack } from "@/design";
 import { messageOf, useMe } from "@/me";
 import type { Currency } from "@/me";
 import { CALL_REWARD, GYM_REWARD, READING_REWARD, SKILL_REWARD } from "@/rewards";
-import { APPS, useSettings } from "@/settings";
 import { SheetScreen } from "@/sheet";
-import { useEverySecond } from "@/time";
 import { COINS, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
 import { glassesText, useDrink } from "@/water";
@@ -31,7 +28,6 @@ function Tile({
   color,
   soft,
   pill,
-  dark = false,
   busy = false,
   onPress,
 }: {
@@ -40,7 +36,6 @@ function Tile({
   color: string;
   soft: string;
   pill: ReactNode;
-  dark?: boolean;
   busy?: boolean;
   /** Without it the tile cannot be tapped. */
   onPress?: (() => void) | undefined;
@@ -52,7 +47,7 @@ function Tile({
       accessibilityState={{ disabled: blocked, busy }}
       disabled={blocked}
       onPress={onPress}
-      className={`min-w-[45%] flex-1 justify-between gap-3 rounded-[20px] p-3 active:opacity-70 ${dark ? "bg-ink" : "border border-line bg-canvas"} ${blocked ? "opacity-50" : ""}`}
+      className={`min-w-[45%] flex-1 justify-between gap-3 rounded-[20px] border border-line bg-canvas p-3 active:opacity-70 ${blocked ? "opacity-50" : ""}`}
     >
       <View className="flex-row items-center justify-between">
         <View className={`h-9 w-9 items-center justify-center rounded-2xl ${soft}`}>
@@ -60,7 +55,7 @@ function Tile({
         </View>
         {pill}
       </View>
-      <Text numberOfLines={1} className={`${dark ? "text-white" : "text-ink"} ${TYPE.title}`}>
+      <Text numberOfLines={1} className={`text-ink ${TYPE.title}`}>
         {title}
       </Text>
     </Pressable>
@@ -85,53 +80,20 @@ function WaterTile({ water: { drink, isPending } }: { water: ReturnType<typeof u
   );
 }
 
-function ShieldTile({ onPress }: { onPress: () => void }) {
-  const unguarded = useSettings((settings) => settings.unguarded);
-  const unlocked = useEverySecond(getSecondsLeft) > 0;
-  const off = APPS.every(({ id }) => unguarded.includes(id));
-  return (
-    <Tile
-      dark
-      title="View Shield"
-      icon="shield"
-      color="#F3F5F8"
-      soft="bg-[#1C202B]"
-      pill={
-        <View className="rounded-full bg-[#1C202B] px-2 py-1">
-          <Text className={`text-night-text ${TYPE.label}`}>
-            {off ? "Off" : unlocked ? "Unlocked" : "Live"}
-          </Text>
-        </View>
-      }
-      onPress={onPress}
-    />
-  );
-}
-
 export default function QuickAddScreen() {
   const router = useRouter();
   const close = useGoBack();
   const water = useDrink();
   return (
-    <SheetScreen scrim="bg-ink/45" onClose={close}>
+    <SheetScreen scrim="bg-ink/45" swipeToClose onClose={close}>
       <View className="-mx-1 gap-4">
-        <View className="flex-row items-center justify-between gap-2">
-          <View className="flex-1 flex-row items-center gap-2">
-            <View className="h-9 w-9 items-center justify-center rounded-2xl bg-ink">
-              <Icon name="zap" color="#FFFFFF" />
-            </View>
-            <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
-              Quick Actions
-            </Text>
+        <View className="flex-row items-center gap-2">
+          <View className="h-9 w-9 items-center justify-center rounded-2xl bg-ink">
+            <Icon name="zap" color="#FFFFFF" />
           </View>
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={12}
-            onPress={close}
-            className="rounded-full border border-line bg-sand px-3 py-1 active:opacity-70"
-          >
-            <Text className={`text-ink ${TYPE.label}`}>Close</Text>
-          </Pressable>
+          <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
+            Quick Actions
+          </Text>
         </View>
         <View className="flex-row flex-wrap gap-2">
           <View
@@ -158,7 +120,6 @@ export default function QuickAddScreen() {
               onPress={to === undefined ? undefined : () => router.replace(to)}
             />
           ))}
-          <ShieldTile onPress={() => router.replace("/blocked")} />
         </View>
         {water.error ? <ErrorText>{messageOf(water.error)}</ErrorText> : null}
       </View>
