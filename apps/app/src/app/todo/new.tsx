@@ -2,7 +2,7 @@ import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { format, parseISO } from "date-fns";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, Text, TextInput, View } from "react-native";
 
 import { CoinPill } from "@/coins";
 import { TYPE, useGoBack } from "@/design";
@@ -48,21 +48,21 @@ function RoundAction({
 
 /** Typed or spoken words for the AI. Speech is sent on as soon as it ends, and typing with the arrow. */
 function Composer({
+  text,
   placeholder,
   busy,
+  onText,
   onSend,
 }: {
+  text: string;
   placeholder: string;
   busy: boolean;
-  onSend: (words: string, onSuccess: () => void) => void;
+  onText: (text: string) => void;
+  onSend: (words: string) => void;
 }) {
-  const [text, setText] = useState("");
-  const [typed, setTyped] = useState("");
-  const join = (heard: string) => `${typed} ${heard}`.trim().slice(0, MAX_LENGTH);
-  const send = (words: string) => onSend(words, () => setText(""));
-  const { state, problem, start, stop } = useDictation({
-    onText: (heard) => setText(join(heard)),
-    onDone: (heard) => send(join(heard)),
+  const { state, problem, micDenied, start, stop } = useDictation({
+    onText: (spoken) => onText(spoken.slice(0, MAX_LENGTH)),
+    onDone: (spoken) => onSend(spoken.slice(0, MAX_LENGTH)),
   });
   const speaking = state !== "idle";
   const words = text.trim();
@@ -73,7 +73,7 @@ function Composer({
       >
         <TextInput
           value={text}
-          onChangeText={setText}
+          onChangeText={onText}
           editable={!speaking && !busy}
           multiline
           maxLength={MAX_LENGTH}
@@ -83,7 +83,7 @@ function Composer({
           className="max-h-32 min-h-11 flex-1 py-2.5 font-body text-[15px] leading-[22px] text-ink"
         />
         {speaking || words === "" ? null : (
-          <RoundAction icon="arrow-up" label="Send to AI" busy={busy} onPress={() => send(words)} />
+          <RoundAction icon="arrow-up" label="Send to AI" busy={busy} onPress={() => onSend(words)} />
         )}
         {busy && words !== "" ? null : (
           <RoundAction
@@ -95,14 +95,16 @@ function Composer({
               if (state === "listening") {
                 stop();
               } else {
-                setTyped(words);
-                void start();
+                void start(words);
               }
             }}
           />
         )}
       </View>
       {problem ? <ErrorText>{problem}</ErrorText> : null}
+      {micDenied ? (
+        <Button title="Open settings" kind="secondary" onPress={() => void Linking.openSettings()} />
+      ) : null}
     </View>
   );
 }
@@ -162,12 +164,14 @@ function DraftCard({
 export default function NewTodoScreen() {
   const router = useRouter();
   const close = useGoBack();
-  const { data: todos } = useTodos();
+  const { data: todos, isFetching, refetch } = useTodos();
   const write = useWriteTodo();
   const save = useSaveTodo();
   const [draft, setDraft] = useState<Draft>();
   const [due, setDue] = useState("");
+  const [text, setText] = useState("");
   const problem = write.error ?? save.error;
+  const changing = !write.isPending && text.trim() !== "";
   return (
     <SheetScreen scrim="bg-ink/45" swipeToClose onClose={close}>
       <View className="flex-row items-center gap-2">
@@ -180,36 +184,47 @@ export default function NewTodoScreen() {
       </View>
       {draft && todos ? <DraftCard draft={draft} due={due} todos={todos} onDue={setDue} /> : null}
       <Composer
+        text={text}
+        onText={setText}
         placeholder={draft ? "Ask AI to change it" : "What do you need to do?"}
         busy={write.isPending}
-        onSend={(words, onSuccess) =>
+        onSend={(words) => {
+          save.reset();
           write.mutate(
             { words, draftId: draft?.id },
             {
               onSuccess: (written) => {
                 // A date they picked stays, unless the AI was asked for another one.
-                setDue(draft && written.due === draft.due ? due : written.due);
+                setDue((picked) => (draft && written.due === draft.due ? picked : written.due));
                 setDraft(written);
-                onSuccess();
+                setText("");
               },
             },
-          )
-        }
+          );
+        }}
       />
       {problem ? <ErrorText>{messageOf(problem)}</ErrorText> : null}
-      {draft ? (
+      {draft && todos ? (
         <Button
-          title="Save To-Do"
+          title={changing ? "Send your change first" : "Save To-Do"}
           busy={save.isPending}
-          disabled={write.isPending}
-          onPress={() =>
+          disabled={write.isPending || changing}
+          onPress={() => {
+            write.reset();
             save.mutate(
               { id: draft.id, due },
               { onSuccess: () => router.dismissTo({ pathname: "/tasks", params: { view: "todos" } }) },
-            )
-          }
+            );
+          }}
         />
-      ) : (
+      ) : null}
+      {draft && !todos ? (
+        <>
+          <ErrorText>{"Your to-do is written, but it didn't load."}</ErrorText>
+          <Button title="Try again" kind="secondary" busy={isFetching} onPress={() => void refetch()} />
+        </>
+      ) : null}
+      {draft ? null : (
         <Text className={`text-center text-ink-soft ${TYPE.note}`}>
           {"Say it in any language. When it's done, a photo proves it."}
         </Text>

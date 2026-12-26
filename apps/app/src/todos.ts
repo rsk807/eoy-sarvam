@@ -65,9 +65,12 @@ export type Draft = Awaited<ReturnType<typeof writeTodo>>;
 /** Writes a new draft, or changes the one with this id. */
 export const useWriteTodo = () => useMutation({ mutationFn: writeTodo });
 
+/** Nothing waits for the new list, so an answer shows right away even when the connection is bad. */
 const useRefreshTodos = () => {
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: ["todos"] });
+  return () => {
+    void client.invalidateQueries({ queryKey: ["todos"] });
+  };
 };
 
 export const useSaveTodo = () => {
@@ -130,7 +133,10 @@ export const useCheckPhoto = (id: string) => {
     },
     onSuccess: ({ done }) =>
       notificationAsync(done ? NotificationFeedbackType.Success : NotificationFeedbackType.Warning),
-    onSettled: () =>
-      Promise.all(["todos", "me", "ranks"].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+    onSettled: () => {
+      for (const key of ["todos", "me", "ranks"]) {
+        void client.invalidateQueries({ queryKey: [key] });
+      }
+    },
   });
 };

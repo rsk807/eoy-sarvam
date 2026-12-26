@@ -1,11 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { File } from "expo-file-system";
+import { Directory, File, Paths } from "expo-file-system";
 import { Image } from "expo-image";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Linking, Pressable, Text, View } from "react-native";
+import { Alert, AppState, Linking, Pressable, Text, View } from "react-native";
 
 import { CoinPill } from "@/coins";
 import { RoundButton, TYPE, useGoBack } from "@/design";
@@ -26,11 +26,34 @@ const deletePhoto = (uri: string | undefined) => {
   }
 };
 
+/** Photos left behind when Android closed the app in the middle. */
+const deleteOldPhotos = () => {
+  const folder = new Directory(Paths.cache, "ImageManipulator");
+  if (folder.exists) {
+    folder.delete();
+  }
+};
+
 /** The photo only ever exists as this one small file, which goes when it is replaced or the screen closes. */
 const usePhoto = () => {
   const [uri, setUri] = useState<string>();
+  const open = useRef(false);
+  useEffect(() => {
+    open.current = true;
+    deleteOldPhotos();
+    return () => {
+      open.current = false;
+    };
+  }, []);
   useEffect(() => () => deletePhoto(uri), [uri]);
-  return [uri, setUri] as const;
+  const setPhoto = (next: string | undefined) => {
+    if (open.current) {
+      setUri(next);
+    } else {
+      deletePhoto(next);
+    }
+  };
+  return [uri, setPhoto] as const;
 };
 
 function AllowCamera({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => void }) {
@@ -51,8 +74,18 @@ function AllowCamera({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => void }) 
 
 function Viewfinder({ onPhoto }: { onPhoto: (uri: string) => void }) {
   const camera = useRef<CameraView>(null);
-  const [permission, askPermission] = useCameraPermissions();
+  const [permission, askPermission, readPermission] = useCameraPermissions();
   const [ready, setReady] = useState(false);
+  const [broken, setBroken] = useState(false);
+  // They may have just allowed it in Android settings.
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (next) => {
+      if (next === "active") {
+        void readPermission();
+      }
+    });
+    return () => subscription.remove();
+  }, [readPermission]);
   const shoot = useMutation({
     mutationFn: async () => {
       const photo = await camera.current?.takePictureAsync({ pictureRef: true });
@@ -78,12 +111,17 @@ function Viewfinder({ onPhoto }: { onPhoto: (uri: string) => void }) {
         ref={camera}
         style={{ flex: 1 }}
         onCameraReady={() => setReady(true)}
+        onMountError={() => setBroken(true)}
         accessibilityLabel="Camera"
       />
       <View className="absolute inset-x-0 bottom-0 items-center gap-3 pb-6">
-        {shoot.isError ? (
+        {broken || shoot.isError ? (
           <View className="rounded-full bg-card px-4 py-2">
-            <ErrorText>{"Couldn't take the photo. Try again."}</ErrorText>
+            <ErrorText>
+              {broken
+                ? "The camera didn't open. Go back and try again."
+                : "Couldn't take the photo. Try again."}
+            </ErrorText>
           </View>
         ) : null}
         <Pressable
@@ -182,7 +220,13 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
       </View>
       <View className="mx-4 flex-1 overflow-hidden rounded-[24px] bg-night">
         {photo ? (
-          <Image source={photo} contentFit="cover" style={{ flex: 1 }} accessibilityLabel="Your photo" />
+          <Image
+            source={photo}
+            cachePolicy="none"
+            contentFit="cover"
+            style={{ flex: 1 }}
+            accessibilityLabel="Your photo"
+          />
         ) : (
           <Viewfinder onPhoto={setPhoto} />
         )}
