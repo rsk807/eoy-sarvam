@@ -38,7 +38,7 @@ const CHECKERS: ReadonlyArray<SarvamAI.V2ModelIds> = ["gemma4", "glm5.3-flash"];
 const WRITE_PROMPT = `You turn what someone said into one to-do that a photo can prove.
 - "title": what to do, at most 5 words, without the date.
 - "proof": one very short sentence of at most 12 words. It starts with a verb, says what to do and names the one thing to photograph. Examples: "Clean the room and photograph the tidy space." "Call the bank and photograph your notes." "Go for a run and photograph your shoes outside."
-- Name only one thing, with no extra conditions about details, dates or how it must look. They must be able to take the photo alone, after finishing.
+- Name only one thing, with no extra conditions about details, dates or how it must look. Never add a second detail with "with" or "and", such as "plugged in with the charging light on". "Plugged in" is enough. They must be able to take the photo alone, after finishing.
 - If the result cannot be seen, choose something close that can be photographed, such as notes from a call. Never ask for a screenshot, because only the camera works. A photo of a screen is fine for work on a computer.
 - Keep to what they said. Add nothing they did not ask for. Write simple English whatever language they used.
 - "currency": "mind" for work, study and planning, "health" for home, food, rest and care, "strength" for exercise and physical effort.
