@@ -83,7 +83,7 @@ const pairingCode = z.string().regex(/^\d{6}$/);
 const inLanguage = z.object({ language: z.enum(LANGUAGES).default(ENGLISH) });
 
 const todoId = z.object({ id: z.uuid() });
-const todoWords = z.object({ words: z.string().trim().min(1).max(500) });
+const todoWords = inLanguage.extend({ words: z.string().trim().min(1).max(500) });
 
 const bookId = z.object({ id: z.coerce.number().int().positive().max(99_999_999) });
 
@@ -413,9 +413,7 @@ export const createApp = (
       .get("/todos", phone, async (c) => c.json(await todos.list(c.get("user").id, clock()), 200))
 
       .post("/todos/drafts", phone, zValidator("json", todoWords), async (c) => {
-        const result = await todos
-          .draft(c.get("user").id, c.req.valid("json").words, clock())
-          .catch(reportAiError);
+        const result = await todos.draft(c.get("user").id, c.req.valid("json"), clock()).catch(reportAiError);
         if (!result) {
           return c.json({ error: "ai_unavailable" } as const, 503);
         }
@@ -431,7 +429,7 @@ export const createApp = (
         zValidator("json", todoWords),
         async (c) => {
           const result = await todos
-            .change(c.get("user").id, c.req.valid("param").id, c.req.valid("json").words, clock())
+            .change(c.get("user").id, c.req.valid("param").id, c.req.valid("json"), clock())
             .catch(reportAiError);
           if (!result) {
             return c.json({ error: "ai_unavailable" } as const, 503);
@@ -464,22 +462,34 @@ export const createApp = (
       })
 
       // The photo is checked in memory. It is never saved or logged.
-      .post("/todos/:id/photo", phone, zValidator("param", todoId), async (c) => {
-        const receivedAt = clock();
-        const photo = Buffer.from(await c.req.arrayBuffer());
-        if (photo[0] !== 0xff || photo[1] !== 0xd8) {
-          return c.json({ error: "not_a_photo" } as const, 400);
-        }
-        const result = await todos
-          .prove(c.get("user").id, c.req.valid("param").id, photo, receivedAt)
-          .catch(reportAiError);
-        if (!result) {
-          return c.json({ error: "ai_unavailable" } as const, 503);
-        }
-        return result.ok
-          ? c.json(result.result, 200)
-          : c.json({ error: result.error }, TODO_STATUS[result.error]);
-      })
+      .post(
+        "/todos/:id/photo",
+        phone,
+        zValidator("param", todoId),
+        zValidator("query", inLanguage),
+        async (c) => {
+          const receivedAt = clock();
+          const photo = Buffer.from(await c.req.arrayBuffer());
+          if (photo[0] !== 0xff || photo[1] !== 0xd8) {
+            return c.json({ error: "not_a_photo" } as const, 400);
+          }
+          const result = await todos
+            .prove(
+              c.get("user").id,
+              c.req.valid("param").id,
+              photo,
+              c.req.valid("query").language,
+              receivedAt,
+            )
+            .catch(reportAiError);
+          if (!result) {
+            return c.json({ error: "ai_unavailable" } as const, 503);
+          }
+          return result.ok
+            ? c.json(result.result, 200)
+            : c.json({ error: result.error }, TODO_STATUS[result.error]);
+        },
+      )
 
       .get("/maths", phone, async (c) => c.json(await getMaths(db, c.get("user").id, clock()), 200))
 

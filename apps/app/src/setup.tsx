@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { BackButton, TYPE } from "@/design";
@@ -17,6 +18,7 @@ export function StepHeader({
   onBack: () => void;
   onSkip?: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <View className="flex-row items-center gap-3 pt-2">
       <BackButton onPress={onBack} />
@@ -26,7 +28,7 @@ export function StepHeader({
             <Fill value={step / STEPS} from={(step - 1) / STEPS} color="bg-ink" />
           </View>
           <Text className={`text-ink-soft ${TYPE.label}`} style={{ fontVariant: ["tabular-nums"] }}>
-            Step {step} of {STEPS}
+            {t("setup.step", { step, total: STEPS })}
           </Text>
         </>
       )}
@@ -37,7 +39,7 @@ export function StepHeader({
           onPress={onSkip}
           className="px-2 py-1 active:opacity-70"
         >
-          <Text className={`text-ink-soft ${TYPE.label}`}>Skip</Text>
+          <Text className={`text-ink-soft ${TYPE.label}`}>{t("common.skip")}</Text>
         </Pressable>
       ) : null}
     </View>

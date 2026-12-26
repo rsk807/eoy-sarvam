@@ -2,12 +2,14 @@ import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { format, parseISO } from "date-fns";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Linking, Pressable, Text, TextInput, View } from "react-native";
 
 import { CoinPill } from "@/coins";
 import { TYPE, useGoBack } from "@/design";
 import { useDictation } from "@/dictation";
 import { messageOf } from "@/me";
+import { useLanguage } from "@/settings";
 import { SheetScreen } from "@/sheet";
 import { dueText, useSaveTodo, useTodos, useWriteTodo } from "@/todos";
 import type { Draft, Todos } from "@/todos";
@@ -64,6 +66,7 @@ function Composer({
   onText: (text: string) => void;
   onSend: (words: string) => void;
 }) {
+  const { t } = useTranslation();
   const { state, problem, micDenied, start, stop } = useDictation({
     onText: (spoken) => onText(spoken.slice(0, MAX_LENGTH)),
     onDone: (spoken) => onSend(spoken.slice(0, MAX_LENGTH)),
@@ -81,18 +84,18 @@ function Composer({
           editable={!speaking && !busy}
           multiline
           maxLength={MAX_LENGTH}
-          placeholder={speaking ? "Listening…" : placeholder}
+          placeholder={speaking ? t("todos.listening") : placeholder}
           placeholderTextColorClassName="accent-ink-soft"
           accessibilityLabel={placeholder}
           className="max-h-32 min-h-11 flex-1 py-2.5 font-body text-[15px] leading-[22px] text-ink"
         />
         {speaking || words === "" ? null : (
-          <RoundAction icon="arrow-up" label="Send to AI" busy={busy} onPress={() => onSend(words)} />
+          <RoundAction icon="arrow-up" label={t("todos.send")} busy={busy} onPress={() => onSend(words)} />
         )}
         {busy && words !== "" ? null : (
           <RoundAction
             icon={state === "listening" ? "square" : "mic"}
-            label={state === "listening" ? "Stop talking" : "Speak"}
+            label={t(state === "listening" ? "todos.stopTalking" : "todos.speak")}
             busy={state === "finishing" || busy}
             light={!speaking && words !== ""}
             onPress={() => {
@@ -105,9 +108,13 @@ function Composer({
           />
         )}
       </View>
-      {problem ? <ErrorText>{problem}</ErrorText> : null}
+      {problem ? <ErrorText>{t(`dictation.${problem}`)}</ErrorText> : null}
       {micDenied ? (
-        <Button title="Open settings" kind="secondary" onPress={() => void Linking.openSettings()} />
+        <Button
+          title={t("common.openSettings")}
+          kind="secondary"
+          onPress={() => void Linking.openSettings()}
+        />
       ) : null}
     </View>
   );
@@ -133,6 +140,8 @@ function DraftCard({
   todos: Todos;
   onDue: (due: string) => void;
 }) {
+  const { t } = useTranslation();
+  const language = useLanguage();
   const { rewards, paid, today } = todos;
   const capped = paid.used >= paid.limit;
   return (
@@ -144,28 +153,27 @@ function DraftCard({
       <Text className={`text-ink-soft ${TYPE.body}`}>{proof}</Text>
       <View className="flex-row items-center justify-between gap-3 border-t border-line pt-3">
         <Text className={`flex-1 text-ink-soft ${TYPE.note}`}>
-          {dueText(due, today)} · late pays +{rewards.late}
+          {t("todos.latePays", { due: dueText(due, today, t, language), points: rewards.late })}
         </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Change the due date"
+          accessibilityLabel={t("todos.changeDate")}
           hitSlop={14}
           onPress={() => pickDue(due, todos, onDue)}
           className="active:opacity-70"
         >
-          <Text className={`text-mind ${TYPE.label}`}>Change</Text>
+          <Text className={`text-mind ${TYPE.label}`}>{t("common.change")}</Text>
         </Pressable>
       </View>
       {capped ? (
-        <Text className={`text-ink-soft ${TYPE.note}`}>
-          {`You've been paid for ${paid.limit} to-dos today, so finishing more today pays nothing.`}
-        </Text>
+        <Text className={`text-ink-soft ${TYPE.note}`}>{t("todos.capped", { count: paid.limit })}</Text>
       ) : null}
     </View>
   );
 }
 
 export default function NewTodoScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const close = useGoBack();
   const { data: todos, isFetching, refetch } = useTodos();
@@ -183,14 +191,14 @@ export default function NewTodoScreen() {
           <Icon name="sparkles" color="mind" />
         </View>
         <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
-          New To-Do
+          {t("todos.new")}
         </Text>
       </View>
       {draft && todos ? <DraftCard draft={draft} due={due} todos={todos} onDue={setDue} /> : null}
       <Composer
         text={text}
         onText={setText}
-        placeholder={draft ? "Ask AI to change it" : "What do you need to do?"}
+        placeholder={t(draft ? "todos.askChange" : "todos.ask")}
         busy={write.isPending}
         onSend={(words) => {
           save.reset();
@@ -207,10 +215,10 @@ export default function NewTodoScreen() {
           );
         }}
       />
-      {problem ? <ErrorText>{messageOf(problem)}</ErrorText> : null}
+      {problem ? <ErrorText>{messageOf(problem, t)}</ErrorText> : null}
       {draft && todos ? (
         <Button
-          title={changing ? "Send your change first" : "Save To-Do"}
+          title={t(changing ? "todos.sendFirst" : "todos.save")}
           busy={save.isPending}
           disabled={write.isPending || changing}
           onPress={() => {
@@ -221,14 +229,17 @@ export default function NewTodoScreen() {
       ) : null}
       {draft && !todos ? (
         <>
-          <ErrorText>{"Your to-do is written, but it didn't load."}</ErrorText>
-          <Button title="Try again" kind="secondary" busy={isFetching} onPress={() => void refetch()} />
+          <ErrorText>{t("todos.notLoaded")}</ErrorText>
+          <Button
+            title={t("common.tryAgain")}
+            kind="secondary"
+            busy={isFetching}
+            onPress={() => void refetch()}
+          />
         </>
       ) : null}
       {draft ? null : (
-        <Text className={`text-center text-ink-soft ${TYPE.note}`}>
-          {"Say it in any language. When it's done, a photo proves it."}
-        </Text>
+        <Text className={`text-center text-ink-soft ${TYPE.note}`}>{t("todos.anyLanguage")}</Text>
       )}
     </SheetScreen>
   );

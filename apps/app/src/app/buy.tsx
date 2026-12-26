@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 
 import { useBlockedApp, useFocusClock } from "@/blocked-app";
@@ -12,8 +13,6 @@ import { SceneBackdrop } from "@/scene";
 import { Segmented } from "@/segmented";
 import { SheetScreen } from "@/sheet";
 import { Button, COINS, ErrorText, Icon, SafeArea } from "@/ui";
-
-const CHOICES = BREAKS.map((minutes) => ({ id: minutes, label: `${minutes} min` }));
 
 function CurrencyRow({
   currency,
@@ -28,12 +27,14 @@ function CurrencyRow({
   selected: boolean;
   onPress: () => void;
 }) {
+  const { t } = useTranslation();
   const coin = COINS[currency];
+  const label = t(`coins.${currency}`);
   const enough = balance >= cost;
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityLabel={`Pay ${cost} ${coin.label}. You have ${balance}.`}
+      accessibilityLabel={t("blocking.pay", { cost, coin: label, balance })}
       accessibilityState={{ checked: selected, disabled: !enough }}
       disabled={!enough}
       onPress={onPress}
@@ -43,9 +44,11 @@ function CurrencyRow({
         <Icon name={coin.icon} color={coin.color} />
       </View>
       <View className="flex-1">
-        <Text className="font-strong text-[15px] leading-[22px] text-ink">{coin.label}</Text>
+        <Text className="font-strong text-[15px] leading-[22px] text-ink">{label}</Text>
         <Text className={`text-ink-soft ${TYPE.note}`}>
-          {enough ? `You have ${balance}` : `You have ${balance}, ${cost - balance} more needed`}
+          {enough
+            ? t("blocking.have", { balance })
+            : t("blocking.needMore", { balance, missing: cost - balance })}
         </Text>
       </View>
       <RollingNumber value={cost} size={24} className={`font-code ${coin.text}`} />
@@ -54,6 +57,7 @@ function CurrencyRow({
 }
 
 function BuyForm({ me }: { me: Me }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const { name, target } = useBlockedApp();
   const buy = useBuyTime();
@@ -62,14 +66,14 @@ function BuyForm({ me }: { me: Me }) {
   const affordable = CURRENCIES.filter((option) => me.balances[option] >= costOf(me, option, minutes));
   const currency = chosen && affordable.includes(chosen) ? chosen : affordable[0];
 
+  const choices = BREAKS.map((id) => ({ id, label: `${id} ${t("units.min")}` }));
+
   return (
     <>
-      <Segmented label="Length of the break" options={CHOICES} value={minutes} onChange={setMinutes} />
+      <Segmented label={t("blocking.breakLength")} options={choices} value={minutes} onChange={setMinutes} />
 
       {me.priceMultiplier > 1 ? (
-        <Text className={`text-ink-soft ${TYPE.note}`}>
-          Double price while Claude works. It drops when the run is finished.
-        </Text>
+        <Text className={`text-ink-soft ${TYPE.note}`}>{t("blocking.doublePrice")}</Text>
       ) : null}
 
       <View className="gap-2" accessibilityRole="radiogroup">
@@ -85,15 +89,17 @@ function BuyForm({ me }: { me: Me }) {
         ))}
       </View>
 
-      {buy.isError ? <ErrorText>{messageOf(buy.error)}</ErrorText> : null}
+      {buy.isError ? <ErrorText>{messageOf(buy.error, t)}</ErrorText> : null}
       <View className="pt-1">
         {currency ? (
           <Button
-            title={`Unlock ${name ? `${name} ` : ""}for ${minutes} min`}
+            title={
+              name ? t("blocking.unlockApp", { app: name, minutes }) : t("blocking.unlockAll", { minutes })
+            }
             busy={buy.isPending}
             onPress={() => {
               const cost = costOf(me, currency, minutes);
-              const receipt = `${cost} ${COINS[currency].label} spent`;
+              const receipt = t("blocking.spent", { cost, coin: t(`coins.${currency}`) });
               buy.mutate(
                 { currency, minutes, expectedCost: cost },
                 {
@@ -103,7 +109,7 @@ function BuyForm({ me }: { me: Me }) {
             }}
           />
         ) : (
-          <Button title="Earn coins first" onPress={() => router.replace("/quick-add")} />
+          <Button title={t("blocking.earnFirst")} onPress={() => router.replace("/quick-add")} />
         )}
       </View>
     </>
@@ -112,17 +118,17 @@ function BuyForm({ me }: { me: Me }) {
 
 /** What is blocked right now, at the top of the scene. */
 function Backdrop() {
-  const { name, guarded, guardedText } = useBlockedApp();
+  const { t } = useTranslation();
+  const { pausedText } = useBlockedApp();
   const { data: me } = useMe();
   const clock = useFocusClock(me);
-  const paused = name ? `${name} is paused` : `${guardedText} ${guarded === 1 ? "is" : "are"} paused`;
   return (
     <SceneBackdrop>
       <SafeArea edges={["top"]} className="items-center px-5">
         <View className="mt-6 flex-row items-center gap-2 rounded-full bg-card px-4 py-2">
           <LogoTile size={16} radius={4} />
-          <Text className={`text-ink ${TYPE.label}`} style={{ fontVariant: ["tabular-nums"] }}>
-            {clock ? `${paused}, ${clock} focused` : paused}
+          <Text className={`shrink text-ink ${TYPE.label}`} style={{ fontVariant: ["tabular-nums"] }}>
+            {clock ? t("blocking.focused", { paused: pausedText, time: clock }) : pausedText}
           </Text>
         </View>
       </SafeArea>
@@ -131,6 +137,7 @@ function Backdrop() {
 }
 
 export default function BuyScreen() {
+  const { t } = useTranslation();
   const close = useGoBack();
   const { height } = useWindowDimensions();
   return (
@@ -138,10 +145,10 @@ export default function BuyScreen() {
       <Backdrop />
       <SheetScreen onClose={close}>
         <View className="flex-row items-center justify-between">
-          <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
-            Buy time
+          <Text accessibilityRole="header" className={`flex-1 text-ink ${TYPE.headline}`}>
+            {t("blocking.buyTime")}
           </Text>
-          <RoundButton icon="x" label="Close" onPress={close} />
+          <RoundButton icon="x" label={t("common.close")} onPress={close} />
         </View>
         <ScrollView
           bounces={false}

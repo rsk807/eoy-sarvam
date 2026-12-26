@@ -174,14 +174,14 @@ export const useProveChallenge = (held: HeldBreak, onDone: (earned: number) => v
         return response.json();
       }
       if (response.status === 429) {
-        throw new FriendlyError(PHOTO_LIMIT);
+        throw new FriendlyError(() => PHOTO_LIMIT);
       }
       if (response.status === 503) {
-        throw new FriendlyError(AI_DOWN);
+        throw new FriendlyError(() => AI_DOWN);
       }
       if (response.status === 404 || response.status === 409) {
         void client.invalidateQueries({ queryKey: ["challenge", held.id] });
-        throw new FriendlyError("This challenge is over.");
+        throw new FriendlyError(() => "This challenge is over.");
       }
       throw new Error(`/challenges/photo: ${response.status}`);
     },
@@ -222,21 +222,21 @@ const sendChallenge = async (json: Sending) => {
     return response.json();
   }
   if (response.status === 503) {
-    throw new FriendlyError(AI_DOWN);
+    throw new FriendlyError(() => AI_DOWN);
   }
   if (response.status === 404) {
-    throw new FriendlyError(`You and @${json.username} aren't friends any more.`);
+    throw new FriendlyError(() => `You and @${json.username} aren't friends any more.`);
   }
   if (response.status === 409) {
-    throw new FriendlyError(`@${json.username} isn't on a break any more.`);
+    throw new FriendlyError(() => `@${json.username} isn't on a break any more.`);
   }
   if (response.status === 422) {
     const problem = await response.json();
-    throw new FriendlyError("reason" in problem ? problem.reason : AI_DOWN);
+    throw new FriendlyError(() => ("reason" in problem ? problem.reason : AI_DOWN));
   }
   if (response.status === 429) {
     const problem = await response.json();
-    throw new FriendlyError(
+    throw new FriendlyError(() =>
       problem.error === "ai_limit"
         ? "You've used today's AI help. Pick a ready-made challenge."
         : `That's all your challenges for @${json.username} today.`,

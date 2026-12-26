@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 
 import { BookCover } from "@/book-cover";
@@ -14,12 +15,15 @@ import { ErrorText, Icon } from "@/ui";
 type CardProps = { book: BookInProgress; busy: boolean; onRemove: () => void };
 
 const useProgress = ({ chapterId, chapters, chapterMinutes, done }: BookInProgress) => {
+  const { t } = useTranslation();
   const scrolled = useReadingProgress((state) => state.scrolled[chapterId] ?? 0);
   return {
     progress: (done + scrolled) / (chapters ?? 1),
     /** The number after the book in "1342-7". */
-    place: `Chapter ${chapterId.split("-")[1] ?? 1} of ${chapters ?? 1}`,
-    timeLeft: `${Math.max(1, Math.ceil(chapterMinutes * (1 - scrolled)))} min left`,
+    place: t("library.chapterOf", { chapter: chapterId.split("-")[1] ?? 1, total: chapters ?? 1 }),
+    timeLeft: t("library.minutesLeft", {
+      minutes: Math.max(1, Math.ceil(chapterMinutes * (1 - scrolled))),
+    }),
   };
 };
 
@@ -35,20 +39,21 @@ function MenuButton({
   onNight?: boolean;
   onRemove: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Remove ${title} from Keep reading`}
+      accessibilityLabel={`${t("common.remove")}, ${title}`}
       accessibilityState={{ disabled: busy, busy }}
       disabled={busy}
       hitSlop={6}
       onPress={() =>
         Alert.alert(
-          `Stop reading ${title}?`,
-          "It leaves Keep reading. Your coins and finished chapters stay, and you can open it again any time.",
+          t("library.stopTitle", { title }),
+          t("library.stopNote"),
           [
-            { text: "Keep it", style: "cancel" },
-            { text: "Remove", style: "destructive", onPress: onRemove },
+            { text: t("common.cancel"), style: "cancel" },
+            { text: t("common.remove"), style: "destructive", onPress: onRemove },
           ],
           { cancelable: true },
         )
@@ -62,6 +67,7 @@ function MenuButton({
 
 /** The book they opened last, on its own cover. */
 function CurrentBook({ book, busy, onRemove }: CardProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const { progress, place, timeLeft } = useProgress(book);
   return (
@@ -115,13 +121,13 @@ function CurrentBook({ book, busy, onRemove }: CardProps) {
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Resume ${book.title}`}
+              accessibilityLabel={t("library.resumeBook", { title: book.title })}
               disabled={busy}
               hitSlop={4}
               onPress={() => router.navigate({ pathname: "/read/[id]", params: { id: book.chapterId } })}
               className="h-10 items-center justify-center rounded-full bg-night-text active:opacity-80"
             >
-              <Text className="font-strong text-[14px] leading-5 text-night">Resume</Text>
+              <Text className="font-strong text-[14px] leading-5 text-night">{t("library.resume")}</Text>
             </Pressable>
           </View>
         </View>
@@ -131,12 +137,13 @@ function CurrentBook({ book, busy, onRemove }: CardProps) {
 }
 
 function OtherBook({ book, busy, onRemove }: CardProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const { progress, place } = useProgress(book);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Resume ${book.title}, ${place}`}
+      accessibilityLabel={`${t("library.resumeBook", { title: book.title })}, ${place}`}
       disabled={busy}
       onPress={() => router.navigate({ pathname: "/read/[id]", params: { id: book.chapterId } })}
       className={`w-[248px] flex-row items-center gap-3 rounded-[18px] border border-line bg-card p-2.5 active:opacity-80 ${busy ? "opacity-50" : ""}`}
@@ -162,6 +169,7 @@ function OtherBook({ book, busy, onRemove }: CardProps) {
 
 /** The books they are in the middle of. The page around it has `margin` on both sides. */
 export function KeepReading({ books, margin }: { books: ReadonlyArray<BookInProgress>; margin: number }) {
+  const { t } = useTranslation();
   const leave = useLeaveBook();
   const [current, ...others] = books;
   if (!current) {
@@ -174,8 +182,8 @@ export function KeepReading({ books, margin }: { books: ReadonlyArray<BookInProg
   });
   return (
     <View className="gap-3">
-      <SectionTitle title="Keep reading" />
-      {leave.isError ? <ErrorText>{messageOf(leave.error)}</ErrorText> : null}
+      <SectionTitle title={t("home.keepReading")} />
+      {leave.isError ? <ErrorText>{messageOf(leave.error, t)}</ErrorText> : null}
       <CurrentBook key={current.id} {...propsFor(current)} />
       {others.length > 0 ? (
         <ScrollView

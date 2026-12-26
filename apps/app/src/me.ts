@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { NotificationFeedbackType, notificationAsync } from "expo-haptics";
+import type { TFunction } from "i18next";
 
 import { api } from "@/api";
 import { addMinutes } from "@/blocker";
@@ -14,19 +15,24 @@ export type Currency = (typeof CURRENCIES)[number];
 export const BREAKS = [5, 10] as const;
 export type BreakMinutes = (typeof BREAKS)[number];
 
-/** An error whose message can be shown as it is. */
-export class FriendlyError extends Error {}
+/** An error that explains itself. It is put into words when it is shown, in the language of that moment. */
+export class FriendlyError extends Error {
+  constructor(
+    readonly text: (t: TFunction) => string,
+    options?: ErrorOptions,
+  ) {
+    super("This error has a text for the user", options);
+  }
+}
 
-export const messageOf = (error: unknown) =>
-  error instanceof FriendlyError
-    ? error.message
-    : "Can't reach the server. Check your connection and try again.";
+export const messageOf = (error: unknown, t: TFunction) =>
+  error instanceof FriendlyError ? error.text(t) : t("errors.offline");
 
 const fetchMe = async () => {
   const response = await api.me.$get();
   if (response.status === 401) {
     await useSession.getState().signOut();
-    throw new FriendlyError("You were signed out.");
+    throw new FriendlyError((t) => t("errors.signedOut"));
   }
   if (!response.ok) {
     throw new Error(`/me: ${response.status}`);
@@ -96,10 +102,8 @@ const buyTime = async (purchase: Purchase) => {
   if (response.status === 409) {
     pendingUnlock.clear();
     const { error } = await response.json();
-    throw new FriendlyError(
-      error === "price_changed"
-        ? "Your agent's status just changed, and so did the price. Check it and try again."
-        : "You don't have enough coins for that.",
+    throw new FriendlyError((t) =>
+      t(error === "price_changed" ? "errors.priceChanged" : "errors.notEnoughCoins"),
     );
   }
   if (!response.ok) {
@@ -121,7 +125,7 @@ export const useEmergencyPass = () => {
     mutationFn: async () => {
       const response = await api["emergency-pass"].$post();
       if (response.status === 409) {
-        throw new FriendlyError("You already used today's emergency pass.");
+        throw new FriendlyError((t) => t("errors.emergencyUsed"));
       }
       if (!response.ok) {
         throw new Error("/emergency-pass failed");

@@ -11,17 +11,18 @@ import { z } from "zod";
 import { create } from "zustand";
 
 import { API_URL, api } from "@/api";
-import { ENGLISH, LANGUAGES, isLanguage } from "@/languages";
+import { LANGUAGES, isLanguage } from "@/languages";
 import type { Language } from "@/languages";
 import { FriendlyError } from "@/me";
 import { useSession } from "@/session";
+import { useLanguage } from "@/settings";
 
 const storage = createMMKV({ id: "reading" });
 const scrolledSchema = z.record(z.string(), z.number());
 
-const readLanguage = (): Language => {
+const readLanguage = (): Language | undefined => {
   const saved = storage.getString("language");
-  return isLanguage(saved) ? saved : ENGLISH;
+  return isLanguage(saved) ? saved : undefined;
 };
 
 type ReadingProgress = {
@@ -29,8 +30,8 @@ type ReadingProgress = {
   scrolled: z.infer<typeof scrolledSchema>;
   save: (chapterId: string, scrolled: number) => void;
   forget: (chapterId: string) => void;
-  /** What books are read, heard and quizzed in. */
-  language: Language;
+  /** Chosen just for books. Undefined while they follow the language of the app. */
+  language: Language | undefined;
   setLanguage: (language: Language) => void;
   reset: () => void;
 };
@@ -54,10 +55,17 @@ export const useReadingProgress = create<ReadingProgress>((set, get) => {
     },
     reset: () => {
       keep({});
-      get().setLanguage(ENGLISH);
+      storage.remove("language");
+      set({ language: undefined });
     },
   };
 });
+
+/** What books are read, heard and quizzed in. */
+export const useReadingLanguage = () => {
+  const app = useLanguage();
+  return useReadingProgress((state) => state.language) ?? app;
+};
 
 /** Making something new can take longer than other requests. */
 const SLOW: { init: RequestInit & { timeout: number } } = { init: { timeout: 120_000 } };
@@ -119,10 +127,10 @@ export const useBook = (id: string) =>
     queryFn: async () => {
       const response = await api.books[":id"].$get({ param: { id } }, SLOW);
       if (response.status === 429) {
-        throw new FriendlyError("That's a lot of new books for one day. Carry on with one you started.");
+        throw new FriendlyError((t) => t("errors.bookLimit"));
       }
       if (response.status === 503 || response.status === 404) {
-        throw new FriendlyError("This book isn't available right now. Try again later, or pick another one.");
+        throw new FriendlyError((t) => t("errors.bookUnavailable"));
       }
       if (response.status !== 200) {
         throw new Error("/books/:id failed");
@@ -138,12 +146,10 @@ export const useChapter = (id: string, language: Language) =>
     queryFn: async ({ client }) => {
       const response = await api.chapters[":id"].$get({ param: { id }, query: { language } }, SLOW);
       if (response.status === 429) {
-        throw new FriendlyError("That's all the new translations for today. You can still read in English.");
+        throw new FriendlyError((t) => t("errors.translationLimit"));
       }
       if (response.status === 503) {
-        throw new FriendlyError(
-          `The ${LANGUAGES[language].english} version isn't ready. Try again in a moment.`,
-        );
+        throw new FriendlyError((t) => t("errors.translationFailed", { language: LANGUAGES[language].name }));
       }
       if (response.status !== 200) {
         throw new Error("/chapters/:id failed");
@@ -169,7 +175,7 @@ const useRefreshReading = () => {
 /** They reached the end before anyone could have read it. */
 export class TooSoonError extends FriendlyError {
   constructor(readonly secondsLeft: number) {
-    super(`That was quick. Take another ${secondsLeft} seconds with it.`);
+    super((t) => t("errors.tooFast", { count: secondsLeft }));
   }
 }
 
@@ -198,10 +204,10 @@ export const useQuiz = (id: string, language: Language) =>
     queryFn: async () => {
       const response = await api.chapters[":id"].quiz.$get({ param: { id }, query: { language } }, SLOW);
       if (response.status === 429) {
-        throw new FriendlyError("That's all the new quizzes for today. Come back tomorrow for this one.");
+        throw new FriendlyError((t) => t("errors.quizLimit"));
       }
       if (response.status !== 200) {
-        throw new FriendlyError("The quiz isn't ready. Try again in a moment.");
+        throw new FriendlyError((t) => t("errors.quizFailed"));
       }
       return response.json();
     },
@@ -244,9 +250,9 @@ export const prepareAudio = async (id: string, language: Language, part: number)
     { init: { ...SLOW.init, method: "HEAD" } },
   );
   if (response.status === 429) {
-    throw new FriendlyError("That's all the new audio for today. You can still read the chapter.");
+    throw new FriendlyError((t) => t("errors.audioLimit"));
   }
   if (response.status !== 200) {
-    throw new FriendlyError("The audio isn't ready. Tap play to try again.");
+    throw new FriendlyError((t) => t("errors.audioFailed"));
   }
 };

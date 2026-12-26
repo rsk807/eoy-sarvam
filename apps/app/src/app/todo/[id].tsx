@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { Alert, Text, View } from "react-native";
 
 import { CoinPill } from "@/coins";
@@ -6,29 +7,29 @@ import { BackButton, RoundButton, TYPE, useGoBack } from "@/design";
 import { QueryGate } from "@/me-gate";
 import { AcceptedPill, PhotoCheck } from "@/photo-check";
 import { ScenePage } from "@/scene";
+import { useLanguage } from "@/settings";
 import { dueText, useCheckPhoto, useDeleteTodo, useTodos } from "@/todos";
 import type { Todo } from "@/todos";
 import { Button, COINS, Icon, SafeArea } from "@/ui";
 
 function Finished({ todo, earned }: { todo: Todo; earned: number }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const coin = COINS[todo.currency];
   return (
     <ScenePage
       header={<AcceptedPill />}
-      footer={<Button title="Done" onPress={() => router.dismissTo("/tasks")} />}
+      footer={<Button title={t("common.done")} onPress={() => router.dismissTo("/tasks")} />}
     >
       <View className="items-center gap-3">
         <View className={`h-24 w-24 items-center justify-center rounded-[28px] ${coin.soft}`}>
           <Icon name={coin.icon} size={44} color={coin.color} />
         </View>
         <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headlineLarge}`}>
-          {earned > 0 ? `+${earned} ${coin.label}` : "Done"}
+          {earned > 0 ? `+${earned} ${t(`coins.${todo.currency}`)}` : t("todos.done")}
         </Text>
         <Text className={`max-w-[290px] text-center text-scene-soft ${TYPE.body}`}>
-          {earned > 0
-            ? todo.title
-            : `${todo.title}. You've reached today's limit for paid to-dos, so this one paid nothing.`}
+          {earned > 0 ? todo.title : t("todos.paidNothing", { title: todo.title })}
         </Text>
       </View>
     </ScenePage>
@@ -36,14 +37,16 @@ function Finished({ todo, earned }: { todo: Todo; earned: number }) {
 }
 
 function Prove({ todo, today }: { todo: Todo; today: string }) {
+  const { t } = useTranslation();
   const goBack = useGoBack();
+  const language = useLanguage();
   const check = useCheckPhoto(todo.id);
   const remove = useDeleteTodo();
   const confirmDelete = () =>
-    Alert.alert("Delete this to-do?", todo.title, [
-      { text: "Keep", style: "cancel" },
+    Alert.alert(t("todos.deleteTitle"), todo.title, [
+      { text: t("todos.keep"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("todos.delete"),
         style: "destructive",
         onPress: () => remove.mutate(todo.id, { onSuccess: goBack }),
       },
@@ -53,6 +56,7 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
     return <Finished todo={todo} earned={check.data.earned} />;
   }
   const late = todo.due < today;
+  const due = dueText(todo.due, today, t, language);
   return (
     <SafeArea className="flex-1 bg-canvas">
       <View className="flex-row items-center justify-between px-5 py-3">
@@ -60,9 +64,9 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
           <BackButton onPress={goBack} />
         </View>
         <Text accessibilityRole="header" className={`text-ink ${TYPE.title}`}>
-          Prove it
+          {t("todos.prove")}
         </Text>
-        <RoundButton icon="trash-2" label="Delete to-do" onPress={confirmDelete} />
+        <RoundButton icon="trash-2" label={t("todos.deleteLabel")} onPress={confirmDelete} />
       </View>
       <View className="gap-1 px-5 pb-4">
         <View className="flex-row items-start justify-between gap-2">
@@ -71,7 +75,7 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
         </View>
         <Text className={`text-ink ${TYPE.body}`}>{todo.proof}</Text>
         <Text className={`${late ? "text-strength" : "text-ink-soft"} ${TYPE.note}`}>
-          {late ? `Late · ${dueText(todo.due, today)}` : dueText(todo.due, today)}
+          {late ? t("todos.late", { due }) : due}
         </Text>
       </View>
       <PhotoCheck check={check} problem={remove.error} />
@@ -80,6 +84,7 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
 }
 
 export default function ProveTodoScreen() {
+  const { t } = useTranslation();
   const goBack = useGoBack();
   const { id } = useLocalSearchParams<{ id: string }>();
   const todos = useTodos();
@@ -92,8 +97,8 @@ export default function ProveTodoScreen() {
             <Prove todo={todo} today={data.today} />
           ) : (
             <View className="flex-1 items-center justify-center gap-4 px-6">
-              <Text className={`text-center text-ink ${TYPE.body}`}>This to-do no longer exists.</Text>
-              <Button title="Back" kind="secondary" onPress={goBack} />
+              <Text className={`text-center text-ink ${TYPE.body}`}>{t("errors.todoGone")}</Text>
+              <Button title={t("common.back")} kind="secondary" onPress={goBack} />
             </View>
           );
         }}

@@ -4,6 +4,7 @@ import type { Database } from "./db";
 import { friendChallenges, friends, ledger, unlocks, users } from "./db/schema";
 import { CHALLENGES_DAILY, CHALLENGES_PAID_DAILY, CHALLENGE_REWARD, LAST_SECONDS, dayOf } from "./economy";
 import type { TODO_CURRENCIES } from "./economy";
+import { ENGLISH } from "./languages";
 import type { Live } from "./live";
 import { withinLimit } from "./reading";
 import type { Ai } from "./sarvam";
@@ -112,7 +113,7 @@ export const createChallenges = (db: Database, ai: Ai | undefined, live: Live) =
 
   const writeTask = async (userId: string, words: string, now: Date) => {
     const written = await withinLimit(db, userId, "todo", now, () =>
-      requireAi().writeTodo({ words, today: dayOf(now), others: [] }),
+      requireAi().writeTodo({ words, today: dayOf(now), others: [], language: ENGLISH }),
     );
     if (written === "limit") {
       return failed({ error: "ai_limit" } as const);
@@ -314,7 +315,7 @@ export const createChallenges = (db: Database, ai: Ai | undefined, live: Live) =
       // A retry while the first photo is still being checked waits for that answer.
       return shareCheck(id, async () => {
         const verdict = await withinLimit(db, userId, "photo", now, () =>
-          requireAi().checkPhoto(challenge, jpeg),
+          requireAi().checkPhoto(challenge, jpeg, ENGLISH),
         );
         if (verdict === "limit") {
           return { ok: false, error: "daily_limit" };

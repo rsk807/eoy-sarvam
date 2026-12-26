@@ -21,6 +21,16 @@ export default defineConfig({
       rules: { "typescript/no-require-imports": "off" },
     },
     {
+      // Every text is in src/i18n/locales, or people who chose another language would see English.
+      files: ["apps/app/src/**/*.tsx"],
+      rules: { "react/jsx-no-literals": "error" },
+    },
+    {
+      // Friends and Challenges came after the plan in issue 31, so they are still in English.
+      files: ["apps/app/src/app/{friends,challenge}/**/*.tsx"],
+      rules: { "react/jsx-no-literals": "off" },
+    },
+    {
       // An async event handler is fine as long as it handles its own errors.
       files: ["**/*.tsx"],
       rules: {

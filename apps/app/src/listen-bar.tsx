@@ -2,6 +2,7 @@ import { audioParts } from "@playcosi/api/text";
 import { useMutation } from "@tanstack/react-query";
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { useEffect, useEffectEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import {
   ReduceMotion,
@@ -104,6 +105,7 @@ export function ListenBar({
   onEnd: () => void;
   onPickLanguage: () => void;
 }) {
+  const { t } = useTranslation();
   const [part, setPart] = useState(() =>
     startWith === undefined ? undefined : partWith(paragraphs, startWith),
   );
@@ -189,7 +191,7 @@ export function ListenBar({
 
   return (
     <View className="gap-2">
-      {prepare.isError ? <ErrorText>{messageOf(prepare.error)}</ErrorText> : null}
+      {prepare.isError ? <ErrorText>{messageOf(prepare.error, t)}</ErrorText> : null}
       <View
         className="overflow-hidden rounded-[24px] bg-bar"
         style={{ boxShadow: "0 8px 24px rgba(17, 19, 24, 0.12)" }}
@@ -202,13 +204,13 @@ export function ListenBar({
             <View className="flex-row items-center gap-2">
               {status.playing ? <PlayingBars /> : null}
               <Text numberOfLines={1} className="shrink font-strong text-[14px] leading-5 text-ink">
-                {loading ? "Getting the audio ready" : part === undefined ? "Listen with Bulbul" : chapter}
+                {loading ? t("reader.gettingAudio") : part === undefined ? t("reader.listen") : chapter}
               </Text>
             </View>
             <View className="flex-row gap-1.5">
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Language: ${LANGUAGES[language].english}`}
+                accessibilityLabel={t("reader.languageLabel", { language: LANGUAGES[language].name })}
                 hitSlop={{ top: 10, bottom: 10, left: 8 }}
                 onPress={onPickLanguage}
                 className="h-8 flex-row items-center gap-1 rounded-full bg-bar-on pl-3 pr-2 active:opacity-70"
@@ -218,20 +220,20 @@ export function ListenBar({
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Speed ${speed}`}
+                accessibilityLabel={t("reader.speed", { speed })}
                 hitSlop={{ top: 10, bottom: 10, right: 8 }}
                 onPress={nextSpeed}
                 className="h-8 min-w-12 items-center justify-center rounded-full bg-bar-on px-2.5 active:opacity-70"
               >
                 <Text className={`text-ink ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
-                  {speed}x
+                  {`${speed}x`}
                 </Text>
               </Pressable>
             </View>
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={status.playing ? "Pause" : "Listen with Bulbul"}
+            accessibilityLabel={t(status.playing ? "reader.pause" : "reader.listen")}
             accessibilityState={{ busy: loading }}
             onPress={toggle}
             className="h-12 w-12 items-center justify-center rounded-full bg-ink active:opacity-80"

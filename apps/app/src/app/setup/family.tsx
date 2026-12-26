@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
 import { ContactList, initialOf, togglePerson } from "@/contact-picker";
@@ -14,6 +15,7 @@ import { SetupTitle, StepHeader } from "@/setup";
 import { Button, SafeArea } from "@/ui";
 
 function Picked({ person }: { person: FamilyMember }) {
+  const { t } = useTranslation();
   const { name } = person;
   const tag = tagOf(person);
   return (
@@ -26,9 +28,9 @@ function Picked({ person }: { person: FamilyMember }) {
       <Text numberOfLines={1} className={`text-ink ${TYPE.note}`}>
         {name.trim().split(/\s+/)[0]}
       </Text>
-      {tag === "" ? null : (
+      {tag === undefined ? null : (
         <Text numberOfLines={1} className="font-note text-[12px] leading-4 text-ink-soft">
-          {tag}
+          {t(`setup.${tag}`)}
         </Text>
       )}
     </Pop>
@@ -36,6 +38,7 @@ function Picked({ person }: { person: FamilyMember }) {
 }
 
 export default function FamilyScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const goBack = useGoBack();
   const { family, saveFamily } = useSettings();
@@ -50,12 +53,16 @@ export default function FamilyScreen() {
           <StepHeader step={4} onBack={goBack} onSkip={next} />
           <View className="gap-3 pt-4">
             <SetupTitle
-              title="Who keeps you grounded?"
-              text={`A ${CALL_MINUTES} minute call earns ${CALL_REWARD} Charisma`}
+              title={t("setup.familyTitle")}
+              text={t("setup.familyNote", {
+                count: CALL_MINUTES,
+                points: CALL_REWARD,
+                coin: t("coins.charisma"),
+              })}
             />
             <SearchBox
-              label="Search contacts"
-              placeholder="Search contacts"
+              label={t("setup.searchContacts")}
+              placeholder={t("setup.searchContacts")}
               value={search}
               onChange={setSearch}
             />
@@ -76,9 +83,9 @@ export default function FamilyScreen() {
         />
 
         <View className="gap-3 pb-2 pt-4">
-          <Text className={`text-center text-ink-soft ${TYPE.note}`}>Contacts stay on this phone</Text>
+          <Text className={`text-center text-ink-soft ${TYPE.note}`}>{t("setup.contactsStay")}</Text>
           <Button
-            title="Finish setup"
+            title={t("setup.finish")}
             onPress={() => {
               saveFamily(picked);
               next();

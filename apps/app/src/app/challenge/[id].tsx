@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
 import {
@@ -37,6 +38,7 @@ function Arrived({
   onAccept: () => void;
   onLeaving: () => void;
 }) {
+  const { t } = useTranslation();
   const skip = useSkip(held, onLeaving);
   const { from, title, proof, currency, reward, lastSeconds, seconds } = held;
   const coin = COINS[currency];
@@ -57,7 +59,7 @@ function Arrived({
                 Keep your {minuteText(done)}
               </Text>
               <Text className={`text-ink-soft ${TYPE.note}`}>
-                +{reward} {coin.label} each
+                +{reward} {t(`coins.${currency}`)} each
               </Text>
             </View>
           </View>
@@ -125,6 +127,7 @@ function Prove({
 }
 
 function Done({ held: { seconds, currency, from }, earned }: { held: HeldBreak; earned: number }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const coin = COINS[currency];
   return (
@@ -152,7 +155,7 @@ function Done({ held: { seconds, currency, from }, earned }: { held: HeldBreak; 
           <Icon name={coin.icon} size={22} color={coin.color} />
           <View className="shrink">
             <Text className="font-strong text-[15px] leading-[22px] text-ink">
-              {earned > 0 ? `+${earned} ${coin.label}` : "Challenge done"}
+              {earned > 0 ? `+${earned} ${t(`coins.${currency}`)}` : "Challenge done"}
             </Text>
             <Text className={`text-ink-soft ${TYPE.note}`}>
               {earned > 0 ? `From @${from}'s challenge` : "You've reached today's limit for challenge coins"}

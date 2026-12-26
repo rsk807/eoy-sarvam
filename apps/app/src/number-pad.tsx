@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
 import { TYPE } from "@/design";
@@ -55,6 +56,7 @@ export function NumberPad({
   onDelete: () => void;
   onSkip: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <View className="gap-2">
       {ROWS.map((row) => (
@@ -65,12 +67,12 @@ export function NumberPad({
         </View>
       ))}
       <View className="flex-row gap-2">
-        <Key plain label={`Skip, adds ${skipSeconds} seconds`} onPress={onSkip}>
-          <Text className={`text-ink ${TYPE.title}`}>Skip</Text>
-          <Text className={`text-ink-soft ${TYPE.label}`}>+{skipSeconds} s</Text>
+        <Key plain label={t("maths.skipLabel", { count: skipSeconds })} onPress={onSkip}>
+          <Text className={`text-ink ${TYPE.title}`}>{t("common.skip")}</Text>
+          <Text className={`text-ink-soft ${TYPE.label}`}>{`+${skipSeconds} ${t("units.sec")}`}</Text>
         </Key>
         <NumberKey digit={0} onDigit={onDigit} />
-        <Key plain label="Delete" onPress={onDelete}>
+        <Key plain label={t("maths.delete")} onPress={onDelete}>
           <Icon name="delete" size={26} />
         </Key>
       </View>

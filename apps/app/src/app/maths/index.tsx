@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { CoinPill } from "@/coins";
 import { BackButton, CARD, TYPE, useGoBack } from "@/design";
-import { LEVELS, NO_ROUNDS, limitText, spoken, timeWithUnit, useMaths } from "@/maths";
+import { LEVELS, limitText, spoken, timeWithUnit, useMaths } from "@/maths";
 import type { LevelInfo } from "@/maths";
 import { QueryGate } from "@/me-gate";
 import { Rise } from "@/motion";
@@ -21,13 +22,23 @@ function LevelCard({
   disabled: boolean;
   onPress: () => void;
 }) {
-  const { label, example } = LEVELS[level];
-  const bestText = best === null ? "No time yet" : `Best ${timeWithUnit(best)}`;
+  const { t } = useTranslation();
+  const label = t(`maths.${level}`);
+  const example = LEVELS[level];
+  const bestText = best === null ? t("maths.noTime") : t("maths.best", { time: timeWithUnit(best, t) });
   return (
     <Rise order={order}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}, such as ${spoken(example)}. Pays ${coins} Mind, or ${fastCoins} in under ${fastSeconds} seconds. ${bestText}`}
+        accessibilityLabel={t("maths.levelLabel", {
+          level: label,
+          example: spoken(example, t),
+          points: coins,
+          coin: t("coins.mind"),
+          fastPoints: fastCoins,
+          seconds: fastSeconds,
+          best: bestText,
+        })}
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={onPress}
@@ -38,10 +49,10 @@ function LevelCard({
           <Text className="font-headline text-[26px] leading-[32px] text-ink">{example}</Text>
           <Text className={`pt-1 text-ink-soft ${TYPE.note}`}>{bestText}</Text>
         </View>
-        <View className="items-end gap-2">
+        <View className="max-w-[50%] items-end gap-2">
           <CoinPill currency="mind" points={coins} />
-          <Text className={`text-ink-soft ${TYPE.note}`}>
-            +{fastCoins} under {limitText(fastSeconds)}
+          <Text className={`text-right text-ink-soft ${TYPE.note}`}>
+            {t("maths.under", { points: fastCoins, limit: limitText(fastSeconds, t) })}
           </Text>
         </View>
       </Pressable>
@@ -50,6 +61,7 @@ function LevelCard({
 }
 
 export default function MathsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const goBack = useGoBack();
   const maths = useMaths();
@@ -66,10 +78,10 @@ export default function MathsScreen() {
           >
             <View className="gap-1 pb-3">
               <Text accessibilityRole="header" className={`text-ink ${TYPE.headlineLarge}`}>
-                Quick maths
+                {t("maths.title")}
               </Text>
               <Text className={`text-ink-soft ${TYPE.body}`}>
-                {rounds.left > 0 ? `Solve ${problems}. Be fast, earn more.` : NO_ROUNDS}
+                {rounds.left > 0 ? t("maths.intro", { problems }) : t("maths.noRounds")}
               </Text>
             </View>
             {levels.map((info, index) => (

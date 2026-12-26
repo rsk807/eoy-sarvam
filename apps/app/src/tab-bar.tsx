@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import type { SharedValue } from "react-native-reanimated";
@@ -11,7 +12,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColor } from "@/colors";
 import { SlotFade, useSlide } from "@/sliding-pill";
 import { Icon, SafeArea } from "@/ui";
-import type { IconName } from "@/ui";
 
 /** Space to leave at the end of a tab's content, so the floating bar covers nothing. */
 const TAB_BAR_SPACE = 102;
@@ -25,12 +25,12 @@ const SLOTS = 5;
 const PLUS_SLOT = 2;
 const slotOf = (index: number) => (index < PLUS_SLOT ? index : index + 1);
 
-const TABS: Record<string, { label: string; icon: IconName }> = {
-  index: { label: "Home", icon: "house" },
-  tasks: { label: "Tasks", icon: "list-todo" },
-  ranks: { label: "Ranks", icon: "chart-no-axes-column" },
-  profile: { label: "Profile", icon: "user" },
-};
+const TABS = [
+  { name: "index", icon: "house" },
+  { name: "tasks", icon: "list-todo" },
+  { name: "ranks", icon: "chart-no-axes-column" },
+  { name: "profile", icon: "user" },
+] as const;
 
 /** The scrolling content of a tab. A footer floats above the bar. */
 export function TabPage({
@@ -122,12 +122,13 @@ function OpenTile({ position }: { position: SharedValue<number> }) {
 }
 
 function PlusButton() {
+  const { t } = useTranslation();
   const router = useRouter();
   return (
     <View className="flex-1 items-center">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Quick actions"
+        accessibilityLabel={t("tabs.quickActions")}
         hitSlop={TOUCH_SLOP}
         onPress={() => router.navigate("/quick-add")}
         className="h-11 w-[52px] items-center justify-center rounded-[16px] bg-ink active:opacity-80"
@@ -140,6 +141,7 @@ function PlusButton() {
 
 export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const { bottom } = useSafeAreaInsets();
+  const { t } = useTranslation();
   const position = useSlide(slotOf(state.index));
   return (
     <View
@@ -149,14 +151,14 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
     >
       <OpenTile position={position} />
       {state.routes.map(({ key, name }, index) => {
-        const tab = TABS[name];
+        const tab = TABS.find((known) => known.name === name);
         const slot = slotOf(index);
         return tab ? (
           <Fragment key={key}>
             {index === PLUS_SLOT ? <PlusButton /> : null}
             <Pressable
               accessibilityRole="tab"
-              accessibilityLabel={tab.label}
+              accessibilityLabel={t(`tabs.${tab.name}`)}
               accessibilityState={{ selected: state.index === index }}
               hitSlop={TOUCH_SLOP}
               onPress={() => navigateToTab(key)}

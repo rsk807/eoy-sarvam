@@ -1,4 +1,5 @@
 import { useNavigation, useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
 import { Icon, Logo } from "@/ui";
@@ -6,8 +7,8 @@ import type { IconName } from "@/ui";
 
 /** The type scale in the Stitch design. */
 export const TYPE = {
-  headlineLarge: "font-headline text-[28px] leading-[34px] tracking-[-0.5px]",
-  headline: "font-headline text-[24px] leading-[30px] tracking-[-0.3px]",
+  headlineLarge: "font-headline text-[28px] leading-[38px] tracking-[-0.5px]",
+  headline: "font-headline text-[24px] leading-[32px] tracking-[-0.3px]",
   title: "font-title text-[16px] leading-[22px]",
   body: "font-body text-[15px] leading-[22px]",
   note: "font-note text-[13px] leading-[18px]",
@@ -54,10 +55,11 @@ export function RoundButton({
 
 /** Its arrow lines up with the text below it. The area that takes a tap is larger than it looks. */
 export function BackButton({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Back"
+      accessibilityLabel={t("common.back")}
       hitSlop={{ top: 4, bottom: 4, left: 16, right: 12 }}
       onPress={onPress}
       className="-ml-2 h-10 w-6 items-center justify-center active:opacity-50"

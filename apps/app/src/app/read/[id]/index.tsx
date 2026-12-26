@@ -1,6 +1,7 @@
 import { useKeepAwake } from "expo-keep-awake";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import type { NativeScrollEvent, ScrollViewInstance } from "react-native";
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
@@ -12,7 +13,13 @@ import type { Language } from "@/languages";
 import { ListenBar } from "@/listen-bar";
 import { messageOf } from "@/me";
 import { Rise } from "@/motion";
-import { TooSoonError, useChapter, useFinishChapter, useReadingProgress } from "@/reading";
+import {
+  TooSoonError,
+  useChapter,
+  useFinishChapter,
+  useReadingLanguage,
+  useReadingProgress,
+} from "@/reading";
 import { READING_REWARD } from "@/rewards";
 import { Tag } from "@/tag";
 import { Button, ErrorText, Icon, SafeArea } from "@/ui";
@@ -173,9 +180,11 @@ const usePages = (id: string, finished: boolean, onEnd: () => void) => {
 
 export default function ReaderScreen() {
   useKeepAwake();
+  const { t } = useTranslation();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { forget, language, setLanguage } = useReadingProgress();
+  const { forget, setLanguage } = useReadingProgress();
+  const language = useReadingLanguage();
   const { data: chapter, isError, error, refetch, isFetching } = useChapter(id, language);
   const finish = useFinishChapter(id);
   const complete = () => finish.mutate(undefined, { onSuccess: () => forget(id) });
@@ -213,6 +222,7 @@ export default function ReaderScreen() {
 
   const openQuiz = () => router.navigate({ pathname: "/read/[id]/quiz", params: { id } });
   const nextId = chapter?.nextChapterId;
+  const reward = `+${READING_REWARD} ${t("coins.mind")}`;
 
   if (!chapter) {
     return (
@@ -221,10 +231,15 @@ export default function ReaderScreen() {
         <View className="flex-1 justify-center gap-4 p-8">
           {isError ? (
             <>
-              <ErrorText>{messageOf(error)}</ErrorText>
-              <Button title="Try again" kind="secondary" busy={isFetching} onPress={() => void refetch()} />
+              <ErrorText>{messageOf(error, t)}</ErrorText>
+              <Button
+                title={t("common.tryAgain")}
+                kind="secondary"
+                busy={isFetching}
+                onPress={() => void refetch()}
+              />
               {language === ENGLISH ? null : (
-                <TextLink title="Read in English" onPress={() => chooseLanguage(ENGLISH)} />
+                <TextLink title={t("reader.readInEnglish")} onPress={() => chooseLanguage(ENGLISH)} />
               )}
             </>
           ) : (
@@ -233,10 +248,9 @@ export default function ReaderScreen() {
               {language === ENGLISH ? null : (
                 <>
                   <Text accessibilityLiveRegion="polite" className={`text-center text-ink-soft ${TYPE.body}`}>
-                    Getting the {LANGUAGES[language].english} version ready. The first time takes a little
-                    longer.
+                    {t("reader.translating", { language: LANGUAGES[language].name })}
                   </Text>
-                  <TextLink title="Read in English" onPress={() => chooseLanguage(ENGLISH)} />
+                  <TextLink title={t("reader.readInEnglish")} onPress={() => chooseLanguage(ENGLISH)} />
                 </>
               )}
             </>
@@ -263,39 +277,38 @@ export default function ReaderScreen() {
           {finish.isPending ? <ActivityIndicator colorClassName="accent-ink" className="py-2" /> : null}
           {secondsLeft === undefined ? null : (
             <Text accessibilityLiveRegion="polite" className={`text-ink-soft ${TYPE.note}`}>
-              That was quick. Stay about {secondsLeft} more seconds to earn {READING_REWARD} Mind.
+              {messageOf(finish.error, t)}
             </Text>
           )}
           {finish.isError && secondsLeft === undefined ? (
             <>
-              <ErrorText>{messageOf(finish.error)}</ErrorText>
-              <Button title="Try again" kind="secondary" onPress={complete} />
+              <ErrorText>{messageOf(finish.error, t)}</ErrorText>
+              <Button title={t("common.tryAgain")} kind="secondary" onPress={complete} />
             </>
           ) : null}
           {finish.isSuccess ? (
             <Rise className="flex-row items-center justify-between gap-3 pb-1">
               <Text accessibilityLiveRegion="polite" className={`shrink text-ink ${TYPE.title}`}>
-                {nextId ? "Chapter done" : "That's the end of the book"}
+                {t(nextId ? "reader.chapterDone" : "reader.endOfBook")}
               </Text>
-              <Tag
-                label={finish.data.earned > 0 ? `+${finish.data.earned} Mind` : "Already paid today"}
-                tone="mind"
-              />
+              {finish.data.earned > 0 ? (
+                <Tag label={`+${finish.data.earned} ${t("coins.mind")}`} tone="mind" />
+              ) : null}
             </Rise>
           ) : null}
+          {finish.data?.earned === 0 ? (
+            <Text className={`text-ink-soft ${TYPE.note}`}>
+              {t("reader.alreadyEarned", { coin: t("coins.mind") })}
+            </Text>
+          ) : null}
           <View className="flex-row gap-3">
-            <EndTile
-              icon="sparkles"
-              title="Take the quiz"
-              note={`Pass for +${READING_REWARD} Mind`}
-              onPress={openQuiz}
-            />
+            <EndTile icon="sparkles" title={t("reader.takeQuiz")} note={reward} onPress={openQuiz} />
             {finish.isSuccess && nextId ? (
               <EndTile
                 primary
                 icon="arrow-right"
-                title="Next chapter"
-                note={`Read for +${READING_REWARD} Mind`}
+                title={t("reader.nextChapter")}
+                note={reward}
                 onPress={() => router.replace({ pathname: "/read/[id]", params: { id: nextId } })}
               />
             ) : null}
@@ -320,7 +333,14 @@ export default function ReaderScreen() {
         </View>
       ) : null}
       {picking ? (
-        <LanguageSheet language={language} onChoose={chooseLanguage} onClose={() => setPicking(false)} />
+        <LanguageSheet
+          title={t("reader.readIn")}
+          note={t("reader.readInNote")}
+          englishNote={t("reader.original")}
+          language={language}
+          onChoose={chooseLanguage}
+          onClose={() => setPicking(false)}
+        />
       ) : null}
     </SafeArea>
   );

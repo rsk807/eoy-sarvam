@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, TextInput, View } from "react-native";
 
 import { CARD, TYPE, useGoBack } from "@/design";
@@ -11,10 +12,20 @@ import { SetupPage, SetupTitle, StepHeader } from "@/setup";
 import { Button, ErrorText } from "@/ui";
 import { MAX_LITERS } from "@/water-goal";
 
-const GOAL_CHOICES = GOALS.map((goal) => ({ id: goal, label: goal }));
-const EXPERIENCE_CHOICES = EXPERIENCES.map((experience) => ({ id: experience, label: experience }));
+/** The saved values are English in every language. Only what is shown changes. */
+const GOAL_LABELS = {
+  "Build Muscle": "setup.goalMuscle",
+  "Lose Fat": "setup.goalFat",
+  "Stay Active": "setup.goalActive",
+} as const;
+const EXPERIENCE_LABELS = {
+  Beginner: "setup.beginner",
+  Intermediate: "setup.intermediate",
+  Pro: "setup.pro",
+} as const;
 
 export default function GymScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const goBack = useGoBack();
   const { form, change, save, goal } = useGymForm();
@@ -34,26 +45,26 @@ export default function GymScreen() {
   return (
     <SetupPage>
       <StepHeader step={3} onBack={goBack} onSkip={next} />
-      <SetupTitle title="Set your water and gym" text="Your weight sets how much water to drink" />
+      <SetupTitle title={t("setup.gymTitle")} text={t("setup.gymNote")} />
 
       <View className="gap-3">
         <View className={`flex-row items-center justify-between gap-4 p-5 ${CARD}`}>
           <View className="gap-1">
-            <Text className={`text-ink-soft ${TYPE.note}`}>Weight</Text>
+            <Text className={`text-ink-soft ${TYPE.note}`}>{t("setup.weight")}</Text>
             <View className="flex-row items-end gap-1" accessibilityLiveRegion="polite">
               <RollingNumber value={form.weight} size={44} className="font-code text-ink" />
-              <Text className={`pb-2 text-ink-soft ${TYPE.body}`}>kg</Text>
+              <Text className={`pb-2 text-ink-soft ${TYPE.body}`}>{t("units.kg")}</Text>
             </View>
             <View className="mt-2 flex-row gap-3">
               <StepButton
                 icon="minus"
-                label="Decrease weight"
+                label={t("setup.lessWeight")}
                 disabled={form.weight <= LIMITS.weight.min}
                 onPress={() => change({ weight: form.weight - 1 })}
               />
               <StepButton
                 icon="plus"
-                label="Increase weight"
+                label={t("setup.moreWeight")}
                 disabled={form.weight >= LIMITS.weight.max}
                 onPress={() => change({ weight: form.weight + 1 })}
               />
@@ -66,45 +77,45 @@ export default function GymScreen() {
             >
               <Fill value={Number(goal.liters) / MAX_LITERS} color="bg-health" upright />
             </View>
-            <Text className="font-strong text-[15px] leading-[22px] text-health">{goal.liters} L a day</Text>
+            <Text className="font-strong text-[15px] leading-[22px] text-health">
+              {t("setup.litersADay", { liters: goal.liters })}
+            </Text>
           </View>
         </View>
 
         <View className="min-h-[52px] flex-row items-center gap-3 rounded-2xl border border-line-deep bg-card px-4">
-          <Text className={`flex-1 text-ink ${TYPE.body}`}>Height</Text>
+          <Text className={`flex-1 text-ink ${TYPE.body}`}>{t("setup.height")}</Text>
           <TextInput
             value={height}
             onChangeText={(text) => setHeight(text.replaceAll(/\D/g, ""))}
             keyboardType="number-pad"
             maxLength={3}
             selectTextOnFocus
-            accessibilityLabel="Height in centimetres"
+            accessibilityLabel={t("setup.heightLabel")}
             className="h-12 w-16 p-0 text-right font-body text-[16px] text-ink"
           />
-          <Text className={`text-ink-soft ${TYPE.body}`}>cm</Text>
+          <Text className={`text-ink-soft ${TYPE.body}`}>{t("units.cm")}</Text>
         </View>
-        {tried && !heightOk ? (
-          <ErrorText>{`Enter a height from ${LIMITS.height.min} to ${LIMITS.height.max} cm.`}</ErrorText>
-        ) : null}
+        {tried && !heightOk ? <ErrorText>{t("setup.heightRange", LIMITS.height)}</ErrorText> : null}
 
-        <Text className="pt-2 font-title text-[18px] leading-6 text-ink">Goal</Text>
+        <Text className="pt-2 font-title text-[18px] leading-6 text-ink">{t("setup.goal")}</Text>
         <Segmented
-          label="Goal"
-          options={GOAL_CHOICES}
+          label={t("setup.goal")}
+          options={GOALS.map((id) => ({ id, label: t(GOAL_LABELS[id]) }))}
           value={form.goal}
           onChange={(item) => change({ goal: item })}
         />
-        <Text className="pt-2 font-title text-[18px] leading-6 text-ink">Experience</Text>
+        <Text className="pt-2 font-title text-[18px] leading-6 text-ink">{t("setup.experience")}</Text>
         <Segmented
-          label="Experience"
-          options={EXPERIENCE_CHOICES}
+          label={t("setup.experience")}
+          options={EXPERIENCES.map((id) => ({ id, label: t(EXPERIENCE_LABELS[id]) }))}
           value={form.experience}
           onChange={(item) => change({ experience: item })}
         />
       </View>
 
       <View className="pb-2 pt-1">
-        <Button title="Continue" onPress={finish} />
+        <Button title={t("common.continue")} onPress={finish} />
       </View>
     </SetupPage>
   );

@@ -1,11 +1,13 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
 import { useAnimatedStyle } from "react-native-reanimated";
 
 import { BookCover } from "@/book-cover";
 import { BackButton, TYPE, useGoBack } from "@/design";
+import { genreText } from "@/genres";
 import { messageOf } from "@/me";
 import { MotionView, useGrow } from "@/motion";
 import { useBook } from "@/reading";
@@ -39,6 +41,7 @@ function Cover({ children }: { children: ReactNode }) {
 }
 
 function About({ book }: { book: Book }) {
+  const { t } = useTranslation();
   const { title, author, genre, minutes, summary, contents } = book;
   const [expanded, setExpanded] = useState(false);
   const done = contents.filter((chapter) => chapter.done).length;
@@ -54,8 +57,11 @@ function About({ book }: { book: Book }) {
         <Text className={`text-center text-ink-soft ${TYPE.body}`}>{author}</Text>
       </View>
       <View className="flex-row flex-wrap justify-center gap-1">
-        <Tag label={`${genre} · ~${minutes ?? 1} min a chapter`} tone="plain" />
-        <Tag label={`+${READING_REWARD} Mind`} tone="mind" />
+        <Tag
+          label={t("library.perChapter", { genre: genreText(genre, t), minutes: minutes ?? 1 })}
+          tone="plain"
+        />
+        <Tag label={`+${READING_REWARD} ${t("coins.mind")}`} tone="mind" />
       </View>
       {summary ? (
         <Pressable
@@ -70,15 +76,17 @@ function About({ book }: { book: Book }) {
           >
             {summary}
           </Text>
-          <Text className={`text-center text-ink ${TYPE.label}`}>{expanded ? "Show less" : "Read more"}</Text>
+          <Text className={`text-center text-ink ${TYPE.label}`}>
+            {t(expanded ? "library.showLess" : "library.readMore")}
+          </Text>
         </Pressable>
       ) : null}
       <View className="mt-2 w-full flex-row items-center justify-between">
         <Text accessibilityRole="header" className="font-title text-[18px] leading-6 text-ink">
-          Chapters
+          {t("library.chapters")}
         </Text>
         <Text className="font-code-soft text-[12px] leading-4 text-ink-soft">
-          {done} of {contents.length} read
+          {t("library.chaptersRead", { done, total: contents.length })}
         </Text>
       </View>
     </View>
@@ -94,10 +102,12 @@ function ChapterRow({
   isNext: boolean;
   onPress: () => void;
 }) {
+  const { t } = useTranslation();
+  const label = t("library.chapterLabel", { title: chapter.title, count: chapter.minutes });
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${chapter.title}, ${chapter.minutes} minutes${chapter.done ? ", read" : ""}`}
+      accessibilityLabel={chapter.done ? `${label}, ${t("library.chapterRead")}` : label}
       onPress={onPress}
       className="min-h-[52px] flex-row items-center gap-3 border-t border-line py-3 active:opacity-60"
     >
@@ -109,12 +119,15 @@ function ChapterRow({
       <Text numberOfLines={2} className={`flex-1 text-ink ${isNext ? TYPE.title : TYPE.body}`}>
         {chapter.title}
       </Text>
-      <Text className="font-code-soft text-[12px] leading-4 text-ink-soft">{chapter.minutes} min</Text>
+      <Text className="font-code-soft text-[12px] leading-4 text-ink-soft">
+        {chapter.minutes} {t("units.min")}
+      </Text>
     </Pressable>
   );
 }
 
 export default function BookIntroScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const goBack = useGoBack();
   const { bookId } = useLocalSearchParams<{ bookId: string }>();
@@ -143,7 +156,7 @@ export default function BookIntroScreen() {
           />
           <View className="px-5 pb-6 pt-3">
             <Button
-              title={book.started ? "Continue reading" : "Start reading"}
+              title={t(book.started ? "library.continue" : "library.start")}
               trailingIcon="arrow-right"
               onPress={() => open(book.nextChapterId)}
             />
@@ -153,15 +166,18 @@ export default function BookIntroScreen() {
         <View className="flex-1 justify-center gap-4 p-8">
           {isError ? (
             <>
-              <ErrorText>{messageOf(error)}</ErrorText>
-              <Button title="Try again" kind="secondary" busy={isFetching} onPress={() => void refetch()} />
+              <ErrorText>{messageOf(error, t)}</ErrorText>
+              <Button
+                title={t("common.tryAgain")}
+                kind="secondary"
+                busy={isFetching}
+                onPress={() => void refetch()}
+              />
             </>
           ) : (
             <>
               <ActivityIndicator colorClassName="accent-ink" size="large" />
-              <Text className={`text-center text-ink-soft ${TYPE.body}`}>
-                Opening the book. The first time takes a few seconds.
-              </Text>
+              <Text className={`text-center text-ink-soft ${TYPE.body}`}>{t("library.opening")}</Text>
             </>
           )}
         </View>

@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   FlatList,
@@ -12,6 +13,8 @@ import {
 
 import { BookCover } from "@/book-cover";
 import { BackButton, TYPE, useGoBack } from "@/design";
+import { genreText } from "@/genres";
+import { numberText } from "@/i18n/format";
 import { KeepReading } from "@/keep-reading";
 import { messageOf } from "@/me";
 import { useBooks, useShelf } from "@/reading";
@@ -56,11 +59,12 @@ const useDelayed = (value: string) => {
 };
 
 function BookTile({ book, width }: { book: BookCard; width: number }) {
+  const { t } = useTranslation();
   const router = useRouter();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${book.title} by ${book.author}`}
+      accessibilityLabel={t("library.bookBy", { title: book.title, author: book.author })}
       onPress={() => router.navigate({ pathname: "/read/book/[bookId]", params: { bookId: book.id } })}
       className="active:opacity-80"
       style={{ width }}
@@ -80,6 +84,7 @@ function BookTile({ book, width }: { book: BookCard; width: number }) {
 
 /** One sideways row of books. It loads once it is scrolled to. */
 function Shelf({ genre, onOpen }: { genre: Genre | undefined; onOpen: (genre: Genre) => void }) {
+  const { t } = useTranslation();
   const books = useBooks(genre, "");
   const width = genre ? COVER_WIDTH : POPULAR_WIDTH;
   const height = (width * 3) / 2 + CAPTION_HEIGHT;
@@ -89,16 +94,16 @@ function Shelf({ genre, onOpen }: { genre: Genre | undefined; onOpen: (genre: Ge
   }
   return (
     <View className="gap-3 pb-7">
-      <SectionTitle title={genre ?? "Popular"}>
+      <SectionTitle title={genre ? genreText(genre, t) : t("library.popular")}>
         {genre ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`See all ${genre}`}
+            accessibilityLabel={`${t("library.seeAll")}, ${genreText(genre, t)}`}
             hitSlop={14}
             onPress={() => onOpen(genre)}
             className="active:opacity-60"
           >
-            <Text className={`text-ink-soft ${TYPE.note}`}>See all</Text>
+            <Text className={`text-ink-soft ${TYPE.note}`}>{t("library.seeAll")}</Text>
           </Pressable>
         ) : null}
       </SectionTitle>
@@ -108,7 +113,7 @@ function Shelf({ genre, onOpen }: { genre: Genre | undefined; onOpen: (genre: Ge
           onPress={() => void books.refetch()}
           className="min-h-12 justify-center active:opacity-60"
         >
-          <Text className={`text-ink-soft ${TYPE.note}`}>These didn&apos;t load. Tap to try again.</Text>
+          <Text className={`text-ink-soft ${TYPE.note}`}>{t("common.tryAgain")}</Text>
         </Pressable>
       ) : (
         <FlatList
@@ -144,6 +149,7 @@ function Filters({
   value: Genre | undefined;
   onChange: (genre: Genre | undefined) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <ScrollView
       horizontal
@@ -161,12 +167,12 @@ function Filters({
             accessibilityState={{ selected }}
             hitSlop={{ top: 7, bottom: 7 }}
             onPress={() => onChange(genre)}
-            className={`h-[34px] justify-center rounded-full px-4 ${selected ? "bg-ink" : "bg-sand"}`}
+            className={`min-h-[34px] justify-center rounded-full px-4 ${selected ? "bg-ink" : "bg-sand"}`}
           >
             <Text
               className={`text-[12px] leading-4 ${selected ? "font-strong text-on-ink" : "font-note text-ink-soft"}`}
             >
-              {genre ?? "All"}
+              {genre ? genreText(genre, t) : t("library.allPicks")}
             </Text>
           </Pressable>
         );
@@ -176,6 +182,7 @@ function Filters({
 }
 
 export default function LibraryScreen() {
+  const { t } = useTranslation();
   const goBack = useGoBack();
   const list = useRef<FlatList<Row>>(null);
   const [filtersTop, setFiltersTop] = useState(0);
@@ -190,6 +197,8 @@ export default function LibraryScreen() {
   const browsing = !genre && !search;
   const failed = books.isError ? books : shelf.isError ? shelf : undefined;
 
+  /** Only while the server is still collecting its first books. */
+  const empty = browsing && books.isSuccess && total === 0;
   const rows: Array<Row> = browsing
     ? [undefined, ...genres.filter((each) => each !== WITHOUT_ROW)].map((each) => ({
         kind: "shelf",
@@ -210,15 +219,23 @@ export default function LibraryScreen() {
         <View className="flex-row items-center gap-3">
           <BackButton onPress={goBack} />
           <Text accessibilityRole="header" className={`flex-1 text-ink ${TYPE.headline}`}>
-            Library
+            {t("library.title")}
           </Text>
-          <Tag label={`+${READING_REWARD} Mind a chapter`} tone="mind" />
+          <Tag
+            label={t("library.rewardPerChapter", { points: READING_REWARD, coin: t("coins.mind") })}
+            tone="mind"
+          />
         </View>
-        <SearchBox label="Search books" placeholder="Title or author" value={typed} onChange={setTyped} />
+        <SearchBox
+          label={t("library.search")}
+          placeholder={t("library.searchHint")}
+          value={typed}
+          onChange={setTyped}
+        />
       </View>
       <FlatList
         ref={list}
-        data={failed ? [] : rows}
+        data={failed || empty ? [] : rows}
         keyExtractor={({ key }) => key}
         renderItem={({ item }) =>
           item.kind === "shelf" ? (
@@ -256,10 +273,10 @@ export default function LibraryScreen() {
             </View>
             {browsing || failed ? null : (
               <View className="pb-3">
-                <SectionTitle title={search ? "Results" : (genre ?? "")}>
+                <SectionTitle title={search ? t("library.results") : genre ? genreText(genre, t) : ""}>
                   {books.isSuccess && !books.isPlaceholderData ? (
                     <Text className={`text-ink-soft ${TYPE.note}`}>
-                      {total.toLocaleString("en-IN")} {total === 1 ? "book" : "books"}
+                      {t("library.titles", { count: total, amount: numberText(total) })}
                     </Text>
                   ) : null}
                 </SectionTitle>
@@ -270,9 +287,9 @@ export default function LibraryScreen() {
         ListEmptyComponent={
           failed ? (
             <View className="gap-4 py-8">
-              <ErrorText>{messageOf(failed.error)}</ErrorText>
+              <ErrorText>{messageOf(failed.error, t)}</ErrorText>
               <Button
-                title="Try again"
+                title={t("common.tryAgain")}
                 kind="secondary"
                 busy={books.isFetching || shelf.isFetching}
                 onPress={() => void Promise.all([books.refetch(), shelf.refetch()])}
@@ -281,7 +298,9 @@ export default function LibraryScreen() {
           ) : books.isPending ? (
             <ActivityIndicator colorClassName="accent-ink" size="large" className="py-16" />
           ) : (
-            <Text className={`py-10 text-center text-ink-soft ${TYPE.body}`}>No books match that.</Text>
+            <Text className={`py-10 text-center text-ink-soft ${TYPE.body}`}>
+              {t(browsing ? "library.filling" : "library.noMatch")}
+            </Text>
           )
         }
         ListFooterComponent={

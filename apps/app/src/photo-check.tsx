@@ -4,6 +4,7 @@ import { Directory, File, Paths } from "expo-file-system";
 import { Image } from "expo-image";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AppState, Linking, Pressable, Text, View } from "react-native";
 
 import { TYPE } from "@/design";
@@ -51,14 +52,13 @@ const usePhoto = () => {
 };
 
 function AllowCamera({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => void }) {
+  const { t } = useTranslation();
   return (
     <View className="flex-1 items-center justify-center gap-4 px-6">
       <Icon name="camera" size={32} color="night-text" />
-      <Text className={`text-center text-night-text ${TYPE.body}`}>
-        The camera takes the photo that proves you did it.
-      </Text>
+      <Text className={`text-center text-night-text ${TYPE.body}`}>{t("todos.cameraWhy")}</Text>
       <Button
-        title={canAsk ? "Allow camera" : "Open settings"}
+        title={t(canAsk ? "todos.allowCamera" : "common.openSettings")}
         kind="secondary"
         onPress={canAsk ? onAsk : () => void Linking.openSettings()}
       />
@@ -67,6 +67,7 @@ function AllowCamera({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => void }) 
 }
 
 function Viewfinder({ onPhoto }: { onPhoto: (uri: string) => void }) {
+  const { t } = useTranslation();
   const camera = useRef<CameraView>(null);
   const [permission, askPermission, readPermission] = useCameraPermissions();
   const [ready, setReady] = useState(false);
@@ -106,21 +107,17 @@ function Viewfinder({ onPhoto }: { onPhoto: (uri: string) => void }) {
         style={{ flex: 1 }}
         onCameraReady={() => setReady(true)}
         onMountError={() => setBroken(true)}
-        accessibilityLabel="Camera"
+        accessibilityLabel={t("todos.camera")}
       />
       <View className="absolute inset-x-0 bottom-0 items-center gap-3 pb-6">
         {broken || shoot.isError ? (
           <View className="rounded-full bg-card px-4 py-2">
-            <ErrorText>
-              {broken
-                ? "The camera didn't open. Go back and try again."
-                : "Couldn't take the photo. Try again."}
-            </ErrorText>
+            <ErrorText>{t(broken ? "todos.cameraBroken" : "todos.photoFailed")}</ErrorText>
           </View>
         ) : null}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Take photo"
+          accessibilityLabel={t("todos.takePhoto")}
           accessibilityState={{ disabled: !ready || shoot.isPending, busy: shoot.isPending }}
           disabled={!ready || shoot.isPending}
           onPress={() => shoot.mutate()}
@@ -134,10 +131,11 @@ function Viewfinder({ onPhoto }: { onPhoto: (uri: string) => void }) {
 }
 
 export function AcceptedPill() {
+  const { t } = useTranslation();
   return (
     <View className="flex-row self-center items-center gap-2 rounded-full border border-good bg-good-soft px-4 py-2">
       <Icon name="badge-check" size={16} color="good" />
-      <Text className={`text-good ${TYPE.label}`}>Photo accepted</Text>
+      <Text className={`text-good ${TYPE.label}`}>{t("todos.accepted")}</Text>
     </View>
   );
 }
@@ -153,6 +151,7 @@ type Check = {
 
 /** The camera, and below it the buttons that send the photo to the AI. Fills the rest of the screen. */
 export function PhotoCheck({ check, problem = null }: { check: Check; problem?: Error | null }) {
+  const { t } = useTranslation();
   const [photo, setPhoto] = usePhoto();
   const retake = () => {
     check.reset();
@@ -169,7 +168,7 @@ export function PhotoCheck({ check, problem = null }: { check: Check; problem?: 
             cachePolicy="none"
             contentFit="cover"
             style={{ flex: 1 }}
-            accessibilityLabel="Your photo"
+            accessibilityLabel={t("todos.yourPhoto")}
           />
         ) : (
           <Viewfinder onPhoto={setPhoto} />
@@ -185,19 +184,19 @@ export function PhotoCheck({ check, problem = null }: { check: Check; problem?: 
             <Text className={`flex-1 text-ink ${TYPE.note}`}>{refusal}</Text>
           </View>
         ) : null}
-        {error ? <ErrorText>{messageOf(error)}</ErrorText> : null}
+        {error ? <ErrorText>{messageOf(error, t)}</ErrorText> : null}
         {photo ? (
           <>
             {refusal ? null : (
               <Button
-                title={check.isPending ? "Checking…" : "Check Photo"}
+                title={t(check.isPending ? "todos.checking" : "todos.check")}
                 icon="sparkles"
                 busy={check.isPending}
                 onPress={() => check.mutate(photo)}
               />
             )}
             <Button
-              title={refusal ? "Try Again" : "Retake"}
+              title={t(refusal ? "common.tryAgain" : "todos.retake")}
               kind={refusal ? "primary" : "quiet"}
               icon="camera"
               disabled={check.isPending}
@@ -205,9 +204,7 @@ export function PhotoCheck({ check, problem = null }: { check: Check; problem?: 
             />
           </>
         ) : (
-          <Text className={`text-center text-ink-soft ${TYPE.note}`}>
-            {"AI checks this photo. We don't keep it."}
-          </Text>
+          <Text className={`text-center text-ink-soft ${TYPE.note}`}>{t("todos.photoPrivate")}</Text>
         )}
       </View>
     </>

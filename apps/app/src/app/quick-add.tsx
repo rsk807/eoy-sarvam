@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
 import { CoinPill, SoonPill } from "@/coins";
@@ -17,11 +18,18 @@ import type { IconName } from "@/ui";
 import { glassesText, useDrink } from "@/water";
 
 /** An action without a screen yet is shown as coming soon. Without points, what it pays depends on how it goes. */
-const ACTIONS: Array<{ title: string; icon: IconName; currency: Currency; points?: number; to?: Href }> = [
-  { title: "Read a chapter", icon: "book-open", currency: "mind", points: READING_REWARD, to: "/read" },
-  { title: "Quick maths", icon: "graduation-cap", currency: "mind", to: "/maths" },
-  { title: "Gym timer", icon: "dumbbell", currency: "strength" },
-  { title: "Call family", icon: "phone", currency: "charisma" },
+type Action = {
+  title: "quickAdd.read" | "maths.title" | "quickAdd.gym" | "quickAdd.family";
+  icon: IconName;
+  currency: Currency;
+  points?: number;
+  to?: Href;
+};
+const ACTIONS: Array<Action> = [
+  { title: "quickAdd.read", icon: "book-open", currency: "mind", points: READING_REWARD, to: "/read" },
+  { title: "maths.title", icon: "graduation-cap", currency: "mind", to: "/maths" },
+  { title: "quickAdd.gym", icon: "dumbbell", currency: "strength" },
+  { title: "quickAdd.family", icon: "phone", currency: "charisma" },
 ];
 
 function Tile({
@@ -52,7 +60,7 @@ function Tile({
         accessibilityState={{ disabled: blocked, busy }}
         disabled={blocked}
         onPress={onPress}
-        className={`justify-between gap-3 rounded-[20px] border border-line bg-canvas p-3 active:opacity-70 ${blocked ? "opacity-50" : ""}`}
+        className={`flex-1 justify-between gap-3 rounded-[20px] border border-line bg-canvas p-3 active:opacity-70 ${blocked ? "opacity-50" : ""}`}
       >
         <View className="flex-row items-center justify-between">
           <View className={`h-9 w-9 items-center justify-center rounded-2xl ${soft}`}>
@@ -60,7 +68,7 @@ function Tile({
           </View>
           {pill}
         </View>
-        <Text numberOfLines={1} className={`text-ink ${TYPE.title}`}>
+        <Text numberOfLines={2} className={`text-ink ${TYPE.title}`}>
           {title}
         </Text>
       </Pressable>
@@ -69,13 +77,18 @@ function Tile({
 }
 
 function WaterTile({ water: { drink, isPending, isSuccess } }: { water: ReturnType<typeof useDrink> }) {
+  const { t } = useTranslation();
   const { data: me } = useMe();
   const glasses = me?.water.glasses ?? 0;
   const earns = me === undefined || me.water.glasses < me.water.cap;
   return (
     <Tile
       order={1}
-      title={isPending || isSuccess ? `Added, ${glassesText(glasses)}` : "Glass of water"}
+      title={
+        isPending || isSuccess
+          ? t("quickAdd.waterAdded", { amount: glassesText(glasses, t) })
+          : t("quickAdd.water")
+      }
       icon="droplet"
       color={COINS.health.color}
       soft={COINS.health.soft}
@@ -87,6 +100,7 @@ function WaterTile({ water: { drink, isPending, isSuccess } }: { water: ReturnTy
 }
 
 export default function QuickAddScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const close = useGoBack();
   const water = useDrink();
@@ -95,12 +109,12 @@ export default function QuickAddScreen() {
       <SceneBackdrop />
       <SheetScreen swipeToClose onClose={close}>
         <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
-          What now?
+          {t("quickAdd.title")}
         </Text>
         <View className="flex-row flex-wrap gap-3">
           <Tile
             order={0}
-            title="New AI to-do"
+            title={t("quickAdd.todo")}
             icon="sparkles"
             color="mind"
             soft="bg-mind-soft"
@@ -112,7 +126,7 @@ export default function QuickAddScreen() {
             <Tile
               key={title}
               order={index + 2}
-              title={title}
+              title={t(title)}
               icon={icon}
               color={COINS[currency].color}
               soft={COINS[currency].soft}
@@ -123,7 +137,7 @@ export default function QuickAddScreen() {
             />
           ))}
         </View>
-        {water.error ? <ErrorText>{messageOf(water.error)}</ErrorText> : null}
+        {water.error ? <ErrorText>{messageOf(water.error, t)}</ErrorText> : null}
       </SheetScreen>
     </View>
   );

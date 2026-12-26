@@ -15,27 +15,21 @@ import type { Currency } from "@/me";
 export type { IconName };
 export const SafeArea = withUniwind(SafeAreaView);
 
-export const COINS: Record<
-  Currency,
-  { label: string; icon: IconName; color: ColorName; soft: string; text: string }
-> = {
-  mind: { label: "Mind", icon: "book-open", color: "mind", soft: "bg-mind-soft", text: "text-mind" },
+export const COINS: Record<Currency, { icon: IconName; color: ColorName; soft: string; text: string }> = {
+  mind: { icon: "book-open", color: "mind", soft: "bg-mind-soft", text: "text-mind" },
   health: {
-    label: "Health",
     icon: "droplet",
     color: "health",
     soft: "bg-health-soft",
     text: "text-health",
   },
   strength: {
-    label: "Strength",
     icon: "dumbbell",
     color: "strength",
     soft: "bg-strength-soft",
     text: "text-strength",
   },
   charisma: {
-    label: "Charisma",
     icon: "phone",
     color: "charisma",
     soft: "bg-charisma-soft",
