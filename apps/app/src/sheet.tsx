@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Modal, Pressable, View, useWindowDimensions } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
@@ -31,6 +32,7 @@ export function SheetScreen({
   /** Only for a sheet without a list, because the swipe would stop the list from scrolling. */
   swipeToClose?: boolean;
 }) {
+  const { t } = useTranslation();
   const { bottom } = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const offset = useSharedValue(0);
@@ -53,7 +55,12 @@ export function SheetScreen({
   const moved = useAnimatedStyle(() => ({ transform: [{ translateY: offset.get() }] }));
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 justify-end bg-scrim" style={{ flex: 1 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Close" className="flex-1" onPress={onClose} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t("common.close")}
+        className="flex-1"
+        onPress={onClose}
+      />
       <GestureDetector gesture={swipe}>
         <Animated.View entering={ENTER} style={moved}>
           <View

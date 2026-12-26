@@ -1,12 +1,15 @@
 import { useRouter } from "expo-router";
+import type { TFunction } from "i18next";
 import LottieView from "lottie-react-native";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 
 import { AgentDot } from "@/agent-dot";
 import { getSecondsLeft } from "@/blocker";
 import { BookCover } from "@/book-cover";
 import { CARD, RoundButton, TYPE } from "@/design";
+import { weekdayText } from "@/i18n/format";
 import { longestBreak, messageOf, useMe } from "@/me";
 import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
@@ -14,7 +17,7 @@ import { Fill, Pop, Rise, RollingNumber } from "@/motion";
 import { useBooks, useShelf } from "@/reading";
 import { FOCUS_TARGET, READING_REWARD } from "@/rewards";
 import { Scene } from "@/scene";
-import { APPS, useSettings } from "@/settings";
+import { APPS, useLanguage, useSettings } from "@/settings";
 import { TabPage } from "@/tab-bar";
 import { clockText, useEverySecond } from "@/time";
 import { useTodos } from "@/todos";
@@ -28,31 +31,33 @@ const TABULAR = { fontVariant: ["tabular-nums" as const] };
 
 const focusMinutes = (me: Me) => Math.floor(me.agent.secondsToday / 60);
 
-const nameOfDay = (day: string) =>
-  new Date(`${day}T00:00:00Z`).toLocaleDateString("en", { weekday: "long", timeZone: "UTC" });
-
 function Header({ me }: { me: Me }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const status = me.agent.working
-    ? "Claude Code is working"
+    ? "common.agentWorking"
     : me.laptops.length > 0
-      ? "Your agent is idle"
-      : "No laptop paired";
+      ? "home.agentIdle"
+      : "home.noLaptop";
   return (
     <View className="flex-row items-center justify-between gap-2">
       <Pressable
         accessibilityRole="button"
-        accessibilityHint="Shows your agent's last run"
+        accessibilityHint={t("home.agentHint")}
         disabled={me.recap === null}
         onPress={() => router.navigate("/agent-finished")}
         className="min-h-[48px] flex-1 flex-row items-center gap-2 active:opacity-60"
       >
         <AgentDot working={me.agent.working} size={8} />
-        <Text numberOfLines={1} className="flex-1 font-note text-[14px] leading-5 text-ink">
-          {status}
+        <Text numberOfLines={2} className="flex-1 font-note text-[14px] leading-5 text-ink">
+          {t(status)}
         </Text>
       </Pressable>
-      <View accessible accessibilityLabel={`${me.streak} day streak`} className="flex-row items-center gap-1">
+      <View
+        accessible
+        accessibilityLabel={t("common.streak", { count: me.streak })}
+        className="flex-row items-center gap-1"
+      >
         {/* The drawing has wide empty edges, which the margin takes back. */}
         <LottieView source={streakFire} autoPlay loop style={{ width: 38, height: 38, margin: -9 }} />
         <Text className="font-code text-[15px] leading-5 text-ink">{me.streak}</Text>
@@ -63,11 +68,13 @@ function Header({ me }: { me: Me }) {
 
 /** The minutes the agent worked today while the apps were blocked. */
 function Clock({ me }: { me: Me }) {
+  const { t } = useTranslation();
+  const language = useLanguage();
   const { width } = useWindowDimensions();
   return (
     <View className="items-center">
       <Text accessibilityRole="header" className="font-note text-[16px] leading-6 text-ink">
-        {nameOfDay(me.today)} {Number(me.today.slice(8))}
+        {weekdayText(me.today, language)} {Number(me.today.slice(8))}
       </Text>
       {/* The font leaves room above and below the digits, which the margin takes back. */}
       <View style={{ marginVertical: -12 }}>
@@ -78,7 +85,9 @@ function Clock({ me }: { me: Me }) {
           className="font-headline text-ink"
         />
       </View>
-      <Text className="font-note text-[16px] leading-6 text-ink">of {FOCUS_TARGET} minutes saved</Text>
+      <Text className="font-note text-[16px] leading-6 text-ink">
+        {t("home.minutesSaved", { target: FOCUS_TARGET })}
+      </Text>
     </View>
   );
 }
@@ -95,6 +104,8 @@ const dayLook = (day: string, today: string, active: boolean) => {
 
 /** The last five days, today and tomorrow. */
 function Week({ today, activeDays }: Pick<Me, "today" | "activeDays">) {
+  const { t } = useTranslation();
+  const language = useLanguage();
   const start = new Date(`${today}T00:00:00Z`).getTime() - 5 * DAY_MS;
   const days = Array.from({ length: 7 }, (_, index) =>
     new Date(start + index * DAY_MS).toISOString().slice(0, 10),
@@ -108,7 +119,7 @@ function Week({ today, activeDays }: Pick<Me, "today" | "activeDays">) {
           <Pop key={day} order={index}>
             <View
               accessible
-              accessibilityLabel={`${nameOfDay(day)}, ${active ? "task done" : "no task"}`}
+              accessibilityLabel={`${weekdayText(day, language)}, ${t(active ? "common.taskDone" : "common.noTask")}`}
               className={`h-9 w-9 items-center justify-center rounded-full ${circle}`}
             >
               <Text maxFontSizeMultiplier={1.3} className={`text-[13px] leading-4 ${number}`}>
@@ -135,6 +146,7 @@ type Suggestion = {
 
 /** The book they are reading, or one to start with. */
 const useSuggestion = (): Suggestion | undefined => {
+  const { t } = useTranslation();
   const router = useRouter();
   const shelf = useShelf();
   const [resume] = shelf.data?.reading ?? [];
@@ -148,9 +160,9 @@ const useSuggestion = (): Suggestion | undefined => {
   if (resume) {
     return {
       art: <BookCover {...resume} />,
-      note: "Keep reading",
+      note: t("home.keepReading"),
       title: resume.title,
-      action: "Read",
+      action: t("home.read"),
       onPress: () => router.navigate({ pathname: "/read/[id]", params: { id: resume.chapterId } }),
     };
   }
@@ -162,9 +174,9 @@ const useSuggestion = (): Suggestion | undefined => {
         <Icon name="book-open" size={32} color="mind" />
       </View>
     ),
-    note: "Next up",
-    title: `Read a chapter for ${READING_REWARD}\u00A0Mind`,
-    action: "Read",
+    note: t("home.nextUp"),
+    title: t("common.readFor", { points: READING_REWARD, coin: t("coins.mind") }),
+    action: t("home.read"),
     onPress: () =>
       pick
         ? router.navigate({ pathname: "/read/book/[bookId]", params: { bookId: pick.id } })
@@ -174,18 +186,19 @@ const useSuggestion = (): Suggestion | undefined => {
 
 /** Ends the lock when there are coins for it. */
 function BreakButton({ me }: { me: Me }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const nothingLocked = useSettings(({ unguarded }) => unguarded.length === APPS.length);
   const secondsLeft = useEverySecond(getSecondsLeft);
   if (nothingLocked) {
-    return <SmallButton outline title="Lock apps" onPress={() => router.navigate("/profile")} />;
+    return <SmallButton outline title={t("home.lockApps")} onPress={() => router.navigate("/profile")} />;
   }
   if (secondsLeft > 0) {
     return (
       <SmallButton
         outline
-        title={`${clockText(secondsLeft)} left`}
-        label="Shows your break"
+        title={t("common.timeLeft", { time: clockText(secondsLeft) })}
+        label={t("home.showsBreak")}
         onPress={() => router.navigate("/unlocked")}
       />
     );
@@ -194,14 +207,19 @@ function BreakButton({ me }: { me: Me }) {
     return (
       <SmallButton
         outline
-        title="Earn more"
-        label="Shows every way to earn coins"
+        title={t("home.earnMore")}
+        label={t("home.earnMoreLabel")}
         onPress={() => router.navigate("/quick-add")}
       />
     );
   }
   return (
-    <SmallButton outline title="Unlock" label="Buy break time" onPress={() => router.navigate("/buy")} />
+    <SmallButton
+      outline
+      title={t("common.unlock")}
+      label={t("home.buyBreak")}
+      onPress={() => router.navigate("/buy")}
+    />
   );
 }
 
@@ -241,6 +259,7 @@ function NextUp({ me }: { me: Me }) {
 
 /** What they drank today and how much of the goal is left. */
 function WaterCard({ glasses }: { glasses: number }) {
+  const { t } = useTranslation();
   const target = useTargetGlasses();
   const { drink, isPending, error } = useDrink();
   const left = Math.max(0, target - glasses);
@@ -252,30 +271,30 @@ function WaterCard({ glasses }: { glasses: number }) {
         </View>
         <RoundButton
           icon="plus"
-          label="Add a glass of water"
+          label={t("home.addGlass")}
           onPress={() => (isPending ? undefined : drink())}
         />
       </View>
       <View accessible>
-        <Text numberOfLines={1} className={`text-ink ${TYPE.title}`} style={TABULAR}>
-          {glasses} of {target} glasses
+        <Text numberOfLines={2} className={`text-ink ${TYPE.title}`} style={TABULAR}>
+          {t("home.glasses", { glasses, count: target })}
         </Text>
-        <Text numberOfLines={1} className={`text-ink-soft ${TYPE.note}`} style={TABULAR}>
-          {left > 0 ? `${left} left, ${glassesText(left)}` : "Goal reached"}
+        <Text numberOfLines={2} className={`text-ink-soft ${TYPE.note}`} style={TABULAR}>
+          {left > 0 ? t("home.glassesLeft", { left, amount: glassesText(left, t) }) : t("home.goalReached")}
         </Text>
       </View>
       <View className="h-1.5 overflow-hidden rounded-full bg-sand">
         <Fill value={glasses / target} color="bg-health" />
       </View>
-      {error ? <ErrorText>{messageOf(error)}</ErrorText> : null}
+      {error ? <ErrorText>{messageOf(error, t)}</ErrorText> : null}
     </View>
   );
 }
 
 /** How many to-dos are left today, and the first of them. */
-const describeTodos = ({ data, isError }: ReturnType<typeof useTodos>) => {
+const describeTodos = ({ data, isError }: ReturnType<typeof useTodos>, t: TFunction) => {
   if (!data) {
-    return { title: "To-dos", note: isError ? "Couldn't load them" : "Loading", done: 0 };
+    return { title: t("home.todos"), note: t(isError ? "home.todosFailed" : "home.todosLoading"), done: 0 };
   }
   const { today, todos } = data;
   const doneToday = todos.filter(({ doneOn }) => doneOn === today).length;
@@ -285,22 +304,23 @@ const describeTodos = ({ data, isError }: ReturnType<typeof useTodos>) => {
   const done = all > 0 ? doneToday / all : 0;
   const [first] = due;
   if (first) {
-    return { title: `${due.length} to-do${due.length === 1 ? "" : "s"} left`, note: first.title, done };
+    return { title: t("home.todosLeft", { count: due.length }), note: first.title, done };
   }
   if (doneToday > 0) {
-    return { title: "All done today", note: `${doneToday} finished`, done };
+    return { title: t("home.allDone"), note: t("home.finished", { done: doneToday }), done };
   }
   return {
-    title: "Nothing due today",
-    note: open.length > 0 ? `${open.length} coming up` : "Add one",
+    title: t("home.nothingDue"),
+    note: open.length > 0 ? t("home.comingUp", { open: open.length }) : t("home.addOne"),
     done,
   };
 };
 
 function TodosCard() {
+  const { t } = useTranslation();
   const router = useRouter();
   const todos = useTodos();
-  const { title, note, done } = describeTodos(todos);
+  const { title, note, done } = describeTodos(todos, t);
   const empty = todos.data?.todos.every(({ doneOn }) => doneOn) ?? false;
   return (
     <Pressable
@@ -316,7 +336,7 @@ function TodosCard() {
         <Icon name={empty ? "plus" : "arrow-right"} color="ink-soft" />
       </View>
       <View>
-        <Text numberOfLines={1} className={`text-ink ${TYPE.title}`} style={TABULAR}>
+        <Text numberOfLines={2} className={`text-ink ${TYPE.title}`} style={TABULAR}>
           {title}
         </Text>
         <Text numberOfLines={1} className={`text-ink-soft ${TYPE.note}`}>

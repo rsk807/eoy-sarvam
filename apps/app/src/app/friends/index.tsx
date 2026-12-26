@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert, Pressable, Text, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
@@ -101,6 +102,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function AddFriend() {
+  const { t } = useTranslation();
   const [username, setUsername] = useState("");
   const ask = useAskFriend();
   const send = () => {
@@ -129,7 +131,7 @@ function AddFriend() {
         accessibilityLabel="Your friend's username"
         className="min-h-[56px] rounded-2xl border border-line-deep bg-card px-4 py-3 font-body text-[17px] text-ink focus:border-mind"
       />
-      {ask.isError ? <ErrorText>{messageOf(ask.error)}</ErrorText> : null}
+      {ask.isError ? <ErrorText>{messageOf(ask.error, t)}</ErrorText> : null}
       <Button title="Add friend" disabled={!isUsername(username)} busy={ask.isPending} onPress={send} />
     </View>
   );
@@ -211,10 +213,11 @@ function OnBreakCard(props: FriendRowProps) {
 }
 
 function Sharing({ sharing }: { sharing: boolean }) {
+  const { t } = useTranslation();
   const change = useSetSharing();
   return (
     <View className="gap-2 px-5 pb-5 pt-2">
-      {change.isError ? <ErrorText>{messageOf(change.error)}</ErrorText> : null}
+      {change.isError ? <ErrorText>{messageOf(change.error, t)}</ErrorText> : null}
       <SwitchRow
         title="Show when I'm on a break"
         note="Friends can challenge you. They never see which app."
@@ -227,6 +230,7 @@ function Sharing({ sharing }: { sharing: boolean }) {
 }
 
 function People({ data: { friends, requests, asked } }: { data: Friends }) {
+  const { t } = useTranslation();
   const accept = useAcceptFriend();
   const remove = useRemoveFriend();
   const mute = useMuteFriend();
@@ -247,7 +251,7 @@ function People({ data: { friends, requests, asked } }: { data: Friends }) {
     <>
       {problem ? (
         <View className="pt-4">
-          <ErrorText>{messageOf(problem)}</ErrorText>
+          <ErrorText>{messageOf(problem, t)}</ErrorText>
         </View>
       ) : null}
       {requests.length > 0 ? (
@@ -303,6 +307,7 @@ function People({ data: { friends, requests, asked } }: { data: Friends }) {
 }
 
 export default function FriendsScreen() {
+  const { t } = useTranslation();
   const goBack = useGoBack();
   const query = useFriends();
   const [adding, setAdding] = useState(false);
@@ -337,7 +342,7 @@ export default function FriendsScreen() {
                 ) : null}
                 {query.isError ? (
                   <View className="pt-4">
-                    <ErrorText>{messageOf(query.error)}</ErrorText>
+                    <ErrorText>{messageOf(query.error, t)}</ErrorText>
                   </View>
                 ) : null}
                 {adding ? <AddFriend /> : null}

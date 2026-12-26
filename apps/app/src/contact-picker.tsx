@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getPermissionsAsync, requestPermissionsAsync } from "expo-contacts";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, Linking, Pressable, Text, View } from "react-native";
 
 import { CARD, TYPE } from "@/design";
@@ -56,6 +57,7 @@ function ContactRow({
 
 /** What the list shows while it has nobody in it. */
 function EmptyList({ search, onAllowed }: { search: string; onAllowed: () => void }) {
+  const { t } = useTranslation();
   const permission = useQuery({ queryKey: ["contacts-permission"], queryFn: getPermissionsAsync });
   const contacts = useContacts();
 
@@ -75,12 +77,10 @@ function EmptyList({ search, onAllowed }: { search: string; onAllowed: () => voi
   if (permission.data?.granted === false) {
     return (
       <View className={`gap-3 p-4 ${CARD}`}>
-        <Text className={`text-ink ${TYPE.title}`}>Show your contacts</Text>
-        <Text className={`text-ink-soft ${TYPE.note}`}>
-          Names and numbers stay on this phone. They are never uploaded.
-        </Text>
+        <Text className={`text-ink ${TYPE.title}`}>{t("setup.showContacts")}</Text>
+        <Text className={`text-ink-soft ${TYPE.note}`}>{t("setup.contactsPrivate")}</Text>
         <Button
-          title={permission.data.canAskAgain ? "Allow contacts" : "Open settings"}
+          title={t(permission.data.canAskAgain ? "setup.allowContacts" : "common.openSettings")}
           kind="secondary"
           onPress={() => void allow()}
         />
@@ -90,9 +90,9 @@ function EmptyList({ search, onAllowed }: { search: string; onAllowed: () => voi
   if (permission.isError || contacts.isError) {
     return (
       <View className="gap-3 py-4">
-        <ErrorText>{"Couldn't read your contacts."}</ErrorText>
+        <ErrorText>{t("setup.contactsFailed")}</ErrorText>
         <Button
-          title="Try again"
+          title={t("common.tryAgain")}
           kind="secondary"
           onPress={() => void Promise.all([permission.refetch(), contacts.refetch()])}
         />
@@ -101,7 +101,7 @@ function EmptyList({ search, onAllowed }: { search: string; onAllowed: () => voi
   }
   return (
     <Text className={`py-8 text-center text-ink-soft ${TYPE.body}`}>
-      {search ? `Nobody called “${search}”` : "No contacts with a phone number"}
+      {search ? t("setup.nobodyCalled", { search }) : t("setup.noContacts")}
     </Text>
   );
 }

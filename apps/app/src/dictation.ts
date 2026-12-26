@@ -10,10 +10,8 @@ const SAMPLE_RATE = 16_000;
 /** The server gives the last words 5 seconds. A dead connection never says that it is dead. */
 const LAST_WORDS_MS = 8000;
 
-const LIMIT = "You've used today's voice recordings. You can still type.";
-const LOST = "Lost the connection. You can type the rest.";
-const NOTHING_HEARD = "Didn't hear anything. Try again, or type instead.";
-const NO_MIC = "Allow the microphone to speak, or type instead.";
+/** Each has a text of the same name in the dictionary. */
+type Problem = "limit" | "lost" | "nothingHeard" | "noMic" | "micBusy";
 
 const messageSchema = z.object({ text: z.string().optional(), error: z.string().optional() });
 
@@ -43,7 +41,7 @@ export const useDictation = ({
   onDone: (text: string) => void;
 }) => {
   const [state, setState] = useState<"idle" | "listening" | "finishing">("idle");
-  const [problem, setProblem] = useState<string>();
+  const [problem, setProblem] = useState<Problem>();
   const [micDenied, setMicDenied] = useState(false);
   const recording = useRef<Recording>(undefined);
   const closed = useRef(false);
@@ -65,12 +63,12 @@ export const useDictation = ({
     },
   });
 
-  const finish = (message?: string) => {
+  const finish = (why?: Problem) => {
     clearTimeout(recording.current?.timeout);
     recording.current = undefined;
     stream.stop();
     setState("idle");
-    setProblem(message);
+    setProblem(why);
   };
 
   const stop = () => {
@@ -86,7 +84,7 @@ export const useDictation = ({
     }
     current.timeout = setTimeout(() => {
       current.socket.close();
-      finish(LOST);
+      finish("lost");
     }, LAST_WORDS_MS);
   };
 
@@ -97,7 +95,7 @@ export const useDictation = ({
     const { granted } = await requestRecordingPermissionsAsync();
     if (!granted) {
       setState("idle");
-      setProblem(NO_MIC);
+      setProblem("noMic");
       setMicDenied(true);
       return;
     }
@@ -107,7 +105,7 @@ export const useDictation = ({
     const socket = openSocket(`/listen?rate=${SAMPLE_RATE}`);
     const current: Recording = { socket, waiting: [], typed, heard: "", stopped: false };
     recording.current = current;
-    let refused: string | undefined;
+    let refused: Problem | undefined;
     socket.addEventListener("open", () => {
       // React Native cannot close a socket that is still connecting.
       if (recording.current !== current) {
@@ -127,7 +125,7 @@ export const useDictation = ({
         current.heard = text;
         onText(wordsOf(current));
       } else if (error === "daily_limit") {
-        refused = LIMIT;
+        refused = "limit";
       }
     });
     socket.addEventListener("close", ({ code }) => {
@@ -135,19 +133,19 @@ export const useDictation = ({
         return;
       }
       if (code !== 1000) {
-        finish(refused ?? LOST);
+        finish(refused ?? "lost");
       } else if (current.heard) {
         finish();
         onDone(wordsOf(current));
       } else {
-        finish(NOTHING_HEARD);
+        finish("nothingHeard");
       }
     });
     try {
       await stream.start();
     } catch {
       socket.close();
-      finish("The microphone is busy. Close other apps that use it, or type instead.");
+      finish("micBusy");
     }
   };
 

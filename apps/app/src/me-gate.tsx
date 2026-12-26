@@ -1,5 +1,6 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from "react-native";
 
 import { messageOf, useMe } from "@/me";
@@ -14,6 +15,7 @@ export function QueryGate<Data>({
   query: UseQueryResult<Data>;
   children: (data: Data) => ReactNode;
 }) {
+  const { t } = useTranslation();
   if (data !== undefined) {
     return children(data);
   }
@@ -21,8 +23,13 @@ export function QueryGate<Data>({
     <View className="flex-1 justify-center gap-4 p-8">
       {isError ? (
         <>
-          <ErrorText>{messageOf(error)}</ErrorText>
-          <Button title="Try again" kind="secondary" busy={isFetching} onPress={() => void refetch()} />
+          <ErrorText>{messageOf(error, t)}</ErrorText>
+          <Button
+            title={t("common.tryAgain")}
+            kind="secondary"
+            busy={isFetching}
+            onPress={() => void refetch()}
+          />
         </>
       ) : (
         <ActivityIndicator colorClassName="accent-ink" size="large" />

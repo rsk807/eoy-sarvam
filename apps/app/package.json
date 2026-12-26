@@ -10,7 +10,8 @@
     "build:dev": "EAS_NO_VCS=1 EAS_PROJECT_ROOT=../.. bunx eas-cli build --profile development --platform android",
     "build:main": "EAS_NO_VCS=1 EAS_PROJECT_ROOT=../.. bunx eas-cli build --profile main --platform android",
     "ota": "APP_VARIANT=main EAS_NO_VCS=1 EAS_PROJECT_ROOT=../.. bunx eas-cli update --channel main --environment production --platform android",
-    "typecheck": "tsrs --noEmit"
+    "typecheck": "tsrs --noEmit && tsrs --noEmit -p test",
+    "test": "bun test"
   },
   "dependencies": {
     "@expo-google-fonts/bricolage-grotesque": "^0.4.2",

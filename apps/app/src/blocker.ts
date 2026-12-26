@@ -14,14 +14,18 @@ import { applicationId } from "expo-application";
 import { isBatteryOptimizationEnabledAsync } from "expo-battery";
 import { ActivityAction, openApplication, startActivityAsync } from "expo-intent-launcher";
 import { AndroidImportance, requestPermissionsAsync, setNotificationChannelAsync } from "expo-notifications";
+import type { TFunction } from "i18next";
 
-import { APPS } from "@/settings";
+import { APP_NAME, APPS } from "@/settings";
 
-export const syncBlocker = (unguarded: ReadonlyArray<string>) => {
+/** The texts are kept on the phone, so the lock screen needs no internet and does not wait for the app. */
+export const syncBlocker = (unguarded: ReadonlyArray<string>, t: TFunction) => {
   const guarded = APPS.map((app) => app.id).filter((id) => !unguarded.includes(id));
   configureAndroid({
-    overlayTitle: "Not yet",
-    overlayText: "Earn a few minutes of {appName} first.",
+    overlayTitle: t("blocking.overlayTitle"),
+    overlayText: t("blocking.overlayText"),
+    notificationTitle: APP_NAME,
+    notificationText: t("blocking.notificationText"),
     overlayBackgroundColor: "#090B10",
     overlayTitleColor: "#FFFFFF",
     overlayTextColor: "#98A2B3",
@@ -82,7 +86,7 @@ export const requestPermission: Record<keyof Permissions, () => Promise<void> | 
   notifications: async () => {
     // Android 13 only shows the question once a channel exists.
     await setNotificationChannelAsync("default", {
-      name: "Stop Procrastinating",
+      name: APP_NAME,
       importance: AndroidImportance.DEFAULT,
     });
     const { canAskAgain, granted } = await requestPermissionsAsync();

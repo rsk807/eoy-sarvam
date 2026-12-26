@@ -1,12 +1,18 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useIsFocused, useRouter } from "expo-router";
+import type { TFunction } from "i18next";
 import LottieView from "lottie-react-native";
+import { useState } from "react";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert, Pressable, Text, View } from "react-native";
 
 import { AppTile } from "@/app-logos";
 import { getSecondsLeft, readPermissions, requestPermission, stopBlocker } from "@/blocker";
 import { CARD, TYPE } from "@/design";
+import { weekdayLetter, weekdayText } from "@/i18n/format";
+import { AppLanguageSheet } from "@/language-sheet";
+import { LANGUAGES } from "@/languages";
 import { CURRENCIES, messageOf, useMe, useUnpair } from "@/me";
 import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
@@ -14,8 +20,8 @@ import { signOut } from "@/passkeys";
 import { useReadingProgress } from "@/reading";
 import { SceneArt } from "@/scene";
 import { Segmented } from "@/segmented";
-import { APPS, BACKGROUNDS, useSettings } from "@/settings";
-import type { Appearance, Background } from "@/settings";
+import { APPS, BACKGROUNDS, useLanguage, useSettings } from "@/settings";
+import type { Appearance } from "@/settings";
 import { TabPage } from "@/tab-bar";
 import { clockText, useEverySecond } from "@/time";
 import { Button, COINS, ErrorText, Icon } from "@/ui";
@@ -47,6 +53,8 @@ function RowText({ title, note }: { title: string; note: string }) {
 
 /** The last seven days, ending today. */
 function Week({ today, activeDays, lit }: Pick<Me, "today" | "activeDays"> & { lit: boolean }) {
+  const { t } = useTranslation();
+  const language = useLanguage();
   const end = new Date(`${today}T00:00:00Z`).getTime();
   const days = Array.from({ length: 7 }, (_, index) =>
     new Date(end - (6 - index) * DAY_MS).toISOString().slice(0, 10),
@@ -56,15 +64,12 @@ function Week({ today, activeDays, lit }: Pick<Me, "today" | "activeDays"> & { l
     <View className="flex-row gap-1.5">
       {days.map((day) => {
         const active = activeDays.includes(day);
-        const name = new Date(`${day}T00:00:00Z`).toLocaleDateString("en", {
-          weekday: "long",
-          timeZone: "UTC",
-        });
+        const name = day === today ? t("common.today") : weekdayText(day, language);
         return (
           <View
             key={day}
             accessible
-            accessibilityLabel={`${day === today ? "Today" : name}, ${active ? "task done" : "no task"}`}
+            accessibilityLabel={`${name}, ${t(active ? "common.taskDone" : "common.noTask")}`}
             className={`h-14 flex-1 items-center justify-center gap-0.5 rounded-2xl border-2 ${
               active
                 ? "border-on-streak bg-on-streak"
@@ -75,7 +80,7 @@ function Week({ today, activeDays, lit }: Pick<Me, "today" | "activeDays"> & { l
               allowFontScaling={false}
               className={`${TYPE.label} ${active ? "text-streak" : lit ? "text-on-streak" : "text-ink"}`}
             >
-              {name.slice(0, 1)}
+              {weekdayLetter(day, language)}
             </Text>
             <View style={{ opacity: active ? 1 : 0.5 }}>
               <Icon name="flame" size={16} color={active ? "streak" : ink} />
@@ -87,22 +92,23 @@ function Week({ today, activeDays, lit }: Pick<Me, "today" | "activeDays"> & { l
   );
 }
 
-const streakText = ({ streak, today, activeDays }: Me) => {
+const streakText = ({ streak, today, activeDays }: Me, t: TFunction) => {
   if (streak === 0) {
-    return { title: "Start your streak today", note: "Finish one task to light the flame." };
+    return { title: t("profile.startStreak"), note: t("profile.startStreakNote") };
   }
   return {
-    title: streak === 1 ? "day in a row" : "days in a row",
-    note: activeDays.includes(today) ? "Today is done." : "Finish one task today to keep it.",
+    title: t("profile.daysInARow", { count: streak }),
+    note: t(activeDays.includes(today) ? "profile.todayDone" : "profile.keepStreak"),
   };
 };
 
 /** Runs to the edges of the screen, and its colour goes on behind the status bar. */
 function Streak({ me }: { me: Me }) {
+  const { t } = useTranslation();
   const { username, streak, today, activeDays } = me;
   const lit = streak > 0;
   const ink = lit ? "text-on-streak" : "text-ink";
-  const { title, note } = streakText(me);
+  const { title, note } = streakText(me, t);
   // Three digits have to fit beside the flame too.
   const size = [200, 168, 124][String(streak).length - 1] ?? 96;
   return (
@@ -110,7 +116,7 @@ function Streak({ me }: { me: Me }) {
       className={`-mx-4 overflow-hidden rounded-b-[36px] px-5 pb-5 pt-3 ${lit ? "bg-streak" : "bg-sand"}`}
     >
       <Text accessibilityRole="header" numberOfLines={1} className={`${ink} ${TYPE.headline}`}>
-        @{username}
+        {`@${username}`}
       </Text>
       <View className="h-[196px] justify-center">
         <View className="absolute -right-9 top-[-24px]" pointerEvents="none">
@@ -143,15 +149,17 @@ function Streak({ me }: { me: Me }) {
 }
 
 function Coins({ balances }: Pick<Me, "balances">) {
+  const { t } = useTranslation();
   return (
     <View className="flex-row gap-2">
       {CURRENCIES.map((currency) => {
-        const { label, icon, color, soft, text } = COINS[currency];
+        const { icon, color, soft, text } = COINS[currency];
+        const label = t(`coins.${currency}`);
         return (
           <View
             key={currency}
             accessible
-            accessibilityLabel={`${balances[currency]} ${label} coins`}
+            accessibilityLabel={t("profile.balance", { count: balances[currency], coin: label })}
             className={`flex-1 items-center gap-1 rounded-[20px] px-1 pb-2.5 pt-3 ${soft}`}
           >
             <Icon name={icon} color={color} />
@@ -168,18 +176,8 @@ function Coins({ balances }: Pick<Me, "balances">) {
   );
 }
 
-const MISSING = {
-  usage: {
-    note: "Allow usage access, so we can tell when a blocked app opens.",
-    label: "Allow usage access",
-  },
-  overlay: {
-    note: "Allow display over other apps, so we can cover a blocked app.",
-    label: "Allow display over other apps",
-  },
-};
-
 function BlockedApps() {
+  const { t } = useTranslation();
   const { unguarded, setGuarded } = useSettings();
   const secondsLeft = useEverySecond(getSecondsLeft);
   const { data: granted } = useQuery({
@@ -192,19 +190,19 @@ function BlockedApps() {
   const locked = APPS.length - unguarded.length;
   const lockedText =
     locked === 0
-      ? "Nothing is locked"
+      ? t("profile.nothingLocked")
       : secondsLeft > 0
-        ? `Unlocked, ${clockText(secondsLeft)} left`
-        : `${locked} ${locked === 1 ? "app" : "apps"} locked`;
+        ? t("profile.unlocked", { time: clockText(secondsLeft) })
+        : t("common.appsLocked", { count: locked });
 
   const change = ({ id, name }: (typeof APPS)[number]) => {
     if (unguarded.includes(id)) {
       setGuarded(id, true);
       return;
     }
-    Alert.alert(`Stop blocking ${name}?`, "It will open any time, without spending coins.", [
-      { text: "Keep it locked", style: "cancel" },
-      { text: "Stop blocking", style: "destructive", onPress: () => setGuarded(id, false) },
+    Alert.alert(t("profile.stopTitle", { app: name }), t("profile.stopText"), [
+      { text: t("profile.keepLocked"), style: "cancel" },
+      { text: t("profile.stopBlocking"), style: "destructive", onPress: () => setGuarded(id, false) },
     ]);
   };
 
@@ -213,20 +211,20 @@ function BlockedApps() {
       {missing ? (
         <View className={`flex-row items-center gap-3 px-4 py-3 ${CARD}`}>
           <Icon name="shield-off" size={22} color="strength" />
-          <RowText title="Blocking is off" note={MISSING[missing].note} />
+          <RowText title={t("profile.blockingOff")} note={t(`profile.${missing}Note`)} />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={MISSING[missing].label}
+            accessibilityLabel={t(`profile.${missing}Label`)}
             hitSlop={6}
             onPress={() => void requestPermission[missing]()}
-            className="h-9 justify-center rounded-full bg-ink px-4 active:opacity-80"
+            className="min-h-9 justify-center rounded-full bg-ink px-4 active:opacity-80"
           >
-            <Text className={`text-on-ink ${TYPE.label}`}>Allow</Text>
+            <Text className={`text-on-ink ${TYPE.label}`}>{t("profile.allow")}</Text>
           </Pressable>
         </View>
       ) : null}
       <View className="flex-row items-center gap-3 px-1 py-2">
-        <RowText title={missing ? "Apps to block" : lockedText} note="Tap one to change it" />
+        <RowText title={missing ? t("profile.appsToBlock") : lockedText} note={t("profile.tapToChange")} />
         <View className="flex-row gap-2">
           {APPS.map((app) => {
             const guarded = !unguarded.includes(app.id);
@@ -234,7 +232,7 @@ function BlockedApps() {
               <Pressable
                 key={app.id}
                 accessibilityRole="switch"
-                accessibilityLabel={`Block ${app.name}`}
+                accessibilityLabel={t("profile.blockApp", { app: app.name })}
                 accessibilityState={{ checked: guarded }}
                 onPress={() => change(app)}
                 className="active:opacity-70"
@@ -256,37 +254,40 @@ function BlockedApps() {
   );
 }
 
-const LOOKS: Array<{ id: Appearance; label: string; icon: IconName }> = [
-  { id: "system", label: "Auto", icon: "smartphone" },
-  { id: "light", label: "Light", icon: "sun" },
-  { id: "dark", label: "Dark", icon: "moon" },
+const LOOKS: Array<{ id: Appearance; icon: IconName }> = [
+  { id: "system", icon: "smartphone" },
+  { id: "light", icon: "sun" },
+  { id: "dark", icon: "moon" },
 ];
 
 function Look() {
+  const { t } = useTranslation();
   const { appearance, setAppearance } = useSettings();
-  return <Segmented label="Appearance" options={LOOKS} value={appearance} onChange={setAppearance} />;
+  const options = LOOKS.map(({ id, icon }) => ({ id, icon, label: t(`profile.${id}`) }));
+  return (
+    <Segmented
+      label={t("profile.appearance")}
+      options={options}
+      value={appearance}
+      onChange={setAppearance}
+    />
+  );
 }
 
-const BACKGROUND_NAMES: Record<Background, string> = {
-  daily: "Daily",
-  lake: "Lake",
-  ocean: "Ocean",
-  aurora: "Aurora",
-  desert: "Desert",
-};
 const THUMB = { width: 56, height: 84 };
 
 function Backgrounds() {
+  const { t } = useTranslation();
   const { background, setBackground } = useSettings();
   return (
     <View className="gap-3 px-1 py-2">
       <View>
-        <Text className={`text-ink ${TYPE.title}`}>Background</Text>
-        <Text className={`text-ink-soft ${TYPE.note}`}>Daily shows a new one each day</Text>
+        <Text className={`text-ink ${TYPE.title}`}>{t("profile.background")}</Text>
+        <Text className={`text-ink-soft ${TYPE.note}`}>{t("profile.backgroundNote")}</Text>
       </View>
       <View
         accessibilityRole="radiogroup"
-        accessibilityLabel="Background"
+        accessibilityLabel={t("profile.background")}
         className="flex-row justify-between"
       >
         {BACKGROUNDS.map((id) => {
@@ -295,7 +296,7 @@ function Backgrounds() {
             <Pressable
               key={id}
               accessibilityRole="radio"
-              accessibilityLabel={BACKGROUND_NAMES[id]}
+              accessibilityLabel={t(`profile.${id}`)}
               accessibilityState={{ checked: selected }}
               onPress={() => setBackground(id)}
               className="items-center gap-1 active:opacity-70"
@@ -317,7 +318,7 @@ function Backgrounds() {
                 </View>
               </View>
               <Text className={`${selected ? "text-ink" : "text-ink-soft"} ${TYPE.label}`}>
-                {BACKGROUND_NAMES[id]}
+                {t(`profile.${id}`)}
               </Text>
             </Pressable>
           );
@@ -327,13 +328,32 @@ function Backgrounds() {
   );
 }
 
+function LanguageRow() {
+  const { t } = useTranslation();
+  const language = useLanguage();
+  const [picking, setPicking] = useState(false);
+  return (
+    <View className={`overflow-hidden ${CARD}`}>
+      <Pressable accessibilityRole="button" onPress={() => setPicking(true)} className="active:opacity-70">
+        <Row first>
+          <Icon name="languages" size={22} />
+          <RowText title={t("language.title")} note={LANGUAGES[language].name} />
+          <Icon name="arrow-right" color="ink-soft" />
+        </Row>
+      </Pressable>
+      {picking ? <AppLanguageSheet onClose={() => setPicking(false)} /> : null}
+    </View>
+  );
+}
+
 function Laptops({ me: { laptops, agent } }: { me: Me }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const unpair = useUnpair();
   const confirmRemove = ({ id, name }: Me["laptops"][number]) =>
-    Alert.alert(`Remove ${name}?`, "It stops reporting when your AI agent works. You can pair it again.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Remove", style: "destructive", onPress: () => unpair.mutate(id) },
+    Alert.alert(t("profile.removeTitle", { name }), t("profile.removeText"), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("common.remove"), style: "destructive", onPress: () => unpair.mutate(id) },
     ]);
   return (
     <View className={`overflow-hidden ${CARD}`}>
@@ -342,16 +362,16 @@ function Laptops({ me: { laptops, agent } }: { me: Me }) {
         return (
           <Row key={laptop.id} first={index === 0}>
             <Icon name="laptop" size={22} color={working ? "mind" : "ink"} />
-            <RowText title={laptop.name} note={working ? "AI agent is working" : "AI agent is idle"} />
+            <RowText title={laptop.name} note={t(working ? "profile.aiWorking" : "profile.aiIdle")} />
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Remove ${laptop.name}`}
+              accessibilityLabel={t("profile.removeLaptop", { name: laptop.name })}
               hitSlop={16}
               disabled={unpair.isPending}
               onPress={() => confirmRemove(laptop)}
               className="active:opacity-70"
             >
-              <Text className={`text-bad ${TYPE.label}`}>Remove</Text>
+              <Text className={`text-bad ${TYPE.label}`}>{t("common.remove")}</Text>
             </Pressable>
           </Row>
         );
@@ -364,15 +384,15 @@ function Laptops({ me: { laptops, agent } }: { me: Me }) {
         <Row first={laptops.length === 0}>
           <Icon name={laptops.length === 0 ? "laptop" : "plus"} size={22} />
           <RowText
-            title={laptops.length === 0 ? "Pair a laptop" : "Pair another laptop"}
-            note="Time costs more while AI works"
+            title={t(laptops.length === 0 ? "profile.pairFirst" : "profile.pairAnother")}
+            note={t("profile.pairNote")}
           />
           <Icon name="arrow-right" color="ink-soft" />
         </Row>
       </Pressable>
       {unpair.isError ? (
         <View className="px-4 pb-4">
-          <ErrorText>{messageOf(unpair.error)}</ErrorText>
+          <ErrorText>{messageOf(unpair.error, t)}</ErrorText>
         </View>
       ) : null}
     </View>
@@ -380,15 +400,16 @@ function Laptops({ me: { laptops, agent } }: { me: Me }) {
 }
 
 export default function ProfileScreen() {
+  const { t } = useTranslation();
   const client = useQueryClient();
   const { data } = useMe();
   const reset = useSettings((settings) => settings.reset);
 
   const confirmSignOut = () => {
-    Alert.alert("Sign out?", "Your coins and streak are kept. Use your passkey to sign in again.", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("profile.signOutTitle"), t("profile.signOutText"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Sign out",
+        text: t("profile.signOut"),
         style: "destructive",
         onPress: async () => {
           stopBlocker();
@@ -410,9 +431,10 @@ export default function ProfileScreen() {
             <Coins balances={me.balances} />
             <BlockedApps />
             <Laptops me={me} />
+            <LanguageRow />
             <Look />
             <Backgrounds />
-            <Button title="Sign out" kind="quiet" onPress={confirmSignOut} />
+            <Button title={t("profile.signOut")} kind="quiet" onPress={confirmSignOut} />
           </>
         )}
       </MeGate>

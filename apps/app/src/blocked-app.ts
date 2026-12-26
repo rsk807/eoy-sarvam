@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
+import { useTranslation } from "react-i18next";
 
 import type { Me } from "@/me";
 import { APPS, useSettings } from "@/settings";
@@ -8,15 +9,16 @@ type Params = { app?: string; package?: string };
 
 /** The app that the blocker stopped. It is missing when the screen was opened from inside this app. */
 export const useBlockedApp = () => {
+  const { t } = useTranslation();
   const { app, package: id } = useLocalSearchParams<Params>();
   const unguarded = useSettings((settings) => settings.unguarded);
   const name = app ?? APPS.find((known) => known.id === id)?.name;
   const guarded = APPS.length - unguarded.length;
-  const guardedText = `${guarded} ${guarded === 1 ? "app" : "apps"}`;
   return {
     name,
     guarded,
-    guardedText,
+    /** Such as "Instagram is paused" or "3 apps are paused". */
+    pausedText: name ? t("common.appPaused", { name }) : t("common.appsPaused", { count: guarded }),
     /** What the unlock screens need to know about the app. */
     target: { ...(app ? { app } : null), ...(id ? { package: id } : null) },
   };

@@ -1,6 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
 import { CoinPill } from "@/coins";
@@ -9,16 +10,13 @@ import { CARD, TYPE } from "@/design";
 import { messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { Segmented } from "@/segmented";
+import { useLanguage } from "@/settings";
 import { dueText } from "@/todos";
 import type { Todo, Todos } from "@/todos";
 import { COINS, ErrorText, Icon } from "@/ui";
 
-const VIEWS = {
-  today: { label: "Today", empty: "Nothing due today. Tap + to add a to-do." },
-  upcoming: { label: "Upcoming", empty: "Nothing coming up." },
-  done: { label: "Done", empty: "Finish a to-do and it shows up here." },
-};
-type ViewId = keyof typeof VIEWS;
+const VIEWS = ["today", "upcoming", "done"] as const;
+type ViewId = (typeof VIEWS)[number];
 
 const viewOf = ({ doneOn, due }: Todo, today: string): ViewId => {
   if (doneOn) {
@@ -28,11 +26,15 @@ const viewOf = ({ doneOn, due }: Todo, today: string): ViewId => {
 };
 
 function TodoCard({ todo, today }: { todo: Todo; today: string }) {
+  const { t } = useTranslation();
+  const language = useLanguage();
   const router = useRouter();
   const { id, title, proof, currency, due, doneOn, reward } = todo;
   const ring = useColor(COINS[currency].color);
   const late = !doneOn && due < today;
-  const note = doneOn ? (doneOn === today ? "Done today" : "Done") : dueText(due, today);
+  const note = doneOn
+    ? t(doneOn === today ? "todos.doneToday" : "todos.done")
+    : dueText(due, today, t, language);
   return (
     <Pressable
       accessibilityRole="button"
@@ -52,7 +54,7 @@ function TodoCard({ todo, today }: { todo: Todo; today: string }) {
         </View>
         {doneOn ? null : <Text className={`text-ink-soft ${TYPE.note}`}>{proof}</Text>}
         <Text className={`${late ? "text-strength" : "text-ink-soft"} ${TYPE.label}`}>
-          {late ? `Late · ${note}` : note}
+          {late ? t("todos.late", { due: note }) : note}
         </Text>
       </View>
     </Pressable>
@@ -60,26 +62,28 @@ function TodoCard({ todo, today }: { todo: Todo; today: string }) {
 }
 
 function Board({ data: { today, paid, todos } }: { data: Todos }) {
+  const { t } = useTranslation();
   const [view, setView] = useState<ViewId>("today");
   const inView = (id: ViewId) => todos.filter((todo) => viewOf(todo, today) === id);
-  const options = (["today", "upcoming", "done"] as const).map((id) => {
+  const options = VIEWS.map((id) => {
     const count = inView(id).length;
-    return { id, label: count > 0 ? `${VIEWS[id].label} (${count})` : VIEWS[id].label };
+    const label = t(`todos.${id}`);
+    return { id, label: count > 0 ? `${label} (${count})` : label };
   });
   const shown = inView(view);
   return (
     <>
       <View className="gap-1">
         <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
-          Tasks
+          {t("todos.title")}
         </Text>
         <Text className={`text-ink-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
-          {paid.used} of {paid.limit} paid today
+          {t("todos.paidToday", paid)}
         </Text>
       </View>
       <Segmented options={options} value={view} onChange={setView} />
       {shown.length === 0 ? (
-        <Text className={`px-6 pt-8 text-center text-ink-soft ${TYPE.body}`}>{VIEWS[view].empty}</Text>
+        <Text className={`px-6 pt-8 text-center text-ink-soft ${TYPE.body}`}>{t(`todos.${view}Empty`)}</Text>
       ) : (
         shown.map((todo) => <TodoCard key={todo.id} todo={todo} today={today} />)
       )}
@@ -88,11 +92,12 @@ function Board({ data: { today, paid, todos } }: { data: Todos }) {
 }
 
 export function TodoList({ query }: { query: UseQueryResult<Todos> }) {
+  const { t } = useTranslation();
   return (
     <QueryGate query={query}>
       {(data) => (
         <>
-          {query.isError ? <ErrorText>{messageOf(query.error)}</ErrorText> : null}
+          {query.isError ? <ErrorText>{messageOf(query.error, t)}</ErrorText> : null}
           <Board data={data} />
         </>
       )}

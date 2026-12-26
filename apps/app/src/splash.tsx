@@ -1,5 +1,6 @@
 import { nativeApplicationVersion } from "expo-application";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import Animated, {
   Easing,
@@ -14,6 +15,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { LogoTile, TYPE } from "@/design";
+import { APP_NAME } from "@/settings";
 import { SafeArea } from "@/ui";
 
 const SHOWN_MS = 1400;
@@ -69,6 +71,7 @@ function Dot({ delay, color }: { delay: number; color: string }) {
 
 /** Covers the app for a moment each time it starts. */
 export function Splash() {
+  const { t } = useTranslation();
   const [shown, setShown] = useState(true);
 
   useEffect(() => {
@@ -90,11 +93,9 @@ export function Splash() {
             </View>
             <View className="items-center gap-2">
               <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headlineLarge}`}>
-                Stop Procrastinating
+                {APP_NAME}
               </Text>
-              <Text className={`text-center text-ink-soft ${TYPE.body}`}>
-                Stay sharp while your AI agent builds
-              </Text>
+              <Text className={`text-center text-ink-soft ${TYPE.body}`}>{t("start.splashText")}</Text>
             </View>
           </View>
           <View className="items-center gap-3 pb-4">
@@ -104,10 +105,11 @@ export function Splash() {
                 <Dot delay={200} color="bg-mind" />
                 <Dot delay={400} color="bg-ink" />
               </View>
-              <Text className={`text-ink-soft ${TYPE.label}`}>Checking session & laptop agent</Text>
+              <Text className={`text-ink-soft ${TYPE.label}`}>{t("start.splashCheck")}</Text>
             </View>
             <Text className={`text-ink-soft ${TYPE.note}`}>
-              Android Companion{nativeApplicationVersion ? ` • v${nativeApplicationVersion}` : ""}
+              {t("start.companion")}
+              {nativeApplicationVersion ? ` • v${nativeApplicationVersion}` : ""}
             </Text>
           </View>
         </View>

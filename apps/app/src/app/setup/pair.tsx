@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { setStringAsync } from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import {
   cancelAnimation,
@@ -72,6 +73,7 @@ function Link({ connected }: { connected: boolean }) {
 }
 
 export default function PairScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { onboarded } = useSettings();
   const { data: me } = useMe(3000);
@@ -107,13 +109,13 @@ export default function PairScreen() {
   return (
     <SetupPage>
       <StepHeader step={onboarded ? undefined : 2} onBack={goBack} />
-      <SetupTitle title="Pair your laptop" text="So your phone knows when Claude is working" />
+      <SetupTitle title={t("setup.pairTitle")} text={t("setup.pairNote")} />
 
       <Link connected={laptop !== undefined} />
 
       <View className="gap-3">
         <View className={`min-h-[132px] items-center justify-center gap-1 p-5 ${CARD}`}>
-          <Text className={`text-ink-soft ${TYPE.label}`}>Your code</Text>
+          <Text className={`text-ink-soft ${TYPE.label}`}>{t("setup.yourCode")}</Text>
           {code === undefined ? null : (
             <Text
               numberOfLines={1}
@@ -128,13 +130,13 @@ export default function PairScreen() {
           {pairing.isPending ? <ActivityIndicator colorClassName="accent-ink" /> : null}
           {code === undefined ? null : (
             <Text className={`text-ink-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
-              Expires in {countdownText(secondsLeft)}
+              {t("setup.expiresIn", { time: countdownText(secondsLeft) })}
             </Text>
           )}
           {expired || pairing.isError ? (
             <>
               <Text className={`text-ink-soft ${TYPE.note}`}>
-                {expired ? "This code has expired" : "Couldn't get a code"}
+                {t(expired ? "setup.codeExpired" : "setup.codeFailed")}
               </Text>
               <Pressable
                 accessibilityRole="button"
@@ -142,7 +144,7 @@ export default function PairScreen() {
                 hitSlop={14}
                 onPress={() => void pairing.refetch()}
               >
-                <Text className={`text-mind ${TYPE.labelLarge}`}>Get a new code</Text>
+                <Text className={`text-mind ${TYPE.labelLarge}`}>{t("setup.newCode")}</Text>
               </Pressable>
             </>
           ) : null}
@@ -151,10 +153,10 @@ export default function PairScreen() {
         {command === undefined ? null : (
           <View className="gap-3 rounded-[20px] border border-line bg-night p-4">
             <View className="flex-row items-center justify-between gap-2">
-              <Text className={`text-night-text ${TYPE.label}`}>Run this on your laptop</Text>
+              <Text className={`flex-1 text-night-text ${TYPE.label}`}>{t("setup.runThis")}</Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Copy command"
+                accessibilityLabel={t("setup.copyCommand")}
                 disabled={copy.isPending}
                 hitSlop={12}
                 onPress={() => copy.mutate(command)}
@@ -162,7 +164,7 @@ export default function PairScreen() {
               >
                 <Icon name="copy" size={15} color="night-text" />
                 <Text className={`text-night-text ${TYPE.label}`}>
-                  {copy.variables === command && !copy.isError ? "Copied" : "Copy"}
+                  {t(copy.variables === command && !copy.isError ? "setup.copied" : "setup.copy")}
                 </Text>
               </Pressable>
             </View>
@@ -178,7 +180,7 @@ export default function PairScreen() {
             </ScrollView>
           </View>
         )}
-        {copy.isError ? <ErrorText>Could not copy it. Press and hold the command instead.</ErrorText> : null}
+        {copy.isError ? <ErrorText>{t("setup.copyFailed")}</ErrorText> : null}
       </View>
 
       <View className="gap-3">
@@ -188,11 +190,11 @@ export default function PairScreen() {
         >
           <View className={`h-2 w-2 rounded-full ${laptop ? "bg-good" : "bg-ink-soft"}`} />
           <Text className={`${laptop ? "text-good" : "text-ink-soft"} ${TYPE.label}`}>
-            {laptop ? `${laptop.name} connected` : "Waiting for your laptop"}
+            {laptop ? t("common.connected", { name: laptop.name }) : t("setup.waiting")}
           </Text>
         </View>
         <Button
-          title={onboarded ? "Done" : "Continue"}
+          title={t(onboarded ? "common.done" : "common.continue")}
           onPress={onboarded ? goBack : () => router.navigate("/setup/gym")}
         />
       </View>

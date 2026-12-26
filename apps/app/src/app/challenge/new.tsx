@@ -1,6 +1,7 @@
 import { randomUUID } from "expo-crypto";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
 
@@ -66,6 +67,7 @@ function Sent({ username, title }: { username: string; title: string }) {
 }
 
 function Pick({ username, ideas }: { username: string; ideas: ReadonlyArray<Idea> }) {
+  const { t } = useTranslation();
   const send = useSendChallenge();
   const [chosen, setChosen] = useState(ideas[0]?.id);
   const [words, setWords] = useState("");
@@ -127,7 +129,7 @@ function Pick({ username, ideas }: { username: string; ideas: ReadonlyArray<Idea
       </KeyboardAwareScrollView>
       <KeyboardStickyView>
         <View className="gap-3 bg-canvas px-5 pb-4 pt-2">
-          {send.isError ? <ErrorText>{messageOf(send.error)}</ErrorText> : null}
+          {send.isError ? <ErrorText>{messageOf(send.error, t)}</ErrorText> : null}
           <Button
             title={send.isPending ? "Sending…" : "Send challenge"}
             disabled={!typed && !chosen}

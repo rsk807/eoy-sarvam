@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Keyboard, Text, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import Animated, { useAnimatedProps } from "react-native-reanimated";
@@ -41,6 +42,7 @@ function Tick({ shown }: { shown: boolean }) {
 }
 
 export default function HandleScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [sheet, setSheet] = useState<"create" | "signIn" | "help">();
@@ -72,31 +74,31 @@ export default function HandleScreen() {
         <View className="flex-row items-center justify-between pt-2">
           <RoundButton
             icon="x"
-            label="Close"
+            label={t("common.close")}
             onPress={() => (router.canGoBack() ? router.back() : router.replace("/welcome"))}
           />
-          <RoundButton icon="circle-question-mark" label="Help" onPress={() => open("help")} />
+          <RoundButton icon="circle-question-mark" label={t("start.help")} onPress={() => open("help")} />
         </View>
 
         <View className="flex-1 gap-6 pt-14">
           <View className="gap-1">
             <Text accessibilityRole="header" className={`text-ink ${TYPE.headlineLarge}`}>
-              Pick your handle
+              {t("start.pickHandle")}
             </Text>
-            <Text className={`text-ink-soft ${TYPE.body}`}>Your name on streaks and ranks</Text>
+            <Text className={`text-ink-soft ${TYPE.body}`}>{t("start.handleNote")}</Text>
           </View>
           <View className="gap-2">
             <View className="justify-center">
               <TextInput
                 value={username ? `@${username}` : ""}
                 onChangeText={(text) => setUsername(cleanUsername(text))}
-                placeholder="@your_handle"
+                placeholder={t("start.handleExample")}
                 placeholderTextColorClassName="accent-ink-soft"
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="off"
                 maxLength={USERNAME_INPUT_LENGTH}
-                accessibilityLabel="Username"
+                accessibilityLabel={t("start.username")}
                 className="min-h-[56px] rounded-2xl border border-line-deep bg-card py-3 pl-4 pr-12 font-body text-[17px] text-ink focus:border-mind"
               />
               <View className="absolute right-4" pointerEvents="none">
@@ -105,19 +107,19 @@ export default function HandleScreen() {
             </View>
             {/* The API only says that a name is taken once an account is made, so that shows up in the passkey sheet. */}
             <Text accessibilityLiveRegion="polite" className={`text-ink-soft ${TYPE.note}`}>
-              {valid ? "Looks good" : "3 to 20 letters, numbers or _"}
+              {t(valid ? "start.handleOk" : "start.handleRules")}
             </Text>
           </View>
         </View>
 
         <View className="gap-2 pt-6">
           <Button
-            title="Create account"
+            title={t("start.createAccount")}
             icon="fingerprint-pattern"
             disabled={!valid}
             onPress={() => open("create")}
           />
-          <Button title="Sign in with passkey" kind="secondary" onPress={() => open("signIn")} />
+          <Button title={t("start.signIn")} kind="secondary" onPress={() => open("signIn")} />
         </View>
       </KeyboardAwareScrollView>
 
@@ -125,7 +127,7 @@ export default function HandleScreen() {
         <PasskeySheet
           username={sheet === "create" ? username : undefined}
           busy={verify.isPending}
-          error={verify.isError ? messageOf(verify.error) : undefined}
+          error={verify.isError ? messageOf(verify.error, t) : undefined}
           onVerify={() => (sheet === "create" ? signUp.mutate(username) : signIn.mutate())}
           onOtherWay={() => open("help")}
           onClose={close}
@@ -134,7 +136,7 @@ export default function HandleScreen() {
       {sheet === "help" ? (
         <PasskeyHelpSheet
           busy={signIn.isPending}
-          error={signIn.isError ? messageOf(signIn.error) : undefined}
+          error={signIn.isError ? messageOf(signIn.error, t) : undefined}
           onOtherDevice={() => signIn.mutate()}
           onClose={close}
         />

@@ -7,6 +7,7 @@ import {
   useUpdates,
 } from "expo-updates";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Image, Text, View } from "react-native";
 import {
   Easing,
@@ -77,6 +78,7 @@ function UpdateProgress({ progress }: { progress: number | undefined }) {
  * the splash screen up until a navigator has mounted.
  */
 export function UpdateScreen() {
+  const { t } = useTranslation();
   const canvas = useColor("canvas");
   const [isOpen, setIsOpen] = useState(canUpdate);
   const [isSettled, setIsSettled] = useState(false);
@@ -129,12 +131,12 @@ export function UpdateScreen() {
   return (
     <View className="absolute inset-0 items-center justify-center gap-6 bg-canvas">
       <Image source={phoneIcon} style={{ width: 140, height: 140 }} accessible={false} />
-      <Text className="font-headline text-xl text-ink" accessibilityLiveRegion="polite">
-        {isUpdating ? "Downloading update" : "Checking for updates"}
+      <Text className="px-8 text-center font-headline text-xl text-ink" accessibilityLiveRegion="polite">
+        {t(isUpdating ? "update.downloading" : "update.checking")}
       </Text>
       <UpdateProgress progress={progress} />
       <Text className="font-body text-base text-ink-soft" style={{ fontVariant: ["tabular-nums"] }}>
-        {progress === undefined ? "Just a moment" : `${Math.floor(progress * 100)}%`}
+        {progress === undefined ? t("update.moment") : `${Math.floor(progress * 100)}%`}
       </Text>
     </View>
   );

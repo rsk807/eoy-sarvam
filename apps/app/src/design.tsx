@@ -6,8 +6,8 @@ import type { IconName } from "@/ui";
 
 /** The type scale in the Stitch design. */
 export const TYPE = {
-  headlineLarge: "font-headline text-[28px] leading-[34px] tracking-[-0.5px]",
-  headline: "font-headline text-[24px] leading-[30px] tracking-[-0.3px]",
+  headlineLarge: "font-headline text-[28px] leading-[38px] tracking-[-0.5px]",
+  headline: "font-headline text-[24px] leading-[32px] tracking-[-0.3px]",
   title: "font-title text-[16px] leading-[22px]",
   body: "font-body text-[15px] leading-[22px]",
   note: "font-note text-[13px] leading-[18px]",

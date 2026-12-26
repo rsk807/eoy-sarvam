@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
 import type { ColorName } from "@/colors";
@@ -41,6 +42,7 @@ function SummaryRow({
 }
 
 export default function ReadyScreen() {
+  const { t } = useTranslation();
   const { data: me } = useMe();
   const { gym, unguarded, finishOnboarding } = useSettings();
   const guarded = APPS.length - unguarded.length;
@@ -57,7 +59,7 @@ export default function ReadyScreen() {
               icon="lock"
               color="ink"
               soft="bg-sand"
-              text={`${guarded} ${guarded === 1 ? "app" : "apps"} locked`}
+              text={t("common.appsLocked", { count: guarded })}
               done={guarded > 0}
             />
             <SummaryRow
@@ -65,7 +67,11 @@ export default function ReadyScreen() {
               icon="droplet"
               color="health"
               soft="bg-health-soft"
-              text={gym ? `${waterGoal(gym.weight).liters} L of water a day` : "Drink water to earn Health"}
+              text={
+                gym
+                  ? t("setup.waterADay", { liters: waterGoal(gym.weight).liters })
+                  : t("setup.drinkWater", { coin: t("coins.health") })
+              }
               done={gym !== undefined}
             />
             <SummaryRow
@@ -73,20 +79,20 @@ export default function ReadyScreen() {
               icon="laptop"
               color={laptop ? "good" : "ink-soft"}
               soft={laptop ? "bg-good-soft" : "bg-sand"}
-              text={laptop ? `${laptop.name} connected` : "No laptop yet. Pair one in Profile"}
+              text={laptop ? t("common.connected", { name: laptop.name }) : t("setup.noLaptop")}
               done={laptop !== undefined}
             />
           </View>
-          <Button title="Go to dashboard" trailingIcon="arrow-right" onPress={finishOnboarding} />
+          <Button title={t("setup.openDashboard")} trailingIcon="arrow-right" onPress={finishOnboarding} />
         </>
       }
     >
       <View className="items-center gap-1">
         <LogoTile size={96} radius={24} />
         <Text accessibilityRole="header" className={`mt-6 text-center text-ink ${TYPE.headlineLarge}`}>
-          You are ready
+          {t("setup.readyTitle")}
         </Text>
-        <Text className={`text-center text-scene-soft ${TYPE.body}`}>Your shield is on from now</Text>
+        <Text className={`text-center text-scene-soft ${TYPE.body}`}>{t("setup.readyNote")}</Text>
       </View>
     </ScenePage>
   );

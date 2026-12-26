@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { SlideInRight } from "react-native-reanimated";
 
@@ -7,15 +8,16 @@ import { CARD, TYPE, useGoBack } from "@/design";
 import { messageOf } from "@/me";
 import { EASE, MotionView } from "@/motion";
 import { Answers, Question, QuizLoading, QuizPage } from "@/quiz";
-import { useAnswerQuiz, useQuiz, useReadingProgress } from "@/reading";
+import { useAnswerQuiz, useQuiz, useReadingLanguage } from "@/reading";
 import { QUIZ_PASS } from "@/rewards";
 import { Button, ErrorText, Icon } from "@/ui";
 
 export default function QuizScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const goBack = useGoBack();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const language = useReadingProgress((state) => state.language);
+  const language = useReadingLanguage();
   const quiz = useQuiz(id, language);
   const hand = useAnswerQuiz(id, language);
   const [answers, setAnswers] = useState<Array<number>>([]);
@@ -44,17 +46,17 @@ export default function QuizScreen() {
   if (hand.data) {
     const { correct, passed, earned, results } = hand.data;
     return (
-      <QuizPage label="AI Quiz" total={questions.length}>
+      <QuizPage total={questions.length}>
         <View className="flex-1 gap-3 pt-2">
           <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
-            {correct} of {questions.length} right
+            {t("quiz.right", { correct, total: questions.length })}
           </Text>
           <Text className={`text-ink-soft ${TYPE.body}`}>
             {earned > 0
-              ? `You earned ${earned} Mind.`
+              ? t("common.earned", { points: earned, coin: t("coins.mind") })
               : passed
-                ? "You already earned Mind for this quiz today."
-                : `You need ${QUIZ_PASS} to earn Mind. Have another look at the chapter and try again.`}
+                ? t("quiz.alreadyEarned", { coin: t("coins.mind") })
+                : t("quiz.failed", { pass: QUIZ_PASS, coin: t("coins.mind") })}
           </Text>
           {questions.map((item, index) => {
             const result = results[index];
@@ -77,11 +79,11 @@ export default function QuizScreen() {
         </View>
         <View className="gap-3">
           {passed ? (
-            <Button title="Back to the book" onPress={goBack} />
+            <Button title={t("quiz.backToBook")} onPress={goBack} />
           ) : (
-            <Button title="Try again" onPress={restart} />
+            <Button title={t("common.tryAgain")} onPress={restart} />
           )}
-          <Button title="Back to dashboard" kind="secondary" onPress={() => router.dismissTo("/")} />
+          <Button title={t("common.dashboard")} kind="secondary" onPress={() => router.dismissTo("/")} />
         </View>
       </QuizPage>
     );
@@ -90,19 +92,19 @@ export default function QuizScreen() {
   if (!question) {
     const failed = quiz.isError || hand.isError;
     return (
-      <QuizPage label="AI Quiz" total={questions.length}>
+      <QuizPage total={questions.length}>
         {failed ? (
           <View className="flex-1 justify-center gap-4 px-3">
-            <ErrorText>{messageOf(quiz.error ?? hand.error)}</ErrorText>
+            <ErrorText>{messageOf(quiz.error ?? hand.error, t)}</ErrorText>
             <Button
-              title="Try again"
+              title={t("common.tryAgain")}
               kind="secondary"
               busy={quiz.isFetching}
               onPress={() => (hand.isError ? hand.mutate(answers) : void quiz.refetch())}
             />
           </View>
         ) : (
-          <QuizLoading text={hand.isIdle ? "Writing your questions" : "Marking your answers"} />
+          <QuizLoading text={t(hand.isIdle ? "quiz.writing" : "quiz.marking")} />
         )}
       </QuizPage>
     );
@@ -110,12 +112,11 @@ export default function QuizScreen() {
 
   return (
     <QuizPage
-      label="AI Quiz"
       step={answers.length + 1}
       total={questions.length}
       footer={
         <Button
-          title={answers.length + 1 === questions.length ? "See the result" : "Continue"}
+          title={t(answers.length + 1 === questions.length ? "quiz.seeResult" : "common.continue")}
           disabled={chosen === undefined}
           onPress={next}
         />
@@ -129,9 +130,7 @@ export default function QuizScreen() {
         <Question text={question.question} />
         <Answers options={question.options} chosen={chosen} onChoose={setChosen} />
       </MotionView>
-      <Text className={`text-center text-ink-soft ${TYPE.note}`}>
-        Written by Sarvam 105B from the chapter
-      </Text>
+      <Text className={`text-center text-ink-soft ${TYPE.note}`}>{t("quiz.writtenBy")}</Text>
     </QuizPage>
   );
 }
