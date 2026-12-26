@@ -22,6 +22,8 @@
       --color-on-ink: #f8fafc;
       /* Quiet text on the mountain scene. */
       --color-scene-soft: #454c5b;
+      /* The circle to breathe with, on the scene. */
+      --color-breath: #ffffffa6;
       --color-bar: #ffffff;
       --color-bar-on: #efece6;
       --color-scrim: #11131873;
@@ -50,6 +52,7 @@
       --color-ink-soft: #a3adbd;
       --color-on-ink: #0b0d13;
       --color-scene-soft: #d3dae6;
+      --color-breath: #f3f5f838;
       --color-bar: #232836;
       --color-bar-on: #141720;
       --color-scrim: #05070ca6;

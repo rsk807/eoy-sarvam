@@ -1,7 +1,15 @@
 import { describe, expect, test } from "bun:test";
 
 import { DICTIONARIES, createI18n } from "@/i18n/create";
-import { numberText, shortDate, weekdayLetter, weekdayText } from "@/i18n/format";
+import {
+  hourText,
+  nthText,
+  numberText,
+  shortDate,
+  timeText,
+  weekdayLetter,
+  weekdayText,
+} from "@/i18n/format";
 import { PluralRules } from "@/i18n/plurals";
 import { ENGLISH, LANGUAGES, isLanguage, pickLanguage } from "@/languages";
 import type { Language } from "@/languages";
@@ -71,6 +79,23 @@ test("dates and numbers in English", () => {
   expect(weekdayLetter("2026-12-26", ENGLISH)).toBe("S");
   expect(shortDate("2026-12-26", ENGLISH)).toMatch(/^Sat,? 26 Dec$/);
   expect(numberText(1_234_567)).toBe("12,34,567");
+});
+
+test("clock times, with the digits 0 to 9", () => {
+  expect(timeText(new Date(2026, 11, 26, 23, 48), ENGLISH)).toMatch(/^11:48\spm$/);
+  expect(hourText(23, ENGLISH)).toMatch(/^11\spm$/);
+  expect(hourText(7, ENGLISH)).toMatch(/^7\sam$/);
+  for (const language of languages) {
+    expect(timeText(new Date(2026, 11, 26, 23, 48), language)).toContain("11:48");
+  }
+});
+
+test("counts tries as 1st, 2nd, 3rd, 11th and 21st in English, and as plain numbers elsewhere", () => {
+  const counts = [1, 2, 3, 4, 11, 12, 13, 21, 22, 111];
+  expect(counts.map((count) => nthText(count, ENGLISH)).join(" ")).toBe(
+    "1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 111th",
+  );
+  expect(nthText(21, "hi-IN")).toBe("21");
 });
 
 test("our plural rules are the ones of Intl, which phones do not have", () => {

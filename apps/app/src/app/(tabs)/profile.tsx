@@ -9,8 +9,9 @@ import { Alert, Pressable, Text, View } from "react-native";
 
 import { AppTile } from "@/app-logos";
 import { getSecondsLeft, readPermissions, requestPermission, stopBlocker } from "@/blocker";
+import { BEDTIME } from "@/breath";
 import { CARD, TYPE } from "@/design";
-import { weekdayLetter, weekdayText } from "@/i18n/format";
+import { hourText, weekdayLetter, weekdayText } from "@/i18n/format";
 import { AppLanguageSheet } from "@/language-sheet";
 import { LANGUAGES } from "@/languages";
 import { CURRENCIES, messageOf, useMe, useUnpair } from "@/me";
@@ -22,6 +23,7 @@ import { SceneArt } from "@/scene";
 import { Segmented } from "@/segmented";
 import { APPS, BACKGROUNDS, useLanguage, useSettings } from "@/settings";
 import type { Appearance } from "@/settings";
+import { SwitchRow } from "@/switch-row";
 import { TabPage } from "@/tab-bar";
 import { DAY_MS, clockText, useEverySecond } from "@/time";
 import { useTries } from "@/tries";
@@ -247,6 +249,24 @@ function BlockedApps() {
   );
 }
 
+function Bedtime() {
+  const { t } = useTranslation();
+  const language = useLanguage();
+  const { bedtimeMode, setBedtimeMode } = useSettings();
+  return (
+    <SwitchRow
+      icon="moon"
+      title={t("profile.bedtime")}
+      note={t("profile.bedtimeNote", {
+        from: hourText(BEDTIME.from, language),
+        to: hourText(BEDTIME.to, language),
+      })}
+      on={bedtimeMode}
+      onChange={setBedtimeMode}
+    />
+  );
+}
+
 const LOOKS: Array<{ id: Appearance; icon: IconName }> = [
   { id: "system", icon: "smartphone" },
   { id: "light", icon: "sun" },
@@ -424,6 +444,7 @@ export default function ProfileScreen() {
             <Streak me={me} />
             <Coins balances={me.balances} />
             <BlockedApps />
+            <Bedtime />
             <Laptops me={me} />
             <LanguageRow />
             <Look />
