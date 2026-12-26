@@ -7,7 +7,7 @@ import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboa
 
 import { useIdeas, useSendChallenge } from "@/challenge";
 import type { Idea } from "@/challenge";
-import { RoundButton, TYPE, useGoBack } from "@/design";
+import { BackButton, TYPE, useGoBack } from "@/design";
 import { useFriends } from "@/friends";
 import { messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
@@ -150,7 +150,7 @@ export default function NewChallengeScreen() {
   return (
     <SafeArea className="flex-1 bg-canvas">
       <View className="flex-row items-center justify-between px-5 py-3">
-        <RoundButton icon="arrow-left" label="Back" onPress={goBack} />
+        <BackButton onPress={goBack} />
         {left === undefined ? null : (
           <View className="rounded-full bg-sand px-3 py-1.5">
             <Text className={`text-ink ${TYPE.note}`}>{left} left today</Text>

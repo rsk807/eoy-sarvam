@@ -6,7 +6,7 @@ import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native
 import { useAnimatedStyle } from "react-native-reanimated";
 
 import { BookCover } from "@/book-cover";
-import { RoundButton, TYPE, useGoBack } from "@/design";
+import { BackButton, TYPE, useGoBack } from "@/design";
 import { genreText } from "@/genres";
 import { messageOf } from "@/me";
 import { MotionView, useGrow } from "@/motion";
@@ -136,9 +136,8 @@ export default function BookIntroScreen() {
 
   return (
     <SafeArea className="flex-1 bg-canvas">
-      <View className="flex-row items-center justify-between px-5 pb-2 pt-6">
-        <RoundButton icon="x" label={t("common.close")} onPress={goBack} />
-        <Text className={`text-ink-soft ${TYPE.note}`}>{t("library.source")}</Text>
+      <View className="flex-row px-5 pb-2 pt-4">
+        <BackButton onPress={goBack} />
       </View>
       {book ? (
         <>

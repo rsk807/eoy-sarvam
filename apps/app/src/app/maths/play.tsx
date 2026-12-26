@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
 
-import { RoundButton, TYPE, useGoBack } from "@/design";
+import { BackButton, RoundButton, TYPE, useGoBack } from "@/design";
 import { isLevel, limitText, spoken, timeText, useFinishRound, useStartRound } from "@/maths";
 import type { Level, Round, RoundResult } from "@/maths";
 import { FriendlyError, messageOf } from "@/me";
@@ -288,7 +288,7 @@ function Play({ level }: { level: Level }) {
   return (
     <SafeArea className="flex-1 bg-canvas">
       <View className="px-5 py-3">
-        <RoundButton icon="arrow-left" label={t("common.back")} onPress={goBack} />
+        <BackButton onPress={goBack} />
       </View>
       {isError ? (
         <View className="flex-1 justify-center gap-4 px-8">

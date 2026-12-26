@@ -1,6 +1,5 @@
 // One import per icon, because Metro would bundle all of Lucide from its main entry.
 import AlarmClockPlusIcon from "lucide-react-native/icons/alarm-clock-plus";
-import ArrowLeftIcon from "lucide-react-native/icons/arrow-left";
 import ArrowRightIcon from "lucide-react-native/icons/arrow-right";
 import ArrowUpIcon from "lucide-react-native/icons/arrow-up";
 import AtSignIcon from "lucide-react-native/icons/at-sign";
@@ -14,6 +13,8 @@ import CameraIcon from "lucide-react-native/icons/camera";
 import ChartNoAxesColumnIcon from "lucide-react-native/icons/chart-no-axes-column";
 import ChartNoAxesCombinedIcon from "lucide-react-native/icons/chart-no-axes-combined";
 import CheckIcon from "lucide-react-native/icons/check";
+import ChevronDownIcon from "lucide-react-native/icons/chevron-down";
+import ChevronLeftIcon from "lucide-react-native/icons/chevron-left";
 import CircleCheckIcon from "lucide-react-native/icons/circle-check";
 import CircleQuestionMarkIcon from "lucide-react-native/icons/circle-question-mark";
 import CircleXIcon from "lucide-react-native/icons/circle-x";
@@ -62,7 +63,6 @@ import ZapIcon from "lucide-react-native/icons/zap";
 
 export const ICONS = {
   "alarm-clock-plus": AlarmClockPlusIcon,
-  "arrow-left": ArrowLeftIcon,
   "arrow-right": ArrowRightIcon,
   "arrow-up": ArrowUpIcon,
   "at-sign": AtSignIcon,
@@ -76,6 +76,8 @@ export const ICONS = {
   "chart-no-axes-column": ChartNoAxesColumnIcon,
   "chart-no-axes-combined": ChartNoAxesCombinedIcon,
   check: CheckIcon,
+  "chevron-down": ChevronDownIcon,
+  "chevron-left": ChevronLeftIcon,
   "circle-check": CircleCheckIcon,
   "circle-question-mark": CircleQuestionMarkIcon,
   "circle-x": CircleXIcon,

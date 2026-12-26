@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Alert, Text, View } from "react-native";
 
 import { CoinPill } from "@/coins";
-import { RoundButton, TYPE, useGoBack } from "@/design";
+import { BackButton, RoundButton, TYPE, useGoBack } from "@/design";
 import { QueryGate } from "@/me-gate";
 import { AcceptedPill, PhotoCheck } from "@/photo-check";
 import { ScenePage } from "@/scene";
@@ -59,8 +59,10 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
   const due = dueText(todo.due, today, t, language);
   return (
     <SafeArea className="flex-1 bg-canvas">
-      <View className="flex-row items-center justify-between px-4 py-3">
-        <RoundButton icon="arrow-left" label={t("common.back")} onPress={goBack} />
+      <View className="flex-row items-center justify-between px-5 py-3">
+        <View className="w-12">
+          <BackButton onPress={goBack} />
+        </View>
         <Text accessibilityRole="header" className={`text-ink ${TYPE.title}`}>
           {t("todos.prove")}
         </Text>

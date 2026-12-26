@@ -100,7 +100,6 @@ const TODO_STATUS = {
 const CHALLENGE_STATUS = {
   not_found: 404,
   not_on_break: 409,
-  already_challenged: 409,
   over: 409,
   refused: 422,
   daily_limit: 429,
@@ -521,6 +520,11 @@ export const createApp = (
       )
 
       .get("/shelf", phone, async (c) => c.json(await bookshelf.getShelf(c.get("user").id, clock())))
+
+      .delete("/shelf/:id", phone, zValidator("param", bookId), async (c) => {
+        await bookshelf.leaveBook(c.get("user").id, c.req.valid("param").id);
+        return c.json({ ok: true } as const, 200);
+      })
 
       .get(
         "/books",

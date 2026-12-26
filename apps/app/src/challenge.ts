@@ -228,12 +228,7 @@ const sendChallenge = async (json: Sending) => {
     throw new FriendlyError(() => `You and @${json.username} aren't friends any more.`);
   }
   if (response.status === 409) {
-    const problem = await response.json();
-    throw new FriendlyError(() =>
-      problem.error === "already_challenged"
-        ? `Someone already challenged @${json.username} on this break.`
-        : `@${json.username} isn't on a break any more.`,
-    );
+    throw new FriendlyError(() => `@${json.username} isn't on a break any more.`);
   }
   if (response.status === 422) {
     const problem = await response.json();

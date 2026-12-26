@@ -1,35 +1,37 @@
 import { useKeepAwake } from "expo-keep-awake";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import type { NativeScrollEvent, ScrollViewInstance } from "react-native";
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
 
-import { TYPE, useGoBack } from "@/design";
+import { BackButton, TYPE, useGoBack } from "@/design";
 import { LanguageSheet } from "@/language-sheet";
 import { ENGLISH, LANGUAGES } from "@/languages";
 import type { Language } from "@/languages";
 import { ListenBar } from "@/listen-bar";
 import { messageOf } from "@/me";
-import { useChapter, useFinishChapter, useReadingLanguage, useReadingProgress } from "@/reading";
+import { Rise } from "@/motion";
+import {
+  TooSoonError,
+  useChapter,
+  useFinishChapter,
+  useReadingLanguage,
+  useReadingProgress,
+} from "@/reading";
 import { READING_REWARD } from "@/rewards";
+import { Tag } from "@/tag";
 import { Button, ErrorText, Icon, SafeArea } from "@/ui";
+import type { IconName } from "@/ui";
 
 function ReaderHeader({ title, pages }: { title: string; pages: string }) {
-  const { t } = useTranslation();
   const goBack = useGoBack();
   return (
     <View className="mx-6 flex-row items-center gap-2 border-b border-line pb-3 pt-7">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t("common.back")}
-        hitSlop={6}
-        onPress={goBack}
-        className="h-9 w-9 items-center justify-center rounded-full active:opacity-70"
-      >
-        <Icon name="arrow-left" color="ink-soft" />
-      </Pressable>
+      <View className="w-9">
+        <BackButton onPress={goBack} />
+      </View>
       <Text numberOfLines={1} className={`flex-1 text-center text-ink-soft ${TYPE.note}`}>
         {title}
       </Text>
@@ -70,17 +72,69 @@ function TextLink({ title, busy = false, onPress }: { title: string; busy?: bool
   );
 }
 
+/** What to do after the last line. */
+function EndTile({
+  icon,
+  title,
+  note,
+  primary = false,
+  onPress,
+}: {
+  icon: IconName;
+  title: string;
+  note: string;
+  primary?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${note}`}
+      onPress={onPress}
+      className={`flex-1 gap-5 rounded-[20px] p-4 active:opacity-80 ${primary ? "bg-ink" : "bg-sand"}`}
+    >
+      <Icon name={icon} size={20} color={primary ? "on-ink" : "mind"} />
+      <View>
+        <Text className={`font-strong text-[15px] leading-5 ${primary ? "text-on-ink" : "text-ink"}`}>
+          {title}
+        </Text>
+        <Text className={`font-body text-[12px] leading-4 ${primary ? "text-on-ink/70" : "text-ink-soft"}`}>
+          {note}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
+/** How close to the bottom counts as the end of the chapter. */
+const END_SPACE = 80;
+const SETTLED_MS = 1000;
+
 /** Counts screens of text as pages, and remembers the place. */
-const usePages = (id: string, finished: boolean) => {
+const usePages = (id: string, finished: boolean, onEnd: () => void) => {
   const { scrolled, save } = useReadingProgress();
   const scroller = useRef<ScrollViewInstance>(null);
   const restored = useRef(false);
   const [pages, setPages] = useState({ page: 1, count: 1 });
+  /** Nothing to scroll, so the end is on screen from the start. */
+  const [fits, setFits] = useState(false);
+  const end = useEffectEvent(onEnd);
+  useEffect(() => {
+    if (!fits) {
+      return undefined;
+    }
+    // The text can still grow after the first layout.
+    const timer = setTimeout(() => end(), SETTLED_MS);
+    return () => clearTimeout(timer);
+  }, [fits]);
 
   const update = ({ contentOffset, contentSize, layoutMeasurement }: NativeScrollEvent) => {
     const count = Math.max(1, Math.ceil(contentSize.height / layoutMeasurement.height));
     const room = contentSize.height - layoutMeasurement.height;
     const read = room > 0 ? Math.min(1, Math.max(0, contentOffset.y / room)) : 0;
+    if (room - contentOffset.y < END_SPACE) {
+      onEnd();
+    }
     const page = 1 + Math.round(read * (count - 1));
     if (page !== pages.page || count !== pages.count) {
       setPages({ page, count });
@@ -95,6 +149,7 @@ const usePages = (id: string, finished: boolean) => {
   const restore = (known: Partial<{ screen: number; content: number }>) => {
     heights.current = { ...heights.current, ...known };
     const { screen, content } = heights.current;
+    setFits(screen > 0 && content > 0 && content <= screen);
     if (restored.current || screen === 0 || content <= screen) {
       return;
     }
@@ -132,19 +187,42 @@ export default function ReaderScreen() {
   const language = useReadingLanguage();
   const { data: chapter, isError, error, refetch, isFetching } = useChapter(id, language);
   const finish = useFinishChapter(id);
-  const { pages, restoreAgain, scrollProps } = usePages(id, finish.isSuccess);
+  const complete = () => finish.mutate(undefined, { onSuccess: () => forget(id) });
+  const ended = useRef(false);
+  const reachEnd = () => {
+    if (!ended.current) {
+      ended.current = true;
+      complete();
+    }
+  };
+  const { pages, restoreAgain, scrollProps } = usePages(id, finish.isSuccess, reachEnd);
+  const [startWith, setStartWith] = useState<number>();
   const [picking, setPicking] = useState(false);
   const [speaking, setSpeaking] = useState<number>();
   const chooseLanguage = (next: Language) => {
     setPicking(false);
     if (next !== language) {
+      setStartWith(speaking);
       setSpeaking(undefined);
       restoreAgain();
       setLanguage(next);
     }
   };
+
+  // Someone who read ahead only has to stay a little longer.
+  const secondsLeft = finish.error instanceof TooSoonError ? finish.error.secondsLeft : undefined;
+  const tryAgain = useEffectEvent(complete);
+  useEffect(() => {
+    if (secondsLeft === undefined) {
+      return undefined;
+    }
+    const timer = setTimeout(() => tryAgain(), secondsLeft * 1000);
+    return () => clearTimeout(timer);
+  }, [secondsLeft, finish.failureCount, finish.submittedAt]);
+
   const openQuiz = () => router.navigate({ pathname: "/read/[id]/quiz", params: { id } });
   const nextId = chapter?.nextChapterId;
+  const reward = `+${READING_REWARD} ${t("coins.mind")}`;
 
   if (!chapter) {
     return (
@@ -195,51 +273,65 @@ export default function ReaderScreen() {
         {chapter.paragraphs.map((paragraph, index) => (
           <Paragraph key={index} text={paragraph} dimmed={speaking !== undefined && speaking !== index} />
         ))}
-        {finish.isSuccess ? null : (
-          <View className="pt-4">
-            <Button title={t("reader.takeQuiz")} kind="secondary" onPress={openQuiz} />
+        <View className="gap-3 pt-8">
+          {finish.isPending ? <ActivityIndicator colorClassName="accent-ink" className="py-2" /> : null}
+          {secondsLeft === undefined ? null : (
+            <Text accessibilityLiveRegion="polite" className={`text-ink-soft ${TYPE.note}`}>
+              {messageOf(finish.error, t)}
+            </Text>
+          )}
+          {finish.isError && secondsLeft === undefined ? (
+            <>
+              <ErrorText>{messageOf(finish.error, t)}</ErrorText>
+              <Button title={t("common.tryAgain")} kind="secondary" onPress={complete} />
+            </>
+          ) : null}
+          {finish.isSuccess ? (
+            <Rise className="flex-row items-center justify-between gap-3 pb-1">
+              <Text accessibilityLiveRegion="polite" className={`shrink text-ink ${TYPE.title}`}>
+                {t(nextId ? "reader.chapterDone" : "reader.endOfBook")}
+              </Text>
+              {finish.data.earned > 0 ? (
+                <Tag label={`+${finish.data.earned} ${t("coins.mind")}`} tone="mind" />
+              ) : null}
+            </Rise>
+          ) : null}
+          {finish.data?.earned === 0 ? (
+            <Text className={`text-ink-soft ${TYPE.note}`}>
+              {t("reader.alreadyEarned", { coin: t("coins.mind") })}
+            </Text>
+          ) : null}
+          <View className="flex-row gap-3">
+            <EndTile icon="sparkles" title={t("reader.takeQuiz")} note={reward} onPress={openQuiz} />
+            {finish.isSuccess && nextId ? (
+              <EndTile
+                primary
+                icon="arrow-right"
+                title={t("reader.nextChapter")}
+                note={reward}
+                onPress={() => router.replace({ pathname: "/read/[id]", params: { id: nextId } })}
+              />
+            ) : null}
           </View>
-        )}
+        </View>
       </ScrollView>
-      <View className="gap-3 px-6 pb-7 pt-3">
-        {chapter.audioParts > 0 ? (
+      {chapter.audioParts > 0 ? (
+        <View className="px-4 pb-4 pt-2">
           <ListenBar
             key={language}
             id={id}
+            title={chapter.title}
+            chapter={chapter.chapter}
             language={language}
             parts={chapter.audioParts}
             paragraphs={chapter.paragraphs}
+            startWith={startWith}
             onSpeak={setSpeaking}
+            onEnd={reachEnd}
             onPickLanguage={() => setPicking(true)}
           />
-        ) : null}
-        {finish.isError ? <ErrorText>{messageOf(finish.error, t)}</ErrorText> : null}
-        {finish.isSuccess ? (
-          <>
-            <Text accessibilityLiveRegion="polite" className={`text-center text-good ${TYPE.note}`}>
-              {finish.data.earned > 0
-                ? t("common.earned", { points: finish.data.earned, coin: t("coins.mind") })
-                : t("reader.alreadyEarned", { coin: t("coins.mind") })}
-            </Text>
-            {nextId ? (
-              <Button
-                title={t("reader.nextChapter")}
-                trailingIcon="arrow-right"
-                onPress={() => router.replace({ pathname: "/read/[id]", params: { id: nextId } })}
-              />
-            ) : (
-              <Text className={`text-center text-ink ${TYPE.title}`}>{t("reader.endOfBook")}</Text>
-            )}
-            <TextLink title={t("reader.takeQuiz")} onPress={openQuiz} />
-          </>
-        ) : (
-          <Button
-            title={t("reader.finish", { points: READING_REWARD, coin: t("coins.mind") })}
-            busy={finish.isPending}
-            onPress={() => finish.mutate(undefined, { onSuccess: () => forget(id) })}
-          />
-        )}
-      </View>
+        </View>
+      ) : null}
       {picking ? (
         <LanguageSheet
           title={t("reader.readIn")}

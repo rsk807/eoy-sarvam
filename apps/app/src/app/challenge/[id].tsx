@@ -11,7 +11,7 @@ import {
   useProveChallenge,
   useSkip,
 } from "@/challenge";
-import { CARD, RoundButton, TYPE } from "@/design";
+import { BackButton, CARD, TYPE } from "@/design";
 import { AcceptedPill, PhotoCheck } from "@/photo-check";
 import { initialsOf } from "@/player";
 import { ScenePage } from "@/scene";
@@ -108,8 +108,10 @@ function Prove({
   const check = useProveChallenge(held, onDone);
   return (
     <SafeArea className="flex-1 bg-canvas">
-      <View className="flex-row items-center justify-between px-4 py-3">
-        <RoundButton icon="arrow-left" label="Back" onPress={onBack} />
+      <View className="flex-row items-center justify-between px-5 py-3">
+        <View className="w-12">
+          <BackButton onPress={onBack} />
+        </View>
         <Text accessibilityRole="header" className={`text-ink ${TYPE.title}`}>
           Prove it
         </Text>

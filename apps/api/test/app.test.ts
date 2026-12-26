@@ -685,6 +685,27 @@ describe("library", () => {
     expect(source.calls.covers.filter((id) => id === 30)).toHaveLength(1);
   });
 
+  test("a book can be taken off the shelf, and opening it again brings it back", async () => {
+    const phone = await signUp();
+    const other = await signUp("someone_else");
+    await bookshelf.stock(now, 0);
+    const shelf = async (who = phone) =>
+      (await (await api().shelf.$get({}, who)).json()).reading.map(({ id }) => id);
+    const open = (id: string, who = phone) =>
+      api().chapters[":id"].$get({ param: { id }, query: { language: "en-IN" } }, who);
+    await open("1342-1");
+    advance(MINUTE);
+    await open("345-1");
+    await open("345-1", other);
+    const take = () => api().shelf[":id"].$delete({ param: { id: "345" } }, phone);
+    expect((await take()).status).toBe(200);
+    expect(await shelf()).toEqual([1342]);
+    expect(await shelf(other)).toEqual([345]);
+    expect((await take()).status).toBe(200);
+    await open("345-1");
+    expect(await shelf()).toEqual([345, 1342]);
+  });
+
   test("the shelf remembers the chapter, and drops a finished book", async () => {
     const phone = await signUp();
     await bookshelf.stock(now, 0);

@@ -14,9 +14,11 @@ import { SlotFade, useSlide } from "@/sliding-pill";
 import { Icon, SafeArea } from "@/ui";
 
 /** Space to leave at the end of a tab's content, so the floating bar covers nothing. */
-const TAB_BAR_SPACE = 124;
+const TAB_BAR_SPACE = 102;
 /** From the bottom of the screen to just above the bar. */
-const TAB_BAR_TOP = 96;
+const TAB_BAR_TOP = 74;
+/** The buttons are 44 high, and this makes them 48 or more to touch. */
+const TOUCH_SLOP = { top: 4, bottom: 4 };
 
 /** Two tabs, the plus button, two tabs. */
 const SLOTS = 5;
@@ -110,9 +112,9 @@ export function TabPage({
 function OpenTile({ position }: { position: SharedValue<number> }) {
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: `${position.get() * 100}%` }] }));
   return (
-    <View pointerEvents="none" className="absolute inset-1.5 flex-row">
-      <Animated.View style={[{ flex: 1 }, style]}>
-        <View className="flex-1 rounded-[20px] bg-bar-on" />
+    <View pointerEvents="none" className="absolute inset-1 flex-row">
+      <Animated.View style={[{ flex: 1, alignItems: "center" }, style]}>
+        <View className="h-11 w-[52px] rounded-[16px] bg-bar-on" />
       </Animated.View>
       <View style={{ flex: SLOTS - 1 }} />
     </View>
@@ -127,10 +129,11 @@ function PlusButton() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t("tabs.quickActions")}
+        hitSlop={TOUCH_SLOP}
         onPress={() => router.navigate("/quick-add")}
-        className="h-14 w-14 items-center justify-center rounded-[20px] bg-ink active:opacity-80"
+        className="h-11 w-[52px] items-center justify-center rounded-[16px] bg-ink active:opacity-80"
       >
-        <Icon name="plus" size={26} color="on-ink" />
+        <Icon name="plus" size={24} color="on-ink" />
       </Pressable>
     </View>
   );
@@ -143,8 +146,8 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   return (
     <View
       accessibilityRole="tablist"
-      className="absolute inset-x-4 flex-row items-center rounded-[26px] border border-line bg-bar p-1.5"
-      style={{ bottom: 16 + bottom, boxShadow: "0 8px 24px rgba(17, 19, 24, 0.08)" }}
+      className="absolute inset-x-4 flex-row items-center rounded-[21px] border border-line bg-bar p-1"
+      style={{ bottom: 10 + bottom, boxShadow: "0 8px 24px rgba(17, 19, 24, 0.08)" }}
     >
       <OpenTile position={position} />
       {state.routes.map(({ key, name }, index) => {
@@ -157,13 +160,14 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
               accessibilityRole="tab"
               accessibilityLabel={t(`tabs.${tab.name}`)}
               accessibilityState={{ selected: state.index === index }}
+              hitSlop={TOUCH_SLOP}
               onPress={() => navigateToTab(key)}
-              className="h-14 flex-1 items-center justify-center active:opacity-60"
+              className="h-11 flex-1 items-center justify-center active:opacity-60"
             >
               <View>
-                <Icon name={tab.icon} size={25} strokeWidth={1.75} color="ink-soft" />
+                <Icon name={tab.icon} size={22} strokeWidth={1.75} color="ink-soft" />
                 <SlotFade position={position} slot={slot}>
-                  <Icon name={tab.icon} size={25} strokeWidth={2.25} />
+                  <Icon name={tab.icon} size={22} strokeWidth={2.25} />
                 </SlotFade>
               </View>
             </Pressable>

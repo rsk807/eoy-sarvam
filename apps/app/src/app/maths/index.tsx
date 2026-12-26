@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { CoinPill } from "@/coins";
-import { CARD, RoundButton, TYPE, useGoBack } from "@/design";
+import { BackButton, CARD, TYPE, useGoBack } from "@/design";
 import { LEVELS, limitText, spoken, timeWithUnit, useMaths } from "@/maths";
 import type { LevelInfo } from "@/maths";
 import { QueryGate } from "@/me-gate";
@@ -68,7 +68,7 @@ export default function MathsScreen() {
   return (
     <SafeArea className="flex-1 bg-canvas">
       <View className="flex-row items-center justify-between px-5 py-3">
-        <RoundButton icon="arrow-left" label={t("common.back")} onPress={goBack} />
+        <BackButton onPress={goBack} />
         {maths.data ? <RoundsPill {...maths.data.rounds} /> : null}
       </View>
       <QueryGate query={maths}>

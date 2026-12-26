@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Alert, Pressable, Text, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
-import { CARD, RoundButton, TYPE, useGoBack } from "@/design";
+import { BackButton, CARD, RoundButton, TYPE, useGoBack } from "@/design";
 import {
   useAcceptFriend,
   useAskFriend,
@@ -314,7 +314,7 @@ export default function FriendsScreen() {
   return (
     <SafeArea className="flex-1 bg-canvas">
       <View className="flex-row items-center justify-between px-5 py-3">
-        <RoundButton icon="arrow-left" label="Back" onPress={goBack} />
+        <BackButton onPress={goBack} />
         <RoundButton
           icon={adding ? "x" : "user-plus"}
           label={adding ? "Stop adding" : "Add a friend"}

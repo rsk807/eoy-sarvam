@@ -1,0 +1,1 @@
+ALTER TABLE "friend_challenges" DROP CONSTRAINT IF EXISTS "friend_challenges_unlock_id_unique";

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { RoundButton, TYPE } from "@/design";
+import { BackButton, TYPE } from "@/design";
 import { Fill } from "@/motion";
 import { SafeArea } from "@/ui";
 
@@ -21,7 +21,7 @@ export function StepHeader({
   const { t } = useTranslation();
   return (
     <View className="flex-row items-center gap-3 pt-2">
-      <RoundButton icon="arrow-left" label={t("common.back")} onPress={onBack} />
+      <BackButton onPress={onBack} />
       {step === undefined ? null : (
         <>
           <View className="h-2 flex-1 overflow-hidden rounded-full bg-sand">

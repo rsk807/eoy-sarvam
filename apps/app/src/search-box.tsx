@@ -14,7 +14,7 @@ export function SearchBox({
   onChange: (text: string) => void;
 }) {
   return (
-    <View className="min-h-[48px] flex-row items-center gap-2 rounded-2xl border border-line-deep bg-card px-4">
+    <View className="min-h-[48px] flex-row items-center gap-2 rounded-2xl bg-sand px-4">
       <Icon name="search" color="ink-soft" />
       <TextInput
         value={value}

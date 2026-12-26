@@ -125,7 +125,7 @@ export const createChallenges = (db: Database, ai: Ai | undefined, live: Live) =
     return { ok: true, task: { title, proof, currency } } as const;
   };
 
-  /** Saves it before the phone hears about it, so two friends cannot interrupt the same break. */
+  /** Saves it before the phone hears about it. The phone refuses a second one until the first is over. */
   const add = (id: string, fromUserId: string, userId: string, task: Task, now: Date) =>
     db.transaction(async (tx) => {
       await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update");
@@ -143,12 +143,10 @@ export const createChallenges = (db: Database, ai: Ai | undefined, live: Live) =
         return "not_on_break" as const;
       }
       const { title, proof, currency } = task;
-      const [added] = await tx
+      await tx
         .insert(friendChallenges)
-        .values({ id, userId, fromUserId, unlockId: latest.id, title, proof, currency, day, createdAt: now })
-        .onConflictDoNothing()
-        .returning({ id: friendChallenges.id });
-      return added ? undefined : ("already_challenged" as const);
+        .values({ id, userId, fromUserId, unlockId: latest.id, title, proof, currency, day, createdAt: now });
+      return undefined;
     });
 
   const deliver = async (

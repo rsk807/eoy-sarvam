@@ -36,10 +36,12 @@ const live: Live = {
   findOnBreak: async (userIds) => new Set(userIds.filter((id) => onBreak.has(id))),
   challenge: async (userId, challenge) => {
     await Bun.sleep(5);
-    if (reachable) {
+    // A phone holds one challenge at a time, and its break is paused until that one is over.
+    const took = reachable && onBreak.delete(userId);
+    if (took) {
       received.push({ userId, challenge });
     }
-    return reachable;
+    return took;
   },
   endSoon: (userId) => {
     ending.push(userId);
@@ -250,14 +252,16 @@ describe("sending", () => {
     expect(refused).toBe(400);
   });
 
-  test("one for each break, whoever sends it", async () => {
+  test("the same break can be interrupted again once the last challenge is over", async () => {
     const { priya, arjun } = await pair();
     const kabir = await signIn("kabir");
     await befriend(kabir, arjun);
-    await skip(arjun, await challenge(priya, arjun));
-    await expectAnswer(await send(kabir, "arjun_r"), 409, { error: "already_challenged" });
-    await takeBreak(arjun);
-    expect((await send(kabir, "arjun_r")).status).toBe(200);
+    const first = await challenge(priya, arjun);
+    await expectAnswer(await send(kabir, "arjun_r"), 409, { error: "not_on_break" });
+    await skip(arjun, first);
+    onBreak.add(arjun.id);
+    await challenge(kabir, arjun);
+    expect(received).toHaveLength(2);
   });
 
   test("two at the same moment leave one", async () => {

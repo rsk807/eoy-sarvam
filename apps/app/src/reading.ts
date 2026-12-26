@@ -82,6 +82,22 @@ export const useShelf = () =>
       return response.json();
     },
   });
+
+/** Takes a book out of Keep reading. Opening it again puts it back. */
+export const useLeaveBook = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (bookId: number) => {
+      const response = await api.shelf[":id"].$delete({ param: { id: String(bookId) } });
+      if (response.status !== 200) {
+        throw new Error("/shelf/:id failed");
+      }
+    },
+    onSettled: () =>
+      Promise.all(["shelf", "book"].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+  });
+};
+
 type Shelf = NonNullable<ReturnType<typeof useShelf>["data"]>;
 export type Genre = Shelf["genres"][number];
 export type BookInProgress = Shelf["reading"][number];
@@ -156,6 +172,13 @@ const useRefreshReading = () => {
     Promise.all(["me", "shelf", "book", "ranks"].map((key) => client.invalidateQueries({ queryKey: [key] })));
 };
 
+/** They reached the end before anyone could have read it. */
+export class TooSoonError extends FriendlyError {
+  constructor(readonly secondsLeft: number) {
+    super((t) => t("errors.tooFast", { count: secondsLeft }));
+  }
+}
+
 export const useFinishChapter = (id: string) => {
   const refresh = useRefreshReading();
   return useMutation({
@@ -163,7 +186,7 @@ export const useFinishChapter = (id: string) => {
       const response = await api.chapters[":id"].finish.$post({ param: { id } });
       if (response.status === 409) {
         const { secondsLeft } = await response.json();
-        throw new FriendlyError((t) => t("errors.tooFast", { count: secondsLeft }));
+        throw new TooSoonError(secondsLeft);
       }
       if (response.status !== 200) {
         throw new Error("/finish failed");
