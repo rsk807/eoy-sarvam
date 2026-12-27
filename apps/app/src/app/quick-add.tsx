@@ -25,11 +25,16 @@ type Action = {
   points?: number;
   to?: Href;
 };
-const ACTIONS: Array<Action> = [
-  { title: "quickAdd.read", icon: "book-open", currency: "mind", points: READING_REWARD, to: "/read" },
-  { title: "maths.title", icon: "graduation-cap", currency: "mind", to: "/maths" },
-  { title: "quickAdd.gym", icon: "dumbbell", currency: "strength" },
-  { title: "quickAdd.family", icon: "phone", currency: "charisma" },
+/** In rows of two, below the first row. */
+const ACTIONS: Array<Array<Action>> = [
+  [
+    { title: "quickAdd.read", icon: "book-open", currency: "mind", points: READING_REWARD, to: "/read" },
+    { title: "maths.title", icon: "graduation-cap", currency: "mind", to: "/maths" },
+  ],
+  [
+    { title: "quickAdd.gym", icon: "dumbbell", currency: "strength" },
+    { title: "quickAdd.family", icon: "phone", currency: "charisma" },
+  ],
 ];
 
 function Tile({
@@ -54,13 +59,14 @@ function Tile({
 }) {
   const blocked = busy || onPress === undefined;
   return (
-    <Pop order={order} className="min-w-[45%] flex-1">
+    <Pop order={order} className="flex-1">
+      {/* With `flex-1` here its height counts as 0, and the sheet is then too short for its tiles. */}
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ disabled: blocked, busy }}
         disabled={blocked}
         onPress={onPress}
-        className={`flex-1 justify-between gap-3 rounded-[20px] border border-line bg-canvas p-3 active:opacity-70 ${blocked ? "opacity-50" : ""}`}
+        className={`grow justify-between gap-3 rounded-[20px] border border-line bg-canvas p-3 active:opacity-70 ${blocked ? "opacity-50" : ""}`}
       >
         <View className="flex-row items-center justify-between">
           <View className={`h-9 w-9 items-center justify-center rounded-2xl ${soft}`}>
@@ -111,30 +117,40 @@ export default function QuickAddScreen() {
         <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
           {t("quickAdd.title")}
         </Text>
-        <View className="flex-row flex-wrap gap-3">
-          <Tile
-            order={0}
-            title={t("quickAdd.todo")}
-            icon="sparkles"
-            color="mind"
-            soft="bg-mind-soft"
-            pill={<Icon name="arrow-right" size={16} color="ink-soft" />}
-            onPress={() => router.replace("/todo/new")}
-          />
-          <WaterTile water={water} />
-          {ACTIONS.map(({ title, icon, currency, points, to }, index) => (
+        <View className="gap-3">
+          <View className="flex-row gap-3">
             <Tile
-              key={title}
-              order={index + 2}
-              title={t(title)}
-              icon={icon}
-              color={COINS[currency].color}
-              soft={COINS[currency].soft}
-              pill={
-                to ? <CoinPill currency={currency} {...(points !== undefined && { points })} /> : <SoonPill />
-              }
-              onPress={to === undefined ? undefined : () => router.replace(to)}
+              order={0}
+              title={t("quickAdd.todo")}
+              icon="sparkles"
+              color="mind"
+              soft="bg-mind-soft"
+              pill={<Icon name="arrow-right" size={16} color="ink-soft" />}
+              onPress={() => router.replace("/todo/new")}
             />
+            <WaterTile water={water} />
+          </View>
+          {ACTIONS.map((actions, row) => (
+            <View key={actions[0]?.title} className="flex-row gap-3">
+              {actions.map(({ title, icon, currency, points, to }, column) => (
+                <Tile
+                  key={title}
+                  order={(row + 1) * 2 + column}
+                  title={t(title)}
+                  icon={icon}
+                  color={COINS[currency].color}
+                  soft={COINS[currency].soft}
+                  pill={
+                    to ? (
+                      <CoinPill currency={currency} {...(points !== undefined && { points })} />
+                    ) : (
+                      <SoonPill />
+                    )
+                  }
+                  onPress={to === undefined ? undefined : () => router.replace(to)}
+                />
+              ))}
+            </View>
           ))}
         </View>
         {water.error ? <ErrorText>{messageOf(water.error, t)}</ErrorText> : null}
