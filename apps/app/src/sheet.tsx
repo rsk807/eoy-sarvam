@@ -1,19 +1,16 @@
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, Pressable, View, useWindowDimensions } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
-import Animated, {
-  Easing,
-  SlideInDown,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
-const ENTER = SlideInDown.duration(240).easing(Easing.bezier(0.2, 0, 0, 1));
+import { EASE } from "@/motion";
+
+const ENTER = { duration: 240, easing: EASE };
 /** How far, or how fast in points per second, a swipe has to go to close the sheet. */
 const CLOSE_DISTANCE = 100;
 const CLOSE_SPEED = 800;
@@ -35,7 +32,11 @@ export function SheetScreen({
   const { t } = useTranslation();
   const { bottom } = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const offset = useSharedValue(0);
+  const offset = useSharedValue(height);
+  // Moves by its offset and not to a fixed place, so it still ends at the bottom if its height changes on the way.
+  useEffect(() => {
+    offset.set(withTiming(0, ENTER));
+  }, [offset]);
   const swipe = usePanGesture({
     enabled: swipeToClose,
     activeOffsetY: 10,
@@ -62,7 +63,7 @@ export function SheetScreen({
         onPress={onClose}
       />
       <GestureDetector gesture={swipe}>
-        <Animated.View entering={ENTER} style={moved}>
+        <Animated.View style={moved}>
           <View
             accessibilityViewIsModal
             className="gap-4 rounded-t-[24px] border-t border-line bg-card px-5 pt-3"
