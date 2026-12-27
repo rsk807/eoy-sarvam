@@ -79,17 +79,37 @@ const LEVELS: Record<Gym["experience"], ReadonlyArray<Exercise["level"]>> = {
   Pro: ["beginner", "intermediate", "expert"],
 };
 
-/** How many of which exercises make up a suggestion. */
-const MIXES: Record<Gym["goal"], ReadonlyArray<{ count: number; fits: (exercise: Exercise) => boolean }>> = {
-  "Build Muscle": [
-    { count: 4, fits: ({ category }) => category === "strength" },
-    { count: 1, fits: ({ category }) => category !== "strength" && category !== "stretching" },
-  ],
-  "Lose Fat": [{ count: 5, fits: ({ category }) => category === "cardio" || category === "plyometrics" }],
-  "Stay Active": [
-    { count: 3, fits: ({ category }) => category === "stretching" },
-    { count: 2, fits: ({ category, bodyOnly }) => category !== "stretching" && bodyOnly },
-  ],
+type Part = { count: number; fits: (exercise: Exercise, id: ExerciseId) => boolean };
+
+const BUILD_MUSCLE: ReadonlyArray<Part> = [
+  { count: 4, fits: ({ category }) => category === "strength" },
+  { count: 1, fits: ({ category }) => category !== "strength" && category !== "stretching" },
+];
+const STAY_ACTIVE: ReadonlyArray<Part> = [
+  { count: 3, fits: ({ category }) => category === "stretching" },
+  { count: 2, fits: ({ category, bodyOnly }) => category !== "stretching" && bodyOnly },
+];
+const isJump: Part["fits"] = ({ category }) => category === "plyometrics";
+/** Such as squats, bridges and planks. A jump squat is a jump too. */
+const isCalm: Part["fits"] = ({ category, bodyOnly }, id) =>
+  category === "strength" && bodyOnly && id !== "jumpSquat";
+
+/** How many of which exercises make up a suggestion. Jumps are hard on the knees, so there are at most two. */
+const MIXES: Record<Gym["goal"], Record<Place, ReadonlyArray<Part>>> = {
+  "Build Muscle": { gym: BUILD_MUSCLE, home: BUILD_MUSCLE },
+  "Lose Fat": {
+    gym: [
+      { count: 2, fits: ({ category }) => category === "cardio" },
+      { count: 1, fits: isJump },
+      { count: 2, fits: isCalm },
+    ],
+    // There is no cardio without a machine or a rope.
+    home: [
+      { count: 3, fits: isCalm },
+      { count: 2, fits: isJump },
+    ],
+  },
+  "Stay Active": { gym: STAY_ACTIVE, home: STAY_ACTIVE },
 };
 
 /** A number that looks random but is always the same for the same text. */
@@ -117,9 +137,9 @@ export const suggestWorkout = ({
     .filter((id) => levels.includes(EXERCISES[id].level) && (place === "gym" || EXERCISES[id].bodyOnly))
     .map((id) => ({ id, order: scatter(`${seed} ${id}`) }))
     .sort((a, b) => a.order - b.order);
-  return MIXES[goal].flatMap(({ count, fits }) =>
+  return MIXES[goal][place].flatMap(({ count, fits }) =>
     possible
-      .filter(({ id }) => fits(EXERCISES[id]))
+      .filter(({ id }) => fits(EXERCISES[id], id))
       .slice(0, count)
       .map(({ id }) => id),
   );

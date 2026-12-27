@@ -14,8 +14,6 @@ import { AcceptedPill, Refusal, Viewfinder, usePhoto } from "@/photo-check";
 import { ScenePage } from "@/scene";
 import { useSettings } from "@/settings";
 import { Button, COINS, ErrorText, Icon, SafeArea } from "@/ui";
-import { usePlan } from "@/workout-ideas";
-import { setsText } from "@/workout-plan";
 
 const COIN = COINS.strength;
 /** The button moves up with the keyboard, and the text field has to stay above it. */
@@ -70,14 +68,15 @@ function Prove({ id }: { id: string }) {
   const check = useCheckWorkout(id);
   const [photo, setPhoto] = usePhoto();
   const workout = useSettings((settings) => settings.workout);
-  const planOf = usePlan();
-  /** The sets they did are a start, and they can still change it. */
+  /**
+   * What they did is a start, and they can still change it. Only the names, because this text is sent, and the
+   * sets and reps say something about a weight and height that stay on the phone.
+   */
   const [counted] = useState(() =>
     (workout?.ids ?? [])
       .filter(isExercise)
-      .map((id) => ({ id, sets: workout?.sets[id] ?? 0 }))
-      .filter(({ sets }) => sets > 0)
-      .map(({ id, sets }) => `${t(`exercises.${id}`)} ${setsText({ ...planOf(id), sets }, t)}`)
+      .filter((id) => (workout?.sets[id] ?? 0) > 0)
+      .map((id) => t(`exercises.${id}`))
       .join(", "),
   );
   const [text, setText] = useState(counted);

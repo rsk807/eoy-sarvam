@@ -45,8 +45,28 @@ const kinds = (goal: (typeof GOALS)[number]) =>
 
 test("the goal decides what kind of exercises there are", () => {
   expect(kinds("Build Muscle").filter((kind) => kind === "strength")).toHaveLength(4);
-  expect(kinds("Lose Fat").every((kind) => kind === "cardio" || kind === "plyometrics")).toBe(true);
+  expect(kinds("Lose Fat").filter((kind) => kind === "cardio")).toHaveLength(2);
   expect(kinds("Stay Active").filter((kind) => kind === "stretching")).toHaveLength(3);
+});
+
+test("nobody gets more than two jumping exercises", () => {
+  for (const goal of GOALS) {
+    for (const experience of EXPERIENCES) {
+      for (const place of PLACES) {
+        for (const seed of DAYS) {
+          const ids = suggestWorkout({ goal, experience, place, seed });
+          expect(ids.filter((id) => EXERCISES[id].category === "plyometrics").length).toBeLessThan(3);
+        }
+      }
+    }
+  }
+});
+
+test("a beginner who wants to lose fat at home gets three calm body-weight exercises", () => {
+  for (const seed of DAYS) {
+    const ids = suggestWorkout({ goal: "Lose Fat", experience: "Beginner", place: "home", seed });
+    expect(ids.filter((id) => EXERCISES[id].category === "strength")).toHaveLength(3);
+  }
 });
 
 test("the same day and place give the same exercises", () => {
