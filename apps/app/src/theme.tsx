@@ -1,6 +1,7 @@
 import { NavigationBar } from "expo-navigation-bar";
 import { StatusBar } from "expo-status-bar";
-import { View } from "react-native";
+import { useEffect } from "react";
+import { AppState, StatusBar as NativeStatusBar, View } from "react-native";
 import { Keyframe } from "react-native-reanimated";
 import { ScopedTheme, Uniwind, useUniwind } from "uniwind";
 
@@ -18,6 +19,16 @@ useSettings.subscribe(({ appearance }, before) => {
 /** Before the screens, so a screen that needs other icons can ask for them and win. */
 export function SystemBars() {
   const icons = useUniwind().theme === "dark" ? "light" : "dark";
+  // Android can recreate the window while the app is away, and its icons then go back to dark.
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        // Changing the stack applies the icons again, whichever screen decides them.
+        NativeStatusBar.popStackEntry(NativeStatusBar.pushStackEntry({}));
+      }
+    });
+    return () => subscription.remove();
+  }, []);
   return (
     <>
       <StatusBar style={icons} />
