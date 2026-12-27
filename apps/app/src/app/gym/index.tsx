@@ -9,9 +9,11 @@ import { useEndGym, useGym, useGymClock, useStartGym, useTargetMinutes } from "@
 import { FriendlyError, messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { ScenePage } from "@/scene";
+import { useSettings } from "@/settings";
 import type { GymStatus } from "@/settings";
 import { countdownText } from "@/time";
 import { Button, COINS, ErrorText, Icon, Ring, SafeArea } from "@/ui";
+import { WorkoutGuide, WorkoutIdeas, useIdeas } from "@/workout-ideas";
 
 const COIN = COINS.strength;
 
@@ -36,6 +38,8 @@ function Page({ points, children, footer }: { points: number; children: ReactNod
 function Ready({ status, paid, over }: { status: GymStatus; paid: boolean; over: boolean }) {
   const { t } = useTranslation();
   const start = useStartGym();
+  const ideas = useIdeas();
+  const saveWorkout = useSettings((settings) => settings.saveWorkout);
   const target = useTargetMinutes();
   const { reward, minMinutes, maxMinutes } = status;
   const error = start.error;
@@ -62,7 +66,10 @@ function Ready({ status, paid, over }: { status: GymStatus; paid: boolean; over:
             title={t(error ? "common.tryAgain" : "gym.start")}
             busy={start.isPending}
             disabled={paid}
-            onPress={() => start.mutate()}
+            onPress={() => {
+              saveWorkout({ ids: ideas.ids, done: [] });
+              start.mutate();
+            }}
           />
         </>
       }
@@ -82,6 +89,11 @@ function Ready({ status, paid, over }: { status: GymStatus; paid: boolean; over:
               : t("gym.aim", { target, minimum: minMinutes })}
         </Text>
       </View>
+      {paid ? null : (
+        <View className="mt-6">
+          <WorkoutIdeas {...ideas} />
+        </View>
+      )}
     </Page>
   );
 }
@@ -112,6 +124,10 @@ function Running({
       points={reward}
       footer={
         <>
+          <View className="flex-row items-center justify-center gap-2 pb-1">
+            <Icon name="camera" size={16} color="ink-soft" />
+            <Text className={`shrink text-scene-soft ${TYPE.note}`}>{t("gym.proofNote")}</Text>
+          </View>
           {end.isError ? <ErrorText>{messageOf(end.error, t)}</ErrorText> : null}
           <Button
             title={t("gym.finish")}
@@ -122,28 +138,29 @@ function Running({
         </>
       }
     >
-      <View className="items-center gap-8">
-        <Ring size={248} width={12} progress={seconds / (target * 60)} color={COIN.color}>
-          <Text
-            maxFontSizeMultiplier={1.1}
-            className={`font-code tracking-[-2px] text-ink ${seconds < 3600 ? "text-[52px] leading-[64px]" : "text-[40px] leading-[52px]"}`}
-          >
-            {countdownText(seconds)}
-          </Text>
-          <Text className={`text-scene-soft ${TYPE.body}`}>{t("gym.ofTarget", { target })}</Text>
-        </Ring>
-        <View className="items-center gap-1">
-          <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headlineLarge}`}>
-            {t(enough ? "gym.enough" : "gym.keepGoing")}
-          </Text>
-          <Text
-            className={`max-w-[320px] text-center text-scene-soft ${TYPE.body}`}
-            style={{ fontVariant: ["tabular-nums"] }}
-          >
-            {enough ? t("gym.finishNow") : t("gym.finishIn", { time: countdownText(secondsLeft) })}
-            {"\n"}
-            {t("gym.runsLocked")}
-          </Text>
+      <View className="gap-4">
+        <WorkoutGuide />
+        <View className="flex-row items-center gap-4">
+          <Ring size={116} width={8} progress={seconds / (target * 60)} color={COIN.color}>
+            <Text
+              maxFontSizeMultiplier={1.1}
+              className={`font-code tracking-[-1px] text-ink ${seconds < 3600 ? "text-[26px] leading-[32px]" : "text-[20px] leading-[26px]"}`}
+            >
+              {countdownText(seconds)}
+            </Text>
+            <Text maxFontSizeMultiplier={1.1} className={`text-scene-soft ${TYPE.label}`}>
+              {t("gym.ofTarget", { target })}
+            </Text>
+          </Ring>
+          <View className="flex-1 gap-1">
+            <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
+              {t(enough ? "gym.enough" : "gym.keepGoing")}
+            </Text>
+            <Text className={`text-scene-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
+              {enough ? t("gym.finishNow") : t("gym.finishIn", { time: countdownText(secondsLeft) })}{" "}
+              {t("gym.runsLocked")}
+            </Text>
+          </View>
         </View>
       </View>
     </Page>

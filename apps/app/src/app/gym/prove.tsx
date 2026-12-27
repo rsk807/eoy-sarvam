@@ -7,6 +7,7 @@ import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboa
 
 import { Composer } from "@/composer";
 import { BackButton, TYPE, useGoBack } from "@/design";
+import { isExercise } from "@/exercises";
 import { useCheckWorkout, useGym } from "@/gym";
 import { messageOf } from "@/me";
 import { AcceptedPill, Refusal, Viewfinder, usePhoto } from "@/photo-check";
@@ -66,12 +67,20 @@ function Prove({ id }: { id: string }) {
   const goal = useSettings(({ gym }) => gym?.goal) ?? "Build Muscle";
   const check = useCheckWorkout(id);
   const [photo, setPhoto] = usePhoto();
-  const [text, setText] = useState("");
+  const workout = useSettings((settings) => settings.workout);
+  /** What they ticked off is a start, and they can still change it. */
+  const [ticked] = useState(() =>
+    (workout?.done ?? [])
+      .filter(isExercise)
+      .map((done) => t(`exercises.${done}`))
+      .join(", "),
+  );
+  const [text, setText] = useState(ticked);
   const [leaving, setLeaving] = useState(false);
   const words = text.trim();
   const { data: result, variables: sent, error, isPending } = check;
 
-  usePreventRemove(!result?.done && !leaving && (photo !== undefined || words !== ""), ({ repeat }) =>
+  usePreventRemove(!result?.done && !leaving && (photo !== undefined || words !== ticked), ({ repeat }) =>
     Alert.alert(t("gym.leaveTitle"), t("gym.leaveText"), [
       { text: t("maths.stay"), style: "cancel" },
       {

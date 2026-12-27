@@ -30,6 +30,7 @@ const ONBOARDED = "onboarded";
 const PENDING_UNLOCK = "pending-unlock";
 const GYM = "gym";
 const GYM_STATUS = "gym-status";
+const WORKOUT = "workout";
 const FAMILY = "family";
 const APPEARANCE = "appearance";
 const BACKGROUND = "background";
@@ -91,6 +92,14 @@ const gymStatusSchema = z.object({
 /** The gym session as the server last described it. */
 export type GymStatus = z.infer<typeof gymStatusSchema>;
 
+const workoutSchema = z.object({
+  /** The exercises that were suggested when it started. */
+  ids: z.array(z.string()),
+  /** The ones they ticked off, in that order. */
+  done: z.array(z.string()),
+});
+export type Workout = z.infer<typeof workoutSchema>;
+
 const readSaved = <Value>(key: string, schema: z.ZodType<Value>) => {
   const saved = storage.getString(key);
   return saved === undefined ? undefined : schema.parse(JSON.parse(saved));
@@ -128,6 +137,9 @@ type Settings = {
   /** Kept on the phone, so the time comes back even after a restart. */
   heldBreak: HeldBreak | undefined;
   setHeldBreak: (held: HeldBreak | undefined) => void;
+  /** The suggestions for the running session. Undefined before the first one. */
+  workout: Workout | undefined;
+  saveWorkout: (workout: Workout) => void;
   finishOnboarding: () => void;
   reset: () => void;
 };
@@ -173,6 +185,11 @@ export const useSettings = create<Settings>((set, get) => ({
     }
     set({ heldBreak });
   },
+  workout: readSaved(WORKOUT, workoutSchema),
+  saveWorkout: (workout) => {
+    storage.set(WORKOUT, JSON.stringify(workout));
+    set({ workout });
+  },
   finishOnboarding: () => {
     storage.set(ONBOARDED, true);
     set({ onboarded: true });
@@ -186,7 +203,14 @@ export const useSettings = create<Settings>((set, get) => ({
     if (chosenLanguage !== undefined) {
       storage.set(LANGUAGE, chosenLanguage);
     }
-    set({ bedtimeMode: true, onboarded: false, gym: undefined, family: [], heldBreak: undefined });
+    set({
+      bedtimeMode: true,
+      onboarded: false,
+      gym: undefined,
+      family: [],
+      heldBreak: undefined,
+      workout: undefined,
+    });
   },
 }));
 
