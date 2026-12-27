@@ -6,7 +6,7 @@ import type { TFunction } from "i18next";
 import { api } from "@/api";
 import { addMinutes } from "@/blocker";
 import { useSession } from "@/session";
-import { pendingUnlock } from "@/settings";
+import { pendingUnlock, useSettings } from "@/settings";
 
 export const CURRENCIES = ["mind", "health", "strength", "charisma"] as const;
 export type Currency = (typeof CURRENCIES)[number];
@@ -61,7 +61,10 @@ export const useLogWater = () => {
       return response.json();
     },
     retry: 2,
-    onSuccess: () => notificationAsync(NotificationFeedbackType.Success),
+    onSuccess: () => {
+      useSettings.getState().setLastGlassAt(Date.now());
+      return notificationAsync(NotificationFeedbackType.Success);
+    },
     onSettled: () => Promise.all(["me", "ranks"].map((key) => client.invalidateQueries({ queryKey: [key] }))),
   });
 };

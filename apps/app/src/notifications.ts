@@ -1,0 +1,190 @@
+import { useQuery } from "@tanstack/react-query";
+import { applicationId } from "expo-application";
+import { ActivityAction, startActivityAsync } from "expo-intent-launcher";
+import {
+  AndroidImportance,
+  SchedulableTriggerInputTypes,
+  cancelScheduledNotificationAsync,
+  clearLastNotificationResponse,
+  dismissNotificationAsync,
+  getAllScheduledNotificationsAsync,
+  getNotificationChannelAsync,
+  getPermissionsAsync,
+  getPresentedNotificationsAsync,
+  scheduleNotificationAsync,
+  setNotificationChannelAsync,
+  setNotificationHandler,
+} from "expo-notifications";
+import type { NotificationRequest } from "expo-notifications";
+import type { TFunction } from "i18next";
+import { useEffect } from "react";
+import { AppState } from "react-native";
+import { z } from "zod";
+
+import { REMINDER_KINDS, isQuiet, minutesOf } from "@/reminders";
+import type { QuietHours, Reminder, ReminderPlan } from "@/reminders";
+import { useSession } from "@/session";
+
+const CHANNEL = "reminders";
+/** Other notifications are planned by other parts of the app, so only ones with this in front are touched. */
+const PREFIX = "reminder-";
+
+const dataSchema = z.object({
+  kind: z.enum(REMINDER_KINDS),
+  at: z.number(),
+  /** The only to-do that is due. */
+  todoId: z.string().optional(),
+});
+
+const isReminder = ({ identifier }: NotificationRequest) => identifier.startsWith(PREFIX);
+
+/** What a reminder is about. Undefined for any other notification. */
+export const reminderIn = (request: NotificationRequest) =>
+  isReminder(request) ? dataSchema.safeParse(request.content.data).data : undefined;
+
+// Someone who has the app open does not need to be told to open it.
+setNotificationHandler({
+  handleNotification: ({ request }) => {
+    const show = !isReminder(request);
+    return Promise.resolve({
+      shouldShowBanner: show,
+      shouldShowList: show,
+      shouldPlaySound: show,
+      shouldSetBadge: false,
+    });
+  },
+});
+
+const contentOf = (reminder: Reminder, t: TFunction) => {
+  switch (reminder.kind) {
+    case "streak":
+      return {
+        title: t("reminders.streakTitle", { count: reminder.streak }),
+        body: t("reminders.streakText"),
+      };
+    case "water":
+      return {
+        title: t("reminders.waterTitle"),
+        body:
+          reminder.glasses > 0
+            ? t("reminders.waterText", { count: reminder.glasses })
+            : t("reminders.waterFirst"),
+      };
+    case "todos": {
+      const [first, ...others] = reminder.todos;
+      return first && others.length === 0
+        ? { title: t("reminders.todoTitle", { title: first.title }), body: t("reminders.todoText") }
+        : {
+            title: t("reminders.todosTitle", { count: reminder.todos.length }),
+            body: reminder.todos.map(({ title }) => title).join(", "),
+          };
+    }
+  }
+};
+
+const requestOf = (reminder: Reminder, t: TFunction) => {
+  const { id, kind, at } = reminder;
+  const todoId = reminder.kind === "todos" && reminder.todos.length === 1 ? reminder.todos[0]?.id : undefined;
+  return {
+    identifier: PREFIX + id,
+    content: {
+      ...contentOf(reminder, t),
+      // Without a group, Android bundles it with the blocker's own notification, and a tap on that only opens the app.
+      threadIdentifier: PREFIX + kind,
+      data: { kind, at, ...(todoId ? { todoId } : null) },
+    },
+    trigger: { type: SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL } as const,
+  };
+};
+
+/** The plan that Android has now. */
+let applied: string | undefined;
+let last: Promise<void> = Promise.resolve();
+/** One at a time, or an older plan could finish after a newer one. */
+const inTurn = (task: () => Promise<void>) => {
+  last = last.then(task).catch((error: unknown) => {
+    applied = undefined;
+    console.error("Reminders were not updated:", error);
+  });
+  return last;
+};
+
+/** Makes Android's list of reminders the same as the plan. */
+export const applyPlan = ({ reminders, unknown }: ReminderPlan, quiet: QuietHours, t: TFunction) =>
+  inTurn(async () => {
+    const requests = reminders.map((reminder) => requestOf(reminder, t));
+    const plan = JSON.stringify([requests, unknown, quiet]);
+    if (plan === applied || useSession.getState().status !== "signedIn") {
+      return;
+    }
+    await setNotificationChannelAsync(CHANNEL, {
+      name: t("reminders.section"),
+      importance: AndroidImportance.DEFAULT,
+    });
+    const wanted = new Set(requests.map(({ identifier }) => identifier));
+    const stays = (request: NotificationRequest) => {
+      const data = reminderIn(request);
+      return (
+        wanted.has(request.identifier) ||
+        (data !== undefined && unknown.includes(data.kind) && !isQuiet(minutesOf(new Date(data.at)), quiet))
+      );
+    };
+    for (const request of await getAllScheduledNotificationsAsync()) {
+      if (isReminder(request) && !stays(request)) {
+        await cancelScheduledNotificationAsync(request.identifier);
+      }
+    }
+    for (const request of requests) {
+      // Android would show one from the past right away.
+      if (request.trigger.date > Date.now()) {
+        await scheduleNotificationAsync(request);
+      }
+    }
+    applied = plan;
+  });
+
+/** Also takes away the ones that are showing, so the next account does not see them. */
+export const cancelReminders = () =>
+  inTurn(async () => {
+    applied = undefined;
+    clearLastNotificationResponse();
+    const planned = await getAllScheduledNotificationsAsync();
+    const showing = await getPresentedNotificationsAsync();
+    await Promise.all([
+      ...planned.filter(isReminder).map(({ identifier }) => cancelScheduledNotificationAsync(identifier)),
+      ...showing
+        .filter(({ request }) => isReminder(request))
+        .map(({ request }) => dismissNotificationAsync(request.identifier)),
+    ]);
+  });
+
+const readAccess = async () => {
+  if (!(await getPermissionsAsync()).granted) {
+    return "denied" as const;
+  }
+  const channel = await getNotificationChannelAsync(CHANNEL);
+  return channel?.importance === AndroidImportance.NONE ? ("channelOff" as const) : ("allowed" as const);
+};
+
+/** Whether Android shows our reminders. */
+export const useReminderAccess = () => {
+  const { data, refetch } = useQuery({ queryKey: ["reminder-access"], queryFn: readAccess });
+  useEffect(() => {
+    // Android's settings report nothing back.
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        void refetch();
+      }
+    });
+    return () => subscription.remove();
+  }, [refetch]);
+  return { access: data, refetch };
+};
+
+export const openChannelSettings = () =>
+  startActivityAsync(ActivityAction.CHANNEL_NOTIFICATION_SETTINGS, {
+    extra: {
+      "android.provider.extra.APP_PACKAGE": applicationId,
+      "android.provider.extra.CHANNEL_ID": CHANNEL,
+    },
+  });

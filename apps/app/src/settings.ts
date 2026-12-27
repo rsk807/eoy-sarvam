@@ -5,6 +5,8 @@ import { create } from "zustand";
 
 import { isLanguage, pickLanguage } from "@/languages";
 import type { Language } from "@/languages";
+import { ALL_ON, NIGHT } from "@/reminders";
+import type { QuietHours, ReminderKind, ReminderSwitches } from "@/reminders";
 
 /** The same in every language. */
 export const APP_NAME = "Stop Procrastinating";
@@ -36,6 +38,9 @@ const LANGUAGE = "language";
 const HELD_BREAK = "held-break";
 const LAST_BLOCKED = "last-blocked";
 const BEDTIME_MODE = "bedtime-mode";
+const REMINDERS = "reminders";
+const QUIET_HOURS = "quiet-hours";
+const LAST_GLASS = "last-glass";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -56,6 +61,9 @@ const familySchema = z.array(
   }),
 );
 export type FamilyMember = z.infer<typeof familySchema>[number];
+
+const remindersSchema = z.object({ streak: z.boolean(), water: z.boolean(), todos: z.boolean() });
+const quietHoursSchema = z.object({ on: z.boolean(), from: z.number(), to: z.number() });
 
 /** A challenge from a friend, as the server sends it. */
 export const challengeSchema = z.object({
@@ -105,6 +113,14 @@ type Settings = {
   /** A longer breath on the blocked screen at night. */
   bedtimeMode: boolean;
   setBedtimeMode: (on: boolean) => void;
+  reminders: ReminderSwitches;
+  setReminder: (kind: ReminderKind, on: boolean) => void;
+  /** No reminder comes between these times. */
+  quietHours: QuietHours;
+  setQuietHours: (quietHours: QuietHours) => void;
+  /** When they last logged a glass of water on this phone. */
+  lastGlassAt: number | undefined;
+  setLastGlassAt: (at: number) => void;
   onboarded: boolean;
   /** Undefined until the user fills it in. Body details and contacts never leave this phone. */
   gym: Gym | undefined;
@@ -139,6 +155,22 @@ export const useSettings = create<Settings>((set, get) => ({
     storage.set(BEDTIME_MODE, bedtimeMode);
     set({ bedtimeMode });
   },
+  reminders: readSaved(REMINDERS, remindersSchema) ?? ALL_ON,
+  setReminder: (kind, on) => {
+    const reminders = { ...get().reminders, [kind]: on };
+    storage.set(REMINDERS, JSON.stringify(reminders));
+    set({ reminders });
+  },
+  quietHours: readSaved(QUIET_HOURS, quietHoursSchema) ?? NIGHT,
+  setQuietHours: (quietHours) => {
+    storage.set(QUIET_HOURS, JSON.stringify(quietHours));
+    set({ quietHours });
+  },
+  lastGlassAt: storage.getNumber(LAST_GLASS),
+  setLastGlassAt: (lastGlassAt) => {
+    storage.set(LAST_GLASS, lastGlassAt);
+    set({ lastGlassAt });
+  },
   onboarded: storage.getBoolean(ONBOARDED) ?? false,
   gym: readSaved(GYM, gymSchema),
   family: readSaved(FAMILY, familySchema) ?? [],
@@ -172,7 +204,16 @@ export const useSettings = create<Settings>((set, get) => ({
     if (chosenLanguage !== undefined) {
       storage.set(LANGUAGE, chosenLanguage);
     }
-    set({ bedtimeMode: true, onboarded: false, gym: undefined, family: [], heldBreak: undefined });
+    set({
+      bedtimeMode: true,
+      reminders: ALL_ON,
+      quietHours: NIGHT,
+      lastGlassAt: undefined,
+      onboarded: false,
+      gym: undefined,
+      family: [],
+      heldBreak: undefined,
+    });
   },
 }));
 
