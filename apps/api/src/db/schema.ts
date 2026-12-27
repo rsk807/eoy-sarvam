@@ -86,7 +86,9 @@ export const ledger = pgTable(
     userId: userId(),
     currency: currencyEnum().notNull(),
     amount: integer().notNull(),
-    reason: text({ enum: ["water", "read", "quiz", "unlock", "todo", "maths", "challenge"] }).notNull(),
+    reason: text({
+      enum: ["water", "read", "quiz", "unlock", "todo", "maths", "challenge", "gym"],
+    }).notNull(),
     /** Made by the phone, so a retried request cannot count twice. */
     key: text().notNull(),
     /** The day in India, as YYYY-MM-DD. Daily limits and streaks use it. */
@@ -193,7 +195,7 @@ export const dailyUsage = pgTable(
     userId: userId(),
     day: text().notNull(),
     kind: text({
-      enum: ["audio", "quiz", "book", "translation", "todo", "photo", "speech", "friend"],
+      enum: ["audio", "quiz", "book", "translation", "todo", "photo", "workout", "speech", "friend"],
     }).notNull(),
     used: integer().notNull(),
   },
@@ -217,6 +219,23 @@ export const todos = pgTable(
     doneAt: timestamp("done_at", { withTimezone: true }),
     earned: integer(),
     createdAt: createdAt(),
+  },
+  (table) => [index().on(table.userId)],
+);
+
+/** A workout. Each person has at most one that is not done. The photo itself is never saved. */
+export const gymSessions = pgTable(
+  "gym_sessions",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: userId(),
+    /** On the server's clock. */
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    /** A short line that AI wrote, such as "Squats and treadmill". What they said is not saved. */
+    workout: text(),
+    /** When the accepted photo arrived. */
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    earned: integer(),
   },
   (table) => [index().on(table.userId)],
 );

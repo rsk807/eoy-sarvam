@@ -53,6 +53,7 @@ const ai: Ai = {
   listen: unused,
   writeTodo: unused,
   checkPhoto: unused,
+  nameWorkout: unused,
   speak: async (text) => {
     spoken.push(text);
     return Buffer.from("mp3");
