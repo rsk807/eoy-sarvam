@@ -522,10 +522,7 @@ export default function LibraryScreen() {
           <>
             {search ? null : (
               <>
-                <KeepReading
-                  books={shelf.data?.reading.length ? shelf.data.reading : mergedRecents.slice(0, 1)}
-                  margin={MARGIN}
-                />
+                <KeepReading books={mergedRecents.slice(0, 1)} margin={MARGIN} />
                 {browsing ? (
                   <>
                     <RecentShelf books={mergedRecents} onSeeAll={() => openFilter("recent")} />
