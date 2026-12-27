@@ -12,21 +12,26 @@ import { Icon } from "@/ui";
 export function TodoReminder({
   due,
   minutes = TODOS_AT,
+  isNew = false,
   onPick,
 }: {
   /** The day it is due, as YYYY-MM-DD. */
   due: string;
   minutes: number | undefined;
+  /** For a to-do that is not saved yet. */
+  isNew?: boolean;
   onPick: (minutes: number) => void;
 }) {
   const { t } = useTranslation();
   const language = useLanguage();
   const { reminders, quietHours } = useSettings();
   const [now] = useState(Date.now);
+  // The reminder of a saved one has most likely come already.
+  const [saved] = useState(isNew ? undefined : minutes);
   const time = minutesText(minutes, language);
   const problem = !reminders.todos
     ? t("todos.remindOff")
-    : todoTime(due, minutes) <= now
+    : minutes !== saved && todoTime(due, minutes) <= now
       ? t("todos.remindPassed")
       : isQuiet(minutes, quietHours)
         ? t("todos.remindQuiet")
