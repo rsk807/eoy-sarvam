@@ -66,7 +66,7 @@ function DraftCard({
           <Text className={`text-mind ${TYPE.label}`}>{t("common.change")}</Text>
         </Pressable>
       </View>
-      <TodoReminder due={due} minutes={remindAt} onPick={onRemindAt} />
+      <TodoReminder isNew due={due} minutes={remindAt} onPick={onRemindAt} />
       {capped ? (
         <Text className={`text-ink-soft ${TYPE.note}`}>{t("todos.capped", { count: paid.limit })}</Text>
       ) : null}
