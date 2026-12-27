@@ -1205,9 +1205,9 @@ button {
 
 .task {
   display: grid;
-  grid-template-columns: 1fr 220px;
+  grid-template-columns: minmax(0, 1fr) min(220px, 40%);
   align-items: end;
-  gap: 32px;
+  gap: clamp(16px, 2.5vw, 32px);
   margin-top: auto;
   padding-top: 32px;
 }
@@ -1215,6 +1215,7 @@ button {
   display: grid;
   gap: 12px;
   justify-items: start;
+  min-width: 0;
 }
 .task-list p {
   padding: 12px 20px;
@@ -1602,6 +1603,39 @@ footer {
     0 0.75em 1.75em rgb(0 0 0 / 0.35);
 }
 
+@media (min-width: 1680px) and (min-height: 820px) {
+  html {
+    font-size: clamp(16px, min(0.95vw, 1.8svh), 22px);
+  }
+  .stage-view {
+    --ph: min(77svh, 960px);
+  }
+  .panel {
+    width: min(36rem, 40vw);
+  }
+  .panel-hero {
+    width: min(48rem, 52vw);
+  }
+  .counts p {
+    max-width: min(86rem, 88vw);
+  }
+  .earn,
+  .agent,
+  .friends,
+  .get {
+    max-width: min(92rem, 90vw);
+  }
+  .duel {
+    max-width: 34rem;
+  }
+  .price {
+    width: min(28rem, 88%);
+  }
+  .get-cat {
+    width: min(38rem, 100%);
+  }
+}
+
 @media (max-width: 1040px) and (min-width: 561px) and (min-aspect-ratio: 11/10) {
   .panel {
     width: min(440px, 42vw);
@@ -1614,6 +1648,17 @@ footer {
   }
   .price {
     margin-right: 0;
+  }
+  .get {
+    padding-bottom: 32px;
+  }
+  .get-cat {
+    margin-bottom: 0;
+  }
+  footer {
+    position: static;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
   }
 }
 
@@ -1672,7 +1717,11 @@ footer {
     display: none;
   }
   .get {
-    padding: 72px var(--edge) 48px;
+    padding: 72px var(--edge) 28px;
+  }
+  .get-cat {
+    margin-bottom: 0;
+    width: min(360px, 100%);
   }
   .get h2 {
     font-size: clamp(2rem, 9svh, 3.75rem);
@@ -1683,6 +1732,11 @@ footer {
   .get ol {
     margin-top: 24px;
     gap: 12px;
+  }
+  footer {
+    position: static;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
   }
 }
 
@@ -1819,6 +1873,13 @@ footer {
   }
   .duel-top {
     flex-wrap: wrap;
+  }
+  .price {
+    width: 100%;
+    padding: 18px 20px;
+  }
+  .price > span {
+    white-space: nowrap;
   }
 }
 
