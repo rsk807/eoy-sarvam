@@ -31,6 +31,8 @@ const storage = createMMKV({ id: "settings" });
 const ONBOARDED = "onboarded";
 const PENDING_UNLOCK = "pending-unlock";
 const GYM = "gym";
+const GYM_STATUS = "gym-status";
+const WORKOUT = "workout";
 const FAMILY = "family";
 const APPEARANCE = "appearance";
 const BACKGROUND = "background";
@@ -85,6 +87,37 @@ const heldBreakSchema = challengeSchema.extend({
 /** A break that a friend's challenge paused. */
 export type HeldBreak = z.infer<typeof heldBreakSchema>;
 
+const gymStatusSchema = z.object({
+  /** Strength for one session. */
+  reward: z.number(),
+  minMinutes: z.number(),
+  maxMinutes: z.number(),
+  /** The day in India of the last paid session that this phone knows of. */
+  paidOn: z.string().nullable(),
+  /** The start in milliseconds, on this phone's clock. */
+  session: z.object({ id: z.string(), startedAt: z.number() }).nullable(),
+});
+/** The gym session as the server last described it. */
+export type GymStatus = z.infer<typeof gymStatusSchema>;
+
+const workoutSchema = z.object({
+  /** The exercises that were suggested when it started. */
+  ids: z.array(z.string()),
+  /** How many sets of each exercise are done. */
+  sets: z.record(z.string(), z.number()).default({}),
+  /** A set that runs by the clock, or the rest after one. */
+  timer: z
+    .object({
+      kind: z.enum(["set", "rest"]),
+      id: z.string(),
+      seconds: z.number(),
+      /** In milliseconds, on this phone's clock. */
+      endsAt: z.number(),
+    })
+    .optional(),
+});
+export type Workout = z.infer<typeof workoutSchema>;
+
 const readSaved = <Value>(key: string, schema: z.ZodType<Value>) => {
   const saved = storage.getString(key);
   return saved === undefined ? undefined : schema.parse(JSON.parse(saved));
@@ -130,6 +163,9 @@ type Settings = {
   /** Kept on the phone, so the time comes back even after a restart. */
   heldBreak: HeldBreak | undefined;
   setHeldBreak: (held: HeldBreak | undefined) => void;
+  /** The suggestions for the running session. Undefined before the first one. */
+  workout: Workout | undefined;
+  saveWorkout: (workout: Workout) => void;
   finishOnboarding: () => void;
   reset: () => void;
 };
@@ -191,6 +227,11 @@ export const useSettings = create<Settings>((set, get) => ({
     }
     set({ heldBreak });
   },
+  workout: readSaved(WORKOUT, workoutSchema),
+  saveWorkout: (workout) => {
+    storage.set(WORKOUT, JSON.stringify(workout));
+    set({ workout });
+  },
   finishOnboarding: () => {
     storage.set(ONBOARDED, true);
     set({ onboarded: true });
@@ -213,6 +254,7 @@ export const useSettings = create<Settings>((set, get) => ({
       gym: undefined,
       family: [],
       heldBreak: undefined,
+      workout: undefined,
     });
   },
 }));
@@ -225,6 +267,14 @@ export const pendingUnlock = {
   },
   clear: () => {
     storage.remove(PENDING_UNLOCK);
+  },
+};
+
+/** Kept on the phone, so the workout timer is right after a restart with no internet. */
+export const savedGymStatus = {
+  get: () => readSaved(GYM_STATUS, gymStatusSchema),
+  set: (status: GymStatus) => {
+    storage.set(GYM_STATUS, JSON.stringify(status));
   },
 };
 

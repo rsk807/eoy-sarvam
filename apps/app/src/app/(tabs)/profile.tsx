@@ -359,6 +359,33 @@ function Backgrounds() {
   );
 }
 
+/** Sets the water goal and the gym plan. It is read and changed only on this phone. */
+function BodyRow() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const gym = useSettings((settings) => settings.gym);
+  return (
+    <View className={`overflow-hidden ${CARD}`}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push("/body")}
+        className="active:opacity-70"
+      >
+        <Row first>
+          <Icon name="dumbbell" size={22} />
+          <RowText
+            title={t("profile.body")}
+            note={
+              gym ? `${gym.weight} ${t("units.kg")}, ${gym.height} ${t("units.cm")}` : t("profile.bodyEmpty")
+            }
+          />
+          <Icon name="arrow-right" color="ink-soft" />
+        </Row>
+      </Pressable>
+    </View>
+  );
+}
+
 function LanguageRow() {
   const { t } = useTranslation();
   const language = useLanguage();
@@ -462,6 +489,7 @@ export default function ProfileScreen() {
             <Streak me={me} />
             <Coins balances={me.balances} />
             <BlockedApps />
+            <BodyRow />
             <Bedtime />
             <NotificationsRow />
             <Laptops me={me} />

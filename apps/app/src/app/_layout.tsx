@@ -121,6 +121,7 @@ export default function RootLayout() {
               </Stack.Protected>
               <Stack.Protected guard={signedIn && onboarded} redirectTo={start}>
                 <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="body" />
                 <Stack.Screen name="quick-add" options={SHEET} />
                 <Stack.Screen name="read/index" />
                 <Stack.Screen name="read/book/[bookId]" />
@@ -129,6 +130,8 @@ export default function RootLayout() {
                 <Stack.Screen name="friends/index" />
                 <Stack.Screen name="challenge/new" />
                 <Stack.Screen name="challenge/[id]" options={{ animation: "fade" }} />
+                <Stack.Screen name="gym/index" />
+                <Stack.Screen name="gym/prove" />
                 <Stack.Screen name="maths/index" />
                 <Stack.Screen name="maths/play" />
                 <Stack.Screen name="todo/new" options={SHEET} />
