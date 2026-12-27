@@ -30,7 +30,7 @@ const deleteOldPhotos = () => {
 };
 
 /** The photo only ever exists as this one small file, which goes when it is replaced or the screen closes. */
-const usePhoto = () => {
+export const usePhoto = () => {
   const [uri, setUri] = useState<string>();
   const open = useRef(false);
   useEffect(() => {
@@ -66,7 +66,7 @@ function AllowCamera({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => void }) 
   );
 }
 
-function Viewfinder({ onPhoto }: { onPhoto: (uri: string) => void }) {
+export function Viewfinder({ onPhoto }: { onPhoto: (uri: string) => void }) {
   const { t } = useTranslation();
   const camera = useRef<CameraView>(null);
   const [permission, askPermission, readPermission] = useCameraPermissions();
@@ -130,12 +130,25 @@ function Viewfinder({ onPhoto }: { onPhoto: (uri: string) => void }) {
   );
 }
 
-export function AcceptedPill() {
+export function AcceptedPill({ title }: { title?: string }) {
   const { t } = useTranslation();
   return (
     <View className="flex-row self-center items-center gap-2 rounded-full border border-good bg-good-soft px-4 py-2">
       <Icon name="badge-check" size={16} color="good" />
-      <Text className={`text-good ${TYPE.label}`}>{t("todos.accepted")}</Text>
+      <Text className={`text-good ${TYPE.label}`}>{title ?? t("todos.accepted")}</Text>
+    </View>
+  );
+}
+
+/** Why the AI refused something. */
+export function Refusal({ children }: { children: string }) {
+  return (
+    <View
+      accessibilityLiveRegion="polite"
+      className="flex-row items-center gap-3 rounded-2xl bg-strength-soft p-3"
+    >
+      <Icon name="circle-question-mark" color="strength" />
+      <Text className={`flex-1 text-ink ${TYPE.note}`}>{children}</Text>
     </View>
   );
 }
@@ -175,15 +188,7 @@ export function PhotoCheck({ check, problem = null }: { check: Check; problem?: 
         )}
       </View>
       <View className="gap-3 px-5 pb-4 pt-4">
-        {refusal ? (
-          <View
-            accessibilityLiveRegion="polite"
-            className="flex-row items-center gap-3 rounded-2xl bg-strength-soft p-3"
-          >
-            <Icon name="circle-question-mark" color="strength" />
-            <Text className={`flex-1 text-ink ${TYPE.note}`}>{refusal}</Text>
-          </View>
-        ) : null}
+        {refusal ? <Refusal>{refusal}</Refusal> : null}
         {error ? <ErrorText>{messageOf(error, t)}</ErrorText> : null}
         {photo ? (
           <>

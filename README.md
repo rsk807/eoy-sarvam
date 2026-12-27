@@ -51,7 +51,7 @@ At zero, everything locks again. There is one free 2-minute emergency pass a day
 | Drink a glass of water | 1 Health | 6 a day |
 | Finish a to-do and prove it with a photo | 2 Mind, Health or Strength, or 1 if it's late | 4 a day |
 | Do a friend's challenge | 1 coin for each of you | 4 a day |
-| Go to the gym | 4 Strength | _Not built yet_ |
+| Work out for 20 minutes, at the gym or at home, and prove it with a photo | 4 Strength | Once a day |
 | Call your family | 1 Charisma | _Not built yet_ |
 
 ### What 5 minutes costs

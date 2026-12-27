@@ -1,14 +1,13 @@
-import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { requestPermission } from "@/blocker";
+import { minutesText, pickTime } from "@/clock-time";
 import { BackButton, CARD, TYPE, useGoBack } from "@/design";
-import { timeText } from "@/i18n/format";
 import { openChannelSettings, useReminderAccess } from "@/notifications";
-import { NIGHT, REMINDER_KINDS, TODOS_AT, minutesOf, streakTime } from "@/reminders";
+import { NIGHT, REMINDER_KINDS, TODOS_AT, streakTime } from "@/reminders";
 import type { ReminderKind } from "@/reminders";
 import { SectionTitle } from "@/section-title";
 import { useLanguage, useSettings } from "@/settings";
@@ -21,9 +20,6 @@ const LOOKS: Record<ReminderKind, { icon: IconName; coin: keyof typeof COINS }> 
   water: { icon: "droplet", coin: "health" },
   todos: { icon: "list-todo", coin: "mind" },
 };
-
-/** That many minutes after midnight, as a time the clock and the picker understand. */
-const timeAt = (minutes: number) => new Date(2026, 0, 1, 0, minutes);
 
 function Card({ children }: { children: ReactNode }) {
   return <View className={`overflow-hidden ${CARD}`}>{children}</View>;
@@ -64,10 +60,10 @@ function ReminderRow({ kind }: { kind: ReminderKind }) {
   const { icon, coin } = LOOKS[kind];
   const notes = {
     streak: t("reminders.streakWhen", {
-      time: timeText(timeAt(streakTime(quietHours) ?? streakTime(NIGHT) ?? 0), language),
+      time: minutesText(streakTime(quietHours) ?? streakTime(NIGHT) ?? 0, language),
     }),
     water: t("reminders.waterWhen"),
-    todos: t("reminders.todosWhen", { time: timeText(timeAt(TODOS_AT), language) }),
+    todos: t("reminders.todosWhen", { time: minutesText(TODOS_AT, language) }),
   };
   return (
     <SwitchRow
@@ -92,18 +88,12 @@ function TimeField({
   onPick: (minutes: number) => void;
 }) {
   const language = useLanguage();
-  const time = timeText(timeAt(minutes), language);
+  const time = minutesText(minutes, language);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label}, ${time}`}
-      onPress={() =>
-        DateTimePickerAndroid.open({
-          mode: "time",
-          value: timeAt(minutes),
-          onValueChange: (_event, picked) => onPick(minutesOf(picked)),
-        })
-      }
+      onPress={() => pickTime(minutes, onPick)}
       className="min-h-12 flex-1 flex-row flex-wrap content-center items-center justify-between gap-x-2 rounded-2xl bg-sand px-4 py-2 active:opacity-70"
     >
       <Text className={`text-ink-soft ${TYPE.note}`}>{label}</Text>

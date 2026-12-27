@@ -7,7 +7,8 @@ import { BackButton, RoundButton, TYPE, useGoBack } from "@/design";
 import { QueryGate } from "@/me-gate";
 import { AcceptedPill, PhotoCheck } from "@/photo-check";
 import { ScenePage } from "@/scene";
-import { useLanguage } from "@/settings";
+import { useLanguage, useSettings } from "@/settings";
+import { TodoReminder } from "@/todo-reminder";
 import { dueText, useCheckPhoto, useDeleteTodo, useTodos } from "@/todos";
 import type { Todo } from "@/todos";
 import { Button, COINS, Icon, SafeArea } from "@/ui";
@@ -42,6 +43,7 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
   const language = useLanguage();
   const check = useCheckPhoto(todo.id);
   const remove = useDeleteTodo();
+  const { todoTimes, setTodoTime } = useSettings();
   const confirmDelete = () =>
     Alert.alert(t("todos.deleteTitle"), todo.title, [
       { text: t("todos.keep"), style: "cancel" },
@@ -77,6 +79,13 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
         <Text className={`${late ? "text-strength" : "text-ink-soft"} ${TYPE.note}`}>
           {late ? t("todos.late", { due }) : due}
         </Text>
+        {late || todo.doneOn ? null : (
+          <TodoReminder
+            due={todo.due}
+            minutes={todoTimes[todo.id]}
+            onPick={(minutes) => setTodoTime(todo.id, minutes)}
+          />
+        )}
       </View>
       <PhotoCheck check={check} problem={remove.error} />
     </SafeArea>

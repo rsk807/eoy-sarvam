@@ -40,6 +40,7 @@ const ai: Ai = {
   translate: unused,
   writeQuiz: unused,
   listen: unused,
+  nameWorkout: unused,
   writeTodo: async (request) => {
     asked.push(request);
     return orThrow(answer);

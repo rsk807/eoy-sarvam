@@ -4,13 +4,14 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
+import { minutesText } from "@/clock-time";
 import { CoinPill } from "@/coins";
 import { useColor } from "@/colors";
 import { CARD, TYPE } from "@/design";
 import { messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { Segmented } from "@/segmented";
-import { useLanguage } from "@/settings";
+import { useLanguage, useSettings } from "@/settings";
 import { dueText } from "@/todos";
 import type { Todo, Todos } from "@/todos";
 import { COINS, ErrorText, Icon } from "@/ui";
@@ -32,6 +33,7 @@ function TodoCard({ todo, today }: { todo: Todo; today: string }) {
   const { id, title, proof, currency, due, doneOn, reward } = todo;
   const ring = useColor(COINS[currency].color);
   const late = !doneOn && due < today;
+  const remindAt = useSettings((settings) => settings.todoTimes[id]);
   const note = doneOn
     ? t(doneOn === today ? "todos.doneToday" : "todos.done")
     : dueText(due, today, t, language);
@@ -55,6 +57,7 @@ function TodoCard({ todo, today }: { todo: Todo; today: string }) {
         {doneOn ? null : <Text className={`text-ink-soft ${TYPE.note}`}>{proof}</Text>}
         <Text className={`${late ? "text-strength" : "text-ink-soft"} ${TYPE.label}`}>
           {late ? t("todos.late", { due: note }) : note}
+          {!doneOn && !late && remindAt !== undefined ? ` · ${minutesText(remindAt, language)}` : null}
         </Text>
       </View>
     </Pressable>
