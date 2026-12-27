@@ -46,7 +46,7 @@ function SuggestionCard({ art, note, title, reward, onPress }: Suggestion) {
         </View>
         <View className="flex-1 items-start gap-1">
           <Text className={`text-ink-soft ${TYPE.note}`}>{note}</Text>
-          <Text numberOfLines={3} className={`text-ink ${TYPE.headline}`}>
+          <Text numberOfLines={4} className={`text-ink ${TYPE.headline}`}>
             {title}
           </Text>
           {reward ? (
