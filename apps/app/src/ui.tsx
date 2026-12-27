@@ -95,11 +95,13 @@ export function Ring({
   size,
   width,
   progress,
+  color = "ink",
   children,
 }: {
   size: number;
   width: number;
   progress: number;
+  color?: ColorName;
   children: ReactNode;
 }) {
   const radius = (size - width) / 2;
@@ -118,7 +120,7 @@ export function Ring({
         <Circle {...circle} stroke={useColor("line-deep")} strokeOpacity={0.5} />
         <AnimatedCircle
           {...circle}
-          stroke={useColor("ink")}
+          stroke={useColor(color)}
           strokeLinecap="round"
           strokeDasharray={length}
           animatedProps={animatedProps}

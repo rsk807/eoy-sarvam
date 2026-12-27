@@ -128,6 +128,8 @@ export default function RootLayout() {
                 <Stack.Screen name="friends/index" />
                 <Stack.Screen name="challenge/new" />
                 <Stack.Screen name="challenge/[id]" options={{ animation: "fade" }} />
+                <Stack.Screen name="gym/index" />
+                <Stack.Screen name="gym/prove" />
                 <Stack.Screen name="maths/index" />
                 <Stack.Screen name="maths/play" />
                 <Stack.Screen name="todo/new" options={SHEET} />

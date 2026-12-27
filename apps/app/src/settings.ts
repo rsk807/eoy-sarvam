@@ -29,6 +29,7 @@ const storage = createMMKV({ id: "settings" });
 const ONBOARDED = "onboarded";
 const PENDING_UNLOCK = "pending-unlock";
 const GYM = "gym";
+const GYM_STATUS = "gym-status";
 const FAMILY = "family";
 const APPEARANCE = "appearance";
 const BACKGROUND = "background";
@@ -76,6 +77,19 @@ const heldBreakSchema = challengeSchema.extend({
 });
 /** A break that a friend's challenge paused. */
 export type HeldBreak = z.infer<typeof heldBreakSchema>;
+
+const gymStatusSchema = z.object({
+  /** Strength for one session. */
+  reward: z.number(),
+  minMinutes: z.number(),
+  maxMinutes: z.number(),
+  /** The day in India of the last paid session that this phone knows of. */
+  paidOn: z.string().nullable(),
+  /** The start in milliseconds, on this phone's clock. */
+  session: z.object({ id: z.string(), startedAt: z.number() }).nullable(),
+});
+/** The gym session as the server last described it. */
+export type GymStatus = z.infer<typeof gymStatusSchema>;
 
 const readSaved = <Value>(key: string, schema: z.ZodType<Value>) => {
   const saved = storage.getString(key);
@@ -184,6 +198,14 @@ export const pendingUnlock = {
   },
   clear: () => {
     storage.remove(PENDING_UNLOCK);
+  },
+};
+
+/** Kept on the phone, so the workout timer is right after a restart with no internet. */
+export const savedGymStatus = {
+  get: () => readSaved(GYM_STATUS, gymStatusSchema),
+  set: (status: GymStatus) => {
+    storage.set(GYM_STATUS, JSON.stringify(status));
   },
 };
 

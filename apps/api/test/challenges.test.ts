@@ -52,6 +52,7 @@ const ai: Ai = {
   translate: unused,
   writeQuiz: unused,
   listen: unused,
+  nameWorkout: unused,
   writeTodo: async () => {
     whileWriting();
     return written;
