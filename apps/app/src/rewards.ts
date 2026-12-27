@@ -5,7 +5,6 @@ export const WATER_REWARD = 1;
 export const READING_REWARD = 2;
 /** Right answers out of four. */
 export const QUIZ_PASS = 3;
-export const GYM_REWARD = 4;
 /** A call has to last this long to count. */
 export const CALL_MINUTES = 3;
 /** Minutes of agent work to aim for in a day. */

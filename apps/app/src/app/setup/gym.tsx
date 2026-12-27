@@ -7,7 +7,7 @@ import { CARD, TYPE, useGoBack } from "@/design";
 import { LIMITS, StepButton, useGymForm } from "@/gym-form";
 import { Fill, RollingNumber } from "@/motion";
 import { Segmented } from "@/segmented";
-import { EXPERIENCES, GOALS } from "@/settings";
+import { EXPERIENCES, GOALS, useSettings } from "@/settings";
 import { SetupPage, SetupTitle, StepHeader } from "@/setup";
 import { Button, ErrorText } from "@/ui";
 import { MAX_LITERS } from "@/water-goal";
@@ -24,10 +24,12 @@ const EXPERIENCE_LABELS = {
   Pro: "setup.pro",
 } as const;
 
+/** A step of setup. The profile opens it too, as /body, because a weight does not stay the same. */
 export default function GymScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const goBack = useGoBack();
+  const { onboarded } = useSettings();
   const { form, change, save, goal } = useGymForm();
   const [height, setHeight] = useState(String(form.height));
   const [tried, setTried] = useState(false);
@@ -38,14 +40,21 @@ export default function GymScreen() {
     setTried(true);
     if (heightOk) {
       save({ height: Number(height) });
-      next();
+      if (onboarded) {
+        goBack();
+      } else {
+        next();
+      }
     }
   };
 
   return (
     <SetupPage>
-      <StepHeader step={3} onBack={goBack} onSkip={next} />
-      <SetupTitle title={t("setup.gymTitle")} text={t("setup.gymNote")} />
+      <StepHeader step={onboarded ? undefined : 3} onBack={goBack} onSkip={onboarded ? undefined : next} />
+      <SetupTitle
+        title={t(onboarded ? "profile.body" : "setup.gymTitle")}
+        text={t(onboarded ? "profile.bodyNote" : "setup.gymNote")}
+      />
 
       <View className="gap-3">
         <View className={`flex-row items-center justify-between gap-4 p-5 ${CARD}`}>
@@ -115,7 +124,7 @@ export default function GymScreen() {
       </View>
 
       <View className="pb-2 pt-1">
-        <Button title={t("common.continue")} onPress={finish} />
+        <Button title={t(onboarded ? "profile.saveBody" : "common.continue")} onPress={finish} />
       </View>
     </SetupPage>
   );

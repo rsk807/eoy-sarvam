@@ -25,6 +25,8 @@ export const DAILY_LIMITS = {
   translation: 20,
   todo: 30,
   photo: 20,
+  /** Times that AI reads what someone did in a gym session. */
+  workout: 10,
   speech: 40,
   /** People asked to be friends. A wrong username counts too, so nobody can guess their way through. */
   friend: 20,
@@ -36,6 +38,12 @@ export const TODO_CURRENCIES = ["mind", "health", "strength"] as const;
 /** More can be finished in a day, for no coins. */
 export const TODOS_PAID_DAILY = 4;
 export const TODO_MAX_DAYS = 30;
+/** What a gym session pays, once a day. */
+export const GYM_REWARD = 4;
+/** From the start until the photo arrives. */
+export const GYM_MIN_MINUTES = 20;
+/** After this the session is over, so a timer from the morning cannot be used at night. */
+export const GYM_MAX_MINUTES = 4 * 60;
 export const MATHS_LEVELS = ["easy", "medium", "hard"] as const;
 export type MathsLevel = (typeof MATHS_LEVELS)[number];
 /** What a round of quick maths pays, and what it pays when it takes less than `fastSeconds`. */
