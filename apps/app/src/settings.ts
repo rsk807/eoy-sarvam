@@ -6,7 +6,7 @@ import { create } from "zustand";
 import { isLanguage, pickLanguage } from "@/languages";
 import type { Language } from "@/languages";
 import { ALL_ON, NIGHT } from "@/reminders";
-import type { QuietHours, ReminderKind, ReminderSwitches } from "@/reminders";
+import type { QuietHours, ReminderKind, ReminderSwitches, TodoTimes } from "@/reminders";
 
 /** The same in every language. */
 export const APP_NAME = "Stop Procrastinating";
@@ -42,6 +42,7 @@ const LAST_BLOCKED = "last-blocked";
 const BEDTIME_MODE = "bedtime-mode";
 const REMINDERS = "reminders";
 const QUIET_HOURS = "quiet-hours";
+const TODO_TIMES = "todo-times";
 const LAST_GLASS = "last-glass";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
@@ -65,6 +66,7 @@ const familySchema = z.array(
 export type FamilyMember = z.infer<typeof familySchema>[number];
 
 const remindersSchema = z.object({ streak: z.boolean(), water: z.boolean(), todos: z.boolean() });
+const todoTimesSchema = z.record(z.string(), z.number());
 const quietHoursSchema = z.object({ on: z.boolean(), from: z.number(), to: z.number() });
 
 /** A challenge from a friend, as the server sends it. */
@@ -151,6 +153,9 @@ type Settings = {
   /** No reminder comes between these times. */
   quietHours: QuietHours;
   setQuietHours: (quietHours: QuietHours) => void;
+  /** When to remind them of a to-do, for the ones they picked a time for. */
+  todoTimes: TodoTimes;
+  setTodoTime: (id: string, minutes: number) => void;
   /** When they last logged a glass of water on this phone. */
   lastGlassAt: number | undefined;
   setLastGlassAt: (at: number) => void;
@@ -202,6 +207,12 @@ export const useSettings = create<Settings>((set, get) => ({
     storage.set(QUIET_HOURS, JSON.stringify(quietHours));
     set({ quietHours });
   },
+  todoTimes: readSaved(TODO_TIMES, todoTimesSchema) ?? {},
+  setTodoTime: (id, minutes) => {
+    const todoTimes = { ...get().todoTimes, [id]: minutes };
+    storage.set(TODO_TIMES, JSON.stringify(todoTimes));
+    set({ todoTimes });
+  },
   lastGlassAt: storage.getNumber(LAST_GLASS),
   setLastGlassAt: (lastGlassAt) => {
     storage.set(LAST_GLASS, lastGlassAt);
@@ -249,6 +260,7 @@ export const useSettings = create<Settings>((set, get) => ({
       bedtimeMode: true,
       reminders: ALL_ON,
       quietHours: NIGHT,
+      todoTimes: {},
       lastGlassAt: undefined,
       onboarded: false,
       gym: undefined,
