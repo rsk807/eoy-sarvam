@@ -897,7 +897,7 @@ button {
   margin: 0 auto;
   padding: 0 var(--edge);
   color: var(--ink);
-  font: 700 clamp(2.75rem, 7.4vw, 7rem)/1.02 var(--head);
+  font: 700 clamp(2rem, min(7.4vw, 11svh), 7rem)/1.02 var(--head);
   letter-spacing: -0.04em;
 }
 .counts span {
@@ -1170,7 +1170,7 @@ button {
   border-radius: 16px;
   background: #eef2ff;
   color: #2f54eb;
-  font: 700 1.25rem var(--mono);
+  font: 700 clamp(0.95rem, 3.6vw, 1.25rem) var(--mono);
   transition:
     background-color 0.2s,
     color 0.2s,
@@ -1205,9 +1205,9 @@ button {
 
 .task {
   display: grid;
-  grid-template-columns: 1fr 220px;
+  grid-template-columns: minmax(0, 1fr) min(220px, 40%);
   align-items: end;
-  gap: 32px;
+  gap: clamp(16px, 2.5vw, 32px);
   margin-top: auto;
   padding-top: 32px;
 }
@@ -1215,6 +1215,7 @@ button {
   display: grid;
   gap: 12px;
   justify-items: start;
+  min-width: 0;
 }
 .task-list p {
   padding: 12px 20px;
@@ -1415,7 +1416,7 @@ button {
 }
 .roll {
   display: inline-block;
-  font-size: 4.5rem;
+  font-size: clamp(3rem, 8vw, 4.5rem);
   line-height: 0.9;
   font-variant-numeric: tabular-nums;
   transition:
@@ -1484,7 +1485,7 @@ button {
 }
 .duel h3 {
   margin-top: 40px;
-  font-size: 2.25rem;
+  font-size: clamp(1.65rem, 5vw, 2.25rem);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.025em;
@@ -1588,6 +1589,157 @@ footer {
   font-size: 0.9375rem;
 }
 
+.is-offscreen .cat-eye,
+.is-offscreen .wave i,
+.is-offscreen .water-back,
+.is-offscreen .water-front,
+.is-offscreen .plant,
+.is-offscreen .spinner {
+  animation-play-state: paused;
+}
+.is-soft-gpu .phone {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 0.75em 1.75em rgb(0 0 0 / 0.35);
+}
+
+@media (min-width: 1680px) and (min-height: 820px) {
+  html {
+    font-size: clamp(16px, min(0.95vw, 1.8svh), 22px);
+  }
+  .stage-view {
+    --ph: min(77svh, 960px);
+  }
+  .panel {
+    width: min(36rem, 40vw);
+  }
+  .panel-hero {
+    width: min(48rem, 52vw);
+  }
+  .counts p {
+    max-width: min(86rem, 88vw);
+  }
+  .earn,
+  .agent,
+  .friends,
+  .get {
+    max-width: min(92rem, 90vw);
+  }
+  .duel {
+    max-width: 34rem;
+  }
+  .price {
+    width: min(28rem, 88%);
+  }
+  .get-cat {
+    width: min(38rem, 100%);
+  }
+}
+
+@media (max-width: 1040px) and (min-width: 561px) and (min-aspect-ratio: 11/10) {
+  .panel {
+    width: min(440px, 42vw);
+  }
+  .panel-hero {
+    width: min(520px, 46vw);
+  }
+  h1 {
+    font-size: clamp(2.75rem, 7.2vw, 5.5rem);
+  }
+  .price {
+    margin-right: 0;
+  }
+  .get {
+    padding-bottom: 32px;
+  }
+  .get-cat {
+    margin-bottom: 0;
+  }
+  footer {
+    position: static;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-height: 540px) and (min-width: 561px) {
+  .nav {
+    padding: 10px var(--edge);
+    gap: 16px;
+  }
+  .brand {
+    font-size: 1.125rem;
+    gap: 8px;
+  }
+  .brand img {
+    width: 28px;
+    height: 28px;
+  }
+  .button-small {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 0.875rem;
+  }
+  .stage-view {
+    --ph: min(64svh, 420px);
+  }
+  .rig-cat {
+    left: 15%;
+    width: 70%;
+  }
+  .panel,
+  .panel-hero {
+    top: 54%;
+    width: min(480px, 46vw);
+  }
+  h1 {
+    font-size: clamp(2rem, min(6.5vw, 13svh), 4.5rem);
+  }
+  h2 {
+    font-size: clamp(1.5rem, min(4.5vw, 9svh), 2.75rem);
+  }
+  .panel p,
+  .panel-hero p {
+    margin-top: 10px;
+    font-size: clamp(0.875rem, 3.4svh, 1.0625rem);
+    line-height: 1.4;
+  }
+  .actions {
+    margin-top: 14px;
+    gap: 8px;
+  }
+  .actions .button {
+    min-height: 40px;
+    padding: 0 18px;
+    font-size: 0.9375rem;
+  }
+  .actions .button-quiet {
+    display: none;
+  }
+  .get {
+    padding: 72px var(--edge) 28px;
+  }
+  .get-cat {
+    margin-bottom: 0;
+    width: min(360px, 100%);
+  }
+  .get h2 {
+    font-size: clamp(2rem, 9svh, 3.75rem);
+  }
+  .get .button {
+    margin-top: 20px;
+  }
+  .get ol {
+    margin-top: 24px;
+    gap: 12px;
+  }
+  footer {
+    position: static;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
 @media (max-width: 860px) {
   .nav nav {
     display: none;
@@ -1595,49 +1747,8 @@ footer {
   .nav {
     justify-content: space-between;
   }
-  .stage-view {
-    --ph: min(61svh, 620px);
-  }
-  .rig-cat {
-    left: 19%;
-    width: 62%;
-  }
-  .actions .button-quiet {
-    display: none;
-  }
   .wave i:nth-child(n + 10) {
     display: none;
-  }
-  .panel,
-  .panel-hero {
-    top: 92px;
-    left: var(--edge);
-    right: var(--edge);
-    width: auto;
-    transform: translateY(32px);
-  }
-  .panel.is-on {
-    transform: none;
-  }
-  .panel.is-past {
-    transform: translateY(-32px);
-  }
-  .panel p,
-  .panel-hero p {
-    margin-top: 16px;
-    font-size: 1.0625rem;
-  }
-  .actions {
-    margin-top: 20px;
-    gap: 8px;
-  }
-  .actions .button {
-    min-height: 52px;
-    padding: 0 20px;
-    font-size: 1rem;
-  }
-  h1 {
-    font-size: clamp(3.25rem, 17vw, 5.5rem);
   }
   .grid {
     grid-template-columns: 1fr;
@@ -1686,13 +1797,90 @@ footer {
   }
   .get-cat {
     order: 2;
-    width: 320px;
+    width: min(320px, 100%);
     margin: 0 auto;
   }
   footer {
     position: static;
     order: 1;
     justify-content: flex-start;
+  }
+}
+
+@media (max-width: 860px) and (max-aspect-ratio: 11/10), (max-width: 560px) {
+  .stage-view {
+    --ph: min(56svh, 580px);
+  }
+  .rig-cat {
+    left: 19%;
+    width: 62%;
+  }
+  .actions .button-quiet {
+    display: none;
+  }
+  .panel,
+  .panel-hero {
+    top: clamp(68px, 10svh, 92px);
+    left: var(--edge);
+    right: var(--edge);
+    width: auto;
+    transform: translateY(32px);
+  }
+  .panel.is-on {
+    transform: none;
+  }
+  .panel.is-past {
+    transform: translateY(-32px);
+  }
+  .panel p,
+  .panel-hero p {
+    margin-top: 14px;
+    font-size: clamp(0.9375rem, 3.8vw, 1.0625rem);
+  }
+  .actions {
+    margin-top: 18px;
+    gap: 8px;
+  }
+  .actions .button {
+    min-height: 48px;
+    padding: 0 20px;
+    font-size: 1rem;
+  }
+  h1 {
+    font-size: clamp(2.5rem, min(14.5vw, 11svh), 5.25rem);
+  }
+  h2 {
+    font-size: clamp(1.75rem, min(8.5vw, 7svh), 3.25rem);
+  }
+}
+
+@media (max-width: 380px) {
+  .nav {
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  .button-small {
+    padding: 0 14px;
+  }
+  .player {
+    padding: 12px;
+    gap: 12px;
+  }
+  .wave i:nth-child(n + 7) {
+    display: none;
+  }
+  .duel {
+    padding: 20px;
+  }
+  .duel-top {
+    flex-wrap: wrap;
+  }
+  .price {
+    width: 100%;
+    padding: 18px 20px;
+  }
+  .price > span {
+    white-space: nowrap;
   }
 }
 
