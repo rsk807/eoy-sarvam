@@ -3,7 +3,7 @@ const $$ = (query, root = document) => [...root.querySelectorAll(query)];
 const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 const mix = (from, to, part) => from + (to - from) * part;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const narrow = matchMedia("(max-width: 860px)");
+const stackedQuery = matchMedia("(max-width: 860px) and (max-aspect-ratio: 11/10), (max-width: 560px)");
 const wait = (ms) =>
   new Promise((done) => {
     setTimeout(done, ms);
@@ -51,7 +51,12 @@ const wave = async (cat) => {
 /* The background. One canvas for the whole page, and two scenes are drawn only while one fades into the other. */
 const canvas = $(".scene canvas");
 const dim = $(".scene-dim");
-const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+const gl = canvas.getContext("webgl", {
+  alpha: false,
+  antialias: false,
+  powerPreference: "low-power",
+  preserveDrawingBuffer: true,
+});
 const programs = {};
 const compile = (type, source) => {
   const shader = gl.createShader(type);
@@ -79,15 +84,39 @@ const programOf = (name) => {
   );
   return (programs[name] = { program, uniforms });
 };
-if (gl) {
+const initGl = () => {
+  if (!gl) {
+    return;
+  }
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-}
-const view = { scene: "aurora", before: "aurora", fade: 1, dark: 1, wantDark: 1, dim: 0.12, wantDim: 0.12 };
+};
+initGl();
+canvas.addEventListener("webglcontextlost", (event) => {
+  event.preventDefault();
+});
+canvas.addEventListener("webglcontextrestored", () => {
+  for (const key of Object.keys(programs)) {
+    delete programs[key];
+  }
+  initGl();
+  lastPainted.scene = "";
+  fit();
+});
+const view = {
+  scene: "aurora",
+  before: "aurora",
+  beforeTime: 24,
+  fade: 1,
+  dark: 1,
+  wantDark: 1,
+  dim: 0.12,
+  wantDim: 0.12,
+};
 const paint = (name, alpha, seconds) => {
   const { program, uniforms } = programOf(name);
   gl.useProgram(program);
@@ -97,11 +126,29 @@ const paint = (name, alpha, seconds) => {
   gl.uniform1f(uniforms.alpha, alpha);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 };
-// Soft shapes hide the missing pixels, and it saves battery.
-const DETAIL = 0.75;
+// Soft shapes hide the missing pixels, and stepping down keeps weak GPUs responsive.
+const DETAIL_STEPS = [0.75, 0.45, 0.3];
+const FRAME_STEPS = [1000 / 30, 1000 / 20, 1000 / 15];
+const detectSoftGpu = () => {
+  if (!gl) {
+    return false;
+  }
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  if (!info) {
+    return false;
+  }
+  const renderer = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) ?? "");
+  return /swiftshader|llvmpipe|software|basic render|warp/i.test(renderer);
+};
+let quality = detectSoftGpu() ? 1 : 0;
+let slowFrames = 0;
+if (quality > 0) {
+  document.documentElement.classList.add("is-soft-gpu");
+}
 const fit = () => {
-  const width = Math.ceil(innerWidth * DETAIL);
-  const height = Math.ceil(canvas.clientHeight * DETAIL);
+  const detail = DETAIL_STEPS[quality];
+  const width = Math.max(1, Math.ceil(innerWidth * detail));
+  const height = Math.max(1, Math.ceil(canvas.clientHeight * detail));
   if (gl && (canvas.width !== width || canvas.height !== height)) {
     canvas.width = width;
     canvas.height = height;
@@ -111,20 +158,21 @@ const fit = () => {
 
 const sections = $$("[data-scene]");
 const counting = $(".counts");
-const placeOf = (section) => {
-  const box = section.getBoundingClientRect();
-  return { box, part: clamp(-box.top / Math.max(1, box.height - innerHeight)) };
-};
-const chooseScene = () => {
-  const section =
-    sections.findLast((each) => {
-      // Night has to fall before the first white words after the snow come up.
-      const line = innerHeight * ("early" in each.dataset ? 0.98 : 0.55);
-      return each.getBoundingClientRect().top <= line;
-    }) ?? sections[0];
+const placeFrom = (box) => ({ box, part: clamp(-box.top / Math.max(1, box.height - innerHeight)) });
+const chooseScene = (sectionBoxes) => {
+  let picked = 0;
+  for (let i = sections.length - 1; i >= 0; i -= 1) {
+    // Night has to fall before the first white words after the snow come up.
+    const line = innerHeight * ("early" in sections[i].dataset ? 0.98 : 0.55);
+    if (sectionBoxes[i].top <= line) {
+      picked = i;
+      break;
+    }
+  }
+  const section = sections[picked];
   let day = section.dataset.tone === "day";
   if (section.dataset.dayAt) {
-    day = placeOf(section).part > Number(section.dataset.dayAt);
+    day = placeFrom(sectionBoxes[picked]).part > Number(section.dataset.dayAt);
   }
   const scene = section === stage ? STEPS[step].scene : section.dataset.scene;
   view.wantDark = day ? 0 : 1;
@@ -132,6 +180,7 @@ const chooseScene = () => {
   document.body.classList.toggle("is-day", day);
   if (scene !== view.scene) {
     view.before = view.scene;
+    view.beforeTime = lastSeconds;
     view.scene = scene;
     view.fade = 0;
   }
@@ -139,7 +188,9 @@ const chooseScene = () => {
 
 /* The phone's story */
 const stage = $(".stage");
+const stageView = $(".stage-view");
 const rig = $(".rig");
+const rigCat = $(".rig-cat");
 const stageCat = $(".rig-cat .cat");
 // x: where the phone stands, from the left (-1) to the right (1). top: its top as a part of the screen height.
 const STEPS = [
@@ -151,6 +202,8 @@ const STEPS = [
 ];
 let step = 0;
 const pose = { ...STEPS[0] };
+let poseDirty = true;
+let lookDirty = false;
 const screens = $$("[data-screen]");
 const panels = $$("[data-panel]");
 const readText = $(".read-text");
@@ -161,12 +214,130 @@ const wallet = $(".wallet");
 const buyButton = $(".buy-button");
 const timer = $(".screen-timer");
 const timerText = $(".timer-text");
+let readScrollRange = 0;
+
+const CAT_ASPECT = 685 / 690;
+const layout = {
+  stacked: stackedQuery.matches,
+  targets: STEPS.map((goal) => ({ ...goal, minTop: goal.top, topOver: goal.top })),
+};
+
+const measureStage = () => {
+  layout.stacked = stackedQuery.matches;
+  stageView.style.removeProperty("--ph");
+  const vh = Math.max(1, stageView.clientHeight || innerHeight);
+  const vw = Math.max(1, innerWidth);
+  const navBottom = Math.max(48, nav.getBoundingClientRect().bottom);
+  const basePh = rig.offsetHeight || Math.min(vh * 0.77, 780);
+  const basePw = rig.offsetWidth || basePh / 2.08;
+  const catRatio = basePw > 0 ? rigCat.offsetWidth / basePw : 1;
+  const catPeekOf = (ph, duck) => Math.max(0, (ph / 2.08) * catRatio * CAT_ASPECT * (1 - duck / 100) - 10);
+
+  const panelBounds = panels.map((panel) => ({
+    top: panel.offsetTop,
+    bottom: panel.offsetTop + panel.offsetHeight,
+    left: panel.offsetLeft,
+    right: panel.offsetLeft + panel.offsetWidth,
+  }));
+
+  let ph;
+  if (layout.stacked) {
+    const gap = Math.max(14, Math.min(24, vh * 0.025));
+    let maxPh = Math.min(basePh, (vw - 24) * 2.08);
+    for (let i = 0; i < STEPS.length; i += 1) {
+      const duck = i === 0 ? 0 : 53;
+      const room = vh - panelBounds[i].bottom - gap;
+      const minPhoneShare = i === 0 ? 0.35 : 0.62;
+      const catFactor = (catRatio * CAT_ASPECT * (1 - duck / 100)) / 2.08;
+      if (room > 60) {
+        maxPh = Math.min(maxPh, (room + 10) / (minPhoneShare + catFactor));
+      }
+    }
+    ph = Math.max(Math.min(200, vh * 0.38), Math.min(basePh, maxPh));
+  } else {
+    const hGap = Math.max(16, Math.min(36, vw * 0.03));
+    const edgePad = Math.max(14, Math.min(40, vw * 0.03));
+    let maxPw = (vw - edgePad * 2) * 0.48;
+    for (let i = 0; i < STEPS.length; i += 1) {
+      const b = panelBounds[i];
+      const corridor = STEPS[i].x > 0 ? vw - edgePad - (b.right + hGap) : b.left - hGap - edgePad;
+      if (corridor > 100) {
+        maxPw = Math.min(maxPw, corridor);
+      }
+    }
+    const vertRoom = Math.max(180, vh - navBottom - 16);
+    const catMidFactor = (catRatio * CAT_ASPECT * 0.47) / 2.08;
+    const maxPhVert = (vertRoom + 10) / (0.86 + catMidFactor);
+    ph = Math.max(Math.min(180, vh * 0.45), Math.min(basePh, maxPw * 2.08, maxPhVert));
+  }
+
+  if (ph < basePh - 1) {
+    stageView.style.setProperty("--ph", `${Math.round(ph)}px`);
+  }
+
+  const pw = ph / 2.08;
+  const targets = [];
+  if (layout.stacked) {
+    const gap = Math.max(14, Math.min(24, vh * 0.025));
+    for (let i = 0; i < STEPS.length; i += 1) {
+      const goal = STEPS[i];
+      const duck = i === 0 ? 0 : 53;
+      const minTop = panelBounds[i].bottom + gap + catPeekOf(ph, duck);
+      let topPx;
+      if (i === 0) {
+        const preferred = vh - ph * 0.56;
+        topPx = Math.max(minTop, preferred);
+      } else {
+        const slack = Math.max(0, vh - minTop - ph * 0.92);
+        topPx = minTop + slack * 0.35;
+      }
+      const topOverPx = i === 4 ? Math.max(panelBounds[i].bottom + gap + catPeekOf(ph, 0), topPx) : topPx;
+      targets.push({
+        x: 0,
+        top: topPx / vh,
+        minTop: minTop / vh,
+        topOver: topOverPx / vh,
+        turn: goal.turn / 2,
+        duck: goal.duck,
+      });
+    }
+  } else {
+    const hGap = Math.max(16, Math.min(36, vw * 0.03));
+    const edgePad = Math.max(14, Math.min(40, vw * 0.03));
+    for (let i = 0; i < STEPS.length; i += 1) {
+      const goal = STEPS[i];
+      const b = panelBounds[i];
+      const cLeft = goal.x > 0 ? b.right + hGap : edgePad;
+      const cRight = goal.x > 0 ? vw - edgePad : b.left - hGap;
+      const minCenter = cLeft + pw / 2;
+      const maxCenter = Math.max(minCenter, cRight - pw / 2);
+      const wantCenter = vw * 0.5 + goal.x * vw * 0.5;
+      const center = clamp(wantCenter, minCenter, maxCenter);
+      const duck = i === 4 ? 53 : goal.duck;
+      const minTop = navBottom + 10 + catPeekOf(ph, duck);
+      const topPx = Math.max(minTop, goal.top * vh);
+      const topOverPx = i === 4 ? Math.max(navBottom + 10 + catPeekOf(ph, 0), goal.top * vh) : topPx;
+      targets.push({
+        x: (center - vw * 0.5) / (vw * 0.5),
+        top: topPx / vh,
+        minTop: minTop / vh,
+        topOver: topOverPx / vh,
+        turn: goal.turn,
+        duck: goal.duck,
+      });
+    }
+  }
+  layout.targets = targets;
+  readScrollRange = Math.max(0, readText.offsetHeight - readWindow.offsetHeight * 0.82);
+  poseDirty = true;
+};
 
 const setStep = (next) => {
   if (next === step) {
     return;
   }
   step = next;
+  poseDirty = true;
   for (const panel of panels) {
     const index = Number(panel.dataset.panel);
     panel.classList.toggle("is-on", index === step);
@@ -183,7 +354,7 @@ const setStep = (next) => {
 const playStep = (part) => {
   if (step === 2) {
     const read = clamp((part - 0.1) / 0.62);
-    readText.style.transform = `translateY(${-read * Math.max(0, readText.offsetHeight - readWindow.offsetHeight * 0.82)}px)`;
+    readText.style.transform = `translateY(${-read * readScrollRange}px)`;
     rig.style.setProperty("--read", read);
     readPage.textContent = `${1 + Math.round(read * 8)} / 9`;
     readDone.classList.toggle("is-on", read === 1);
@@ -199,30 +370,46 @@ const playStep = (part) => {
     rig.style.setProperty("--left", left);
     timerText.textContent = `0${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     const over = left === 0;
-    if (over && !timer.classList.contains("is-over")) {
-      void wave(stageCat);
+    const wasOver = timer.classList.contains("is-over");
+    if (over !== wasOver) {
+      poseDirty = true;
+      if (over) {
+        void wave(stageCat);
+      }
     }
     timer.classList.toggle("is-over", over);
   }
 };
-const placePhone = (part) => {
-  const goal = STEPS[step];
-  const speed = calm.matches ? 1 : 0.09;
-  const small = narrow.matches;
+const placePhone = (part, snap = false) => {
+  const goal = layout.targets[step];
+  const speed = snap || calm.matches ? 1 : 0.09;
+  const small = layout.stacked;
   // The cat stays down until the timer runs out.
-  const duck = step === 4 && !timer.classList.contains("is-over") ? 53 : goal.duck;
-  const target = small
-    ? { x: 0, top: [0.68, 0.43, 0.43, 0.39, 0.53][step], turn: goal.turn / 2, duck }
-    : { x: goal.x, top: goal.top, turn: goal.turn, duck };
+  const over = step === 4 && timer.classList.contains("is-over");
+  const duck = step === 4 && !over ? 53 : goal.duck;
+  const baseTop = over ? goal.topOver : goal.top;
+  const target = { x: goal.x, top: baseTop, turn: goal.turn, duck };
   if (step === 0) {
-    target.top -= part * 0.05;
+    target.top = Math.max(goal.minTop, goal.top - part * 0.05);
   }
+  let moving = false;
   for (const key of ["x", "top", "turn", "duck"]) {
-    pose[key] = mix(pose[key], target[key], speed);
+    const diff = Math.abs(target[key] - pose[key]);
+    if (diff > 0.0005) {
+      pose[key] = mix(pose[key], target[key], speed);
+      if (Math.abs(target[key] - pose[key]) > 0.0005) {
+        moving = true;
+      } else {
+        pose[key] = target[key];
+      }
+    } else {
+      pose[key] = target[key];
+    }
   }
   const tilt = small ? 0 : look.x * 2;
   rig.style.transform = `translate3d(${pose.x * innerWidth * 0.5}px, ${pose.top * innerHeight}px, 0) rotateY(${pose.turn + tilt}deg)`;
   stageCat.style.setProperty("--duck", `${pose.duck}%`);
+  poseDirty = moving || (!small && lookDirty);
 };
 
 /* The cats look at the pointer */
@@ -238,6 +425,10 @@ addEventListener("pointermove", ({ clientX, clientY }) => {
   const box = cat.getBoundingClientRect();
   look.wantX = clamp((clientX - box.left - box.width / 2) / (innerWidth * 0.4), -1, 1);
   look.wantY = clamp((clientY - box.top - box.height / 2) / (innerHeight * 0.4), -1, 1);
+  lookDirty = true;
+  if (!layout.stacked) {
+    poseDirty = true;
+  }
 });
 
 /* Scrolling */
@@ -245,50 +436,82 @@ const shelf = $(".shelf-row");
 const nav = $(".nav");
 let lastTop = scrollY;
 const onScroll = () => {
-  if (Math.abs(scrollY - lastTop) > 6) {
-    nav.classList.toggle("is-away", scrollY > lastTop && scrollY > 120);
-    nav.classList.toggle("is-solid", scrollY > 120);
-    lastTop = scrollY;
+  // Batch all DOM reads before any style or class writes to avoid layout thrashing.
+  const y = scrollY;
+  const stageBox = stage.getBoundingClientRect();
+  const countingBox = counting.getBoundingClientRect();
+  const shelfBox = shelf.getBoundingClientRect();
+  const sectionBoxes = sections.map((each) => each.getBoundingClientRect());
+
+  if (Math.abs(y - lastTop) > 6) {
+    nav.classList.toggle("is-away", y > lastTop && y > 120);
+    nav.classList.toggle("is-solid", y > 120);
+    lastTop = y;
   }
-  const stagePlace = placeOf(stage);
+  const stagePlace = placeFrom(stageBox);
   const at = stagePlace.part * STEPS.length;
   setStep(Math.min(STEPS.length - 1, Math.floor(at)));
   playStep(at - step);
   stagePart = at - step;
-  stageVisible = stagePlace.box.bottom > 0;
+  stageVisible = stageBox.bottom > 0;
+  if (stageVisible && step === 0) {
+    poseDirty = true;
+  }
 
-  const { part } = placeOf(counting);
-  const lit = part * 1.25 * countWords.length;
-  countWords.forEach((word, index) => word.style.setProperty("--lit", clamp(lit - index, 0.16, 1)));
+  if (countingBox.bottom > 0 && countingBox.top < innerHeight) {
+    const { part } = placeFrom(countingBox);
+    const lit = part * 1.25 * countWords.length;
+    countWords.forEach((word, index) => word.style.setProperty("--lit", clamp(lit - index, 0.16, 1)));
+  }
 
-  const shelfTop = shelf.getBoundingClientRect().top;
-  shelf.style.setProperty("--slide", `${-60 - clamp(1 - shelfTop / innerHeight, 0, 1.4) * 320}px`);
-  chooseScene();
+  if (shelfBox.bottom > 0 && shelfBox.top < innerHeight) {
+    shelf.style.setProperty("--slide", `${-60 - clamp(1 - shelfBox.top / innerHeight, 0, 1.4) * 320}px`);
+  }
+  chooseScene(sectionBoxes);
 };
 let stagePart = 0;
 let stageVisible = true;
 addEventListener("scroll", onScroll, { passive: true });
-addEventListener("resize", () => {
+const onResize = () => {
   fit();
+  measureStage();
   onScroll();
-});
+  placePhone(stagePart, true);
+};
+addEventListener("resize", onResize);
+addEventListener("orientationchange", onResize);
+void document.fonts?.ready.then(onResize);
 
-const FRAME_MS = 1000 / 30;
 let lastPaint = 0;
-let settled = false;
+let lastSeconds = 24;
+const lastPainted = { scene: "", dark: -1, width: 0, height: 0 };
+let rafId = 0;
 const frame = (now) => {
-  requestAnimationFrame(frame);
-  if (stageVisible) {
+  if (document.hidden) {
+    rafId = 0;
+    return;
+  }
+  rafId = requestAnimationFrame(frame);
+  if (lookDirty) {
+    look.x = mix(look.x, look.wantX, 0.12);
+    look.y = mix(look.y, look.wantY, 0.12);
+    if (Math.abs(look.x - look.wantX) < 0.001 && Math.abs(look.y - look.wantY) < 0.001) {
+      look.x = look.wantX;
+      look.y = look.wantY;
+      lookDirty = false;
+    }
+    const lx = look.x.toFixed(3);
+    const ly = look.y.toFixed(3);
+    for (const cat of cats) {
+      cat.style.setProperty("--look-x", lx);
+      cat.style.setProperty("--look-y", ly);
+    }
+  }
+  if (stageVisible && poseDirty) {
     placePhone(stagePart);
   }
-  look.x = mix(look.x, look.wantX, 0.12);
-  look.y = mix(look.y, look.wantY, 0.12);
-  for (const cat of cats) {
-    cat.style.setProperty("--look-x", look.x.toFixed(3));
-    cat.style.setProperty("--look-y", look.y.toFixed(3));
-  }
   const since = now - lastPaint;
-  if (since < FRAME_MS - 2) {
+  if (since < FRAME_STEPS[quality] - 2) {
     return;
   }
   lastPaint = now;
@@ -301,17 +524,46 @@ const frame = (now) => {
   if (!gl) {
     return;
   }
-  const still = calm.matches && view.fade === 1 && view.dark === view.wantDark;
-  if (still && settled) {
+  const unchanged =
+    lastPainted.scene === view.scene &&
+    lastPainted.dark === view.dark &&
+    lastPainted.width === canvas.width &&
+    lastPainted.height === canvas.height;
+  if (calm.matches && view.fade === 1 && view.dark === view.wantDark && unchanged) {
     return;
   }
-  settled = still;
   const seconds = calm.matches ? 24 : 24 + now / 1000;
+  lastSeconds = seconds;
+  const drawStart = performance.now();
   if (view.fade < 1) {
-    paint(view.before, 1, seconds);
+    paint(view.before, 1, view.beforeTime);
   }
   paint(view.scene, view.fade, seconds);
+  lastPainted.scene = view.scene;
+  lastPainted.dark = view.dark;
+  lastPainted.width = canvas.width;
+  lastPainted.height = canvas.height;
+  if (quality < DETAIL_STEPS.length - 1) {
+    const drawMs = performance.now() - drawStart;
+    if (drawMs > 18) {
+      slowFrames += 1;
+      if (slowFrames >= 6) {
+        quality += 1;
+        slowFrames = 0;
+        document.documentElement.classList.add("is-soft-gpu");
+        fit();
+      }
+    } else if (slowFrames > 0) {
+      slowFrames -= 1;
+    }
+  }
 };
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !rafId) {
+    lastPaint = performance.now();
+    rafId = requestAnimationFrame(frame);
+  }
+});
 
 /* Things that play when they come into view */
 const seen = new IntersectionObserver(
@@ -334,10 +586,39 @@ for (const element of $$("[data-split], .reveal, .get-cat")) {
   seen.observe(element);
 }
 
+/* Pause infinite CSS animations and timers while scrolled off-screen */
+const cardRead = $(".card-read");
+const cardWater = $(".card-water");
+const cardTask = $(".card-task");
+const agentShow = $(".agent-show");
+const getCat = $(".get-cat");
+let readVisible = false;
+let agentVisible = false;
+const visibility = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries) {
+      target.classList.toggle("is-offscreen", !isIntersecting);
+      if (target === cardRead) {
+        readVisible = isIntersecting;
+      }
+      if (target === agentShow) {
+        agentVisible = isIntersecting;
+      }
+    }
+  },
+  { rootMargin: "100px 0px" },
+);
+for (const element of [stage, cardRead, cardWater, cardTask, agentShow, getCat]) {
+  element.classList.add("is-offscreen");
+  visibility.observe(element);
+}
+
 /* Books and languages */
 const COVERS = ["pride", "sherlock", "wallpaper", "dorian", "alice", "gitanjali", "frankenstein"];
 for (const name of [...COVERS, ...COVERS]) {
   const cover = new Image(148, 220);
+  cover.loading = "lazy";
+  cover.decoding = "async";
   cover.src = `covers/${name}.webp`;
   cover.alt = "";
   shelf.append(cover);
@@ -365,6 +646,9 @@ const LANGUAGES = [
 const voice = $(".voice-name");
 let language = 0;
 const nextLanguage = async () => {
+  if (!readVisible || document.hidden) {
+    return;
+  }
   voice.classList.add("is-out");
   await wait(250);
   language = (language + 1) % LANGUAGES.length;
@@ -501,7 +785,7 @@ for (const button of $$("[data-agent]")) {
   button.addEventListener("click", () => setAgent(button.dataset.agent === "working"));
 }
 setInterval(() => {
-  if (!working) {
+  if (!working || !agentVisible || document.hidden) {
     return;
   }
   work = (work + 1) % WORK.length;
@@ -542,9 +826,8 @@ for (const button of $$("[data-duel]")) {
 }
 
 fit();
+measureStage();
 onScroll();
-if (calm.matches || narrow.matches) {
-  Object.assign(pose, { x: 0, top: 0.68 });
-}
-requestAnimationFrame(frame);
+placePhone(stagePart, true);
+rafId = requestAnimationFrame(frame);
 setTimeout(() => void wave(stageCat), 1500);
