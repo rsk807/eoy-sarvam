@@ -25,7 +25,7 @@ const inAMoment = (look: () => void) =>
 let current = 0;
 
 /** Says once that a break is about to end. The end is not known before, because leaving a blocked app stops the time. */
-export const watchBreak = (readSeconds: () => number, start = readSeconds()) => {
+export const watchBreak = (readSeconds: () => number, start: number) => {
   current += 1;
   const watched = current;
   let before = start;

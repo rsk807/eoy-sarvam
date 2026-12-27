@@ -44,7 +44,7 @@ export const syncBlocker = (t: TFunction) => {
   setBlockedApps(APPS.map(({ id }) => id));
   startMonitoring();
   // A break can still be running from before the app was closed.
-  watchBreak(getSecondsLeft);
+  watchBreak(getSecondsLeft, getSecondsLeft());
 };
 
 export const stopBlocker = () => {
@@ -58,9 +58,11 @@ export const getSecondsLeft = () => getRemainingUnlockTime();
 /** The library replaces the time that is left, so add it back. It only takes whole minutes. */
 export const addMinutes = async (minutes: number) => {
   useTries.getState().startBreak();
-  await temporaryUnlock(Math.ceil(getSecondsLeft() / 60) + minutes);
+  const total = Math.ceil(getSecondsLeft() / 60) + minutes;
+  await temporaryUnlock(total);
   setWords(getI18n().t, true);
-  watchBreak(getSecondsLeft);
+  // The library saves the new time a moment later, so it cannot be read back yet.
+  watchBreak(getSecondsLeft, total * 60);
 };
 
 export const lockNow = async () => {
