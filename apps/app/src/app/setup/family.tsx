@@ -7,7 +7,7 @@ import { ContactList, initialOf, togglePerson } from "@/contact-picker";
 import { TYPE, useGoBack } from "@/design";
 import { tagOf } from "@/family";
 import { Pop } from "@/motion";
-import { CALL_MINUTES, CALL_REWARD } from "@/rewards";
+import { CALL_MINUTES } from "@/rewards";
 import { SearchBox } from "@/search-box";
 import { useSettings } from "@/settings";
 import type { FamilyMember } from "@/settings";
@@ -37,11 +37,12 @@ function Picked({ person }: { person: FamilyMember }) {
   );
 }
 
+/** A step of setup. The call screen opens it too, as /family, to change who is in it. */
 export default function FamilyScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const goBack = useGoBack();
-  const { family, saveFamily } = useSettings();
+  const { family, saveFamily, onboarded } = useSettings();
   const [picked, setPicked] = useState(family);
   const [search, setSearch] = useState("");
   const next = () => router.navigate("/setup/ready");
@@ -50,15 +51,15 @@ export default function FamilyScreen() {
     <SafeArea className="flex-1 bg-canvas">
       <View className="flex-1 px-5 py-6">
         <View className="gap-4 pb-4">
-          <StepHeader step={4} onBack={goBack} onSkip={next} />
+          <StepHeader
+            step={onboarded ? undefined : 4}
+            onBack={goBack}
+            onSkip={onboarded ? undefined : next}
+          />
           <View className="gap-3 pt-4">
             <SetupTitle
               title={t("setup.familyTitle")}
-              text={t("setup.familyNote", {
-                count: CALL_MINUTES,
-                points: CALL_REWARD,
-                coin: t("coins.charisma"),
-              })}
+              text={t("setup.familyNote", { count: CALL_MINUTES, coin: t("coins.charisma") })}
             />
             <SearchBox
               label={t("setup.searchContacts")}
@@ -85,10 +86,14 @@ export default function FamilyScreen() {
         <View className="gap-3 pb-2 pt-4">
           <Text className={`text-center text-ink-soft ${TYPE.note}`}>{t("setup.contactsStay")}</Text>
           <Button
-            title={t("setup.finish")}
+            title={t(onboarded ? "calls.save" : "setup.finish")}
             onPress={() => {
               saveFamily(picked);
-              next();
+              if (onboarded) {
+                goBack();
+              } else {
+                next();
+              }
             }}
           />
         </View>

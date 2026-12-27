@@ -61,6 +61,10 @@ export const CHALLENGES_DAILY = 2;
 export const LAST_SECONDS = 15;
 /** Each person is paid for only a few in a day, so two friends cannot farm coins. */
 export const CHALLENGES_PAID_DAILY = 4;
+/** What a long enough call with family pays. The phone checks its own call log and sends nothing about the call. */
+export const CALL_REWARD = 1;
+/** Nobody can check it, and Charisma buys the most minutes, so only a few each day are paid. */
+export const CALLS_PAID_DAILY = 2;
 /** Points of all time, days in a row, and points since Monday. */
 export const BOARDS = ["score", "streak", "week"] as const;
 export type Board = (typeof BOARDS)[number];

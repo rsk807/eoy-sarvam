@@ -34,6 +34,7 @@ const APPEARANCE = "appearance";
 const BACKGROUND = "background";
 const LANGUAGE = "language";
 const HELD_BREAK = "held-break";
+const CLAIMED_CALLS = "claimed-calls";
 const LAST_BLOCKED = "last-blocked";
 const BEDTIME_MODE = "bedtime-mode";
 
@@ -184,6 +185,26 @@ export const pendingUnlock = {
   },
   clear: () => {
     storage.remove(PENDING_UNLOCK);
+  },
+};
+
+const claimedCallsSchema = z.array(
+  z.object({
+    /** From the call log. It never leaves the phone. */
+    id: z.string(),
+    /** Random, and all that the server gets. */
+    key: z.string(),
+    /** The day in India on which the call ended. */
+    day: z.string(),
+    /** Missing until the server has answered. */
+    earned: z.number().optional(),
+  }),
+);
+/** The family calls that were long enough, so each one is only paid once. */
+export const claimedCalls = {
+  get: () => readSaved(CLAIMED_CALLS, claimedCallsSchema) ?? [],
+  set: (calls: z.infer<typeof claimedCallsSchema>) => {
+    storage.set(CLAIMED_CALLS, JSON.stringify(calls));
   },
 };
 

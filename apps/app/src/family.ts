@@ -26,6 +26,9 @@ export const maskPhone = (phone: string) => {
   return `+${countryCallingCode} ${nationalNumber.slice(0, 5)} ••••${nationalNumber.slice(-2)}`;
 };
 
+/** •••• 12 */
+export const lastDigits = (phone: string) => `•••• ${phone.replaceAll(/\D/g, "").slice(-2)}`;
+
 /** Everyone with a phone number, likely family first. */
 export const readContacts = async (): Promise<Array<FamilyMember>> => {
   const contacts = await Contact.getAllDetails([ContactField.FULL_NAME, ContactField.PHONES], {

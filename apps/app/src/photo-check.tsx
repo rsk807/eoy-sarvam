@@ -130,12 +130,12 @@ function Viewfinder({ onPhoto }: { onPhoto: (uri: string) => void }) {
   );
 }
 
-export function AcceptedPill() {
+export function AcceptedPill({ title }: { title?: string }) {
   const { t } = useTranslation();
   return (
     <View className="flex-row self-center items-center gap-2 rounded-full border border-good bg-good-soft px-4 py-2">
       <Icon name="badge-check" size={16} color="good" />
-      <Text className={`text-good ${TYPE.label}`}>{t("todos.accepted")}</Text>
+      <Text className={`text-good ${TYPE.label}`}>{title ?? t("todos.accepted")}</Text>
     </View>
   );
 }

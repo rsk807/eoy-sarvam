@@ -52,7 +52,7 @@ At zero, everything locks again. There is one free 2-minute emergency pass a day
 | Finish a to-do and prove it with a photo | 2 Mind, Health or Strength, or 1 if it's late | 4 a day |
 | Do a friend's challenge | 1 coin for each of you | 4 a day |
 | Go to the gym | 4 Strength | _Not built yet_ |
-| Call your family | 1 Charisma | _Not built yet_ |
+| Call your family and talk for 3 minutes | 1 Charisma | 2 a day |
 
 ### What 5 minutes costs
 

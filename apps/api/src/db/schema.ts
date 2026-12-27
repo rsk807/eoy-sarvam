@@ -86,7 +86,9 @@ export const ledger = pgTable(
     userId: userId(),
     currency: currencyEnum().notNull(),
     amount: integer().notNull(),
-    reason: text({ enum: ["water", "read", "quiz", "unlock", "todo", "maths", "challenge"] }).notNull(),
+    reason: text({
+      enum: ["water", "read", "quiz", "unlock", "todo", "maths", "challenge", "call"],
+    }).notNull(),
     /** Made by the phone, so a retried request cannot count twice. */
     key: text().notNull(),
     /** The day in India, as YYYY-MM-DD. Daily limits and streaks use it. */

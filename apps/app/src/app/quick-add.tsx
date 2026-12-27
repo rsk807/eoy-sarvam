@@ -33,7 +33,7 @@ const ACTIONS: Array<Array<Action>> = [
   ],
   [
     { title: "quickAdd.gym", icon: "dumbbell", currency: "strength" },
-    { title: "quickAdd.family", icon: "phone", currency: "charisma" },
+    { title: "quickAdd.family", icon: "phone", currency: "charisma", to: "/call" },
   ],
 ];
 
@@ -105,6 +105,15 @@ function WaterTile({ water: { drink, isPending, isSuccess } }: { water: ReturnTy
   );
 }
 
+function CallPill() {
+  const { data: me } = useMe();
+  return me ? (
+    <CoinPill currency="charisma" points={me.calls.paid < me.calls.limit ? me.calls.reward : 0} capped />
+  ) : (
+    <CoinPill currency="charisma" />
+  );
+}
+
 export default function QuickAddScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -141,7 +150,9 @@ export default function QuickAddScreen() {
                   color={COINS[currency].color}
                   soft={COINS[currency].soft}
                   pill={
-                    to ? (
+                    title === "quickAdd.family" ? (
+                      <CallPill />
+                    ) : to ? (
                       <CoinPill currency={currency} {...(points !== undefined && { points })} />
                     ) : (
                       <SoonPill />

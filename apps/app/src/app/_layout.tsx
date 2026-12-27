@@ -23,6 +23,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { AppLock } from "@/app-lock";
 import { syncBlocker } from "@/blocker";
+import { sendCalls } from "@/claims";
 import { useColor } from "@/colors";
 import { Live } from "@/live";
 import { recoverUnlock } from "@/me";
@@ -94,6 +95,8 @@ export default function RootLayout() {
     if (signedIn) {
       // The purchase stays pending, and the next one tries again first.
       recoverUnlock().catch(() => undefined);
+      // The calls stay saved, and the call screen tries again.
+      sendCalls().catch(() => undefined);
     }
   }, [signedIn]);
 
@@ -126,6 +129,8 @@ export default function RootLayout() {
                 <Stack.Screen name="read/[id]/index" />
                 <Stack.Screen name="read/[id]/quiz" />
                 <Stack.Screen name="friends/index" />
+                <Stack.Screen name="call" />
+                <Stack.Screen name="family" />
                 <Stack.Screen name="challenge/new" />
                 <Stack.Screen name="challenge/[id]" options={{ animation: "fade" }} />
                 <Stack.Screen name="maths/index" />
