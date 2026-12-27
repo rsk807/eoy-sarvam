@@ -7,11 +7,13 @@ import { Pressable, Text, View } from "react-native";
 import { CoinPill, SoonPill } from "@/coins";
 import type { ColorName } from "@/colors";
 import { TYPE, useGoBack } from "@/design";
+import { useGym, useGymClock } from "@/gym";
 import { messageOf, useMe } from "@/me";
 import type { Currency } from "@/me";
 import { Pop } from "@/motion";
 import { READING_REWARD } from "@/rewards";
 import { SceneBackdrop } from "@/scene";
+import type { GymStatus } from "@/settings";
 import { SheetScreen } from "@/sheet";
 import { COINS, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
@@ -32,7 +34,7 @@ const ACTIONS: Array<Array<Action>> = [
     { title: "maths.title", icon: "graduation-cap", currency: "mind", to: "/maths" },
   ],
   [
-    { title: "quickAdd.gym", icon: "dumbbell", currency: "strength" },
+    { title: "quickAdd.gym", icon: "dumbbell", currency: "strength", to: "/gym" },
     { title: "quickAdd.family", icon: "phone", currency: "charisma" },
   ],
 ];
@@ -106,11 +108,28 @@ function WaterTile({ water: { drink, isPending, isSuccess } }: { water: ReturnTy
   );
 }
 
+/** How long the session has been running, or what it pays when there is none. */
+function GymPill({ status }: { status: GymStatus }) {
+  const { t } = useTranslation();
+  const { seconds, paidToday, running } = useGymClock(status);
+  if (!running) {
+    return <CoinPill currency="strength" points={paidToday ? 0 : status.reward} capped />;
+  }
+  return (
+    <View className="shrink-0 rounded-full bg-strength-soft px-2 py-1">
+      <Text className={`text-strength ${TYPE.label}`} style={{ fontVariant: ["tabular-nums"] }}>
+        {Math.floor(seconds / 60)} {t("units.min")}
+      </Text>
+    </View>
+  );
+}
+
 export default function QuickAddScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const close = useGoBack();
   const water = useDrink();
+  const { data: gym } = useGym();
   return (
     <View className="flex-1">
       <SceneBackdrop />
@@ -142,7 +161,9 @@ export default function QuickAddScreen() {
                   color={COINS[currency].color}
                   soft={COINS[currency].soft}
                   pill={
-                    to ? (
+                    title === "quickAdd.gym" && gym ? (
+                      <GymPill status={gym} />
+                    ) : to ? (
                       <CoinPill currency={currency} {...(points !== undefined && { points })} />
                     ) : (
                       <SoonPill />

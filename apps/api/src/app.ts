@@ -35,6 +35,7 @@ import {
   removeFriend,
   setSharing,
 } from "./friends";
+import { createGym } from "./gym";
 import { ENGLISH, LANGUAGES } from "./languages";
 import { packLaptopTool } from "./laptop-tool";
 import type { Live } from "./live";
@@ -66,7 +67,7 @@ import {
 } from "./wallet";
 
 /** A photo is the only large thing a phone sends. */
-const PHOTO_PATH = /^\/(todos|challenges)\/[^/]+\/photo$/;
+const PHOTO_PATH = /^\/(todos|challenges|gym)\/[^/]+\/photo$/;
 const limitText = bodyLimit({ maxSize: 64 * 1024 });
 const limitPhoto = bodyLimit({ maxSize: 2 * 1024 * 1024 });
 
@@ -85,6 +86,8 @@ const inLanguage = z.object({ language: z.enum(LANGUAGES).default(ENGLISH) });
 const todoId = z.object({ id: z.uuid() });
 const todoWords = inLanguage.extend({ words: z.string().trim().min(1).max(500) });
 
+const sessionId = z.object({ id: z.uuid() });
+
 const bookId = z.object({ id: z.coerce.number().int().positive().max(99_999_999) });
 
 const TODO_STATUS = {
@@ -93,6 +96,16 @@ const TODO_STATUS = {
   already_saved: 409,
   already_done: 409,
   bad_due: 422,
+  refused: 422,
+  daily_limit: 429,
+} as const;
+
+const GYM_STATUS = {
+  not_found: 404,
+  already_done: 409,
+  over: 409,
+  too_early: 409,
+  no_log: 409,
   refused: 422,
   daily_limit: 429,
 } as const;
@@ -138,6 +151,7 @@ export const createApp = (
   const auth = createAuth(db, passkeyDomain);
   const library = createLibrary(db, ai);
   const todos = createTodos(db, ai);
+  const gym = createGym(db, ai);
   const challenges = createChallenges(db, ai, live);
   const limitSignIn = rateLimit(30, clock);
   // A pairing code has six digits, so guessing has to be slow.
@@ -488,6 +502,66 @@ export const createApp = (
           return result.ok
             ? c.json(result.result, 200)
             : c.json({ error: result.error }, TODO_STATUS[result.error]);
+        },
+      )
+
+      .get("/gym", phone, async (c) => c.json(await gym.get(c.get("user").id, clock()), 200))
+
+      .post("/gym", phone, async (c) => {
+        const session = await gym.start(c.get("user").id, clock());
+        return session ? c.json(session, 200) : c.json({ error: "paid_today" } as const, 409);
+      })
+
+      .delete("/gym/:id", phone, zValidator("param", sessionId), async (c) => {
+        const error = await gym.end(c.get("user").id, c.req.valid("param").id);
+        return error ? c.json({ error }, GYM_STATUS[error]) : c.json({ ok: true } as const, 200);
+      })
+
+      .post(
+        "/gym/:id/log",
+        phone,
+        zValidator("param", sessionId),
+        zValidator("json", todoWords),
+        async (c) => {
+          const result = await gym
+            .log(c.get("user").id, c.req.valid("param").id, c.req.valid("json"), clock())
+            .catch(reportAiError);
+          if (!result) {
+            return c.json({ error: "ai_unavailable" } as const, 503);
+          }
+          return result.ok
+            ? c.json({ workout: result.workout }, 200)
+            : c.json(result.problem, GYM_STATUS[result.problem.error]);
+        },
+      )
+
+      // The photo is checked in memory. It is never saved or logged.
+      .post(
+        "/gym/:id/photo",
+        phone,
+        zValidator("param", sessionId),
+        zValidator("query", inLanguage),
+        async (c) => {
+          const receivedAt = clock();
+          const photo = Buffer.from(await c.req.arrayBuffer());
+          if (photo[0] !== 0xff || photo[1] !== 0xd8) {
+            return c.json({ error: "not_a_photo" } as const, 400);
+          }
+          const result = await gym
+            .prove(
+              c.get("user").id,
+              c.req.valid("param").id,
+              photo,
+              c.req.valid("query").language,
+              receivedAt,
+            )
+            .catch(reportAiError);
+          if (!result) {
+            return c.json({ error: "ai_unavailable" } as const, 503);
+          }
+          return result.ok
+            ? c.json(result.result, 200)
+            : c.json(result.problem, GYM_STATUS[result.problem.error]);
         },
       )
 

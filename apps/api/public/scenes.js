@@ -2,14 +2,21 @@
 // `uv` runs from 0 to 1 down from the top left, `asp` is width over height, `t` is seconds, `dark` is 1 at night.
 window.SCENES = (() => {
   const common = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
+#else
+precision mediump float;
+#endif
 uniform vec2 size; uniform float time; uniform float dark; uniform float alpha;
 float hash1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 float hash2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise1(float x) { float i = floor(x); float f = fract(x); return mix(hash1(i), hash1(i + 1.0), f * f * (3.0 - 2.0 * f)); }
+float wrap(float n) { return n - 289.0 * floor((n + 0.5) / 289.0); }
+float shuffle(float n) { return wrap((n * 34.0 + 1.0) * n); }
+float corner(vec2 cell) { return shuffle(wrap(shuffle(wrap(cell.x)) + cell.y)) / 289.0; }
 float noise2(vec2 p) {
   vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
+  return mix(mix(corner(i), corner(i + vec2(1.0, 0.0)), f.x), mix(corner(i + vec2(0.0, 1.0)), corner(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 float fbm(vec2 p) { return 0.5 * noise2(p) + 0.27 * noise2(p * 2.1 + 7.3) + 0.15 * noise2(p * 4.3 + 3.1) + 0.08 * noise2(p * 8.7 + 1.7); }
 float ridge(float x, float seed) {

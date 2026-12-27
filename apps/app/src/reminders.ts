@@ -9,6 +9,7 @@ const MINUTE_MS = 60_000;
 
 const STREAK_AT = 21 * HOUR;
 const WATER_AT = [10, 12, 14, 16, 18, 20].map((hour) => hour * HOUR);
+/** For a to-do without a time of its own. */
 export const TODOS_AT = 17 * HOUR;
 /** Someone who stops opening the app soon stops getting reminders. */
 const WATER_DAYS = 2;
@@ -91,6 +92,15 @@ const timedWaterTimes = (now: number, lastGlassAt: number, { minutes, since }: W
   );
 };
 
+/** That time on the day a to-do is due, which is written as YYYY-MM-DD. */
+export const todoTime = (due: string, minutes: number) => {
+  const [year = 0, month = 1, day = 1] = due.split("-").map(Number);
+  return new Date(year, month - 1, day, 0, minutes).getTime();
+};
+
+/** The time of day they picked for a to-do, by its id. */
+export type TodoTimes = Record<string, number>;
+
 type Known = {
   now: number;
   /** Undefined until it is loaded. */
@@ -101,6 +111,7 @@ type Known = {
   lastGlassAt: number | undefined;
   switches: ReminderSwitches;
   timer: WaterTimer;
+  todoTimes: TodoTimes;
   quiet: QuietHours;
 };
 
@@ -108,7 +119,17 @@ type Known = {
  * Every reminder that should come, as far as we know now. Our code does not run when one is shown, so this runs again
  * whenever something changes. One that is up to an hour old stays in, because Android may still be about to show it.
  */
-export const planReminders = ({ now, me, todos, goal, lastGlassAt = 0, switches, timer, quiet }: Known) => {
+export const planReminders = ({
+  now,
+  me,
+  todos,
+  goal,
+  lastGlassAt = 0,
+  switches,
+  todoTimes,
+  timer,
+  quiet,
+}: Known) => {
   const soon = (at: number) => at > now - LATE_MS;
   // Yesterday's numbers say nothing about today.
   const known = me?.today === dayInIndia(now) ? me : undefined;
@@ -133,20 +154,19 @@ export const planReminders = ({ now, me, todos, goal, lastGlassAt = 0, switches,
     }
   }
 
-  if (switches.todos && todos && !isQuiet(TODOS_AT, quiet)) {
-    for (let day = 0; day < TODO_DAYS; day += 1) {
-      const at = timeOn(now, day, TODOS_AT);
-      const date = dayInIndia(at);
-      const due = todos.filter((todo) => !todo.doneOn && todo.due === date);
-      if (soon(at) && due.length > 0) {
-        reminders.push({
-          id: `todos-${date}`,
-          kind: "todos",
-          at,
-          todos: due.map(({ id, title }) => ({ id, title })),
-        });
+  if (switches.todos && todos) {
+    const lastDefault = timeOn(now, TODO_DAYS, 0);
+    const due = new Map<string, { at: number; todos: Array<Pick<Todo, "id" | "title">> }>();
+    for (const { id, title, due: date, doneOn } of todos) {
+      const minutes = todoTimes[id] ?? TODOS_AT;
+      const at = todoTime(date, minutes);
+      const planned = id in todoTimes || at < lastDefault;
+      if (!doneOn && planned && soon(at) && !isQuiet(minutes, quiet)) {
+        const key = `todos-${date}-${minutes}`;
+        due.set(key, { at, todos: [...(due.get(key)?.todos ?? []), { id, title }] });
       }
     }
+    reminders.push(...[...due].map(([id, together]) => ({ id, kind: "todos" as const, ...together })));
   }
   return {
     reminders,

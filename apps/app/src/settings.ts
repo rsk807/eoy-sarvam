@@ -6,7 +6,7 @@ import { create } from "zustand";
 import { isLanguage, pickLanguage } from "@/languages";
 import type { Language } from "@/languages";
 import { ALL_ON, NIGHT, NO_TIMER } from "@/reminders";
-import type { QuietHours, ReminderKind, ReminderSwitches, WaterTimer } from "@/reminders";
+import type { QuietHours, ReminderKind, ReminderSwitches, TodoTimes, WaterTimer } from "@/reminders";
 
 /** The same in every language. */
 export const APP_NAME = "Stop Procrastinating";
@@ -31,6 +31,8 @@ const storage = createMMKV({ id: "settings" });
 const ONBOARDED = "onboarded";
 const PENDING_UNLOCK = "pending-unlock";
 const GYM = "gym";
+const GYM_STATUS = "gym-status";
+const WORKOUT = "workout";
 const FAMILY = "family";
 const APPEARANCE = "appearance";
 const BACKGROUND = "background";
@@ -40,6 +42,7 @@ const LAST_BLOCKED = "last-blocked";
 const BEDTIME_MODE = "bedtime-mode";
 const REMINDERS = "reminders";
 const QUIET_HOURS = "quiet-hours";
+const TODO_TIMES = "todo-times";
 const LAST_GLASS = "last-glass";
 const BREAK_WARNING = "break-warning";
 const WATER_TIMER = "water-timer";
@@ -67,6 +70,7 @@ const familySchema = z.array(
 export type FamilyMember = z.infer<typeof familySchema>[number];
 
 const remindersSchema = z.object({ streak: z.boolean(), water: z.boolean(), todos: z.boolean() });
+const todoTimesSchema = z.record(z.string(), z.number());
 const quietHoursSchema = z.object({ on: z.boolean(), from: z.number(), to: z.number() });
 const waterTimerSchema = z.object({ on: z.boolean(), minutes: z.number(), since: z.number() });
 
@@ -89,6 +93,37 @@ const heldBreakSchema = challengeSchema.extend({
 });
 /** A break that a friend's challenge paused. */
 export type HeldBreak = z.infer<typeof heldBreakSchema>;
+
+const gymStatusSchema = z.object({
+  /** Strength for one session. */
+  reward: z.number(),
+  minMinutes: z.number(),
+  maxMinutes: z.number(),
+  /** The day in India of the last paid session that this phone knows of. */
+  paidOn: z.string().nullable(),
+  /** The start in milliseconds, on this phone's clock. */
+  session: z.object({ id: z.string(), startedAt: z.number() }).nullable(),
+});
+/** The gym session as the server last described it. */
+export type GymStatus = z.infer<typeof gymStatusSchema>;
+
+const workoutSchema = z.object({
+  /** The exercises that were suggested when it started. */
+  ids: z.array(z.string()),
+  /** How many sets of each exercise are done. */
+  sets: z.record(z.string(), z.number()).default({}),
+  /** A set that runs by the clock, or the rest after one. */
+  timer: z
+    .object({
+      kind: z.enum(["set", "rest"]),
+      id: z.string(),
+      seconds: z.number(),
+      /** In milliseconds, on this phone's clock. */
+      endsAt: z.number(),
+    })
+    .optional(),
+});
+export type Workout = z.infer<typeof workoutSchema>;
 
 const readSaved = <Value>(key: string, schema: z.ZodType<Value>) => {
   const saved = storage.getString(key);
@@ -126,6 +161,9 @@ type Settings = {
   /** Tells them when one minute of a break is left. */
   breakWarning: boolean;
   setBreakWarning: (on: boolean) => void;
+  /** When to remind them of a to-do, for the ones they picked a time for. */
+  todoTimes: TodoTimes;
+  setTodoTime: (id: string, minutes: number) => void;
   /** When they last logged a glass of water on this phone. */
   lastGlassAt: number | undefined;
   setLastGlassAt: (at: number) => void;
@@ -147,6 +185,9 @@ type Settings = {
   /** Kept on the phone, so the time comes back even after a restart. */
   heldBreak: HeldBreak | undefined;
   setHeldBreak: (held: HeldBreak | undefined) => void;
+  /** The suggestions for the running session. Undefined before the first one. */
+  workout: Workout | undefined;
+  saveWorkout: (workout: Workout) => void;
   finishOnboarding: () => void;
   reset: () => void;
 };
@@ -187,6 +228,12 @@ export const useSettings = create<Settings>((set, get) => ({
   setBreakWarning: (breakWarning) => {
     storage.set(BREAK_WARNING, breakWarning);
     set({ breakWarning });
+  },
+  todoTimes: readSaved(TODO_TIMES, todoTimesSchema) ?? {},
+  setTodoTime: (id, minutes) => {
+    const todoTimes = { ...get().todoTimes, [id]: minutes };
+    storage.set(TODO_TIMES, JSON.stringify(todoTimes));
+    set({ todoTimes });
   },
   lastGlassAt: storage.getNumber(LAST_GLASS),
   setLastGlassAt: (lastGlassAt) => {
@@ -230,6 +277,11 @@ export const useSettings = create<Settings>((set, get) => ({
     }
     set({ heldBreak });
   },
+  workout: readSaved(WORKOUT, workoutSchema),
+  saveWorkout: (workout) => {
+    storage.set(WORKOUT, JSON.stringify(workout));
+    set({ workout });
+  },
   finishOnboarding: () => {
     storage.set(ONBOARDED, true);
     set({ onboarded: true });
@@ -248,6 +300,7 @@ export const useSettings = create<Settings>((set, get) => ({
       reminders: ALL_ON,
       quietHours: NIGHT,
       breakWarning: true,
+      todoTimes: {},
       lastGlassAt: undefined,
       waterTimer: NO_TIMER,
       glassMl: undefined,
@@ -256,6 +309,7 @@ export const useSettings = create<Settings>((set, get) => ({
       gym: undefined,
       family: [],
       heldBreak: undefined,
+      workout: undefined,
     });
   },
 }));
@@ -268,6 +322,14 @@ export const pendingUnlock = {
   },
   clear: () => {
     storage.remove(PENDING_UNLOCK);
+  },
+};
+
+/** Kept on the phone, so the workout timer is right after a restart with no internet. */
+export const savedGymStatus = {
+  get: () => readSaved(GYM_STATUS, gymStatusSchema),
+  set: (status: GymStatus) => {
+    storage.set(GYM_STATUS, JSON.stringify(status));
   },
 };
 

@@ -27,6 +27,7 @@ const plan = (known: Partial<Known> = {}) =>
     lastGlassAt: undefined,
     switches: ALL_ON,
     timer: NO_TIMER,
+    todoTimes: {},
     quiet: NIGHT,
     ...known,
   });
@@ -99,6 +100,19 @@ test("to-dos come on the day they are due, for a week, and as one reminder", () 
       { id: "b", title: "b" },
     ],
   });
+});
+
+test("a to-do comes at the time they picked, also when it is due later than a week from now", () => {
+  const todos = [todo("a", TODAY), todo("b", TODAY), todo("c", TODAY), todo("far", "2027-01-20")];
+  const todoTimes = { a: 9.5 * HOUR, b: 9.5 * HOUR, far: 18 * HOUR };
+  expect(times("todos", { todos, todoTimes })).toEqual(["12-26 09:30", "12-26 17:00", "01-20 18:00"]);
+  expect(only("todos", { todos, todoTimes })[0]).toMatchObject({ todos: [{ id: "a" }, { id: "b" }] });
+});
+
+test("a picked time that has passed, or is in quiet hours, brings no reminder", () => {
+  const todos = [todo("a", TODAY)];
+  expect(times("todos", { todos, now: at("12:00"), todoTimes: { a: 9 * HOUR } })).toEqual([]);
+  expect(times("todos", { todos, todoTimes: { a: 23.5 * HOUR } })).toEqual([]);
 });
 
 test("nothing comes in quiet hours, or in the hour before them", () => {
