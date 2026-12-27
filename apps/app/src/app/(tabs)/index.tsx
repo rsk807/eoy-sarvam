@@ -14,7 +14,7 @@ import { longestBreak, messageOf, useMe } from "@/me";
 import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
 import { Fill, Pop, Rise, RollingNumber } from "@/motion";
-import { useBooks, useShelf } from "@/reading";
+import { mergeRecentEntries, useBooks, useReadingProgress, useShelf } from "@/reading";
 import { FOCUS_TARGET, READING_REWARD } from "@/rewards";
 import { Scene } from "@/scene";
 import { useLanguage } from "@/settings";
@@ -149,18 +149,20 @@ const useSuggestion = (): Suggestion | undefined => {
   const { t } = useTranslation();
   const router = useRouter();
   const shelf = useShelf();
-  const [resume] = shelf.data?.reading ?? [];
+  const recents = useReadingProgress((state) => state.recents);
+  const merged = mergeRecentEntries(recents, shelf.data?.reading ?? []);
+  const [resume] = merged;
   const books = useBooks(undefined, "");
   const pick = books.data?.pages[0]?.books[0];
 
   // Otherwise a second suggestion would replace the first one while they are reaching for it.
-  if (shelf.isLoading || (!resume && books.isLoading)) {
+  if (!resume && (shelf.isLoading || books.isLoading)) {
     return undefined;
   }
   if (resume) {
     return {
       art: <BookCover {...resume} />,
-      note: t("home.keepReading"),
+      note: resume.chapter ? `${t("home.keepReading")} · ${resume.chapter}` : t("home.keepReading"),
       title: resume.title,
       action: t("home.read"),
       onPress: () => router.navigate({ pathname: "/read/[id]", params: { id: resume.chapterId } }),

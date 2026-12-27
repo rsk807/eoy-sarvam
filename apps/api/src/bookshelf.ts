@@ -13,7 +13,7 @@ import { shareWork } from "./share-work";
 const PAGE_SIZE = 20;
 const CATALOGUE_AGE_MS = 7 * 24 * 60 * 60_000;
 const SAVED_AT_ONCE = 1000;
-const COVERS_AT_ONCE = 4;
+const COVERS_AT_ONCE = 8;
 /** Books in "Continue reading". */
 const CONTINUED = 5;
 
@@ -104,12 +104,11 @@ export const createBookshelf = (db: Database, source: BookSource) => {
   /** Downloads the book once. After that its text comes from Postgres. */
   const download = (bookId: number, title: string) =>
     shareDownload(String(bookId), async () => {
-      const [page, summary] = await Promise.all([
-        source.page(bookId),
-        // The book is worth reading without one.
-        source.summary(bookId).catch(() => undefined),
-      ]);
+      // The book is worth reading without a summary, so don't let a slow RDF fetch stall opening it.
+      const summaryTask = source.summary(bookId).catch(() => undefined);
+      const page = await source.page(bookId);
       const chapters = splitChapters(page, title);
+      const summary = await Promise.race([summaryTask, Bun.sleep(0).then(() => undefined)]);
       if (chapters.length === 0) {
         throw new Error(`Book ${bookId} has no text`);
       }
@@ -126,6 +125,18 @@ export const createBookshelf = (db: Database, source: BookSource) => {
           .set({ summary: summary ?? null, chapterCount: chapters.length, words })
           .where(eq(books.id, bookId));
       });
+      if (summary === undefined) {
+        void summaryTask.then((late) => {
+          if (late) {
+            return db
+              .update(books)
+              .set({ summary: late })
+              .where(eq(books.id, bookId))
+              .catch(() => {});
+          }
+          return undefined;
+        });
+      }
     });
 
   const fetchCover = async (bookId: number) => {

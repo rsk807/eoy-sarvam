@@ -409,6 +409,12 @@ export const or: Dictionary = {
     seeAll: "ସବୁ ଦେଖନ୍ତୁ",
     stopTitle: "{{title}} ପଢ଼ିବା ବନ୍ଦ କରିବେ?",
     stopNote: "ଏହି ବହି ଏହି ତାଲିକାରୁ ହଟିଯିବ। ଆପଣଙ୍କ କଏନ ଓ ଶେଷ କରିଥିବା ଚାପ୍ଟର ରହିବ, ଏବଂ ଆପଣ ଏହାକୁ ଯେକୌଣସି ସମୟରେ ପୁଣି ଖୋଲିପାରିବେ।",
+    recent: "ସାମ୍ପ୍ରତିକ",
+    bookmarked: "ବୁକମାର୍କ ହୋଇଥିବା",
+    noRecent: "ଆପଣ ଖୋଲୁଥିବା ବହିଗୁଡ଼ିକ ଏଠାରେ ଦେଖାଯିବ।",
+    noBookmarked: "ଏଠାରେ ସଞ୍ଚୟ କରିବାକୁ ବହି କିମ୍ବା ଚାପ୍ଟରରେ ବୁକମାର୍କ ଆଇକନ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ।",
+    bookmarkAdd: "{{title}} ବୁକମାର୍କ କରନ୍ତୁ",
+    bookmarkRemove: "{{title}} ର ବୁକମାର୍କ ହଟାନ୍ତୁ",
   },
   genres: {
     book: "ବହି",
@@ -442,6 +448,9 @@ export const or: Dictionary = {
     speed: "ସ୍ପିଡ୍ {{speed}}",
     languageLabel: "ପଢ଼ିବା ଭାଷା {{language}}। ଭାଷା ବଦଳାନ୍ତୁ",
     chapterDone: "ଚାପ୍ଟର ଶେଷ ହେଲା",
+    jumpToAudio: "ଚାଲିଥିବା ଅଡିଓକୁ ଯାଆନ୍ତୁ",
+    bookmark: "ଏହି ସ୍ଥାନ ବୁକମାର୍କ କରନ୍ତୁ",
+    bookmarked: "ବୁକମାର୍କ ହଟାନ୍ତୁ",
   },
   quiz: {
     label: "AI କ୍ୱିଜ୍",

@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,13 +18,21 @@ import { genreText } from "@/genres";
 import { numberText } from "@/i18n/format";
 import { KeepReading } from "@/keep-reading";
 import { messageOf } from "@/me";
-import { useBooks, useShelf } from "@/reading";
-import type { BookCard, Genre } from "@/reading";
+import { Fill } from "@/motion";
+import {
+  coverSource,
+  mergeRecentEntries,
+  useBooks,
+  usePrefetchBook,
+  useReadingProgress,
+  useShelf,
+} from "@/reading";
+import type { BookCard, Genre, RecentBookEntry, SavedBookmarkEntry } from "@/reading";
 import { READING_REWARD } from "@/rewards";
 import { SearchBox } from "@/search-box";
 import { SectionTitle } from "@/section-title";
 import { Tag } from "@/tag";
-import { Button, ErrorText, SafeArea } from "@/ui";
+import { Button, ErrorText, Icon, SafeArea } from "@/ui";
 
 const MARGIN = 20;
 const COLUMNS = 3;
@@ -35,10 +44,16 @@ const COVER_WIDTH = 104;
 const CAPTION_HEIGHT = 62;
 /** Long enough that a word is typed before it is searched. */
 const SEARCH_DELAY_MS = 350;
+/** Cap disk prefetch per shelf so scrolling stays crisp without inflating RAM. */
+const COVER_PREFETCH_COUNT = 8;
+
+type Filter = "all" | "recent" | "bookmarked" | Genre;
 
 type Row =
   | { kind: "shelf"; key: string; genre: Genre | undefined }
-  | { kind: "books"; key: string; books: ReadonlyArray<BookCard> };
+  | { kind: "books"; key: string; books: ReadonlyArray<BookCard> }
+  | { kind: "recent"; key: string; book: RecentBookEntry }
+  | { kind: "bookmark"; key: string; entry: SavedBookmarkEntry };
 
 /** Popular already shows the same classics, so they only have a filter. */
 const WITHOUT_ROW: Genre = "Classics";
@@ -61,10 +76,12 @@ const useDelayed = (value: string) => {
 function BookTile({ book, width }: { book: BookCard; width: number }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const prefetch = usePrefetchBook();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t("library.bookBy", { title: book.title, author: book.author })}
+      onPressIn={() => prefetch(book.id)}
       onPress={() => router.navigate({ pathname: "/read/book/[bookId]", params: { bookId: book.id } })}
       className="active:opacity-80"
       style={{ width }}
@@ -88,7 +105,18 @@ function Shelf({ genre, onOpen }: { genre: Genre | undefined; onOpen: (genre: Ge
   const books = useBooks(genre, "");
   const width = genre ? COVER_WIDTH : POPULAR_WIDTH;
   const height = (width * 3) / 2 + CAPTION_HEIGHT;
-  const found = books.data?.pages[0]?.books ?? [];
+  const listed = books.data?.pages[0]?.books;
+  const found = listed ?? [];
+  // Warm upcoming covers into disk cache only so fast sideways swipes stay crisp with minimal RAM.
+  useEffect(() => {
+    const first = listed?.[0];
+    if (!listed || !first) {
+      return;
+    }
+    const { headers } = coverSource(first.id);
+    const urls = listed.slice(0, COVER_PREFETCH_COUNT).map((book) => coverSource(book.id).uri);
+    void Image.prefetch(urls, { cachePolicy: "disk", headers }).catch(() => {});
+  }, [listed]);
   if (books.isSuccess && found.length === 0) {
     return null;
   }
@@ -122,8 +150,10 @@ function Shelf({ genre, onOpen }: { genre: Genre | undefined; onOpen: (genre: Ge
           keyExtractor={({ id }) => String(id)}
           renderItem={({ item }) => <BookTile book={item} width={width} />}
           showsHorizontalScrollIndicator={false}
-          initialNumToRender={4}
+          initialNumToRender={5}
+          maxToRenderPerBatch={4}
           windowSize={3}
+          removeClippedSubviews
           keyboardShouldPersistTaps="handled"
           style={{ marginHorizontal: -MARGIN, minHeight: height, flexGrow: 0 }}
           contentContainerStyle={{ gap: GAP, paddingHorizontal: MARGIN }}
@@ -140,16 +170,224 @@ function Shelf({ genre, onOpen }: { genre: Genre | undefined; onOpen: (genre: Ge
   );
 }
 
+function RecentRow({ book }: { book: RecentBookEntry }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const scrolled = useReadingProgress((state) => state.scrolled[book.chapterId] ?? 0);
+  const progress = (book.done + scrolled) / (book.chapters ?? 1);
+  const subtitle =
+    book.chapter ||
+    t("library.chapterOf", { chapter: book.chapterId.split("-")[1] ?? 1, total: book.chapters ?? 1 });
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${t("library.resumeBook", { title: book.title })}, ${subtitle}`}
+      onPress={() => router.navigate({ pathname: "/read/[id]", params: { id: book.chapterId } })}
+      className="mb-3 flex-row items-center gap-3 rounded-[18px] border border-line bg-card p-3 active:opacity-80"
+    >
+      <View className="h-[72px] w-12 overflow-hidden rounded-lg bg-sand">
+        <BookCover {...book} small />
+      </View>
+      <View className="flex-1 gap-1">
+        <Text numberOfLines={1} className="font-strong text-[15px] leading-5 text-ink">
+          {book.title}
+        </Text>
+        <Text numberOfLines={1} className={`text-ink-soft ${TYPE.note}`}>
+          {subtitle}
+        </Text>
+        <View className="mt-1 h-1 overflow-hidden rounded-full bg-sand">
+          <Fill value={progress} color="bg-mind" />
+        </View>
+      </View>
+      <Icon name="arrow-right" size={18} color="ink-soft" />
+    </Pressable>
+  );
+}
+
+function BookmarkRow({ entry }: { entry: SavedBookmarkEntry }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const removeSavedBook = useReadingProgress((state) => state.removeSavedBook);
+  const open = () => {
+    if (entry.chapterId) {
+      router.navigate({ pathname: "/read/[id]", params: { id: entry.chapterId } });
+    } else {
+      router.navigate({ pathname: "/read/book/[bookId]", params: { bookId: entry.bookId } });
+    }
+  };
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t("library.bookBy", { title: entry.title, author: entry.author })}
+      onPress={open}
+      className="mb-3 flex-row items-center gap-3 rounded-[18px] border border-line bg-card p-3 active:opacity-80"
+    >
+      <View className="h-[72px] w-12 overflow-hidden rounded-lg bg-sand">
+        <BookCover id={entry.bookId} title={entry.title} author={entry.author} genre={entry.genre} small />
+      </View>
+      <View className="flex-1 gap-0.5">
+        <Text numberOfLines={1} className="font-strong text-[15px] leading-5 text-ink">
+          {entry.title}
+        </Text>
+        <Text numberOfLines={1} className={`text-ink-soft ${TYPE.note}`}>
+          {entry.chapter ?? entry.author}
+        </Text>
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t("library.bookmarkRemove", { title: entry.title })}
+        onPress={() => removeSavedBook(entry.bookId)}
+        className="h-12 w-12 items-center justify-center rounded-full active:opacity-60"
+      >
+        <Icon name="bookmark-check" size={20} color="mind" />
+      </Pressable>
+    </Pressable>
+  );
+}
+
+function RecentShelf({ books, onSeeAll }: { books: ReadonlyArray<RecentBookEntry>; onSeeAll: () => void }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  if (books.length === 0) {
+    return null;
+  }
+  return (
+    <View className="gap-3 pt-5">
+      <SectionTitle title={t("library.recent")}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t("library.seeAll")}, ${t("library.recent")}`}
+          hitSlop={14}
+          onPress={onSeeAll}
+          className="active:opacity-60"
+        >
+          <Text className={`text-ink-soft ${TYPE.note}`}>{t("library.seeAll")}</Text>
+        </Pressable>
+      </SectionTitle>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ marginHorizontal: -MARGIN, flexGrow: 0 }}
+        contentContainerStyle={{ gap: 10, paddingHorizontal: MARGIN }}
+      >
+        {books.slice(0, 6).map((book) => (
+          <Pressable
+            key={book.id}
+            accessibilityRole="button"
+            accessibilityLabel={t("library.resumeBook", { title: book.title })}
+            onPress={() => router.navigate({ pathname: "/read/[id]", params: { id: book.chapterId } })}
+            className="w-[224px] flex-row items-center gap-3 rounded-[18px] border border-line bg-card p-2.5 active:opacity-80"
+          >
+            <View className="h-[60px] w-10 overflow-hidden rounded-lg bg-sand">
+              <BookCover {...book} small />
+            </View>
+            <View className="flex-1 gap-0.5">
+              <Text numberOfLines={1} className="font-strong text-[14px] leading-5 text-ink">
+                {book.title}
+              </Text>
+              <Text numberOfLines={1} className={`text-ink-soft ${TYPE.label}`}>
+                {book.chapter || book.author}
+              </Text>
+            </View>
+            <Icon name="arrow-right" size={16} color="ink-soft" />
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+function BookmarkedShelf({
+  entries,
+  onSeeAll,
+}: {
+  entries: ReadonlyArray<SavedBookmarkEntry>;
+  onSeeAll: () => void;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  if (entries.length === 0) {
+    return null;
+  }
+  return (
+    <View className="gap-3 pt-5">
+      <SectionTitle title={t("library.bookmarked")}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t("library.seeAll")}, ${t("library.bookmarked")}`}
+          hitSlop={14}
+          onPress={onSeeAll}
+          className="active:opacity-60"
+        >
+          <Text className={`text-ink-soft ${TYPE.note}`}>{t("library.seeAll")}</Text>
+        </Pressable>
+      </SectionTitle>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ marginHorizontal: -MARGIN, flexGrow: 0 }}
+        contentContainerStyle={{ gap: 10, paddingHorizontal: MARGIN }}
+      >
+        {entries.slice(0, 6).map((entry) => (
+          <Pressable
+            key={entry.bookId}
+            accessibilityRole="button"
+            accessibilityLabel={t("library.bookBy", { title: entry.title, author: entry.author })}
+            onPress={() =>
+              entry.chapterId
+                ? router.navigate({ pathname: "/read/[id]", params: { id: entry.chapterId } })
+                : router.navigate({ pathname: "/read/book/[bookId]", params: { bookId: entry.bookId } })
+            }
+            className="w-[224px] flex-row items-center gap-3 rounded-[18px] border border-line bg-card p-2.5 active:opacity-80"
+          >
+            <View className="h-[60px] w-10 overflow-hidden rounded-lg bg-sand">
+              <BookCover
+                id={entry.bookId}
+                title={entry.title}
+                author={entry.author}
+                genre={entry.genre}
+                small
+              />
+            </View>
+            <View className="flex-1 gap-0.5">
+              <Text numberOfLines={1} className="font-strong text-[14px] leading-5 text-ink">
+                {entry.title}
+              </Text>
+              <Text numberOfLines={1} className={`text-ink-soft ${TYPE.label}`}>
+                {entry.chapter ?? entry.author}
+              </Text>
+            </View>
+            <Icon name="bookmark-check" size={16} color="mind" />
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
 function Filters({
   genres,
   value,
   onChange,
 }: {
   genres: ReadonlyArray<Genre>;
-  value: Genre | undefined;
-  onChange: (genre: Genre | undefined) => void;
+  value: Filter;
+  onChange: (next: Filter) => void;
 }) {
   const { t } = useTranslation();
+  const options: Array<Filter> = ["all", "recent", "bookmarked", ...genres];
+  const labelFor = (option: Filter) => {
+    if (option === "all") {
+      return t("library.allPicks");
+    }
+    if (option === "recent") {
+      return t("library.recent");
+    }
+    if (option === "bookmarked") {
+      return t("library.bookmarked");
+    }
+    return genreText(option, t);
+  };
   return (
     <ScrollView
       horizontal
@@ -158,21 +396,21 @@ function Filters({
       style={{ marginHorizontal: -MARGIN, flexGrow: 0 }}
       contentContainerStyle={{ gap: 8, paddingHorizontal: MARGIN, paddingVertical: 7 }}
     >
-      {[undefined, ...genres].map((genre) => {
-        const selected = genre === value;
+      {options.map((option) => {
+        const selected = option === value;
         return (
           <Pressable
-            key={genre ?? "all"}
+            key={option}
             accessibilityRole="button"
             accessibilityState={{ selected }}
             hitSlop={{ top: 7, bottom: 7 }}
-            onPress={() => onChange(genre)}
+            onPress={() => onChange(option)}
             className={`min-h-[34px] justify-center rounded-full px-4 ${selected ? "bg-ink" : "bg-sand"}`}
           >
             <Text
               className={`text-[12px] leading-4 ${selected ? "font-strong text-on-ink" : "font-note text-ink-soft"}`}
             >
-              {genre ? genreText(genre, t) : t("library.allPicks")}
+              {labelFor(option)}
             </Text>
           </Pressable>
         );
@@ -188,28 +426,39 @@ export default function LibraryScreen() {
   const [filtersTop, setFiltersTop] = useState(0);
   const cover = (useWindowDimensions().width - MARGIN * 2 - GAP * (COLUMNS - 1)) / COLUMNS;
   const [typed, setTyped] = useState("");
-  const [genre, setGenre] = useState<Genre>();
+  const [filter, setFilter] = useState<Filter>("all");
   const search = useDelayed(typed.trim());
   const shelf = useShelf();
+  const recents = useReadingProgress((state) => state.recents);
+  const savedBooks = useReadingProgress((state) => state.savedBooks);
+  const mergedRecents = mergeRecentEntries(recents, shelf.data?.reading ?? []);
+
+  const genre = filter !== "all" && filter !== "recent" && filter !== "bookmarked" ? filter : undefined;
   const books = useBooks(genre, search);
   const genres = shelf.data?.genres ?? [];
   const total = books.data?.pages[0]?.total ?? 0;
-  const browsing = !genre && !search;
-  const failed = books.isError ? books : shelf.isError ? shelf : undefined;
+  const browsing = filter === "all" && !search;
+  const viewingPersonal = !search && (filter === "recent" || filter === "bookmarked");
+  const failed = viewingPersonal ? undefined : books.isError ? books : shelf.isError ? shelf : undefined;
 
   /** Only while the server is still collecting its first books. */
   const empty = browsing && books.isSuccess && total === 0;
-  const rows: Array<Row> = browsing
-    ? [undefined, ...genres.filter((each) => each !== WITHOUT_ROW)].map((each) => ({
-        kind: "shelf",
-        key: each ?? "popular",
-        genre: each,
-      }))
-    : rowsOf(books.data?.pages.flatMap((page) => page.books) ?? []);
+  const rows: Array<Row> =
+    !search && filter === "recent"
+      ? mergedRecents.map((book) => ({ kind: "recent", key: `r-${book.id}`, book }))
+      : !search && filter === "bookmarked"
+        ? savedBooks.map((entry) => ({ kind: "bookmark", key: `b-${entry.bookId}`, entry }))
+        : browsing
+          ? [undefined, ...genres.filter((each) => each !== WITHOUT_ROW)].map((each) => ({
+              kind: "shelf",
+              key: each ?? "popular",
+              genre: each,
+            }))
+          : rowsOf(books.data?.pages.flatMap((page) => page.books) ?? []);
 
-  /** From far down the page, the genre would otherwise open below what is on screen. */
-  const openGenre = (next: Genre) => {
-    setGenre(next);
+  /** From far down the page, the tab would otherwise open below what is on screen. */
+  const openFilter = (next: Filter) => {
+    setFilter(next);
     list.current?.scrollToOffset({ offset: filtersTop, animated: false });
   };
 
@@ -237,10 +486,17 @@ export default function LibraryScreen() {
         ref={list}
         data={failed || empty ? [] : rows}
         keyExtractor={({ key }) => key}
-        renderItem={({ item }) =>
-          item.kind === "shelf" ? (
-            <Shelf genre={item.genre} onOpen={openGenre} />
-          ) : (
+        renderItem={({ item }) => {
+          if (item.kind === "shelf") {
+            return <Shelf genre={item.genre} onOpen={openFilter} />;
+          }
+          if (item.kind === "recent") {
+            return <RecentRow book={item.book} />;
+          }
+          if (item.kind === "bookmark") {
+            return <BookmarkRow entry={item.entry} />;
+          }
+          return (
             <View
               className={`flex-row pb-5 ${books.isPlaceholderData ? "opacity-40" : ""}`}
               style={{ gap: GAP }}
@@ -249,8 +505,8 @@ export default function LibraryScreen() {
                 <BookTile key={book.id} book={book} width={cover} />
               ))}
             </View>
-          )
-        }
+          );
+        }}
         initialNumToRender={3}
         windowSize={5}
         keyboardShouldPersistTaps="handled"
@@ -258,23 +514,48 @@ export default function LibraryScreen() {
         contentContainerStyle={{ paddingHorizontal: MARGIN, paddingTop: 8, paddingBottom: 48 }}
         onEndReachedThreshold={1}
         onEndReached={() => {
-          if (!browsing && books.hasNextPage && !books.isFetchingNextPage) {
+          if (!browsing && !viewingPersonal && books.hasNextPage && !books.isFetchingNextPage) {
             void books.fetchNextPage();
           }
         }}
         ListHeaderComponent={
           <>
-            {search ? null : <KeepReading books={shelf.data?.reading ?? []} margin={MARGIN} />}
+            {search ? null : (
+              <>
+                <KeepReading
+                  books={shelf.data?.reading.length ? shelf.data.reading : mergedRecents.slice(0, 1)}
+                  margin={MARGIN}
+                />
+                {browsing ? (
+                  <>
+                    <RecentShelf books={mergedRecents} onSeeAll={() => openFilter("recent")} />
+                    <BookmarkedShelf entries={savedBooks} onSeeAll={() => openFilter("bookmarked")} />
+                  </>
+                ) : null}
+              </>
+            )}
             <View
-              className={`pb-4 ${!search && shelf.data?.reading.length ? "pt-5" : ""}`}
+              className={`pb-4 ${!search && (mergedRecents.length > 0 || (browsing && savedBooks.length > 0)) ? "pt-5" : ""}`}
               onLayout={({ nativeEvent }) => setFiltersTop(nativeEvent.layout.y)}
             >
-              <Filters genres={genres} value={genre} onChange={setGenre} />
+              <Filters genres={genres} value={filter} onChange={setFilter} />
             </View>
             {browsing || failed ? null : (
               <View className="pb-3">
-                <SectionTitle title={search ? t("library.results") : genre ? genreText(genre, t) : ""}>
-                  {books.isSuccess && !books.isPlaceholderData ? (
+                <SectionTitle
+                  title={
+                    search
+                      ? t("library.results")
+                      : filter === "recent"
+                        ? t("library.recent")
+                        : filter === "bookmarked"
+                          ? t("library.bookmarked")
+                          : genre
+                            ? genreText(genre, t)
+                            : ""
+                  }
+                >
+                  {!viewingPersonal && books.isSuccess && !books.isPlaceholderData ? (
                     <Text className={`text-ink-soft ${TYPE.note}`}>
                       {t("library.titles", { count: total, amount: numberText(total) })}
                     </Text>
@@ -295,6 +576,12 @@ export default function LibraryScreen() {
                 onPress={() => void Promise.all([books.refetch(), shelf.refetch()])}
               />
             </View>
+          ) : !search && filter === "recent" ? (
+            <Text className={`py-10 text-center text-ink-soft ${TYPE.body}`}>{t("library.noRecent")}</Text>
+          ) : !search && filter === "bookmarked" ? (
+            <Text className={`py-10 text-center text-ink-soft ${TYPE.body}`}>
+              {t("library.noBookmarked")}
+            </Text>
           ) : books.isPending ? (
             <ActivityIndicator colorClassName="accent-ink" size="large" className="py-16" />
           ) : (
@@ -304,7 +591,7 @@ export default function LibraryScreen() {
           )
         }
         ListFooterComponent={
-          books.isFetchingNextPage ? (
+          !viewingPersonal && books.isFetchingNextPage ? (
             <ActivityIndicator colorClassName="accent-ink" className="py-6" />
           ) : undefined
         }

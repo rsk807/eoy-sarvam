@@ -410,6 +410,12 @@ export const gu: Dictionary = {
     stopTitle: "{{title}} વાંચવાનું બંધ કરવું છે?",
     stopNote:
       "આ પુસ્તક આ લિસ્ટમાંથી નીકળી જશે. તમારા કૉઇન અને પૂરાં કરેલાં ચેપ્ટર રહેશે, અને તમે તેને ગમે ત્યારે ફરી ખોલી શકો છો.",
+    recent: "તાજેતરનું",
+    bookmarked: "બુકમાર્ક કરેલ",
+    noRecent: "તમે ખોલેલાં પુસ્તકો અહીં દેખાશે.",
+    noBookmarked: "અહીં સાચવવા માટે પુસ્તક કે ચેપ્ટર પર બુકમાર્ક આઇકન દબાવો.",
+    bookmarkAdd: "{{title}} બુકમાર્ક કરો",
+    bookmarkRemove: "{{title}} નો બુકમાર્ક હટાવો",
   },
   genres: {
     book: "પુસ્તક",
@@ -443,6 +449,9 @@ export const gu: Dictionary = {
     speed: "સ્પીડ {{speed}}",
     languageLabel: "વાંચવાની ભાષા {{language}}. ભાષા બદલો",
     chapterDone: "ચેપ્ટર પૂરું થયું",
+    jumpToAudio: "ચાલુ ઑડિયો પર જાઓ",
+    bookmark: "આ જગ્યા બુકમાર્ક કરો",
+    bookmarked: "બુકમાર્ક હટાવો",
   },
   quiz: {
     label: "AI ક્વિઝ",

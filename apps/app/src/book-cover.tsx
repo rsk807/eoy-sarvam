@@ -53,8 +53,9 @@ export function BookCover({ small = false, ...book }: Book & { small?: boolean }
     <Image
       source={coverSource(book.id)}
       recyclingKey={String(book.id)}
+      cachePolicy="memory-disk"
       contentFit="cover"
-      transition={150}
+      transition={100}
       onError={() => setMissing(book.id)}
       style={{ width: "100%", height: "100%" }}
       accessible={false}

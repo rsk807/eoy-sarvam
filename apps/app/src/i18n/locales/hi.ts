@@ -410,6 +410,12 @@ export const hi: Dictionary = {
     stopTitle: "{{title}} पढ़ना बंद करें?",
     stopNote:
       "यह किताब इस लिस्ट से हट जाएगी। आपके कॉइन और पूरे किए हुए चैप्टर बने रहेंगे, और आप इसे कभी भी फिर खोल सकते हैं।",
+    recent: "हाल ही में",
+    bookmarked: "बुकमार्क",
+    noRecent: "जो किताबें आप खोलते हैं वे यहाँ दिखेंगी।",
+    noBookmarked: "किताब या चैप्टर को यहाँ सहेजने के लिए बुकमार्क आइकन दबाएं।",
+    bookmarkAdd: "{{title}} को बुकमार्क करें",
+    bookmarkRemove: "{{title}} का बुकमार्क हटाएं",
   },
   genres: {
     book: "किताब",
@@ -443,6 +449,9 @@ export const hi: Dictionary = {
     speed: "स्पीड {{speed}}",
     languageLabel: "पढ़ने की भाषा {{language}}। भाषा बदलें",
     chapterDone: "चैप्टर पूरा हुआ",
+    jumpToAudio: "चल रहे ऑडियो पर जाएं",
+    bookmark: "इस जगह को बुकमार्क करें",
+    bookmarked: "बुकमार्क हटाएं",
   },
   quiz: {
     label: "AI क्विज़",
