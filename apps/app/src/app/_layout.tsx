@@ -22,7 +22,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { AppLock } from "@/app-lock";
-import { syncBlocker } from "@/blocker";
+import { syncBlocker, syncWords } from "@/blocker";
 import { useColor } from "@/colors";
 import { Live } from "@/live";
 import { recoverUnlock } from "@/me";
@@ -86,9 +86,16 @@ export default function RootLayout() {
   }, [ready]);
 
   useEffect(() => {
-    if (signedIn && onboarded) {
-      syncBlocker(t);
+    if (!signedIn || !onboarded) {
+      return undefined;
     }
+    syncBlocker(t);
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        syncWords(t);
+      }
+    });
+    return () => subscription.remove();
   }, [signedIn, onboarded, t]);
 
   useEffect(() => {

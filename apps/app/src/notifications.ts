@@ -158,6 +158,10 @@ export const cancelReminders = () =>
     ]);
   });
 
+/** What the blocker posts when it covers an app. Our screen says the same, so it can go. */
+const BLOCKER_NOTIFICATION = "expo-notifications://foreign_notifications?id=9002";
+export const clearBlockerNotification = () => dismissNotificationAsync(BLOCKER_NOTIFICATION);
+
 const readAccess = async () => {
   if (!(await getPermissionsAsync()).granted) {
     return "denied" as const;

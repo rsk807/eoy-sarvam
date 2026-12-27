@@ -1,23 +1,21 @@
 import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
 import LottieView from "lottie-react-native";
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 
 import { AgentDot } from "@/agent-dot";
 import { getSecondsLeft } from "@/blocker";
-import { BookCover } from "@/book-cover";
 import { CARD, RoundButton, TYPE } from "@/design";
 import { weekdayText } from "@/i18n/format";
 import { longestBreak, messageOf, useMe } from "@/me";
 import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
 import { Fill, Pop, Rise, RollingNumber } from "@/motion";
-import { useBooks, useShelf } from "@/reading";
-import { FOCUS_TARGET, READING_REWARD } from "@/rewards";
+import { FOCUS_TARGET } from "@/rewards";
 import { Scene } from "@/scene";
 import { useLanguage } from "@/settings";
+import { useSuggestion } from "@/suggestion";
 import { TabPage } from "@/tab-bar";
 import { clockText, useEverySecond } from "@/time";
 import { useTodos } from "@/todos";
@@ -135,54 +133,6 @@ function Week({ today, activeDays }: Pick<Me, "today" | "activeDays">) {
 
 /** The size of a book cover. */
 const ART = { width: 104, height: 156 };
-
-type Suggestion = {
-  art: ReactNode;
-  note: string;
-  title: string;
-  action: string;
-  onPress: () => void;
-};
-
-/** The book they are reading, or one to start with. */
-const useSuggestion = (): Suggestion | undefined => {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const shelf = useShelf();
-  const [resume] = shelf.data?.reading ?? [];
-  const books = useBooks(undefined, "");
-  const pick = books.data?.pages[0]?.books[0];
-
-  // Otherwise a second suggestion would replace the first one while they are reaching for it.
-  if (shelf.isLoading || (!resume && books.isLoading)) {
-    return undefined;
-  }
-  if (resume) {
-    return {
-      art: <BookCover {...resume} />,
-      note: t("home.keepReading"),
-      title: resume.title,
-      action: t("home.read"),
-      onPress: () => router.navigate({ pathname: "/read/[id]", params: { id: resume.chapterId } }),
-    };
-  }
-  return {
-    art: pick ? (
-      <BookCover {...pick} />
-    ) : (
-      <View className="flex-1 items-center justify-center bg-mind-soft">
-        <Icon name="book-open" size={32} color="mind" />
-      </View>
-    ),
-    note: t("home.nextUp"),
-    title: t("common.readFor", { points: READING_REWARD, coin: t("coins.mind") }),
-    action: t("home.read"),
-    onPress: () =>
-      pick
-        ? router.navigate({ pathname: "/read/book/[bookId]", params: { bookId: pick.id } })
-        : router.navigate("/read"),
-  };
-};
 
 /** Ends the lock when there are coins for it. */
 function BreakButton({ me }: { me: Me }) {
