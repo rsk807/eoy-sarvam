@@ -1,6 +1,6 @@
 /** Every text in the app. The other languages have the same keys, which their type checks. */
 export const en = {
-  units: { min: "min", sec: "s", kg: "kg", cm: "cm", liters: "{{liters}}L" },
+  units: { min: "min", sec: "s", kg: "kg", cm: "cm", hour: "h", ml: "ml", liters: "{{liters}}L" },
   common: {
     back: "Back",
     cancel: "Cancel",
@@ -233,6 +233,16 @@ export const en = {
     comingUp: "{{open}} coming up",
     addOne: "Add one",
   },
+  glass: {
+    size: "Glass size",
+    title: "How big is your glass?",
+    perDay_one: "{{liters}} L a day is {{count}} glass.",
+    perDay_other: "{{liters}} L a day is {{count}} glasses.",
+    mine: "My glass holds",
+    range: "Pick {{min}} to {{max}} ml.",
+    save: "Save",
+    later: "Not now",
+  },
   reminders: {
     title: "Notifications",
     rowNote: "Reminders and quiet hours",
@@ -241,6 +251,16 @@ export const en = {
     streakWhen: "{{time}}, if today is still empty",
     water: "Water",
     waterWhen: "Every 2 hours until done",
+    waterEvery: "Every {{time}} until done",
+    waterTiming: "When to remind",
+    setTimes: "Set times",
+    timer: "Timer",
+    timerEvery: "Remind me every",
+    timerRange: "Pick {{min}} to {{max}} minutes.",
+    timerNote: "Each glass starts the timer again. It can be late when Android saves battery.",
+    timerTitle: "Time for a glass of water",
+    glassesToGo_one: "{{count}} glass to go today.",
+    glassesToGo_other: "{{count}} glasses to go today.",
     todos: "To-dos",
     todosWhen: "{{time}}, when one is due",
     late: "Android can show a reminder up to an hour late.",

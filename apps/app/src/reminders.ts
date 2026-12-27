@@ -27,9 +27,14 @@ export const ALL_ON: ReminderSwitches = { streak: true, water: true, todos: true
 export type QuietHours = { on: boolean; from: number; to: number };
 export const NIGHT: QuietHours = { on: true, from: 23 * HOUR, to: 7 * HOUR };
 
+/** Counts from `since` or from the last glass, whichever is later. */
+export type WaterTimer = { on: boolean; minutes: number; since: number };
+export const NO_TIMER: WaterTimer = { on: false, minutes: 30, since: 0 };
+export const TIMER_LIMITS = { min: 15, max: 240 };
+
 export type Reminder = { id: string; at: number } & (
   | { kind: "streak"; streak: number }
-  | { kind: "water"; glasses: number }
+  | { kind: "water"; glasses: number; left: number; timed: boolean }
   | { kind: "todos"; todos: Array<Pick<Todo, "id" | "title">> }
 );
 
@@ -61,6 +66,31 @@ const timeOn = (now: number, days: number, minutes: number) => {
   return new Date(today.getFullYear(), today.getMonth(), today.getDate() + days, 0, minutes).getTime();
 };
 
+const fixedWaterTimes = (now: number, lastGlassAt: number) =>
+  Array.from({ length: WATER_DAYS }, (_day, day) =>
+    WATER_AT.map((minutes) => {
+      const at = timeOn(now, day, minutes);
+      return { at, id: `water-${dayInIndia(at)}-${minutes}` };
+    }),
+  )
+    .flat()
+    .filter(({ at }) => at - lastGlassAt >= JUST_DRANK_MS);
+
+/** For the next 24 hours. Counting from a saved moment keeps the times the same however often this runs. */
+const timedWaterTimes = (now: number, lastGlassAt: number, { minutes, since }: WaterTimer) => {
+  const start = Math.max(since, lastGlassAt);
+  const step = minutes * MINUTE_MS;
+  const first = Math.max(1, Math.ceil((now - LATE_MS - start) / step));
+  const last = Math.floor((now + DAY * MINUTE_MS - start) / step);
+  return Array.from({ length: Math.max(0, last - first + 1) }, (_time, index) => {
+    const at = start + (first + index) * step;
+    return { at, id: `water-timer-${at}` };
+  }).filter(
+    // The next day starts in the morning, also for someone without quiet hours.
+    ({ at }) => dayInIndia(at) === dayInIndia(now) || minutesOf(new Date(at)) >= NIGHT.to,
+  );
+};
+
 type Known = {
   now: number;
   /** Undefined until it is loaded. */
@@ -70,6 +100,7 @@ type Known = {
   goal: number;
   lastGlassAt: number | undefined;
   switches: ReminderSwitches;
+  timer: WaterTimer;
   quiet: QuietHours;
 };
 
@@ -77,7 +108,7 @@ type Known = {
  * Every reminder that should come, as far as we know now. Our code does not run when one is shown, so this runs again
  * whenever something changes. One that is up to an hour old stays in, because Android may still be about to show it.
  */
-export const planReminders = ({ now, me, todos, goal, lastGlassAt = 0, switches, quiet }: Known) => {
+export const planReminders = ({ now, me, todos, goal, lastGlassAt = 0, switches, timer, quiet }: Known) => {
   const soon = (at: number) => at > now - LATE_MS;
   // Yesterday's numbers say nothing about today.
   const known = me?.today === dayInIndia(now) ? me : undefined;
@@ -93,13 +124,11 @@ export const planReminders = ({ now, me, todos, goal, lastGlassAt = 0, switches,
 
   if (switches.water && known) {
     const enough = Math.min(goal, known.water.cap);
-    for (let day = 0; day < WATER_DAYS; day += 1) {
-      for (const minutes of WATER_AT) {
-        const at = timeOn(now, day, minutes);
-        const glasses = dayInIndia(at) === known.today ? known.water.glasses : 0;
-        if (soon(at) && !isQuiet(minutes, quiet) && glasses < enough && at - lastGlassAt >= JUST_DRANK_MS) {
-          reminders.push({ id: `water-${dayInIndia(at)}-${minutes}`, kind: "water", at, glasses });
-        }
+    const times = timer.on ? timedWaterTimes(now, lastGlassAt, timer) : fixedWaterTimes(now, lastGlassAt);
+    for (const { at, id } of times) {
+      const glasses = dayInIndia(at) === known.today ? known.water.glasses : 0;
+      if (soon(at) && !isQuiet(minutesOf(new Date(at)), quiet) && glasses < enough) {
+        reminders.push({ id, kind: "water", at, glasses, left: goal - glasses, timed: timer.on });
       }
     }
   }

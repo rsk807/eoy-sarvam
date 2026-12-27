@@ -15,6 +15,7 @@ import { useLanguage, useSettings } from "@/settings";
 import { SwitchRow } from "@/switch-row";
 import { COINS, ErrorText, Icon, SafeArea, SmallButton } from "@/ui";
 import type { IconName } from "@/ui";
+import { GlassSizeRow, WaterTiming, useIntervalText } from "@/water-settings";
 
 const LOOKS: Record<ReminderKind, { icon: IconName; coin: keyof typeof COINS }> = {
   streak: { icon: "flame", coin: "strength" },
@@ -60,13 +61,16 @@ function Blocked() {
 function ReminderRow({ kind }: { kind: ReminderKind }) {
   const { t } = useTranslation();
   const language = useLanguage();
-  const { reminders, setReminder, quietHours } = useSettings();
+  const { reminders, setReminder, quietHours, waterTimer } = useSettings();
+  const intervalText = useIntervalText();
   const { icon, coin } = LOOKS[kind];
   const notes = {
     streak: t("reminders.streakWhen", {
       time: timeText(timeAt(streakTime(quietHours) ?? streakTime(NIGHT) ?? 0), language),
     }),
-    water: t("reminders.waterWhen"),
+    water: waterTimer.on
+      ? t("reminders.waterEvery", { time: intervalText(waterTimer.minutes) })
+      : t("reminders.waterWhen"),
     todos: t("reminders.todosWhen", { time: timeText(timeAt(TODOS_AT), language) }),
   };
   return (
@@ -171,6 +175,7 @@ function QuietHours() {
 
 export default function NotificationsScreen() {
   const { t } = useTranslation();
+  const reminders = useSettings((settings) => settings.reminders);
   const goBack = useGoBack();
   return (
     <SafeArea className="flex-1 bg-canvas">
@@ -189,6 +194,8 @@ export default function NotificationsScreen() {
           {REMINDER_KINDS.map((kind, index) => (
             <View key={kind} className={index > 0 ? "border-t border-line" : ""}>
               <ReminderRow kind={kind} />
+              {kind === "water" && reminders.water ? <WaterTiming /> : null}
+              {kind === "water" ? <GlassSizeRow /> : null}
             </View>
           ))}
         </Card>

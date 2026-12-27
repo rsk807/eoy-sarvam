@@ -19,6 +19,7 @@ const usePlan = () => {
   const goal = useTargetGlasses();
   const switches = useSettings((settings) => settings.reminders);
   const quiet = useSettings((settings) => settings.quietHours);
+  const timer = useSettings((settings) => settings.waterTimer);
   const lastGlassAt = useSettings((settings) => settings.lastGlassAt);
   const [openedAt, setOpenedAt] = useState(Date.now);
 
@@ -33,8 +34,8 @@ const usePlan = () => {
 
   useEffect(() => {
     const now = Math.max(openedAt, Date.now());
-    void applyPlan(planReminders({ now, me, todos, goal, lastGlassAt, switches, quiet }), quiet, t);
-  }, [openedAt, me, todos, goal, lastGlassAt, switches, quiet, t]);
+    void applyPlan(planReminders({ now, me, todos, goal, lastGlassAt, switches, timer, quiet }), quiet, t);
+  }, [openedAt, me, todos, goal, lastGlassAt, switches, timer, quiet, t]);
 };
 
 /** Opens what the reminder was about, also when the tap started the app. */

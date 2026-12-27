@@ -20,7 +20,7 @@ import { TabPage } from "@/tab-bar";
 import { clockText, useEverySecond } from "@/time";
 import { useTodos } from "@/todos";
 import { COINS, ErrorText, Icon, SmallButton } from "@/ui";
-import { glassesText, useDrink, useTargetGlasses } from "@/water";
+import { useDrink, useGlassesText, useTargetGlasses } from "@/water";
 
 import streakFire from "../../../assets/streak-fire.json";
 
@@ -207,6 +207,7 @@ function NextUp({ me }: { me: Me }) {
 function WaterCard({ glasses }: { glasses: number }) {
   const { t } = useTranslation();
   const target = useTargetGlasses();
+  const glassesText = useGlassesText();
   const { drink, isPending, error } = useDrink();
   const left = Math.max(0, target - glasses);
   return (
@@ -226,7 +227,7 @@ function WaterCard({ glasses }: { glasses: number }) {
           {t("home.glasses", { glasses, count: target })}
         </Text>
         <Text numberOfLines={2} className={`text-ink-soft ${TYPE.note}`} style={TABULAR}>
-          {left > 0 ? t("home.glassesLeft", { left, amount: glassesText(left, t) }) : t("home.goalReached")}
+          {left > 0 ? t("home.glassesLeft", { left, amount: glassesText(left) }) : t("home.goalReached")}
         </Text>
       </View>
       <View className="h-1.5 overflow-hidden rounded-full bg-sand">

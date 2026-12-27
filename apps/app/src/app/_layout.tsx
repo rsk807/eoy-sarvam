@@ -145,6 +145,7 @@ export default function RootLayout() {
                 <Stack.Screen name="unlocked" options={{ animation: "fade" }} />
                 <Stack.Screen name="agent-finished" options={{ animation: "fade" }} />
                 <Stack.Screen name="notifications" />
+                <Stack.Screen name="glass-size" options={SHEET} />
               </Stack.Protected>
               <Stack.Protected guard={signedIn} redirectTo={start}>
                 <Stack.Screen name="setup/pair" />

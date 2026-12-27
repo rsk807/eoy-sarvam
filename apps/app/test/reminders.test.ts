@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { ALL_ON, NIGHT, isQuiet, isQuietNow, planReminders, streakTime } from "@/reminders";
+import { ALL_ON, NIGHT, NO_TIMER, isQuiet, isQuietNow, planReminders, streakTime } from "@/reminders";
 
 const HOUR = 60;
 const TODAY = "2026-12-26";
@@ -26,6 +26,7 @@ const plan = (known: Partial<Known> = {}) =>
     goal: 8,
     lastGlassAt: undefined,
     switches: ALL_ON,
+    timer: NO_TIMER,
     quiet: NIGHT,
     ...known,
   });
@@ -164,4 +165,46 @@ test("the break warning is quiet from the first minute of quiet hours to the las
   ]);
   expect(quietAt(1, { ...NIGHT, on: false })).toBe(false);
   expect(quietAt(14, { on: true, from: 13 * HOUR, to: 15 * HOUR })).toBe(true);
+});
+
+const timer = (minutes: number, since: string, day = TODAY) => ({ on: true, minutes, since: at(since, day) });
+
+test("the water timer replaces the set times and keeps its rhythm whenever it is planned again", () => {
+  const every = timer(45, "14:10");
+  const planned = times("water", { now: at("14:10"), timer: every });
+  expect(planned.slice(0, 3)).toEqual(["12-26 14:55", "12-26 15:40", "12-26 16:25"]);
+  expect(times("water", { now: at("14:40"), timer: every }).slice(0, 3)).toEqual(planned.slice(0, 3));
+  const reminders = only("water", { now: at("14:10"), timer: every });
+  expect(new Set(reminders.map(({ id }) => id)).size).toBe(reminders.length);
+  expect(reminders.every(({ id }) => id.startsWith("water-timer-"))).toBe(true);
+});
+
+test("a glass starts the water timer again", () => {
+  const known = { timer: timer(30, "14:00"), me: { ...ME, water: { glasses: 1, cap: 6 } } };
+  const [next] = only("water", { ...known, now: at("14:20"), lastGlassAt: at("14:20") });
+  expect(next).toMatchObject({ at: at("14:50"), glasses: 1, left: 7 });
+});
+
+test("the water timer is silent at night and starts again in the morning", () => {
+  const planned = times("water", { now: at("21:00"), timer: timer(30, "21:00") });
+  expect(planned.slice(0, 4)).toEqual(["12-26 21:30", "12-26 22:00", "12-27 07:00", "12-27 07:30"]);
+  const awake = times("water", {
+    now: at("23:00"),
+    timer: timer(30, "23:00"),
+    quiet: { ...NIGHT, on: false },
+  });
+  expect(awake.slice(0, 2)).toEqual(["12-26 23:30", "12-27 07:00"]);
+});
+
+test.each([
+  ["goal", { glasses: 5, cap: 6 }, 5],
+  ["daily cap", { glasses: 6, cap: 6 }, 8],
+])("the water timer waits for tomorrow after the %s", (_name, water, goal) => {
+  const known = { now: at("15:00"), timer: timer(60, "15:00"), me: { ...ME, water }, goal };
+  expect(times("water", known)[0]).toBe("12-27 07:00");
+  expect(only("water", known)[0]).toMatchObject({ glasses: 0, left: goal });
+});
+
+test("switching water off also stops the water timer", () => {
+  expect(times("water", { timer: timer(30, "07:00"), switches: { ...ALL_ON, water: false } })).toEqual([]);
 });

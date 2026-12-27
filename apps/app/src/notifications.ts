@@ -63,6 +63,12 @@ const contentOf = (reminder: Reminder, t: TFunction) => {
         body: t("reminders.streakText"),
       };
     case "water":
+      if (reminder.timed) {
+        return {
+          title: t("reminders.timerTitle"),
+          body: t("reminders.glassesToGo", { count: reminder.left }),
+        };
+      }
       return {
         title: t("reminders.waterTitle"),
         body:
