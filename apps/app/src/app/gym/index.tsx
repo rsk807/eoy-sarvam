@@ -67,7 +67,7 @@ function Ready({ status, paid, over }: { status: GymStatus; paid: boolean; over:
             busy={start.isPending}
             disabled={paid}
             onPress={() => {
-              saveWorkout({ ids: ideas.ids, done: [] });
+              saveWorkout({ ids: ideas.ids, sets: {} });
               start.mutate();
             }}
           />
@@ -153,7 +153,12 @@ function Running({
             </Text>
           </Ring>
           <View className="flex-1 gap-1">
-            <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
+            <Text
+              accessibilityRole="header"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              className={`text-ink ${TYPE.headline}`}
+            >
               {t(enough ? "gym.enough" : "gym.keepGoing")}
             </Text>
             <Text className={`text-scene-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>

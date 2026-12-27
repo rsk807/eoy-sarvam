@@ -14,6 +14,8 @@ import { AcceptedPill, Refusal, Viewfinder, usePhoto } from "@/photo-check";
 import { ScenePage } from "@/scene";
 import { useSettings } from "@/settings";
 import { Button, COINS, ErrorText, Icon, SafeArea } from "@/ui";
+import { usePlan } from "@/workout-ideas";
+import { setsText } from "@/workout-plan";
 
 const COIN = COINS.strength;
 /** The button moves up with the keyboard, and the text field has to stay above it. */
@@ -68,19 +70,22 @@ function Prove({ id }: { id: string }) {
   const check = useCheckWorkout(id);
   const [photo, setPhoto] = usePhoto();
   const workout = useSettings((settings) => settings.workout);
-  /** What they ticked off is a start, and they can still change it. */
-  const [ticked] = useState(() =>
-    (workout?.done ?? [])
+  const planOf = usePlan();
+  /** The sets they did are a start, and they can still change it. */
+  const [counted] = useState(() =>
+    (workout?.ids ?? [])
       .filter(isExercise)
-      .map((done) => t(`exercises.${done}`))
+      .map((id) => ({ id, sets: workout?.sets[id] ?? 0 }))
+      .filter(({ sets }) => sets > 0)
+      .map(({ id, sets }) => `${t(`exercises.${id}`)} ${setsText({ ...planOf(id), sets }, t)}`)
       .join(", "),
   );
-  const [text, setText] = useState(ticked);
+  const [text, setText] = useState(counted);
   const [leaving, setLeaving] = useState(false);
   const words = text.trim();
   const { data: result, variables: sent, error, isPending } = check;
 
-  usePreventRemove(!result?.done && !leaving && (photo !== undefined || words !== ticked), ({ repeat }) =>
+  usePreventRemove(!result?.done && !leaving && (photo !== undefined || words !== counted), ({ repeat }) =>
     Alert.alert(t("gym.leaveTitle"), t("gym.leaveText"), [
       { text: t("maths.stay"), style: "cancel" },
       {

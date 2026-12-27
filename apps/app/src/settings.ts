@@ -95,8 +95,18 @@ export type GymStatus = z.infer<typeof gymStatusSchema>;
 const workoutSchema = z.object({
   /** The exercises that were suggested when it started. */
   ids: z.array(z.string()),
-  /** The ones they ticked off, in that order. */
-  done: z.array(z.string()),
+  /** How many sets of each exercise are done. */
+  sets: z.record(z.string(), z.number()).default({}),
+  /** A set that runs by the clock, or the rest after one. */
+  timer: z
+    .object({
+      kind: z.enum(["set", "rest"]),
+      id: z.string(),
+      seconds: z.number(),
+      /** In milliseconds, on this phone's clock. */
+      endsAt: z.number(),
+    })
+    .optional(),
 });
 export type Workout = z.infer<typeof workoutSchema>;
 
