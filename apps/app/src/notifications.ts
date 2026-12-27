@@ -160,7 +160,30 @@ export const cancelReminders = () =>
 
 /** What the blocker posts when it covers an app. Our screen says the same, so it can go. */
 const BLOCKER_NOTIFICATION = "expo-notifications://foreign_notifications?id=9002";
-export const clearBlockerNotification = () => dismissNotificationAsync(BLOCKER_NOTIFICATION);
+const BREAK_CHANNEL = "breaks";
+const BREAK_WARNING = "break-warning";
+
+export const warnBreakEnds = async (t: TFunction) => {
+  await setNotificationChannelAsync(BREAK_CHANNEL, {
+    name: t("reminders.breaks"),
+    // It has to show on top of the app they are in.
+    importance: AndroidImportance.HIGH,
+    sound: null,
+  });
+  await scheduleNotificationAsync({
+    identifier: BREAK_WARNING,
+    content: {
+      title: t("reminders.breakWarning"),
+      body: t("reminders.breakWarningText"),
+      threadIdentifier: BREAK_WARNING,
+    },
+    trigger: { channelId: BREAK_CHANNEL },
+  });
+};
+
+/** Once our screen says that the break is over, no notification has to. */
+export const clearBreakNotifications = () =>
+  Promise.all([BLOCKER_NOTIFICATION, BREAK_WARNING].map((id) => dismissNotificationAsync(id)));
 
 const readAccess = async () => {
   if (!(await getPermissionsAsync()).granted) {

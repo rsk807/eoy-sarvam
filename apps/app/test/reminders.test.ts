@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { ALL_ON, NIGHT, isQuiet, planReminders, streakTime } from "@/reminders";
+import { ALL_ON, NIGHT, isQuiet, isQuietNow, planReminders, streakTime } from "@/reminders";
 
 const HOUR = 60;
 const TODAY = "2026-12-26";
@@ -150,4 +150,18 @@ test("what is not loaded, or is from yesterday, is left as it was", () => {
   });
   expect(plan({ now: at("00:10", "2026-12-27") }).unknown).toEqual(["streak", "water"]);
   expect(plan({ me: undefined, switches: { ...ALL_ON, water: false } }).unknown).toEqual(["streak"]);
+});
+
+test("the break warning is quiet from the first minute of quiet hours to the last", () => {
+  const quietAt = (hour: number, quiet = NIGHT) => isQuietNow(hour * HOUR, quiet);
+  expect([22.5, 23, 0, 6.5, 7, 12].map((hour) => quietAt(hour))).toEqual([
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+  ]);
+  expect(quietAt(1, { ...NIGHT, on: false })).toBe(false);
+  expect(quietAt(14, { on: true, from: 13 * HOUR, to: 15 * HOUR })).toBe(true);
 });

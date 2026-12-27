@@ -41,6 +41,7 @@ const BEDTIME_MODE = "bedtime-mode";
 const REMINDERS = "reminders";
 const QUIET_HOURS = "quiet-hours";
 const LAST_GLASS = "last-glass";
+const BREAK_WARNING = "break-warning";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -118,6 +119,9 @@ type Settings = {
   /** No reminder comes between these times. */
   quietHours: QuietHours;
   setQuietHours: (quietHours: QuietHours) => void;
+  /** Tells them when one minute of a break is left. */
+  breakWarning: boolean;
+  setBreakWarning: (on: boolean) => void;
   /** When they last logged a glass of water on this phone. */
   lastGlassAt: number | undefined;
   setLastGlassAt: (at: number) => void;
@@ -166,6 +170,11 @@ export const useSettings = create<Settings>((set, get) => ({
     storage.set(QUIET_HOURS, JSON.stringify(quietHours));
     set({ quietHours });
   },
+  breakWarning: storage.getBoolean(BREAK_WARNING) ?? true,
+  setBreakWarning: (breakWarning) => {
+    storage.set(BREAK_WARNING, breakWarning);
+    set({ breakWarning });
+  },
   lastGlassAt: storage.getNumber(LAST_GLASS),
   setLastGlassAt: (lastGlassAt) => {
     storage.set(LAST_GLASS, lastGlassAt);
@@ -208,6 +217,7 @@ export const useSettings = create<Settings>((set, get) => ({
       bedtimeMode: true,
       reminders: ALL_ON,
       quietHours: NIGHT,
+      breakWarning: true,
       lastGlassAt: undefined,
       onboarded: false,
       gym: undefined,

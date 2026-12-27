@@ -35,6 +35,10 @@ export type Reminder = { id: string; at: number } & (
 
 const wrap = (minutes: number) => ((minutes % DAY) + DAY) % DAY;
 
+/** For something that comes right away. */
+export const isQuietNow = (minutes: number, { on, from, to }: QuietHours) =>
+  on && wrap(minutes - from) < wrap(to - from);
+
 /** Also true in the hour before quiet hours, because a reminder from then can arrive in them. */
 export const isQuiet = (minutes: number, { on, from, to }: QuietHours) => {
   if (!on) {

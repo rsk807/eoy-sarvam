@@ -112,6 +112,24 @@ function TimeField({
   );
 }
 
+function BreakWarning() {
+  const { t } = useTranslation();
+  const { breakWarning, setBreakWarning } = useSettings();
+  return (
+    <Card>
+      <SwitchRow
+        inCard
+        icon="hourglass"
+        tile={{ color: "ink", soft: "bg-sand" }}
+        title={t("reminders.breakWarning")}
+        note={t("reminders.breakWarningNote")}
+        on={breakWarning}
+        onChange={setBreakWarning}
+      />
+    </Card>
+  );
+}
+
 function QuietHours() {
   const { t } = useTranslation();
   const { quietHours, setQuietHours } = useSettings();
@@ -175,6 +193,10 @@ export default function NotificationsScreen() {
           ))}
         </Card>
         <Text className={`text-ink-soft ${TYPE.note}`}>{t("reminders.late")}</Text>
+        <View className="pt-3">
+          <SectionTitle title={t("reminders.breaks")} />
+        </View>
+        <BreakWarning />
         <View className="pt-3">
           <SectionTitle title={t("reminders.quietHours")} />
         </View>

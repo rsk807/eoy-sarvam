@@ -17,6 +17,7 @@ import { AndroidImportance, requestPermissionsAsync, setNotificationChannelAsync
 import type { TFunction } from "i18next";
 import { getI18n } from "react-i18next";
 
+import { watchBreak } from "@/break-warning";
 import { APP_NAME, APPS } from "@/settings";
 import { useTries } from "@/tries";
 
@@ -42,6 +43,8 @@ export const syncBlocker = (t: TFunction) => {
   syncWords(t);
   setBlockedApps(APPS.map(({ id }) => id));
   startMonitoring();
+  // A break can still be running from before the app was closed.
+  watchBreak(getSecondsLeft);
 };
 
 export const stopBlocker = () => {
@@ -57,6 +60,7 @@ export const addMinutes = async (minutes: number) => {
   useTries.getState().startBreak();
   await temporaryUnlock(Math.ceil(getSecondsLeft() / 60) + minutes);
   setWords(getI18n().t, true);
+  watchBreak(getSecondsLeft);
 };
 
 export const lockNow = async () => {

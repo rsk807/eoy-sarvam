@@ -7,7 +7,7 @@ import { useBlockedApp } from "@/blocked-app";
 import { CoinPill } from "@/coins";
 import { CARD, TYPE } from "@/design";
 import { Rise } from "@/motion";
-import { clearBlockerNotification } from "@/notifications";
+import { clearBreakNotifications } from "@/notifications";
 import { ScenePage } from "@/scene";
 import { useAnyChapter, useSuggestion } from "@/suggestion";
 import type { Suggestion } from "@/suggestion";
@@ -69,9 +69,7 @@ export function BreakOver() {
   const suggestion = useFirstSuggestion();
 
   useEffect(() => {
-    clearBlockerNotification().catch((error: unknown) =>
-      console.error("The blocker's notification stayed:", error),
-    );
+    clearBreakNotifications().catch((error: unknown) => console.error("A break notification stayed:", error));
   }, []);
 
   return (
