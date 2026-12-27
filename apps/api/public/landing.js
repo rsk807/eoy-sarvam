@@ -471,12 +471,17 @@ const onScroll = () => {
 };
 let stagePart = 0;
 let stageVisible = true;
+let lastWidth = innerWidth;
 addEventListener("scroll", onScroll, { passive: true });
 const onResize = () => {
+  const widthChanged = innerWidth !== lastWidth;
+  lastWidth = innerWidth;
   fit();
   measureStage();
   onScroll();
-  placePhone(stagePart, true);
+  if (widthChanged) {
+    placePhone(stagePart, true);
+  }
 };
 addEventListener("resize", onResize);
 addEventListener("orientationchange", onResize);
@@ -484,6 +489,7 @@ void document.fonts?.ready.then(onResize);
 
 let lastPaint = 0;
 let lastSeconds = 24;
+let skipSample = true;
 const lastPainted = { scene: "", dark: -1, width: 0, height: 0 };
 let rafId = 0;
 const frame = (now) => {
@@ -534,7 +540,6 @@ const frame = (now) => {
   }
   const seconds = calm.matches ? 24 : 24 + now / 1000;
   lastSeconds = seconds;
-  const drawStart = performance.now();
   if (view.fade < 1) {
     paint(view.before, 1, view.beforeTime);
   }
@@ -543,13 +548,16 @@ const frame = (now) => {
   lastPainted.dark = view.dark;
   lastPainted.width = canvas.width;
   lastPainted.height = canvas.height;
-  if (quality < DETAIL_STEPS.length - 1) {
-    const drawMs = performance.now() - drawStart;
-    if (drawMs > 18) {
+  // Time the actual gap between painted frames rather than command submission.
+  if (skipSample) {
+    skipSample = false;
+  } else if (!calm.matches && quality < DETAIL_STEPS.length - 1) {
+    if (since > FRAME_STEPS[quality] * 2.2) {
       slowFrames += 1;
       if (slowFrames >= 6) {
         quality += 1;
         slowFrames = 0;
+        skipSample = true;
         document.documentElement.classList.add("is-soft-gpu");
         fit();
       }
@@ -559,9 +567,12 @@ const frame = (now) => {
   }
 };
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !rafId) {
-    lastPaint = performance.now();
-    rafId = requestAnimationFrame(frame);
+  if (!document.hidden) {
+    skipSample = true;
+    if (!rafId) {
+      lastPaint = performance.now();
+      rafId = requestAnimationFrame(frame);
+    }
   }
 });
 

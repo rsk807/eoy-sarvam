@@ -1864,8 +1864,9 @@ footer {
   }
   .player {
     padding: 12px;
+    gap: 12px;
   }
-  .wave {
+  .wave i:nth-child(n + 7) {
     display: none;
   }
   .duel {
