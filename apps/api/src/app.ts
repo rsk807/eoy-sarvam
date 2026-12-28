@@ -24,6 +24,7 @@ import {
   MATHS_LEVELS,
   MATHS_PROBLEMS,
   WATER_DAILY_CAP,
+  WATER_WAIT_SECONDS,
   WORKING_MULTIPLIER,
   dayOf,
   streakOf,
@@ -64,6 +65,7 @@ import {
   getBalances,
   getEarnedBetween,
   getRecentEarnings,
+  getWaterWait,
   hasEmergencyPass,
   logCall,
   logWater,
@@ -242,22 +244,33 @@ export const createApp = (
       .get("/me", phone, async (c) => {
         const user = c.get("user");
         const now = clock();
-        const [balances, glasses, paidCalls, activeDays, recent, agent, emergencyPass, sharing, paired] =
-          await Promise.all([
-            getBalances(db, user.id),
-            countGlasses(db, user.id, dayOf(now)),
-            countPaidCalls(db, user.id, dayOf(now)),
-            getActiveDays(db, user.id),
-            getRecentEarnings(db, user.id),
-            getAgent(db, user.id, now),
-            hasEmergencyPass(db, user.id, now),
-            getSharing(db, user.id),
-            db
-              .select({ id: laptops.id, name: laptops.name })
-              .from(laptops)
-              .where(eq(laptops.userId, user.id))
-              .orderBy(laptops.createdAt),
-          ]);
+        const [
+          balances,
+          glasses,
+          waterWait,
+          paidCalls,
+          activeDays,
+          recent,
+          agent,
+          emergencyPass,
+          sharing,
+          paired,
+        ] = await Promise.all([
+          getBalances(db, user.id),
+          countGlasses(db, user.id, dayOf(now)),
+          getWaterWait(db, user.id, now),
+          countPaidCalls(db, user.id, dayOf(now)),
+          getActiveDays(db, user.id),
+          getRecentEarnings(db, user.id),
+          getAgent(db, user.id, now),
+          hasEmergencyPass(db, user.id, now),
+          getSharing(db, user.id),
+          db
+            .select({ id: laptops.id, name: laptops.name })
+            .from(laptops)
+            .where(eq(laptops.userId, user.id))
+            .orderBy(laptops.createdAt),
+        ]);
         const { lastSession, ...current } = agent;
         return c.json({
           username: user.username,
@@ -265,7 +278,7 @@ export const createApp = (
           prices: BASE_PRICES,
           priceMultiplier: current.working ? WORKING_MULTIPLIER : 1,
           sharing,
-          water: { glasses, cap: WATER_DAILY_CAP },
+          water: { glasses, cap: WATER_DAILY_CAP, wait: { seconds: WATER_WAIT_SECONDS, left: waterWait } },
           calls: { reward: CALL_REWARD, paid: paidCalls, limit: CALLS_PAID_DAILY },
           streak: streakOf(activeDays, now),
           activeDays: activeDays.slice(0, 7),
@@ -398,9 +411,10 @@ export const createApp = (
           : c.json({ error: result.error }, CHALLENGE_STATUS[result.error]);
       })
 
-      .post("/water", phone, zValidator("json", z.object({ key })), async (c) =>
-        c.json(await logWater(db, c.get("user").id, c.req.valid("json").key, clock())),
-      )
+      .post("/water", phone, zValidator("json", z.object({ key })), async (c) => {
+        const added = await logWater(db, c.get("user").id, c.req.valid("json").key, clock());
+        return added ? c.json(added, 200) : c.json({ error: "too_soon" } as const, 429);
+      })
 
       // Strict: who they called, when and for how long stays on the phone, so a request with more in it is refused.
       .post("/calls", phone, zValidator("json", z.strictObject({ key })), async (c) =>

@@ -4,7 +4,15 @@ import { isAgentWorking } from "./agent";
 import type { Database } from "./db";
 import { ledger, unlocks, users } from "./db/schema";
 import type { Balances, Currency } from "./economy";
-import { CALLS_PAID_DAILY, CALL_REWARD, EMERGENCY_MINUTES, WATER_DAILY_CAP, dayOf, priceOf } from "./economy";
+import {
+  CALLS_PAID_DAILY,
+  CALL_REWARD,
+  EMERGENCY_MINUTES,
+  WATER_DAILY_CAP,
+  WATER_WAIT_SECONDS,
+  dayOf,
+  priceOf,
+} from "./economy";
 
 export const lockUser = (tx: Database, userId: string) =>
   tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update");
@@ -62,26 +70,39 @@ export const getEarnedBetween = async (db: Database, userId: string, from: Date,
   return row?.total ?? 0;
 };
 
-/** Every glass is counted, but only the first few each day earn Health. */
+/** Seconds until the next glass counts, or 0 when it does already. */
+export const getWaterWait = async (db: Database, userId: string, now: Date) => {
+  const [last] = await db
+    .select({ at: ledger.createdAt })
+    .from(ledger)
+    .where(and(eq(ledger.userId, userId), eq(ledger.reason, "water")))
+    .orderBy(desc(ledger.createdAt))
+    .limit(1);
+  const passed = last ? (now.getTime() - last.at.getTime()) / 1000 : WATER_WAIT_SECONDS;
+  return Math.max(0, Math.ceil(WATER_WAIT_SECONDS - passed));
+};
+
+/** Every glass is counted, but only the first few each day earn Health. Returns nothing when it is too soon. */
 export const logWater = (db: Database, userId: string, key: string, now: Date) =>
   db.transaction(async (tx) => {
     await lockUser(tx, userId);
     const day = dayOf(now);
     const glasses = await countGlasses(tx, userId, day);
-    const [added] = await tx
+    const [known] = await tx
+      .select({ earned: ledger.amount })
+      .from(ledger)
+      .where(and(eq(ledger.userId, userId), eq(ledger.key, key)));
+    if (known) {
+      return { earned: known.earned, glasses };
+    }
+    if ((await getWaterWait(tx, userId, now)) > 0) {
+      return undefined;
+    }
+    const earned = glasses < WATER_DAILY_CAP ? 1 : 0;
+    await tx
       .insert(ledger)
-      .values({
-        userId,
-        currency: "health",
-        amount: glasses < WATER_DAILY_CAP ? 1 : 0,
-        reason: "water",
-        key,
-        day,
-        createdAt: now,
-      })
-      .onConflictDoNothing()
-      .returning({ amount: ledger.amount });
-    return { earned: added?.amount ?? 0, glasses: glasses + (added ? 1 : 0) };
+      .values({ userId, currency: "health", amount: earned, reason: "water", key, day, createdAt: now });
+    return { earned, glasses: glasses + 1 };
   });
 
 export const countPaidCalls = async (db: Database, userId: string, day: string) => {

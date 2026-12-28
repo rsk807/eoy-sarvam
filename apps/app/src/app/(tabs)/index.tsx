@@ -11,7 +11,7 @@ import { AgentDot } from "@/agent-dot";
 import { getSecondsLeft } from "@/blocker";
 import { CARD, RoundButton, TYPE } from "@/design";
 import { weekdayText } from "@/i18n/format";
-import { longestBreak, messageOf, useMe } from "@/me";
+import { longestBreak, useMe } from "@/me";
 import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
 import { Fill, Pop, Rise, RollingNumber } from "@/motion";
@@ -22,8 +22,8 @@ import { useSuggestion } from "@/suggestion";
 import { TabPage } from "@/tab-bar";
 import { clockText, useEverySecond } from "@/time";
 import { useTodos } from "@/todos";
-import { COINS, ErrorText, Icon, SmallButton } from "@/ui";
-import { useDrink, useGlassesText, useTargetGlasses } from "@/water";
+import { COINS, Icon, SmallButton } from "@/ui";
+import { useGlassWait, useGlassesText, useTargetGlasses } from "@/water";
 import { cardPlace } from "@/water-float";
 import { WaterTank, useWater } from "@/water-scene";
 
@@ -208,13 +208,34 @@ function NextUp({ me }: { me: Me }) {
   );
 }
 
+/** Opens the water, where a glass is added. When that is too soon, it shows the wait and the card takes the tap. */
+function GlassButton({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation();
+  const wait = useGlassWait();
+  if (!wait) {
+    return <RoundButton icon="plus" label={t("home.addGlass")} onPress={onPress} />;
+  }
+  return (
+    <View
+      accessible
+      accessibilityLabel={t("home.nextGlass", { time: wait.clock })}
+      pointerEvents="none"
+      className="flex-row items-center gap-1 self-start rounded-full border border-line bg-card px-3 py-1.5"
+    >
+      <Icon name="hourglass" size={14} />
+      <Text className={`text-ink ${TYPE.label}`} style={TABULAR}>
+        {wait.minutes}
+      </Text>
+    </View>
+  );
+}
+
 /** What they drank today and how much of the goal is left. The water in it rises with each glass. */
 function WaterCard({ glasses }: { glasses: number }) {
   const { t } = useTranslation();
   const router = useRouter();
   const target = useTargetGlasses();
   const glassesText = useGlassesText();
-  const { drink, isPending, error } = useDrink();
   const [size, setSize] = useState({ width: 160, height: 150 });
   const tank = useRef<ComponentRef<typeof View>>(null);
   const dark = useUniwind().theme === "dark";
@@ -225,12 +246,6 @@ function WaterCard({ glasses }: { glasses: number }) {
     tank.current?.measureInWindow((x, y, width, height) =>
       router.navigate({ pathname: "/water", params: { x, y, width, height } }),
     );
-  const add = () => {
-    if (!isPending) {
-      world.drop();
-      drink();
-    }
-  };
   return (
     <Pressable
       accessible={false}
@@ -246,7 +261,7 @@ function WaterCard({ glasses }: { glasses: number }) {
         <WaterTank world={world} {...size} />
       </View>
       <View className="h-14 flex-row items-center justify-end">
-        <RoundButton icon="plus" label={t("home.addGlass")} onPress={add} />
+        <GlassButton onPress={open} />
       </View>
       {/* The whole card opens the water, and this part says so to a screen reader. */}
       <Pressable accessibilityRole="button" onPress={open}>
@@ -260,11 +275,6 @@ function WaterCard({ glasses }: { glasses: number }) {
       <View className="h-1.5 overflow-hidden rounded-full bg-breath">
         <Fill value={glasses / target} color="bg-ink" />
       </View>
-      {error ? (
-        <View className="rounded-xl bg-card p-1">
-          <ErrorText>{messageOf(error, t)}</ErrorText>
-        </View>
-      ) : null}
     </Pressable>
   );
 }

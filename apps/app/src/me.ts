@@ -30,8 +30,12 @@ export const messageOf = (error: unknown, t: TFunction) =>
   error instanceof FriendlyError ? error.text(t) : t("errors.offline");
 
 type MeResponse = InferResponseType<typeof api.me.$get, 200>;
-/** An app update can arrive before the API it needs, and then `calls` is missing. */
-export type Me = Omit<MeResponse, "calls"> & Partial<Pick<MeResponse, "calls">>;
+type WaterResponse = MeResponse["water"];
+/** An app update can arrive before the API it needs, and then `calls` and the wait for water are missing. */
+export type Me = Omit<MeResponse, "calls" | "water"> &
+  Partial<Pick<MeResponse, "calls">> & {
+    water: Omit<WaterResponse, "wait"> & Partial<Pick<WaterResponse, "wait">>;
+  };
 
 const fetchMe = async (): Promise<Me> => {
   const response = await api.me.$get();
@@ -59,13 +63,24 @@ export const useLogWater = () => {
     // The key is made once per tap, so a retry cannot count the glass twice.
     mutationFn: async (key: string) => {
       const response = await api.water.$post({ json: { key } });
+      if (response.status === 429) {
+        throw new FriendlyError((t) => t("errors.glassTooSoon"));
+      }
       if (!response.ok) {
         throw new Error(`/water: ${response.status}`);
       }
       return response.json();
     },
-    retry: 2,
-    onSuccess: () => {
+    retry: (tries, error) => tries < 2 && !(error instanceof FriendlyError),
+    onSuccess: ({ glasses }) => {
+      // From this answer and not from the refresh after it, or the next glass could be added until that arrives.
+      client.setQueryData<Me>(["me"], (me) => {
+        if (!me?.water.wait) {
+          return me;
+        }
+        const { seconds } = me.water.wait;
+        return { ...me, water: { ...me.water, glasses, wait: { seconds, left: seconds } } };
+      });
       useSettings.getState().setLastGlassAt(Date.now());
       return notificationAsync(NotificationFeedbackType.Success);
     },
