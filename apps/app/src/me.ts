@@ -6,15 +6,12 @@ import type { TFunction } from "i18next";
 
 import { api } from "@/api";
 import { addMinutes } from "@/blocker";
+import type { BreakMinutes } from "@/break-price";
 import { useSession } from "@/session";
 import { pendingUnlock, useSettings } from "@/settings";
 
 export const CURRENCIES = ["mind", "health", "strength", "charisma"] as const;
 export type Currency = (typeof CURRENCIES)[number];
-
-/** The lengths of a break that can be bought, in minutes. */
-export const BREAKS = [5, 10] as const;
-export type BreakMinutes = (typeof BREAKS)[number];
 
 /** An error that explains itself. It is put into words when it is shown, in the language of that moment. */
 export class FriendlyError extends Error {
@@ -104,17 +101,12 @@ export const recoverUnlock = async () => {
   pendingUnlock.clear();
 };
 
-/** What a break costs in one kind of coin right now. */
-export const costOf = (me: Me, currency: Currency, minutes: BreakMinutes) =>
-  me.prices[currency] * (minutes / BREAKS[0]) * me.priceMultiplier;
-
-/** The longest break that one kind of coin pays for. Undefined when none does. */
-export const longestBreak = (me: Me) =>
-  BREAKS.findLast((minutes) =>
-    CURRENCIES.some((currency) => me.balances[currency] >= costOf(me, currency, minutes)),
-  );
-
-type Purchase = { currency: Currency; minutes: BreakMinutes; expectedCost: number };
+type Purchase = {
+  minutes: BreakMinutes;
+  coins: Array<Currency>;
+  /** All coins together, so nobody pays more than the screen showed. */
+  expectedCost: number;
+};
 
 const buyTime = async (purchase: Purchase) => {
   await recoverUnlock();

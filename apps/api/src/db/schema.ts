@@ -105,7 +105,7 @@ export const unlocks = pgTable(
     userId: userId(),
     key: text().notNull(),
     minutes: integer().notNull(),
-    /** Null for the free daily emergency pass. */
+    /** Only for breaks from when one kind of coin paid for all of it. The ledger has the coins of the others. */
     currency: currencyEnum(),
     cost: integer().notNull(),
     createdAt: createdAt(),

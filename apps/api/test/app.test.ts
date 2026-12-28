@@ -1,6 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { testClient } from "hono/testing";
@@ -20,8 +20,16 @@ import {
   quizzes,
   users,
 } from "../src/db/schema";
-import { AGENT_TIMEOUT_MS, DAILY_LIMITS, RANKS_SHOWN, WATER_WAIT_SECONDS, streakOf } from "../src/economy";
-import type { Board, Currency } from "../src/economy";
+import {
+  AGENT_TIMEOUT_MS,
+  CURRENCIES,
+  DAILY_LIMITS,
+  RANKS_SHOWN,
+  WATER_WAIT_SECONDS,
+  dayOf,
+  streakOf,
+} from "../src/economy";
+import type { Balances, Board, Currency } from "../src/economy";
 import { LANGUAGES } from "../src/languages";
 import { findChapter } from "../src/reading";
 import { pickFair } from "../src/sarvam";
@@ -160,8 +168,27 @@ const pair = async (phone: ReturnType<typeof bearer>) => {
 };
 const report = (laptop: ReturnType<typeof bearer>, status: "working" | "idle") =>
   api().agent.status.$post({ json: { status } }, laptop);
-const buy = (phone: ReturnType<typeof bearer>, expectedCost: number, key = newKey(), minutes: 5 | 10 = 5) =>
-  api().unlocks.$post({ json: { key, currency: "health", minutes, expectedCost } }, phone);
+/** Coins from things that are too much work for a test. */
+const give = async (phone: ReturnType<typeof bearer>, coins: Partial<Balances>) => {
+  const { username } = await me(phone);
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.username, username));
+  if (!user) {
+    throw new Error("nobody to give coins to");
+  }
+  const row = { userId: user.id, reason: "todo" as const, day: dayOf(now) };
+  await db
+    .insert(ledger)
+    .values(
+      CURRENCIES.map((currency) => ({ ...row, currency, amount: coins[currency] ?? 0, key: newKey() })),
+    );
+};
+const buy = (
+  phone: ReturnType<typeof bearer>,
+  expectedCost: number,
+  key = newKey(),
+  minutes: 5 | 10 = 5,
+  coins: Array<Currency> = ["health", "mind"],
+) => api().unlocks.$post({ json: { key, minutes, coins, expectedCost } }, phone);
 
 const call = async (phone: ReturnType<typeof bearer>, key = newKey()) => {
   const response = await api().calls.$post({ json: { key } }, phone);
@@ -474,37 +501,50 @@ describe("calls", () => {
 describe("unlocks", () => {
   test("spends coins, and refuses when there are too few", async () => {
     const phone = await signUp();
-    await drink(phone, 4);
-    expect(await (await buy(phone, 3)).json()).toEqual({ minutes: 5, currency: "health", cost: 3 });
-    expect((await me(phone)).balances.health).toBe(1);
-    const refused = await buy(phone, 3);
+    await give(phone, { health: 3, mind: 9 });
+    expect(await (await buy(phone, 4)).json()).toEqual({ minutes: 5, cost: 4 });
+    expect((await me(phone)).balances).toEqual({ health: 1, mind: 7, strength: 0, charisma: 0 });
+    // There is plenty of Mind, but a break needs both.
+    const refused = await buy(phone, 4);
     expect(refused.status).toBe(409);
     expect(await refused.json()).toEqual({ error: "not_enough_coins" });
   });
 
   test("a double tap pays once", async () => {
     const phone = await signUp();
-    await drink(phone, 6);
+    await give(phone, { health: 6, mind: 6 });
     const key = newKey();
-    const taps = await Promise.all([buy(phone, 3, key), buy(phone, 3, key)]);
+    const taps = await Promise.all([buy(phone, 4, key), buy(phone, 4, key)]);
     expect(taps.map((tap) => tap.status)).toEqual([200, 200]);
-    expect((await me(phone)).balances.health).toBe(3);
+    expect((await me(phone)).balances).toMatchObject({ health: 4, mind: 4 });
     const found = await api().unlocks[":key"].$get({ param: { key } }, phone);
     expect(found.status).toBe(200);
   });
 
   test("two purchases cannot spend the same coins", async () => {
     const phone = await signUp();
-    await drink(phone, 3);
-    const both = await Promise.all([buy(phone, 3), buy(phone, 3)]);
+    await give(phone, { health: 2, mind: 4 });
+    const both = await Promise.all([buy(phone, 4), buy(phone, 4)]);
     expect(both.map((response) => response.status).toSorted((a, b) => a - b)).toEqual([200, 409]);
-    expect((await me(phone)).balances.health).toBe(0);
+    expect((await me(phone)).balances).toMatchObject({ health: 0, mind: 2 });
   });
 
-  test("ten minutes costs twice as much as five", async () => {
+  test("five minutes take two different coins, and ten take three", async () => {
     const phone = await signUp();
-    await drink(phone, 6);
-    expect((await buy(phone, 6, newKey(), 10)).status).toBe(200);
+    await give(phone, { mind: 20, health: 20, strength: 20, charisma: 20 });
+    const wrong: Array<[5 | 10, Array<Currency>]> = [
+      [5, ["mind"]],
+      [5, ["mind", "mind"]],
+      [5, ["mind", "health", "strength"]],
+      [10, ["mind", "health"]],
+      [10, ["mind", "health", "health"]],
+    ];
+    for (const [minutes, coins] of wrong) {
+      expect((await buy(phone, 4, newKey(), minutes, coins)).status).toBe(400);
+    }
+    expect((await buy(phone, 2, newKey(), 5, ["strength", "charisma"])).status).toBe(200);
+    expect((await buy(phone, 5, newKey(), 10, ["mind", "health", "charisma"])).status).toBe(200);
+    expect((await me(phone)).balances).toEqual({ mind: 18, health: 18, strength: 19, charisma: 18 });
   });
 
   test("the emergency pass works once a day", async () => {
@@ -545,12 +585,13 @@ describe("ranks", () => {
   test("a score is everything earned, and spending does not lower it", async () => {
     const phone = await signUp();
     await drink(phone, 5);
-    expect((await buy(phone, 3)).status).toBe(200);
-    expect((await me(phone)).balances.health).toBe(2);
+    await give(phone, { mind: 2 });
+    expect((await buy(phone, 4)).status).toBe(200);
+    expect((await me(phone)).balances).toMatchObject({ health: 3, mind: 0 });
     const { players, you } = await ranks(phone, "score");
     // Exact, so nothing else about a person can slip out.
-    expect(players).toEqual([{ rank: 1, username: "arjun_dev", points: 5, streak: 1, strongest: "health" }]);
-    expect(you).toEqual({ rank: 1, username: "arjun_dev", points: 5, streak: 1, strongest: "health" });
+    expect(players).toEqual([{ rank: 1, username: "arjun_dev", points: 7, streak: 1, strongest: "health" }]);
+    expect(you).toEqual({ rank: 1, username: "arjun_dev", points: 7, streak: 1, strongest: "health" });
   });
 
   test("the strongest coin is the one earned most", async () => {
@@ -661,12 +702,12 @@ describe("laptop and agent", () => {
   test("prices double while the agent works", async () => {
     const phone = await signUp();
     const { laptop } = await pair(phone);
-    await drink(phone, 6);
+    await give(phone, { health: 6, mind: 6 });
     await report(laptop, "working");
     expect((await me(phone)).priceMultiplier).toBe(2);
-    const oldPrice = await buy(phone, 3);
+    const oldPrice = await buy(phone, 4);
     expect(await oldPrice.json()).toEqual({ error: "price_changed" });
-    expect((await buy(phone, 6)).status).toBe(200);
+    expect((await buy(phone, 8)).status).toBe(200);
     await report(laptop, "idle");
     expect((await me(phone)).priceMultiplier).toBe(1);
   });

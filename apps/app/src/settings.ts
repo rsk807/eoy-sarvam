@@ -49,6 +49,7 @@ const BREAK_WARNING = "break-warning";
 const WATER_TIMER = "water-timer";
 const GLASS_ML = "glass-ml";
 const GLASS_ASKED = "glass-asked";
+const CHAI_MADE = "chai-made";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -355,6 +356,14 @@ export const savedGymStatus = {
 };
 
 export const useLanguage = () => useSettings((settings) => settings.language);
+
+/** The day in India when the cat last made chai from start to end. After that it hurries. */
+export const chaiMade = {
+  get: () => storage.getString(CHAI_MADE),
+  set: (day: string) => {
+    storage.set(CHAI_MADE, day);
+  },
+};
 
 /** The app that the blocker stopped last, which is most likely the one a break is for. */
 export const lastBlocked = {

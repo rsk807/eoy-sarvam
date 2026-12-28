@@ -32,7 +32,7 @@ const LOOP = { reduceMotion: ReduceMotion.System };
 
 type Prop = "glass" | "book" | "dumbbell" | "phone";
 export type Pose = {
-  eyes?: "open" | "happy" | "wink";
+  eyes?: "open" | "happy" | "wink" | "asleep";
   smile?: boolean;
   arm?: "up" | "down" | "stop" | "wave" | "slap";
   holds?: Prop | undefined;
@@ -230,6 +230,7 @@ const RIGHT_EYE = (
 const SHUT = { fill: "none", stroke: DARK, strokeWidth: 19, strokeLinecap: "round" } as const;
 const LEFT_SHUT = <Path d="M334 552C344 502 414 488 440 532" {...SHUT} />;
 const RIGHT_SHUT = <Path d="M546 498C552 446 616 434 640 478" {...SHUT} />;
+const ASLEEP = <Path d="M334 530C354 566 418 560 440 520M546 484C566 514 618 502 638 462" {...SHUT} />;
 
 const PAGE = { fill: "#FFFFFF", stroke: "#8EA6FF", strokeWidth: 13, strokeLinejoin: "round" } as const;
 const BOOK = (
@@ -371,11 +372,12 @@ export function Cat({
             {HEAD}
             {smile ? LAUGH : QUIET}
             {eyes === "happy" ? LEFT_SHUT : null}
-            {eyes === "open" ? null : RIGHT_SHUT}
+            {eyes === "happy" || eyes === "wink" ? RIGHT_SHUT : null}
+            {eyes === "asleep" ? ASLEEP : null}
           </Layer>
           <Animated.View style={[FILL, around(490, 500), blinking]}>
             <Layer>
-              {eyes === "happy" ? null : LEFT_EYE}
+              {eyes === "open" || eyes === "wink" ? LEFT_EYE : null}
               {eyes === "open" ? RIGHT_EYE : null}
             </Layer>
           </Animated.View>

@@ -19,7 +19,7 @@ const STAGGER_MS = 70;
 export const MotionView = withUniwind(Animated.View);
 
 // Made anew for each view, because setting the delay changes the keyframe itself.
-const rise = (order: number) =>
+export const rise = (order: number) =>
   new Keyframe({
     0: { opacity: 0, transform: [{ translateY: 12 }] },
     100: { opacity: 1, transform: [{ translateY: 0 }], easing: EASE },

@@ -15,7 +15,7 @@ import type { Database } from "./db";
 import { laptops, pairingCodes } from "./db/schema";
 import { describeError } from "./describe-error";
 import {
-  BASE_PRICES,
+  COIN_PRICES,
   BOARDS,
   CALLS_PAID_DAILY,
   CALL_REWARD,
@@ -27,6 +27,7 @@ import {
   WATER_WAIT_SECONDS,
   WORKING_MULTIPLIER,
   dayOf,
+  isMix,
   streakOf,
 } from "./economy";
 import {
@@ -275,7 +276,7 @@ export const createApp = (
         return c.json({
           username: user.username,
           balances,
-          prices: BASE_PRICES,
+          prices: COIN_PRICES,
           priceMultiplier: current.working ? WORKING_MULTIPLIER : 1,
           sharing,
           water: { glasses, cap: WATER_DAILY_CAP, wait: { seconds: WATER_WAIT_SECONDS, left: waterWait } },
@@ -426,12 +427,14 @@ export const createApp = (
         phone,
         zValidator(
           "json",
-          z.object({
-            key,
-            currency: z.enum(CURRENCIES),
-            minutes: z.union([z.literal(5), z.literal(10)]),
-            expectedCost: z.number().int().positive(),
-          }),
+          z
+            .object({
+              key,
+              minutes: z.union([z.literal(5), z.literal(10)]),
+              coins: z.array(z.enum(CURRENCIES)),
+              expectedCost: z.number().int().positive(),
+            })
+            .refine(({ minutes, coins }) => isMix(minutes, coins)),
         ),
         async (c) => {
           const result = await buyUnlock(db, c.get("user").id, c.req.valid("json"), clock());

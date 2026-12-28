@@ -54,13 +54,13 @@ At zero, everything locks again. There is one free 2-minute emergency pass a day
 | Work out for 20 minutes, at the gym or at home, and prove it with a photo | 4 Strength | Once a day |
 | Call your family and talk for 3 minutes | 1 Charisma | 2 a day |
 
-### What 5 minutes costs
+### What a break costs
 
 | <img src="docs/readme/coin-mind.svg" alt="" width="36" /><br />Mind | <img src="docs/readme/coin-health.svg" alt="" width="36" /><br />Health | <img src="docs/readme/coin-strength.svg" alt="" width="36" /><br />Strength | <img src="docs/readme/coin-charisma.svg" alt="" width="36" /><br />Charisma |
 | :-: | :-: | :-: | :-: |
-| **4** | **3** | **2** | **1** |
+| **2** | **2** | **1** | **1** |
 
-You pay with one kind of coin, and 10 minutes costs twice as much. There are also streaks and a leaderboard. Friends can see that you're on a break only if you turn that on, and never which app you're in.
+A break is a glass of chai. Five minutes takes **two different coins**, such as 2 Mind and 1 Charisma, and ten minutes takes **three**. No coin counts twice, so nobody can read or drink their way through the whole day. There are also streaks and a leaderboard. Friends can see that you're on a break only if you turn that on, and never which app you're in.
 
 ## In your language
 
