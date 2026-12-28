@@ -410,7 +410,6 @@ export const pa: Dictionary = {
     withRequests_one: "ਦੋਸਤ, {{count}} ਬੇਨਤੀ",
     withRequests_other: "ਦੋਸਤ, {{count}} ਬੇਨਤੀਆਂ",
     add: "ਦੋਸਤ ਜੋੜੋ",
-    stopAdding: "ਜੋੜਨਾ ਬੰਦ ਕਰੋ",
     intro: "ਕਿਸੇ ਨੂੰ ਯੂਜ਼ਰਨੇਮ ਨਾਲ ਜੋੜੋ। ਉਹਨਾਂ ਦੇ ਮੰਨਣ 'ਤੇ ਤੁਸੀਂ ਇੱਕ ਦੂਜੇ ਦਾ ਸਟ੍ਰੀਕ ਦੇਖ ਸਕੋਗੇ।",
     username: "ਤੁਹਾਡੇ ਦੋਸਤ ਦਾ ਯੂਜ਼ਰਨੇਮ",
     yours: "ਤੁਹਾਡੇ ਦੋਸਤ",

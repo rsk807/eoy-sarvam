@@ -1,6 +1,5 @@
 import type { TFunction } from "i18next";
 import { useState } from "react";
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useAnimatedStyle } from "react-native-reanimated";
@@ -169,7 +168,7 @@ function YouBar({ you, board }: { you: You; board: Board }) {
   );
 }
 
-export function RanksView({ title }: { title: ReactNode }) {
+export function RanksView() {
   const { t } = useTranslation();
   const [board, setBoard] = useState<Board>("score");
   const ranks = useRanks(board);
@@ -177,12 +176,12 @@ export function RanksView({ title }: { title: ReactNode }) {
   const you = ranks.data?.you;
   return (
     <TabPage
+      titled
       onRefresh={async () => {
         await ranks.refetch();
       }}
       footer={you ? <YouBar you={you} board={board} /> : null}
     >
-      {title}
       <Segmented options={options} value={board} onChange={setBoard} />
       <QueryGate query={ranks}>
         {({ players }) => (

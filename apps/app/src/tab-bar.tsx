@@ -45,7 +45,8 @@ export function TabPage({
   footer,
   scene,
   onRefresh,
-  top = 20,
+  titled = false,
+  top = titled ? 12 : 20,
   statusBar,
 }: {
   children: ReactNode;
@@ -54,6 +55,8 @@ export function TabPage({
   scene?: ReactNode;
   /** Adds pull to refresh. */
   onRefresh?: () => Promise<void>;
+  /** For a page under a title that stays in place, which has left space for the status bar already. */
+  titled?: boolean;
   top?: number;
   /** The colour behind the status bar, for a page with a coloured top. */
   statusBar?: string | undefined;
@@ -68,7 +71,7 @@ export function TabPage({
     setRefreshing(false);
   };
   return (
-    <SafeArea edges={["top"]} className={`flex-1 ${statusBar ?? "bg-canvas"}`}>
+    <SafeArea edges={titled ? [] : ["top"]} className={`flex-1 ${statusBar ?? "bg-canvas"}`}>
       {scene}
       <ScrollView
         className={statusBar ? "bg-canvas" : ""}

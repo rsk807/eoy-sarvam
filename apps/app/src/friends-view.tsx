@@ -1,11 +1,12 @@
 import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Pressable, Text, TextInput, View } from "react-native";
+import { Alert, Keyboard, Pressable, Text, TextInput, View } from "react-native";
 
-import { CARD, RoundButton, TYPE } from "@/design";
+import { BreakSharing } from "@/break-sharing";
+import { CARD, TYPE } from "@/design";
 import {
   useAcceptFriend,
   useAskFriend,
@@ -13,13 +14,11 @@ import {
   useFriends,
   useMuteFriend,
   useRemoveFriend,
-  useSetSharing,
 } from "@/friends";
 import type { Friend, Friends } from "@/friends";
 import { CURRENCIES, messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { Flame, initialsOf } from "@/player";
-import { SwitchRow } from "@/switch-row";
 import { TabPage } from "@/tab-bar";
 import { Button, COINS, ErrorText, Icon, SmallButton } from "@/ui";
 import { USERNAME_INPUT_LENGTH, cleanUsername, isUsername } from "@/username";
@@ -106,17 +105,26 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function AddFriend() {
+function AddFriend({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
   const [username, setUsername] = useState("");
   const ask = useAskFriend();
+  // Putting the keyboard away without typing a name closes the field.
+  useEffect(() => {
+    const hidden = Keyboard.addListener("keyboardDidHide", () => {
+      if (!username) {
+        onDone();
+      }
+    });
+    return () => hidden.remove();
+  }, [username, onDone]);
   const send = () => {
     if (isUsername(username) && !ask.isPending) {
-      ask.mutate(username, { onSuccess: () => setUsername("") });
+      ask.mutate(username, { onSuccess: onDone });
     }
   };
   return (
-    <View className="gap-3">
+    <View className="gap-3 pt-4">
       <TextInput
         autoFocus
         value={username ? `@${username}` : ""}
@@ -139,6 +147,23 @@ function AddFriend() {
       {ask.isError ? <ErrorText>{messageOf(ask.error, t)}</ErrorText> : null}
       <Button title={t("friends.add")} disabled={!isUsername(username)} busy={ask.isPending} onPress={send} />
     </View>
+  );
+}
+
+/** Ends the list, in the shape of one more friend. */
+function AddRow({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      className="min-h-[68px] flex-row items-center gap-3 border-t border-line py-2.5 active:opacity-60"
+    >
+      <View className="h-11 w-11 items-center justify-center rounded-full border border-dashed border-line-deep">
+        <Icon name="plus" color="ink-soft" />
+      </View>
+      <Text className="flex-1 font-strong text-[15px] leading-[22px] text-ink-soft">{t("friends.add")}</Text>
+    </Pressable>
   );
 }
 
@@ -218,23 +243,6 @@ function OnBreakCard(props: FriendRowProps) {
   );
 }
 
-function Sharing({ sharing }: { sharing: boolean }) {
-  const { t } = useTranslation();
-  const change = useSetSharing();
-  return (
-    <View className="mt-auto gap-2 pt-4">
-      {change.isError ? <ErrorText>{messageOf(change.error, t)}</ErrorText> : null}
-      <SwitchRow
-        title={t("friends.share")}
-        note={t("friends.shareNote")}
-        on={change.isPending ? change.variables : sharing}
-        busy={change.isPending}
-        onChange={(on) => change.mutate(on)}
-      />
-    </View>
-  );
-}
-
 function People({ data: { friends, requests, asked } }: { data: Friends }) {
   const { t } = useTranslation();
   const accept = useAcceptFriend();
@@ -254,7 +262,7 @@ function People({ data: { friends, requests, asked } }: { data: Friends }) {
   const onBreak = friends.filter(({ username, sent }) => breaks.includes(username) && sent !== "open");
   const others = friends.filter((friend) => !onBreak.includes(friend));
   return (
-    <>
+    <View className="gap-6">
       {problem ? <ErrorText>{messageOf(problem, t)}</ErrorText> : null}
       {onBreak.length > 0 ? (
         <View className="gap-3">
@@ -304,32 +312,21 @@ function People({ data: { friends, requests, asked } }: { data: Friends }) {
           ))}
         </Section>
       ) : null}
-    </>
+    </View>
   );
 }
 
-export function FriendsView({ title }: { title: ReactNode }) {
+export function FriendsView() {
   const { t } = useTranslation();
   const query = useFriends();
   const [adding, setAdding] = useState(false);
-  // An empty page has a big button for it already.
-  const canAdd = query.data !== undefined && (adding || !hasNobody(query.data));
   return (
     <TabPage
+      titled
       onRefresh={async () => {
         await query.refetch();
       }}
     >
-      <View className="flex-row items-center justify-between gap-3">
-        {title}
-        {canAdd ? (
-          <RoundButton
-            icon={adding ? "x" : "user-plus"}
-            label={t(adding ? "friends.stopAdding" : "friends.add")}
-            onPress={() => setAdding(!adding)}
-          />
-        ) : null}
-      </View>
       <QueryGate query={query}>
         {(data) => {
           const alone = hasNobody(data);
@@ -338,13 +335,16 @@ export function FriendsView({ title }: { title: ReactNode }) {
               <View className="gap-6">
                 {alone ? <Text className={`text-ink-soft ${TYPE.body}`}>{t("friends.intro")}</Text> : null}
                 {query.isError ? <ErrorText>{messageOf(query.error, t)}</ErrorText> : null}
-                {adding ? <AddFriend /> : null}
                 {alone && !adding ? (
                   <Button title={t("friends.add")} icon="user-plus" onPress={() => setAdding(true)} />
                 ) : null}
-                <People data={data} />
+                <View>
+                  <People data={data} />
+                  {adding ? <AddFriend onDone={() => setAdding(false)} /> : null}
+                  {alone || adding ? null : <AddRow onPress={() => setAdding(true)} />}
+                </View>
               </View>
-              <Sharing sharing={data.sharing} />
+              <BreakSharing sharing={data.sharing} />
             </>
           );
         }}

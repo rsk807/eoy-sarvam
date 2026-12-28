@@ -410,7 +410,6 @@ export const hi: Dictionary = {
     withRequests_one: "दोस्त, {{count}} रिक्वेस्ट",
     withRequests_other: "दोस्त, {{count}} रिक्वेस्ट",
     add: "दोस्त जोड़ें",
-    stopAdding: "जोड़ना बंद करें",
     intro: "किसी को यूज़रनेम से जोड़ें। उनके स्वीकार करने पर आप एक-दूसरे की स्ट्रीक देख पाएंगे।",
     username: "आपके दोस्त का यूज़रनेम",
     yours: "आपके दोस्त",

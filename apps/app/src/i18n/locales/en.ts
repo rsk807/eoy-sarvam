@@ -403,7 +403,6 @@ export const en = {
     withRequests_one: "Friends, {{count}} request",
     withRequests_other: "Friends, {{count}} requests",
     add: "Add a friend",
-    stopAdding: "Stop adding",
     intro: "Add someone by their username. You see each other's streaks once they accept.",
     username: "Your friend's username",
     yours: "Your friends",

@@ -410,7 +410,6 @@ export const gu: Dictionary = {
     withRequests_one: "મિત્રો, {{count}} રિક્વેસ્ટ",
     withRequests_other: "મિત્રો, {{count}} રિક્વેસ્ટ",
     add: "મિત્ર ઉમેરો",
-    stopAdding: "ઉમેરવાનું બંધ કરો",
     intro: "કોઈને યુઝરનેમથી ઉમેરો. એ સ્વીકારે પછી તમે એકબીજાની સ્ટ્રીક જોઈ શકશો.",
     username: "તમારા મિત્રનું યુઝરનેમ",
     yours: "તમારા મિત્રો",
