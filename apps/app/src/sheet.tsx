@@ -23,11 +23,14 @@ type SheetProps = {
 /** For a route shown as a transparent modal, so that it can open other screens on top of itself. */
 export function SheetScreen({
   swipeToClose = false,
+  peek,
   onClose,
   children,
 }: SheetProps & {
   /** Only for a sheet without a list, because the swipe would stop the list from scrolling. */
   swipeToClose?: boolean;
+  /** Stands behind the top edge and moves with the sheet. */
+  peek?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { bottom } = useSafeAreaInsets();
@@ -64,6 +67,7 @@ export function SheetScreen({
       />
       <GestureDetector gesture={swipe}>
         <Animated.View style={moved}>
+          {peek}
           <View
             accessibilityViewIsModal
             className="gap-4 rounded-t-[24px] border-t border-line bg-card px-5 pt-3"

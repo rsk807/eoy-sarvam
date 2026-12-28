@@ -106,7 +106,7 @@ function PersonCard({
         onPress={onCall}
         className="mt-auto min-h-[48px] w-full flex-row items-center justify-center gap-2 rounded-full bg-charisma-soft px-3 active:opacity-70"
       >
-        <Icon name="phone" size={18} color="charisma" />
+        <Icon name="call" size={18} />
         <Text className={`text-charisma ${TYPE.labelLarge}`}>{t("calls.call")}</Text>
       </Pressable>
     </View>
@@ -194,7 +194,7 @@ function People({
             </Pressable>
           )}
           <View className={`flex-row items-center gap-4 px-5 py-3 ${CARD}`}>
-            <Note icon="phone" title={t("calls.normalCall")} text={t("calls.noWhatsApp")} />
+            <Note icon="call" title={t("calls.normalCall")} text={t("calls.noWhatsApp")} />
           </View>
         </>
       }
@@ -307,7 +307,7 @@ function Allow({
       <View className="flex-1 justify-center gap-8">
         <View className="items-center gap-3">
           <View className="mb-3 h-24 w-24 items-center justify-center rounded-[28px] bg-charisma-soft">
-            <Icon name="phone" size={40} color="charisma" />
+            <Icon name="call" size={44} />
           </View>
           <Text
             accessibilityRole="header"

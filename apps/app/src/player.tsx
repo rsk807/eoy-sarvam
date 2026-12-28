@@ -14,7 +14,7 @@ export const initialsOf = (username: string) => {
 export function Flame({ streak, color = "strength" }: { streak: number; color?: ColorName }) {
   return (
     <View className="flex-row items-center gap-1">
-      <Icon name="flame" size={16} color={color} />
+      <Icon name="fire" size={16} color={color} />
       <Text
         className={`font-code text-[13px] leading-[18px] ${color === "on-ink" ? "text-on-ink" : "text-ink"}`}
         style={TABULAR}

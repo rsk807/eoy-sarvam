@@ -256,7 +256,7 @@ function Bedtime() {
   const { bedtimeMode, setBedtimeMode } = useSettings();
   return (
     <SwitchRow
-      icon="moon"
+      icon="night"
       title={t("profile.bedtime")}
       note={t("profile.bedtimeNote", {
         from: hourText(BEDTIME.from, language),
@@ -278,7 +278,7 @@ function NotificationsRow() {
       className={`active:opacity-70 ${CARD}`}
     >
       <Row first>
-        <Icon name="bell-ring" size={22} />
+        <Icon name="bell" size={22} />
         <RowText title={t("reminders.title")} note={t("reminders.rowNote")} />
         <Icon name="arrow-right" color="ink-soft" />
       </Row>
@@ -297,7 +297,7 @@ function WeekRow() {
       className={`active:opacity-70 ${CARD}`}
     >
       <Row first>
-        <Icon name="chart-no-axes-combined" size={22} />
+        <Icon name="week" size={22} />
         <RowText title={t("week.title")} note={t(data?.week === null ? "week.firstCard" : "week.rowNote")} />
         <Icon name="arrow-right" color="ink-soft" />
       </Row>
@@ -406,7 +406,7 @@ function BodyRow() {
         className="active:opacity-70"
       >
         <Row first>
-          <Icon name="dumbbell" size={22} />
+          <Icon name="gym" size={22} />
           <RowText
             title={t("profile.body")}
             note={
@@ -430,7 +430,7 @@ function HowItWorksRow() {
       className={`active:opacity-70 ${CARD}`}
     >
       <Row first>
-        <Icon name="circle-question-mark" size={22} />
+        <Icon name="quiz" size={22} />
         <RowText title={t("practice.replay")} note={t("practice.note")} />
         <Icon name="arrow-right" color="ink-soft" />
       </Row>
@@ -446,7 +446,7 @@ function LanguageRow() {
     <View className={`overflow-hidden ${CARD}`}>
       <Pressable accessibilityRole="button" onPress={() => setPicking(true)} className="active:opacity-70">
         <Row first>
-          <Icon name="languages" size={22} />
+          <Icon name="language" size={22} />
           <RowText title={t("language.title")} note={LANGUAGES[language].name} />
           <Icon name="arrow-right" color="ink-soft" />
         </Row>
@@ -471,7 +471,7 @@ function Laptops({ me: { laptops, agent } }: { me: Me }) {
         const working = agent.working && agent.laptop === laptop.name;
         return (
           <Row key={laptop.id} first={index === 0}>
-            <Icon name="laptop" size={22} color={working ? "mind" : "ink"} />
+            <Icon name="laptop" size={22} />
             <RowText title={laptop.name} note={t(working ? "profile.aiWorking" : "profile.aiIdle")} />
             <Pressable
               accessibilityRole="button"

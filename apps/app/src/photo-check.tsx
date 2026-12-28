@@ -55,7 +55,7 @@ function AllowCamera({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => void }) 
   const { t } = useTranslation();
   return (
     <View className="flex-1 items-center justify-center gap-4 px-6">
-      <Icon name="camera" size={32} color="night-text" />
+      <Icon name="photo" size={44} />
       <Text className={`text-center text-night-text ${TYPE.body}`}>{t("todos.cameraWhy")}</Text>
       <Button
         title={t(canAsk ? "todos.allowCamera" : "common.openSettings")}

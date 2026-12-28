@@ -119,14 +119,14 @@ const usePlaces = () => {
 };
 
 function Coin({ currency, size = COIN }: { currency: Currency; size?: number }) {
-  const { icon, color } = COINS[currency];
-  const backgroundColor = useColor(color);
+  const { icon, color, soft } = COINS[currency];
+  const borderColor = useColor(color);
   return (
     <View
-      className="items-center justify-center rounded-full"
-      style={{ width: size, height: size, backgroundColor }}
+      className={`items-center justify-center rounded-full ${soft}`}
+      style={{ width: size, height: size, borderWidth: size * 0.07, borderColor }}
     >
-      <Icon name={icon} size={size * 0.48} color="on-ink" />
+      <Icon name={icon} size={size * 0.48} />
     </View>
   );
 }

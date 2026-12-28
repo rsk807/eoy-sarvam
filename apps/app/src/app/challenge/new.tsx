@@ -16,10 +16,10 @@ import { Button, COINS, ErrorText, Icon, SafeArea } from "@/ui";
 import type { IconName } from "@/ui";
 
 const IDEA_ICONS: Record<Idea["id"], IconName> = {
-  stretch: "dumbbell",
-  water: "droplet",
-  walk: "footprints",
-  write: "book-open",
+  stretch: "gym",
+  water: "water",
+  walk: "shoe",
+  write: "book",
 };
 /** The send button moves up with the keyboard, and the text field has to stay above it. */
 const FOOTER_SPACE = 104;

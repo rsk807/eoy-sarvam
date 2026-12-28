@@ -2,40 +2,20 @@
 // The widget package calls these itself, outside React. So they use no hooks, and the React Compiler must skip them.
 
 import type { TFunction } from "i18next";
-import type { LucideIconData } from "lucide-react-native";
-import { __iconData as bookOpen } from "lucide-react-native/icons/book-open";
-import { __iconData as droplet } from "lucide-react-native/icons/droplet";
-import { __iconData as dumbbell } from "lucide-react-native/icons/dumbbell";
-import { __iconData as phone } from "lucide-react-native/icons/phone";
 import { FlexWidget, ImageWidget, SvgWidget, TextWidget } from "react-native-android-widget";
-import type { HexColor, WidgetInfo } from "react-native-android-widget";
+import type { WidgetInfo } from "react-native-android-widget";
 
 import { numberText } from "@/i18n/format";
 import { CURRENCIES } from "@/me";
 import type { Currency } from "@/me";
 import { streakAt } from "@/progress";
 import type { Progress } from "@/progress";
+import { COIN_STICKERS, stickerXml } from "@/sticker-art";
 import { dayInIndia } from "@/time";
 import { WIDGET_COLORS } from "@/widget-colors";
 import type { WidgetTheme } from "@/widget-colors";
 
 import catHead from "../assets/cat-head.png";
-
-const COIN_ICONS: Record<Currency, LucideIconData> = {
-  mind: bookOpen,
-  health: droplet,
-  strength: dumbbell,
-  charisma: phone,
-};
-
-/** Android draws the widget from text and not from React elements. */
-const iconSvg = ({ node }: LucideIconData, color: HexColor) => {
-  const shapes = node.map(([name, attributes]) => {
-    const values = Object.entries(attributes).map(([key, value]) => `${key}="${String(value)}"`);
-    return `<${name} ${values.join(" ")}/>`;
-  });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapes.join("")}</svg>`;
-};
 
 /** In dp. A widget of two columns is narrower than this, and one of a single row lower. */
 const WIDE = 220;
@@ -77,7 +57,7 @@ function Coin({
         backgroundColor: colors.card,
       }}
     >
-      <SvgWidget svg={iconSvg(COIN_ICONS[currency], colors[currency])} style={{ width: 16, height: 16 }} />
+      <SvgWidget svg={stickerXml(COIN_STICKERS[currency])} style={{ width: 20, height: 20 }} />
       <TextWidget
         text={numberText(amount)}
         maxLines={1}

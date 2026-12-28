@@ -9,34 +9,40 @@ import { withUniwind } from "uniwind";
 import { useColor } from "@/colors";
 import type { ColorName } from "@/colors";
 import { ICONS } from "@/icons";
-import type { IconName } from "@/icons";
 import type { Currency } from "@/me";
+import { Sticker } from "@/sticker";
+import { COIN_STICKERS, isSticker } from "@/sticker-art";
+import type { StickerName } from "@/sticker-art";
 
-export type { IconName };
+export type IconName = keyof typeof ICONS | StickerName;
 export const SafeArea = withUniwind(SafeAreaView);
 
-export const COINS: Record<Currency, { icon: IconName; color: ColorName; soft: string; text: string }> = {
-  mind: { icon: "book-open", color: "mind", soft: "bg-mind-soft", text: "text-mind" },
+export const COINS: Record<Currency, { icon: StickerName; color: ColorName; soft: string; text: string }> = {
+  mind: { icon: COIN_STICKERS.mind, color: "mind", soft: "bg-mind-soft", text: "text-mind" },
   health: {
-    icon: "droplet",
+    icon: COIN_STICKERS.health,
     color: "health",
     soft: "bg-health-soft",
     text: "text-health",
   },
   strength: {
-    icon: "dumbbell",
+    icon: COIN_STICKERS.strength,
     color: "strength",
     soft: "bg-strength-soft",
     text: "text-strength",
   },
   charisma: {
-    icon: "phone",
+    icon: COIN_STICKERS.charisma,
     color: "charisma",
     soft: "bg-charisma-soft",
     text: "text-charisma",
   },
 };
 
+/** A sticker has more detail than a line icon, so it is larger in the same place. */
+const STICKER_SCALE = 1.3;
+
+/** A line icon for a button, or a sticker for a thing. */
 export function Icon({
   name,
   size = 20,
@@ -45,11 +51,16 @@ export function Icon({
 }: {
   name: IconName;
   size?: number;
+  /** Only for a line icon, because a sticker has its own colours. */
   color?: ColorName;
   strokeWidth?: number;
 }) {
+  const tint = useColor(color);
+  if (isSticker(name)) {
+    return <Sticker name={name} size={size * STICKER_SCALE} />;
+  }
   const Glyph = ICONS[name];
-  return <Glyph size={size} color={useColor(color)} strokeWidth={strokeWidth} />;
+  return <Glyph size={size} color={tint} strokeWidth={strokeWidth} />;
 }
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);

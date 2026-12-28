@@ -43,17 +43,24 @@ export function CoinPill({
   );
 }
 
-/** Stands where the reward goes on a task that pays nothing right now. */
-export function QuietPill({ children }: { children: string }) {
-  return (
-    <View className="shrink-0 rounded-full border border-line bg-sand px-2 py-1">
-      <Text className={`text-ink-soft ${TYPE.label}`}>{children}</Text>
-    </View>
+/** What a task pays as plain text, in the colour of its coin. */
+export function CoinText({
+  currency,
+  points,
+  capped = false,
+}: Pick<Parameters<typeof CoinPill>[0], "currency" | "points" | "capped">) {
+  const { t } = useTranslation();
+  const label = t(`coins.${currency}`);
+  return points === 0 ? (
+    <QuietText>{t(capped ? "coins.capped" : "coins.none")}</QuietText>
+  ) : (
+    <Text className={`text-center ${COINS[currency].text} ${TYPE.label}`}>
+      {points === undefined ? label : `+${points} ${label}`}
+    </Text>
   );
 }
 
-/** For a task that has no screen yet. */
-export function SoonPill() {
-  const { t } = useTranslation();
-  return <QuietPill>{t("coins.soon")}</QuietPill>;
+/** Stands where the reward goes on a task that pays nothing right now. */
+export function QuietText({ children }: { children: string }) {
+  return <Text className={`text-center text-ink-soft ${TYPE.label}`}>{children}</Text>;
 }

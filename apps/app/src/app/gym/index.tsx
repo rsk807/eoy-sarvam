@@ -125,7 +125,7 @@ function Running({
       footer={
         <>
           <View className="flex-row items-center justify-center gap-2 pb-1">
-            <Icon name="camera" size={16} color="ink-soft" />
+            <Icon name="photo" size={16} />
             <Text className={`shrink text-scene-soft ${TYPE.note}`}>{t("gym.proofNote")}</Text>
           </View>
           {end.isError ? <ErrorText>{messageOf(end.error, t)}</ErrorText> : null}

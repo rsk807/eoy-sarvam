@@ -53,7 +53,6 @@ export const ta: Dictionary = {
     charisma: "கரிஷ்மா",
     none: "0 புள்ளி",
     capped: "0 புள்ளி · வரம்பு முடிந்தது",
-    soon: "விரைவில்",
   },
   tabs: {
     index: "முகப்பு",

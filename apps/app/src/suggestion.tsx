@@ -31,7 +31,7 @@ export const useAnyChapter = (): Suggestion => {
   return {
     art: (
       <View className="flex-1 items-center justify-center bg-mind-soft">
-        <Icon name="book-open" size={32} color="mind" />
+        <Icon name="book" size={40} />
       </View>
     ),
     note: t("home.nextUp"),
