@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/yashraj-n/dopify/releases/latest/download/stop-procrastinating.apk"><img src="docs/readme/download.webp" alt="Download for Android" height="48" /></a>
+  <a href="https://github.com/yashraj-n/dopify/releases/latest/download/dopify.apk"><img src="docs/readme/download.webp" alt="Download for Android" height="48" /></a>
 </p>
 
 <p align="center">
