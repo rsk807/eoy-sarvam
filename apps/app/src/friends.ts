@@ -16,11 +16,11 @@ export type Friends = Awaited<ReturnType<typeof fetchFriends>>;
 export type Friend = Friends["friends"][number];
 
 /** Keeps asking while the screen is open, so a request or an answer shows up by itself. */
-export const useFriends = () =>
+export const useFriends = (refetchInterval = 15_000) =>
   useQuery({
     queryKey: ["friends"],
     queryFn: fetchFriends,
-    refetchInterval: 15_000,
+    refetchInterval,
     subscribed: useIsFocused(),
     gcTime: Infinity,
   });
@@ -54,13 +54,13 @@ export const useAskFriend = () => {
     mutationFn: async (username: string) => {
       const response = await api.friends.$post({ json: { username } });
       if (response.status === 404) {
-        throw new FriendlyError(() => `Nobody is called @${username}. Check the spelling.`);
+        throw new FriendlyError((t) => t("friends.notFound", { username }));
       }
       if (response.status === 422) {
-        throw new FriendlyError(() => "That's you. Type a friend's username.");
+        throw new FriendlyError((t) => t("friends.isYou"));
       }
       if (response.status === 429) {
-        throw new FriendlyError(() => "You've asked a lot of people today. Try again tomorrow.");
+        throw new FriendlyError((t) => t("friends.tooMany"));
       }
       if (response.status !== 200) {
         throw new Error(`/friends: ${response.status}`);
@@ -78,7 +78,7 @@ export const useAcceptFriend = () => {
     mutationFn: async (username: string) => {
       const response = await api.friends[":username"].accept.$post({ param: { username } });
       if (response.status === 404) {
-        throw new FriendlyError(() => `@${username} took the request back.`);
+        throw new FriendlyError((t) => t("friends.tookBack", { username }));
       }
       if (!response.ok) {
         throw new Error(`/friends/accept: ${response.status}`);

@@ -31,7 +31,7 @@ export const useSlide = (selected: number) => {
 };
 
 /** How close the pill is to a slot, from 0 to 1. */
-const closeness = (position: SharedValue<number>, slot: number) => {
+export const closeness = (position: SharedValue<number>, slot: number) => {
   "worklet";
   return Math.max(0, 1 - Math.abs(position.get() - slot));
 };

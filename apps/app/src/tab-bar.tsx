@@ -10,6 +10,7 @@ import type { SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColor } from "@/colors";
+import { useFriends } from "@/friends";
 import { SlotFade, useSlide } from "@/sliding-pill";
 import { Icon, SafeArea } from "@/ui";
 
@@ -19,6 +20,8 @@ const TAB_BAR_SPACE = 102;
 const TAB_BAR_TOP = 74;
 /** The buttons are 44 high, and this makes them 48 or more to touch. */
 const TOUCH_SLOP = { top: 4, bottom: 4 };
+/** How often to look for new friend requests while the bar shows. */
+const REQUESTS_EVERY_MS = 60_000;
 
 /** Two tabs, the plus button, two tabs. */
 const SLOTS = 5;
@@ -28,7 +31,7 @@ const slotOf = (index: number) => (index < PLUS_SLOT ? index : index + 1);
 const TABS = [
   { name: "index", icon: "house" },
   { name: "tasks", icon: "list-todo" },
-  { name: "ranks", icon: "chart-no-axes-column" },
+  { name: "friends", icon: "users" },
   { name: "profile", icon: "user" },
 ] as const;
 
@@ -65,6 +68,7 @@ export function TabPage({
       {scene}
       <ScrollView
         className={statusBar ? "bg-canvas" : ""}
+        keyboardShouldPersistTaps="handled"
         refreshControl={
           onRefresh && (
             <RefreshControl
@@ -143,6 +147,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const { bottom } = useSafeAreaInsets();
   const { t } = useTranslation();
   const position = useSlide(slotOf(state.index));
+  const requests = useFriends(REQUESTS_EVERY_MS).data?.requests.length ?? 0;
   return (
     <View
       accessibilityRole="tablist"
@@ -153,13 +158,17 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
       {state.routes.map(({ key, name }, index) => {
         const tab = TABS.find((known) => known.name === name);
         const slot = slotOf(index);
+        const selected = state.index === index;
+        const waiting = tab?.name === "friends" ? requests : 0;
         return tab ? (
           <Fragment key={key}>
             {index === PLUS_SLOT ? <PlusButton /> : null}
             <Pressable
               accessibilityRole="tab"
-              accessibilityLabel={t(`tabs.${tab.name}`)}
-              accessibilityState={{ selected: state.index === index }}
+              accessibilityLabel={
+                waiting > 0 ? t("friends.withRequests", { count: waiting }) : t(`tabs.${tab.name}`)
+              }
+              accessibilityState={{ selected }}
               hitSlop={TOUCH_SLOP}
               onPress={() => navigateToTab(key)}
               className="h-11 flex-1 items-center justify-center active:opacity-60"
@@ -169,6 +178,11 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
                 <SlotFade position={position} slot={slot}>
                   <Icon name={tab.icon} size={22} strokeWidth={2.25} />
                 </SlotFade>
+                {waiting > 0 ? (
+                  <View
+                    className={`absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 bg-bad ${selected ? "border-bar-on" : "border-bar"}`}
+                  />
+                ) : null}
               </View>
             </Pressable>
           </Fragment>

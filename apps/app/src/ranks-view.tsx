@@ -1,12 +1,11 @@
-import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useAnimatedStyle } from "react-native-reanimated";
 
-import { RoundButton, TYPE } from "@/design";
-import { useFriends } from "@/friends";
+import { TYPE } from "@/design";
 import { numberText } from "@/i18n/format";
 import { messageOf } from "@/me";
 import type { Currency } from "@/me";
@@ -170,30 +169,7 @@ function YouBar({ you, board }: { you: You; board: Board }) {
   );
 }
 
-/** Opens Friends. The dot means that somebody is waiting for an answer. */
-function FriendsButton() {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const { data } = useFriends();
-  const waiting = data?.requests.length ?? 0;
-  return (
-    <View>
-      <RoundButton
-        icon="users"
-        label={waiting > 0 ? t("friends.withRequests", { count: waiting }) : t("friends.title")}
-        onPress={() => router.navigate("/friends")}
-      />
-      {waiting > 0 ? (
-        <View
-          pointerEvents="none"
-          className="absolute right-0 top-0 h-3.5 w-3.5 rounded-full border-2 border-canvas bg-bad"
-        />
-      ) : null}
-    </View>
-  );
-}
-
-export default function RanksScreen() {
+export function RanksView({ title }: { title: ReactNode }) {
   const { t } = useTranslation();
   const [board, setBoard] = useState<Board>("score");
   const ranks = useRanks(board);
@@ -206,12 +182,7 @@ export default function RanksScreen() {
       }}
       footer={you ? <YouBar you={you} board={board} /> : null}
     >
-      <View className="flex-row items-center justify-between">
-        <Text accessibilityRole="header" className={`shrink text-ink ${TYPE.headlineLarge}`}>
-          {t("ranks.title")}
-        </Text>
-        <FriendsButton />
-      </View>
+      {title}
       <Segmented options={options} value={board} onChange={setBoard} />
       <QueryGate query={ranks}>
         {({ players }) => (
