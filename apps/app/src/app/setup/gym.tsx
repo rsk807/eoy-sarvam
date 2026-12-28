@@ -100,8 +100,11 @@ export default function GymScreen() {
         <View className={`flex-row items-center justify-between gap-4 p-5 ${CARD}`}>
           <View className="flex-1 gap-1">
             <View accessible accessibilityLiveRegion="polite" className="gap-1">
-              <Text className={`text-ink ${TYPE.headline}`}>
-                {t("setup.waterADay", { liters: water.liters })}
+              <Text
+                accessibilityLabel={t("setup.waterADay", { liters: water.liters })}
+                className={`text-ink ${TYPE.headlineLarge}`}
+              >
+                {t("units.liters", { liters: water.liters })}
               </Text>
               <Text className={`text-ink-soft ${TYPE.body}`}>
                 {t("setup.glassesADay", { count: water.glasses, size: ml(water.glass) })}
@@ -121,7 +124,7 @@ export default function GymScreen() {
                 onPress={() => water.step(1)}
               />
             </View>
-            <View className="min-h-12 justify-center">
+            <View className="-mb-3 min-h-12 justify-center">
               {water.amount === water.suggested ? (
                 <Text className={`text-ink-soft ${TYPE.note}`}>
                   {t("setup.suggestedFor", { weight: `${form.weight} ${t("units.kg")}` })}
