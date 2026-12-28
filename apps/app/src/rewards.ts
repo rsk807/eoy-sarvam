@@ -1,8 +1,13 @@
-// What each task pays. The API checks its own copy in economy.ts for water and chapters.
+// What each task pays. The API has its own copy in economy.ts.
 
 /** For each glass, up to the daily cap the API sends. */
 export const WATER_REWARD = 1;
 export const READING_REWARD = 2;
+/** Only for explaining the app, because these screens get the real amounts from the API. */
+export const GYM_REWARD = 4;
+export const CALL_REWARD = 1;
+export const TODO_REWARD = 2;
+export const BREAK_EXAMPLE = { minutes: 5, health: 3 };
 /** Right answers out of four. */
 export const QUIZ_PASS = 3;
 /** A call has to last this long to count. */

@@ -386,6 +386,24 @@ function BodyRow() {
   );
 }
 
+function HowItWorksRow() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.navigate("/how-it-works")}
+      className={`active:opacity-70 ${CARD}`}
+    >
+      <Row first>
+        <Icon name="circle-question-mark" size={22} />
+        <RowText title={t("practice.replay")} note={t("practice.note")} />
+        <Icon name="arrow-right" color="ink-soft" />
+      </Row>
+    </Pressable>
+  );
+}
+
 function LanguageRow() {
   const { t } = useTranslation();
   const language = useLanguage();
@@ -493,6 +511,7 @@ export default function ProfileScreen() {
             <Bedtime />
             <NotificationsRow />
             <Laptops me={me} />
+            <HowItWorksRow />
             <LanguageRow />
             <Look />
             <Backgrounds />
