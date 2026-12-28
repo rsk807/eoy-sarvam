@@ -545,8 +545,8 @@ export function ChaiStall({ closed, onLeave }: { closed?: Closed; onLeave: () =>
       return { title: t("blocking.notEnough"), note: t("blocking.notEnoughNote", { amount: KINDS[5] }) };
     }
     const note =
-      me && me.priceMultiplier > 1
-        ? t("blocking.doublePrice")
+      me && me.priceMultiplier < 1
+        ? t("blocking.cheaper")
         : t("blocking.whichChaiNote", { few: KINDS[5], many: KINDS[10] });
     return { title: t("blocking.whichChai"), note };
   };

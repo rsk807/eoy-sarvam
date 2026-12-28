@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { canPayWith, longestBreak, mixText, pickCoins } from "@/break-price";
+import { canPayWith, longestBreak, mixText, pickCoins, priceOf } from "@/break-price";
 
 const wallet = (mind: number, health: number, strength: number, charisma: number, priceMultiplier = 1) => ({
   balances: { mind, health, strength, charisma },
@@ -22,7 +22,7 @@ describe("the coins for a break", () => {
       "strength",
       "mind",
     ]);
-    expect(pickCoins(wallet(9, 4, 1, 1, 2), 5, ["charisma", "strength"])).toEqual(["mind", "health"]);
+    expect(pickCoins(wallet(9, 4, 0, 0), 5, ["charisma", "strength"])).toEqual(["mind", "health"]);
   });
 
   test("a lot of one kind buys nothing", () => {
@@ -31,9 +31,10 @@ describe("the coins for a break", () => {
     expect(longestBreak(wallet(50, 2, 0, 1))).toBe(10);
   });
 
-  test("cost double while the agent works", () => {
-    expect(canPayWith(wallet(3, 0, 0, 0), "mind")).toBe(true);
-    expect(canPayWith(wallet(3, 0, 0, 0, 2), "mind")).toBe(false);
+  test("cost half while the agent works, but never less than one coin", () => {
+    expect(canPayWith(wallet(1, 0, 0, 0), "mind")).toBe(false);
+    expect(canPayWith(wallet(1, 0, 0, 0, 0.5), "mind")).toBe(true);
+    expect(priceOf(wallet(0, 0, 0, 0, 0.5), "strength")).toBe(1);
   });
 
   test("are written with a plus between them", () => {

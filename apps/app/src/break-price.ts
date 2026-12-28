@@ -10,8 +10,8 @@ const ALL: Array<Currency> = ["mind", "health", "strength", "charisma"];
 
 type Wallet = Pick<Me, "balances" | "prices" | "priceMultiplier">;
 
-/** What a break takes of this coin right now. */
-export const priceOf = (me: Wallet, coin: Currency) => me.prices[coin] * me.priceMultiplier;
+/** What a break takes of this coin right now. Rounded up like in the API, because there are no half coins. */
+export const priceOf = (me: Wallet, coin: Currency) => Math.ceil(me.prices[coin] * me.priceMultiplier);
 
 export const canPayWith = (me: Wallet, coin: Currency) => me.balances[coin] >= priceOf(me, coin);
 

@@ -95,7 +95,7 @@ An Android app that keeps Instagram, YouTube and Snapchat blocked until the user
 
 - The apps are **always** blocked, whether or not the AI agent is working.
 - Blocking works with no internet, no API and no laptop.
-- Time costs **double** while the agent works. If the status is unknown or stale, charge the normal price.
+- Time costs **half** while the agent works, rounded up to a whole coin. If the status is unknown or stale, charge the normal price.
 - The laptop sends only `working` or `idle`. It never sends prompts, code or file names.
 - Contacts and call history stay on the phone. Gym photos are not kept after they are checked.
 - Prices, rewards and limits are defined in one place. A screen does not hardcode its own copy.
