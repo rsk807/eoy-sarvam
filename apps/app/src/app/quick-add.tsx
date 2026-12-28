@@ -17,7 +17,7 @@ import type { GymStatus } from "@/settings";
 import { SheetScreen } from "@/sheet";
 import { COINS, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
-import { glassesText, useDrink } from "@/water";
+import { useDrink, useGlassesText } from "@/water";
 
 /** An action without a screen yet is shown as coming soon. Without points, what it pays depends on how it goes. */
 type Action = {
@@ -35,7 +35,7 @@ const ACTIONS: Array<Array<Action>> = [
   ],
   [
     { title: "quickAdd.gym", icon: "dumbbell", currency: "strength", to: "/gym" },
-    { title: "quickAdd.family", icon: "phone", currency: "charisma" },
+    { title: "quickAdd.family", icon: "phone", currency: "charisma", to: "/call" },
   ],
 ];
 
@@ -87,6 +87,7 @@ function Tile({
 function WaterTile({ water: { drink, isPending, isSuccess } }: { water: ReturnType<typeof useDrink> }) {
   const { t } = useTranslation();
   const { data: me } = useMe();
+  const glassesText = useGlassesText();
   const glasses = me?.water.glasses ?? 0;
   const earns = me === undefined || me.water.glasses < me.water.cap;
   return (
@@ -94,7 +95,7 @@ function WaterTile({ water: { drink, isPending, isSuccess } }: { water: ReturnTy
       order={1}
       title={
         isPending || isSuccess
-          ? t("quickAdd.waterAdded", { amount: glassesText(glasses, t) })
+          ? t("quickAdd.waterAdded", { amount: glassesText(glasses) })
           : t("quickAdd.water")
       }
       icon="droplet"
@@ -104,6 +105,15 @@ function WaterTile({ water: { drink, isPending, isSuccess } }: { water: ReturnTy
       pill={<CoinPill currency="health" points={earns ? 1 : 0} />}
       onPress={() => drink()}
     />
+  );
+}
+
+function CallPill() {
+  const { data: me } = useMe();
+  return me ? (
+    <CoinPill currency="charisma" points={me.calls.paid < me.calls.limit ? me.calls.reward : 0} capped />
+  ) : (
+    <CoinPill currency="charisma" />
   );
 }
 
@@ -160,7 +170,9 @@ export default function QuickAddScreen() {
                   color={COINS[currency].color}
                   soft={COINS[currency].soft}
                   pill={
-                    title === "quickAdd.gym" && gym ? (
+                    title === "quickAdd.family" ? (
+                      <CallPill />
+                    ) : title === "quickAdd.gym" && gym ? (
                       <GymPill status={gym} />
                     ) : to ? (
                       <CoinPill currency={currency} {...(points !== undefined && { points })} />

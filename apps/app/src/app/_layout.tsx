@@ -22,10 +22,12 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { AppLock } from "@/app-lock";
-import { syncBlocker } from "@/blocker";
+import { syncBlocker, syncWords } from "@/blocker";
+import { sendCalls } from "@/claims";
 import { useColor } from "@/colors";
 import { Live } from "@/live";
 import { recoverUnlock } from "@/me";
+import { Reminders } from "@/reminder-planner";
 import { useSession } from "@/session";
 import { useSettings } from "@/settings";
 import { Splash } from "@/splash";
@@ -85,15 +87,24 @@ export default function RootLayout() {
   }, [ready]);
 
   useEffect(() => {
-    if (signedIn && onboarded) {
-      syncBlocker(t);
+    if (!signedIn || !onboarded) {
+      return undefined;
     }
+    syncBlocker(t);
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        syncWords(t);
+      }
+    });
+    return () => subscription.remove();
   }, [signedIn, onboarded, t]);
 
   useEffect(() => {
     if (signedIn) {
       // The purchase stays pending, and the next one tries again first.
       recoverUnlock().catch(() => undefined);
+      // The calls stay saved, and the call screen tries again.
+      sendCalls().catch(() => undefined);
     }
   }, [signedIn]);
 
@@ -127,6 +138,8 @@ export default function RootLayout() {
                 <Stack.Screen name="read/[id]/index" />
                 <Stack.Screen name="read/[id]/quiz" />
                 <Stack.Screen name="friends/index" />
+                <Stack.Screen name="call" />
+                <Stack.Screen name="family" />
                 <Stack.Screen name="challenge/new" />
                 <Stack.Screen name="challenge/[id]" options={{ animation: "fade" }} />
                 <Stack.Screen name="gym/index" />
@@ -139,12 +152,15 @@ export default function RootLayout() {
                 <Stack.Screen name="buy" options={SHEET} />
                 <Stack.Screen name="unlocked" options={{ animation: "fade" }} />
                 <Stack.Screen name="agent-finished" options={{ animation: "fade" }} />
+                <Stack.Screen name="notifications" />
+                <Stack.Screen name="glass-size" options={SHEET} />
               </Stack.Protected>
               <Stack.Protected guard={signedIn} redirectTo={start}>
                 <Stack.Screen name="setup/pair" />
               </Stack.Protected>
             </Stack>
             {signedIn && onboarded ? <Live /> : null}
+            <Reminders active={signedIn && onboarded} />
             {signedIn ? <AppLock /> : null}
             <ThemeFade />
             <Splash />

@@ -44,7 +44,7 @@ const SCRIPTS: Partial<Record<Language, RegExp>> = {
   "te-IN": /\p{Script=Telugu}/u,
 };
 /** The same in every language. */
-const UNTRANSLATED = new Set(["units.liters", "start.handleExample", "library.bookBy"]);
+const UNTRANSLATED = new Set(["units.liters", "units.ml", "start.handleExample", "library.bookBy"]);
 
 describe.each(translated)("%s", (language) => {
   const texts = textsOf(language);

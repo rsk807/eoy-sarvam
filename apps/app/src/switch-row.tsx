@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 import { useAnimatedStyle } from "react-native-reanimated";
 
+import type { ColorName } from "@/colors";
 import { CARD, TYPE } from "@/design";
 import { MotionView, useGrow } from "@/motion";
 import { Icon } from "@/ui";
@@ -11,6 +12,8 @@ const TRAVEL = 20;
 
 export function SwitchRow({
   icon,
+  tile,
+  inCard = false,
   title,
   note,
   on,
@@ -18,6 +21,10 @@ export function SwitchRow({
   onChange,
 }: {
   icon?: IconName;
+  /** Puts the icon on a coloured square. */
+  tile?: { color: ColorName; soft: string };
+  /** For a row in a card that has more in it. */
+  inCard?: boolean;
   title: string;
   note: string;
   on: boolean;
@@ -33,9 +40,15 @@ export function SwitchRow({
       accessibilityState={{ checked: on, disabled: busy, busy }}
       disabled={busy}
       onPress={() => onChange(!on)}
-      className={`flex-row items-center gap-4 px-4 py-3.5 active:opacity-80 ${CARD}`}
+      className={`flex-row items-center gap-4 px-4 py-3.5 active:opacity-80 ${inCard ? "" : CARD}`}
     >
-      {icon ? <Icon name={icon} size={22} /> : null}
+      {icon && tile ? (
+        <View className={`h-10 w-10 items-center justify-center rounded-2xl ${tile.soft}`}>
+          <Icon name={icon} color={tile.color} />
+        </View>
+      ) : icon ? (
+        <Icon name={icon} size={22} />
+      ) : null}
       <View className="flex-1">
         <Text className="font-strong text-[15px] leading-[22px] text-ink">{title}</Text>
         <Text className={`text-ink-soft ${TYPE.note}`}>{note}</Text>

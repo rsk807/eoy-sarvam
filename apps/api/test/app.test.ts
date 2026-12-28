@@ -158,6 +158,14 @@ const report = (laptop: ReturnType<typeof bearer>, status: "working" | "idle") =
 const buy = (phone: ReturnType<typeof bearer>, expectedCost: number, key = newKey(), minutes: 5 | 10 = 5) =>
   api().unlocks.$post({ json: { key, currency: "health", minutes, expectedCost } }, phone);
 
+const call = async (phone: ReturnType<typeof bearer>, key = newKey()) => {
+  const response = await api().calls.$post({ json: { key } }, phone);
+  if (response.status !== 200) {
+    throw new Error(`call refused: ${response.status}`);
+  }
+  return response.json();
+};
+
 test("health check", async () => {
   expect((await api().health.$get()).status).toBe(200);
 });
@@ -363,6 +371,65 @@ describe("water", () => {
     expect(water.glasses).toBe(1);
     expect(balances.health).toBe(7);
     expect(streak).toBe(2);
+  });
+});
+
+describe("calls", () => {
+  test("pays for two a day, and keeps the third for no coins", async () => {
+    const phone = await signUp();
+    expect((await me(phone)).calls).toEqual({ reward: 1, paid: 0, limit: 2 });
+    expect(await call(phone)).toEqual({ earned: 1, paid: 1, limit: 2 });
+    expect(await call(phone)).toEqual({ earned: 1, paid: 2, limit: 2 });
+    expect(await call(phone)).toEqual({ earned: 0, paid: 2, limit: 2 });
+    const { balances, calls } = await me(phone);
+    expect(balances.charisma).toBe(2);
+    expect(calls.paid).toBe(2);
+  });
+
+  test("the same key pays once and gets the same answer", async () => {
+    const phone = await signUp();
+    const key = newKey();
+    const first = await call(phone, key);
+    expect(await call(phone, key)).toEqual(first);
+    expect((await me(phone)).balances.charisma).toBe(1);
+  });
+
+  test("a key that paid nothing still pays nothing the next day", async () => {
+    const phone = await signUp();
+    now = new Date("2026-12-25T18:00:00Z"); // 23:30 IST
+    await call(phone);
+    await call(phone);
+    const key = newKey();
+    expect((await call(phone, key)).earned).toBe(0);
+    advance(60 * MINUTE);
+    expect((await call(phone, key)).earned).toBe(0);
+  });
+
+  test("two at once with one left pay once", async () => {
+    const phone = await signUp();
+    await call(phone);
+    const both = await Promise.all([call(phone), call(phone)]);
+    expect(both.reduce((total, { earned }) => total + earned, 0)).toBe(1);
+    expect((await me(phone)).balances.charisma).toBe(2);
+  });
+
+  test("the limit resets at midnight in India", async () => {
+    const phone = await signUp();
+    now = new Date("2026-12-25T18:29:00Z"); // 23:59 IST
+    await call(phone);
+    await call(phone);
+    advance(2 * MINUTE);
+    expect(await call(phone)).toEqual({ earned: 1, paid: 1, limit: 2 });
+    expect((await me(phone)).streak).toBe(2);
+  });
+
+  test("refuses anything more than the key", async () => {
+    const phone = await signUp();
+    for (const extra of [{ name: "Amma" }, { phone: "+919820123456" }, { seconds: 200 }, { at: 1 }]) {
+      const json = { key: newKey(), ...extra };
+      expect((await api().calls.$post({ json }, phone)).status).toBe(400);
+    }
+    expect((await me(phone)).calls.paid).toBe(0);
   });
 });
 

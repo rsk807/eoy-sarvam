@@ -9,8 +9,9 @@ import { CoinPill } from "@/coins";
 import { Composer } from "@/composer";
 import { TYPE, useGoBack } from "@/design";
 import { messageOf } from "@/me";
-import { useLanguage } from "@/settings";
+import { useLanguage, useSettings } from "@/settings";
 import { SheetScreen } from "@/sheet";
+import { TodoReminder } from "@/todo-reminder";
 import { dueText, useSaveTodo, useTodos, useWriteTodo } from "@/todos";
 import type { Draft, Todos } from "@/todos";
 import { Button, ErrorText, Icon } from "@/ui";
@@ -28,12 +29,17 @@ function DraftCard({
   draft: { title, proof, currency },
   due,
   todos,
+  remindAt,
   onDue,
+  onRemindAt,
 }: {
   draft: Draft;
   due: string;
   todos: Todos;
+  /** Undefined until they pick a time. */
+  remindAt: number | undefined;
   onDue: (due: string) => void;
+  onRemindAt: (minutes: number) => void;
 }) {
   const { t } = useTranslation();
   const language = useLanguage();
@@ -60,6 +66,7 @@ function DraftCard({
           <Text className={`text-mind ${TYPE.label}`}>{t("common.change")}</Text>
         </Pressable>
       </View>
+      <TodoReminder isNew due={due} minutes={remindAt} onPick={onRemindAt} />
       {capped ? (
         <Text className={`text-ink-soft ${TYPE.note}`}>{t("todos.capped", { count: paid.limit })}</Text>
       ) : null}
@@ -76,6 +83,8 @@ export default function NewTodoScreen() {
   const save = useSaveTodo();
   const [draft, setDraft] = useState<Draft>();
   const [due, setDue] = useState("");
+  const [remindAt, setRemindAt] = useState<number>();
+  const setTodoTime = useSettings((settings) => settings.setTodoTime);
   const [text, setText] = useState("");
   const problem = write.error ?? save.error;
   const changing = !write.isPending && text.trim() !== "";
@@ -89,7 +98,16 @@ export default function NewTodoScreen() {
           {t("todos.new")}
         </Text>
       </View>
-      {draft && todos ? <DraftCard draft={draft} due={due} todos={todos} onDue={setDue} /> : null}
+      {draft && todos ? (
+        <DraftCard
+          draft={draft}
+          due={due}
+          todos={todos}
+          remindAt={remindAt}
+          onDue={setDue}
+          onRemindAt={setRemindAt}
+        />
+      ) : null}
       <Composer
         text={text}
         onText={setText}
@@ -118,7 +136,17 @@ export default function NewTodoScreen() {
           disabled={write.isPending || changing}
           onPress={() => {
             write.reset();
-            save.mutate({ id: draft.id, due }, { onSuccess: () => router.dismissTo("/tasks") });
+            save.mutate(
+              { id: draft.id, due },
+              {
+                onSuccess: () => {
+                  if (remindAt !== undefined) {
+                    setTodoTime(draft.id, remindAt);
+                  }
+                  router.dismissTo("/tasks");
+                },
+              },
+            );
           }}
         />
       ) : null}
