@@ -46,6 +46,7 @@ export function TabPage({
   scene,
   onRefresh,
   titled = false,
+  scrolls = true,
   top = titled ? 12 : 20,
   statusBar,
 }: {
@@ -57,6 +58,8 @@ export function TabPage({
   onRefresh?: () => Promise<void>;
   /** For a page under a title that stays in place, which has left space for the status bar already. */
   titled?: boolean;
+  /** Without scrolling, the content is exactly as high as the page and has to fit in it. */
+  scrolls?: boolean;
   top?: number;
   /** The colour behind the status bar, for a page with a coloured top. */
   statusBar?: string | undefined;
@@ -76,6 +79,7 @@ export function TabPage({
       <ScrollView
         className={statusBar ? "bg-canvas" : ""}
         keyboardShouldPersistTaps="handled"
+        scrollEnabled={scrolls}
         refreshControl={
           onRefresh && (
             <RefreshControl
@@ -87,6 +91,7 @@ export function TabPage({
         }
         contentContainerStyle={{
           flexGrow: 1,
+          flexShrink: scrolls ? 0 : 1,
           gap: 12,
           paddingHorizontal: 16,
           paddingTop: top,

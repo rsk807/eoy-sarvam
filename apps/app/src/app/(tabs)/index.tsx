@@ -80,24 +80,37 @@ function Header({ me }: { me: Me }) {
   );
 }
 
-/** The minutes the agent worked today while the apps were blocked. */
-function Clock({ me }: { me: Me }) {
+/** The digits get smaller than this only when the page scrolls instead. */
+const SMALLEST_CLOCK = 56;
+
+/** The minutes the agent worked today while the apps were blocked. The digits take the height that is left. */
+function Clock({ me, onTooSmall }: { me: Me; onTooSmall: () => void }) {
   const { t } = useTranslation();
   const language = useLanguage();
   const { width } = useWindowDimensions();
+  const [size, setSize] = useState(0);
   return (
-    <View className="items-center">
+    <View className="shrink items-center">
       <Text accessibilityRole="header" className="font-note text-[16px] leading-6 text-ink">
         {weekdayText(me.today, language)} {Number(me.today.slice(8))}
       </Text>
       {/* The font leaves room above and below the digits, which the margin takes back. */}
-      <View style={{ marginVertical: -12 }}>
-        <RollingNumber
-          value={focusMinutes(me)}
-          rollIn
-          size={Math.min(120, width * 0.32)}
-          className="font-headline text-ink"
-        />
+      <View
+        className="shrink justify-center"
+        style={{ height: Math.min(120, width * 0.32), minHeight: SMALLEST_CLOCK }}
+        onLayout={({ nativeEvent }) => {
+          const { height } = nativeEvent.layout;
+          setSize(height);
+          if (height <= SMALLEST_CLOCK) {
+            onTooSmall();
+          }
+        }}
+      >
+        {size > 0 ? (
+          <View style={{ marginVertical: size * -0.1 }}>
+            <RollingNumber value={focusMinutes(me)} rollIn size={size} className="font-headline text-ink" />
+          </View>
+        ) : null}
       </View>
       <Text className="font-note text-[16px] leading-6 text-ink">
         {t("home.minutesSaved", { target: FOCUS_TARGET })}
@@ -422,12 +435,12 @@ function TodosCard() {
   );
 }
 
-function Dashboard({ me }: { me: Me }) {
+function Dashboard({ me, onTooSmall }: { me: Me; onTooSmall: () => void }) {
   return (
     <View className="flex-1 justify-between gap-3">
-      <View className="gap-1">
+      <View className="shrink gap-1">
         <Header me={me} />
-        <Clock me={me} />
+        <Clock me={me} onTooSmall={onTooSmall} />
         <View className="mt-4">
           <Week today={me.today} activeDays={me.activeDays} />
         </View>
@@ -445,9 +458,11 @@ function Dashboard({ me }: { me: Me }) {
 
 export default function HomeScreen() {
   const { data: me } = useMe();
+  // Only on a very small screen or with very large text.
+  const [scrolls, setScrolls] = useState(false);
   return (
-    <TabPage scene={<Scene climbed={me ? focusMinutes(me) / FOCUS_TARGET : 0} />}>
-      <MeGate>{(loaded) => <Dashboard me={loaded} />}</MeGate>
+    <TabPage scrolls={scrolls} scene={<Scene climbed={me ? focusMinutes(me) / FOCUS_TARGET : 0} />}>
+      <MeGate>{(loaded) => <Dashboard me={loaded} onTooSmall={() => setScrolls(true)} />}</MeGate>
     </TabPage>
   );
 }

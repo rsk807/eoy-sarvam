@@ -55,6 +55,7 @@ export function Marquee({ children, className }: { children: string; className: 
       scrollEnabled={false}
       showsHorizontalScrollIndicator={false}
       pointerEvents="none"
+      style={{ flexGrow: 0 }}
       onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.width)}
     >
       <MotionView style={[{ flexDirection: "row", gap: GAP }, style]}>
