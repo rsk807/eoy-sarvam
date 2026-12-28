@@ -7,15 +7,15 @@ import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboa
 
 import { Composer } from "@/composer";
 import { BackButton, TYPE, useGoBack } from "@/design";
+import { Emoji } from "@/emoji";
 import { isExercise } from "@/exercises";
 import { useCheckWorkout, useGym } from "@/gym";
 import { messageOf } from "@/me";
 import { AcceptedPill, Refusal, Viewfinder, usePhoto } from "@/photo-check";
 import { ScenePage } from "@/scene";
 import { useSettings } from "@/settings";
-import { Button, COINS, ErrorText, Icon, SafeArea } from "@/ui";
+import { Button, ErrorText, Icon, SafeArea } from "@/ui";
 
-const COIN = COINS.strength;
 /** The button moves up with the keyboard, and the text field has to stay above it. */
 const FOOTER_SPACE = 128;
 
@@ -41,9 +41,7 @@ function Accepted({ earned, workout, minutes }: { earned: number; workout: strin
       }
     >
       <View className="items-center gap-3">
-        <View className={`h-24 w-24 items-center justify-center rounded-[28px] ${COIN.soft}`}>
-          <Icon name={COIN.icon} size={44} color={COIN.color} />
-        </View>
+        <Emoji name="muscle" size={128} />
         <Text
           accessibilityRole="header"
           accessibilityLabel={`+${earned} ${coin}`}

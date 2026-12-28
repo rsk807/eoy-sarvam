@@ -3,9 +3,10 @@ import { ImpactFeedbackStyle, NotificationFeedbackType, impactAsync, notificatio
 import { Redirect, useLocalSearchParams, usePreventRemove, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
+import { AccessibilityInfo, Alert, ScrollView, Text, View } from "react-native";
 
 import { BackButton, RoundButton, TYPE, useGoBack } from "@/design";
+import { Emoji } from "@/emoji";
 import { isLevel, limitText, spoken, timeText, useFinishRound, useStartRound } from "@/maths";
 import type { Level, Round, RoundResult } from "@/maths";
 import { FriendlyError, messageOf } from "@/me";
@@ -13,6 +14,7 @@ import { Pop, Rise } from "@/motion";
 import { NumberPad } from "@/number-pad";
 import { QuietPill } from "@/rounds-pill";
 import { Button, COINS, ErrorText, Icon, SafeArea } from "@/ui";
+import { Waiting } from "@/waiting";
 
 /** Reads the clock itself, so that only this text is drawn again ten times a second. */
 function Timer({ startsAt, addedMs }: { startsAt: number; addedMs: number }) {
@@ -123,9 +125,12 @@ function Result({ result, onAgain }: { result: RoundResult; onAgain: () => void 
       >
         <View className="flex-1 items-center justify-center gap-3">
           {newBest ? (
-            <Pop order={2}>
-              <QuietPill label={t("maths.newBest")} />
-            </Pop>
+            <>
+              <Emoji name="trophy" size={128} />
+              <Pop order={2}>
+                <QuietPill label={t("maths.newBest")} />
+              </Pop>
+            </>
           ) : null}
           <Pop className="w-full">
             <Text
@@ -264,15 +269,6 @@ function Game({ round, onAgain }: { round: Round; onAgain: () => void }) {
         <Waiting text={t("maths.checking")} />
       )}
     </SafeArea>
-  );
-}
-
-function Waiting({ text }: { text: string }) {
-  return (
-    <View className="flex-1 justify-center gap-4">
-      <ActivityIndicator colorClassName="accent-ink" size="large" />
-      <Text className={`text-center text-ink-soft ${TYPE.body}`}>{text}</Text>
-    </View>
   );
 }
 

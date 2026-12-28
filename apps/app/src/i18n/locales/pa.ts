@@ -381,6 +381,7 @@ export const pa: Dictionary = {
     bodyNote: "ਇਹ ਪਾਣੀ ਦਾ ਟੀਚਾ ਅਤੇ ਜਿਮ ਪਲਾਨ ਤੈਅ ਕਰਦੇ ਹਨ। ਇਹ ਇਸੇ ਫ਼ੋਨ 'ਤੇ ਰਹਿੰਦੇ ਹਨ।",
     saveBody: "ਸੇਵ ਕਰੋ",
     signOut: "ਸਾਈਨ ਆਉਟ",
+    emojiCredit: "ਐਨੀਮੇਟਿਡ ਇਮੋਜੀ: Noto, Google, CC BY 4.0",
     signOutTitle: "ਸਾਈਨ ਆਉਟ ਕਰਨਾ ਹੈ?",
     signOutText: "ਤੁਹਾਡੇ ਕੋਇਨ ਅਤੇ ਸਟ੍ਰੀਕ ਸਾਂਭੇ ਰਹਿਣਗੇ। ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰਨ ਲਈ ਆਪਣੀ ਪਾਸਕੀ ਵਰਤੋ।",
   },

@@ -381,6 +381,7 @@ export const mr: Dictionary = {
     bodyNote: "यावरून पाण्याचे ध्येय आणि जिम प्लॅन ठरतो. हे याच फोनवर राहते.",
     saveBody: "सेव्ह करा",
     signOut: "साइन आउट",
+    emojiCredit: "अ‍ॅनिमेटेड इमोजी: Noto, Google, CC BY 4.0",
     signOutTitle: "साइन आउट करायचे?",
     signOutText: "तुमचे कॉइन्स आणि स्ट्रीक राहतील. पुन्हा साइन इन करण्यासाठी तुमची पासकी वापरा.",
   },

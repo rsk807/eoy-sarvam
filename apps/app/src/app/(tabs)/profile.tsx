@@ -5,7 +5,7 @@ import LottieView from "lottie-react-native";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Alert, Linking, Pressable, Text, View } from "react-native";
 
 import { AppTile } from "@/app-logos";
 import { getSecondsLeft, readPermissions, requestPermission, stopBlocker } from "@/blocker";
@@ -359,6 +359,20 @@ function Backgrounds() {
   );
 }
 
+/** The licence of the animated emoji asks for this. */
+function EmojiCredit() {
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => void Linking.openURL("https://creativecommons.org/licenses/by/4.0/")}
+      className="min-h-12 justify-center active:opacity-60"
+    >
+      <Text className={`text-center text-ink-soft ${TYPE.note}`}>{t("profile.emojiCredit")}</Text>
+    </Pressable>
+  );
+}
+
 /** Sets the water goal and the gym plan. It is read and changed only on this phone. */
 function BodyRow() {
   const { t } = useTranslation();
@@ -516,6 +530,7 @@ export default function ProfileScreen() {
             <Look />
             <Backgrounds />
             <Button title={t("profile.signOut")} kind="quiet" onPress={confirmSignOut} />
+            <EmojiCredit />
           </>
         )}
       </MeGate>

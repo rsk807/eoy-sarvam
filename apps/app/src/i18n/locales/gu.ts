@@ -381,6 +381,7 @@ export const gu: Dictionary = {
     bodyNote: "આનાથી પાણીનું લક્ષ્ય અને જિમ પ્લાન નક્કી થાય છે. આ ફોનમાં જ રહે છે.",
     saveBody: "સેવ કરો",
     signOut: "સાઈન આઉટ",
+    emojiCredit: "એનિમેટેડ ઇમોજી: Noto, Google, CC BY 4.0",
     signOutTitle: "સાઈન આઉટ કરવું છે?",
     signOutText: "તમારા કોઈન અને સ્ટ્રીક સચવાઈ રહેશે. ફરી સાઈન ઇન કરવા પાસકી વાપરો.",
   },

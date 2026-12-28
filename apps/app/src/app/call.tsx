@@ -17,6 +17,7 @@ import { useCallPermission, useCheckCalls } from "@/call-log";
 import type { Checked } from "@/call-log";
 import { initialOf } from "@/contact-picker";
 import { BackButton, CARD, TYPE, useGoBack } from "@/design";
+import { Emoji } from "@/emoji";
 import { lastDigits } from "@/family";
 import { dialLink, isLongEnough } from "@/family-calls";
 import type { FamilyCall } from "@/family-calls";
@@ -358,9 +359,7 @@ function Counted({
           <Text className={TYPE.headlineLarge}> {t("units.min")}</Text>
         </Text>
         <View className={`mt-2 max-w-full flex-row items-center gap-4 p-4 pr-6 ${CARD}`}>
-          <View className="h-11 w-11 items-center justify-center rounded-2xl bg-charisma-soft">
-            <Icon name="phone" color="charisma" />
-          </View>
+          <Emoji name="letter" size={56} />
           <View className="shrink">
             {earned === undefined ? (
               <Text className={`text-ink ${TYPE.body}`}>{t("calls.saved")}</Text>

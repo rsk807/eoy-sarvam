@@ -8,6 +8,7 @@ import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboa
 import { useIdeas, useSendChallenge } from "@/challenge";
 import type { Idea } from "@/challenge";
 import { BackButton, TYPE, useGoBack } from "@/design";
+import { Emoji } from "@/emoji";
 import { useFriends } from "@/friends";
 import { messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
@@ -50,9 +51,7 @@ function Sent({ username, title }: { username: string; title: string }) {
   return (
     <View className="flex-1 justify-between px-5 pb-6">
       <View className="flex-1 items-center justify-center gap-3">
-        <View className="h-20 w-20 items-center justify-center rounded-full bg-good-soft">
-          <Icon name="check" size={36} color="good" />
-        </View>
+        <Emoji name="target" size={128} />
         <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headlineLarge}`}>
           Challenge sent
         </Text>

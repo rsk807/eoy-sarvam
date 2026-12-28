@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { TYPE, useGoBack } from "@/design";
 import { Fill } from "@/motion";
@@ -118,15 +118,6 @@ export function Answers({
           </Pressable>
         );
       })}
-    </View>
-  );
-}
-
-export function QuizLoading({ text }: { text: string }) {
-  return (
-    <View className="flex-1 justify-center gap-4">
-      <ActivityIndicator colorClassName="accent-ink" size="large" />
-      <Text className={`text-center text-ink-soft ${TYPE.body}`}>{text}</Text>
     </View>
   );
 }
