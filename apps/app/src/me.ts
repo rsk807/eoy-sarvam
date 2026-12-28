@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { NotificationFeedbackType, notificationAsync } from "expo-haptics";
-import type { InferResponseType } from "hono/client";
+import type { InferRequestType, InferResponseType } from "hono/client";
 import type { TFunction } from "i18next";
 
 import { api } from "@/api";
@@ -28,7 +28,7 @@ export const messageOf = (error: unknown, t: TFunction) =>
 
 type MeResponse = InferResponseType<typeof api.me.$get, 200>;
 type WaterResponse = MeResponse["water"];
-type Newer = "calls" | "rewardMultiplier";
+type Newer = "calls" | "rewardMultiplier" | "clothes";
 /** An app update can arrive before the API it needs, and then these and the wait for water are missing. */
 export type Me = Omit<MeResponse, Newer | "water"> &
   Partial<Pick<MeResponse, Newer>> & {
@@ -139,6 +139,28 @@ const buyTime = async (purchase: Purchase) => {
 export const useBuyTime = () => {
   const refresh = useRefreshMe();
   return useMutation({ mutationFn: buyTime, onSettled: refresh });
+};
+
+type ClothesOrder = InferRequestType<typeof api.clothes.$post>["json"];
+
+/** Paying again for the same clothes costs nothing, so a retry after a lost answer is safe. */
+export const useBuyClothes = () => {
+  const refresh = useRefreshMe();
+  return useMutation({
+    mutationFn: async (order: ClothesOrder) => {
+      const response = await api.clothes.$post({ json: order });
+      if (response.status === 409) {
+        const { error } = await response.json();
+        throw new FriendlyError((t) =>
+          t(error === "price_changed" ? "errors.priceChanged" : "errors.notEnoughCoins"),
+        );
+      }
+      if (!response.ok) {
+        throw new Error(`/clothes: ${response.status}`);
+      }
+    },
+    onSettled: refresh,
+  });
 };
 
 export const useEmergencyPass = () => {

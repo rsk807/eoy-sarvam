@@ -13,7 +13,11 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import Svg, { Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Defs, Ellipse, G, LinearGradient, Path, Rect, Stop, SvgXml } from "react-native-svg";
+
+import { clothesXml, scarfOf } from "@/cat-clothes";
+import type { Outfit, Scarf } from "@/cat-clothes";
+import { useSettings } from "@/settings";
 
 // The colours belong to the drawing, so they are the same in both themes.
 const FUR = "#F7F7F9";
@@ -99,24 +103,24 @@ const ARM = (
   </>
 );
 
-const BODY = (
+const bodyOf = (scarf: Scarf) => (
   <>
     <Defs>
       <LinearGradient id="scarf" gradientUnits="userSpaceOnUse" x1={330} y1={715} x2={570} y2={860}>
-        <Stop offset="0" stopColor="#6EDA1A" />
-        <Stop offset="0.5" stopColor="#5AC611" />
-        <Stop offset="1" stopColor="#50BB0C" />
+        <Stop offset="0" stopColor={scarf.light} />
+        <Stop offset="0.5" stopColor={scarf.middle} />
+        <Stop offset="1" stopColor={scarf.deep} />
       </LinearGradient>
       <LinearGradient id="knot" gradientUnits="userSpaceOnUse" x1={210} y1={705} x2={315} y2={755}>
-        <Stop offset="0" stopColor="#74DC20" />
-        <Stop offset="1" stopColor="#53BF10" />
+        <Stop offset="0" stopColor={scarf.light} />
+        <Stop offset="1" stopColor={scarf.middle} />
       </LinearGradient>
       <LinearGradient id="fold" gradientUnits="userSpaceOnUse" x1={260} y1={728} x2={328} y2={728}>
-        <Stop offset="0" stopColor="#4DB811" />
-        <Stop offset="1" stopColor="#2D980B" />
+        <Stop offset="0" stopColor={scarf.middle} />
+        <Stop offset="1" stopColor={scarf.shadow} />
       </LinearGradient>
     </Defs>
-    <Path d="M300 698L340 708L326 722Z" fill="#1C5E12" />
+    <Path d="M300 698L340 708L326 722Z" fill={scarf.back} />
     <Path
       d="M326 717C305 700 280 692 253 692C225 692 206 702 206 719C206 745 242 780 289 779L332 738Z"
       fill="url(#knot)"
@@ -141,7 +145,7 @@ const BODY = (
     />
     <Path
       d="M517 748.5L548 761.5Q552 764 549 767L520 796.5Q517.5 798.5 517 795L513.5 752Q513.5 747.5 517 748.5Z"
-      fill="#74DB1D"
+      fill={scarf.light}
     />
   </>
 );
@@ -258,6 +262,11 @@ function Layer({ children }: { children: ReactNode }) {
   );
 }
 
+function Clothes({ ids }: { ids: Array<string | undefined> }) {
+  const xml = clothesXml(ids, `${SHEET.x} ${SHEET.y} ${SHEET.width} ${SHEET.height}`);
+  return xml ? <SvgXml xml={xml} width="100%" height="100%" style={FILL} /> : null;
+}
+
 const ANGLES = { up: 0, down: 118, stop: 9, wave: 0, slap: 0 };
 const REACH = { up: 1, down: 0.8, stop: 1.2, wave: 1, slap: 1 };
 
@@ -285,6 +294,8 @@ const useArm = (arm: NonNullable<Pose["arm"]>, moving: boolean) => {
 
 type CatProps = Pose & {
   width: number;
+  /** Instead of what they chose for it, for trying things on. */
+  outfit?: Outfit;
   /** It hops each time this number changes. */
   hops?: number;
 };
@@ -314,6 +325,26 @@ export function CatHead({ size }: { size: number }) {
   );
 }
 
+const FACE = "150 165 600 600";
+
+/** The cat as a round picture of its owner. */
+export function CatFace({ size }: { size: number }) {
+  const outfit = useSettings((settings) => settings.outfit);
+  const clothes = clothesXml([outfit.neck, outfit.face, outfit.hat], FACE);
+  return (
+    <View className="overflow-hidden rounded-full bg-brand" style={{ width: size, height: size }}>
+      <Svg width={size} height={size} viewBox={FACE}>
+        {bodyOf(scarfOf(outfit))}
+        {HEAD}
+        {LAUGH}
+        {LEFT_EYE}
+        {RIGHT_EYE}
+      </Svg>
+      {clothes ? <SvgXml xml={clothes} width={size} height={size} style={{ position: "absolute" }} /> : null}
+    </View>
+  );
+}
+
 /** Our mascot. It breathes, blinks and waves by itself, and moves into each new pose. */
 export function Cat(props: CatProps) {
   return <MovingCat {...props} moving={useIsFocused()} />;
@@ -329,7 +360,10 @@ export function MovingCat({
   holds,
   tilt = 0,
   hops = 0,
+  outfit,
 }: CatProps & { moving: boolean }) {
+  const chosen = useSettings((settings) => settings.outfit);
+  const worn = outfit ?? chosen;
   const unit = width / CAT.width;
   const around = (x: number, y: number) => ({
     transformOrigin: [(x - SHEET.x) * unit, (y - SHEET.y) * unit, 0],
@@ -398,7 +432,8 @@ export function MovingCat({
             {ARM}
           </Layer>
         </Animated.View>
-        <Layer>{BODY}</Layer>
+        <Layer>{bodyOf(scarfOf(worn))}</Layer>
+        <Clothes ids={[worn.neck]} />
         <Animated.View renderToHardwareTextureAndroid style={[FILL, around(450, 700), head]}>
           <Layer>
             {HEAD}
@@ -413,6 +448,7 @@ export function MovingCat({
               {eyes === "open" ? RIGHT_EYE : null}
             </Layer>
           </Animated.View>
+          <Clothes ids={[worn.face, worn.hat]} />
         </Animated.View>
         {holds === "book" ? <Layer>{BOOK}</Layer> : null}
       </Animated.View>

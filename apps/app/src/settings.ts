@@ -3,6 +3,7 @@ import { createMMKV } from "react-native-mmkv";
 import { z } from "zod";
 import { create } from "zustand";
 
+import type { Outfit } from "@/cat-clothes";
 import { isLanguage, pickLanguage } from "@/languages";
 import type { Language } from "@/languages";
 import { progressSchema } from "@/progress";
@@ -35,6 +36,7 @@ const PENDING_UNLOCK = "pending-unlock";
 const GYM = "gym";
 const GYM_STATUS = "gym-status";
 const WORKOUT = "workout";
+const OUTFIT = "outfit";
 const FAMILY = "family";
 const APPEARANCE = "appearance";
 const BACKGROUND = "background";
@@ -114,6 +116,12 @@ const gymStatusSchema = z.object({
 });
 /** The gym session as the server last described it. */
 export type GymStatus = z.infer<typeof gymStatusSchema>;
+
+const outfitSchema = z.object({
+  hat: z.string().optional(),
+  face: z.string().optional(),
+  neck: z.string().optional(),
+});
 
 const workoutSchema = z.object({
   /** The exercises that were suggested when it started. */
@@ -203,6 +211,9 @@ type Settings = {
   heldBreak: HeldBreak | undefined;
   setHeldBreak: (held: HeldBreak | undefined) => void;
   /** The suggestions for the running session. Undefined before the first one. */
+  /** What the cat wears. */
+  outfit: Outfit;
+  setOutfit: (outfit: Outfit) => void;
   workout: Workout | undefined;
   saveWorkout: (workout: Workout) => void;
   finishOnboarding: () => void;
@@ -309,6 +320,11 @@ export const useSettings = create<Settings>((set, get) => ({
     }
     set({ heldBreak });
   },
+  outfit: readSaved(OUTFIT, outfitSchema) ?? {},
+  setOutfit: (outfit) => {
+    storage.set(OUTFIT, JSON.stringify(outfit));
+    set({ outfit });
+  },
   workout: readSaved(WORKOUT, workoutSchema),
   saveWorkout: (workout) => {
     storage.set(WORKOUT, JSON.stringify(workout));
@@ -345,6 +361,7 @@ export const useSettings = create<Settings>((set, get) => ({
       family: [],
       heldBreak: undefined,
       workout: undefined,
+      outfit: {},
     });
   },
 }));

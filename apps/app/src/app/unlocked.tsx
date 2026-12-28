@@ -5,6 +5,7 @@ import { ScrollView, Text, View } from "react-native";
 import { Easing, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { getSecondsLeft, lockNow, openApp } from "@/blocker";
+import { BuyButton } from "@/buy-button";
 import { ChaiGlass, Counter, FULL, Sky, Steam } from "@/chai-art";
 import { useBreakGlass } from "@/chai-stall";
 import { TYPE } from "@/design";
@@ -102,11 +103,16 @@ export default function UnlockedScreen() {
             </View>
             <View className="gap-2">
               {canOpen ? <Button title={t("blocking.openApp", { app })} onPress={() => openApp(id)} /> : null}
-              <Button
-                title={t("common.dashboard")}
-                kind={canOpen ? "secondary" : "primary"}
-                onPress={() => router.replace("/")}
+              <BuyButton
+                title={t("blocking.buyMore")}
+                onPress={() =>
+                  router.replace({
+                    pathname: "/buy",
+                    params: { ...(app ? { app } : null), ...(id ? { package: id } : null) },
+                  })
+                }
               />
+              <Button title={t("common.dashboard")} kind="secondary" onPress={() => router.replace("/")} />
               {over ? null : (
                 <Button
                   title={t("blocking.lockNow")}

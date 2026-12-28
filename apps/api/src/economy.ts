@@ -147,3 +147,21 @@ export const streakOf = (activeDays: Iterable<string>, now: Date) => {
   }
   return streak;
 };
+
+/** What the cat can wear, one thing in each place. Its green scarf is free. */
+export const CLOTHES = {
+  cap: { place: "hat", currency: "strength", price: 6 },
+  turban: { place: "hat", currency: "mind", price: 12 },
+  santa: { place: "hat", currency: "charisma", price: 3 },
+  headphones: { place: "hat", currency: "health", price: 8 },
+  party: { place: "hat", currency: "charisma", price: 4 },
+  crown: { place: "hat", currency: "mind", price: 20 },
+  shades: { place: "face", currency: "strength", price: 6 },
+  moustache: { place: "face", currency: "strength", price: 4 },
+  pink: { place: "neck", currency: "health", price: 6 },
+  blue: { place: "neck", currency: "mind", price: 6 },
+  red: { place: "neck", currency: "health", price: 6 },
+  mala: { place: "neck", currency: "mind", price: 10 },
+} as const satisfies Record<string, { place: string; currency: Currency; price: number }>;
+export type ClothesId = keyof typeof CLOTHES;
+export const isClothes = (id: string): id is ClothesId => Object.hasOwn(CLOTHES, id);
