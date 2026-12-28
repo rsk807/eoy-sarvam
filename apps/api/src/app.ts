@@ -11,6 +11,7 @@ import { createAuth, endSession, findSession, signInResponse, signUpResponse } f
 import type { createBookshelf } from "./bookshelf";
 import { GENRES } from "./catalogue";
 import { IDEAS, IDEA_IDS, createChallenges } from "./challenges";
+import { CLOTHES_LIST, buyClothes, getClothes } from "./clothes";
 import { getDaily, payDailyBonus } from "./daily";
 import type { Database } from "./db";
 import { laptops, pairingCodes } from "./db/schema";
@@ -29,6 +30,7 @@ import {
   WATER_WAIT_SECONDS,
   WORKING_MULTIPLIER,
   dayOf,
+  isClothes,
   isMix,
   streakOf,
 } from "./economy";
@@ -271,6 +273,7 @@ export const createApp = (
           emergencyPass,
           sharing,
           paired,
+          clothes,
         ] = await Promise.all([
           getBalances(db, user.id),
           countGlasses(db, user.id, dayOf(now)),
@@ -286,6 +289,7 @@ export const createApp = (
             .from(laptops)
             .where(eq(laptops.userId, user.id))
             .orderBy(laptops.createdAt),
+          getClothes(db, user.id),
         ]);
         const { lastSession, ...current } = agent;
         return c.json({
@@ -313,6 +317,7 @@ export const createApp = (
             : null,
           emergencyPass,
           laptops: paired,
+          clothes: { shop: CLOTHES_LIST, owned: clothes },
         });
       })
 
@@ -465,6 +470,22 @@ export const createApp = (
         async (c) => {
           const result = await buyUnlock(db, c.get("user").id, c.req.valid("json"), clock());
           return result.ok ? c.json(result.unlock, 200) : c.json({ error: result.error }, 409);
+        },
+      )
+
+      .post(
+        "/clothes",
+        phone,
+        zValidator(
+          "json",
+          z.object({
+            ids: z.array(z.string().refine(isClothes)).min(1).max(CLOTHES_LIST.length),
+            expectedCost: z.number().int().nonnegative(),
+          }),
+        ),
+        async (c) => {
+          const result = await buyClothes(db, c.get("user").id, c.req.valid("json"), clock());
+          return result.ok ? c.json({ owned: result.owned }, 200) : c.json({ error: result.error }, 409);
         },
       )
 

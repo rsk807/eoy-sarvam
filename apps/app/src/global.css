@@ -89,6 +89,7 @@
   --color-night-accent: #ffc04a;
   /* The green of the cat, the same in both themes. */
   --color-brand: #6eda1a;
+  --color-brand-deep: #3f9a0c;
   --color-on-brand: #0b1a05;
 
   --font-headline: "BricolageGrotesque_700Bold";

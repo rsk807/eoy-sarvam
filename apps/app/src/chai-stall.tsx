@@ -235,10 +235,10 @@ function Snores() {
 
 const beat = (to: number) => withTiming(to, { duration: 70 });
 
-type Order = { minutes: BreakMinutes; coins: Array<Currency> };
+export type Order = { minutes: BreakMinutes; coins: Array<Currency> };
 
 /** One of the two glasses, with what it costs below it. */
-function GlassChoice({
+export function GlassChoice({
   me,
   order: { minutes, coins },
   level,
@@ -303,20 +303,21 @@ function GlassChoice({
 }
 
 /** Their coins. A tap puts one into the mix, or opens the way to earn it when there are too few. */
-function Purse({
+export function Purse({
   me,
   used,
   spent,
   onPick,
+  onEarn,
 }: {
   me: Me;
   used: Array<Currency>;
   /** These have left it for the pan. */
   spent: Array<Currency>;
   onPick: (coin: Currency) => void;
+  onEarn: (to: Href) => void;
 }) {
   const { t } = useTranslation();
-  const router = useRouter();
   return (
     <View className="flex-1 flex-row rounded-[26px] bg-card">
       {CURRENCIES.map((coin) => {
@@ -336,7 +337,7 @@ function Purse({
                 : t("blocking.earnCoin", { coin: name, missing: cost - balance })
             }
             disabled={spent.length > 0}
-            onPress={() => (enough ? onPick(coin) : router.navigate(EARN[coin]))}
+            onPress={() => (enough ? onPick(coin) : onEarn(EARN[coin]))}
             className={`flex-1 items-center px-1 pt-3 active:opacity-70 ${enough && !spent.includes(coin) ? "" : "opacity-40"}`}
           >
             <View>
@@ -688,6 +689,7 @@ export function ChaiStall({ closed, onLeave }: { closed?: Closed; onLeave: () =>
                       me={data}
                       used={order ? order.coins : short ? [] : used}
                       spent={spent}
+                      onEarn={(to) => router.navigate(to)}
                       onPick={(coin) => {
                         if (!used.includes(coin)) {
                           setPicked([...used.slice(1), coin]);

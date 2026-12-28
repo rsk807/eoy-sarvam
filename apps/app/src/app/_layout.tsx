@@ -150,6 +150,7 @@ export default function RootLayout() {
                 <Stack.Screen name="notifications" />
                 <Stack.Screen name="how-it-works" options={{ animation: "fade" }} />
                 <Stack.Screen name="week" />
+                <Stack.Screen name="cat" options={{ animation: "fade" }} />
                 <Stack.Screen name="glass-size" options={SHEET} />
               </Stack.Protected>
               <Stack.Protected guard={signedIn} redirectTo={start}>
