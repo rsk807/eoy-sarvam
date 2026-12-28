@@ -283,6 +283,19 @@ const useArm = (arm: NonNullable<Pose["arm"]>, moving: boolean) => {
   return useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.get()}deg` }, { scale: reach.get() }] }));
 };
 
+/** The app icon. */
+export function Logo({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="69 92 760 760">
+      <Rect x={69} y={92} width={760} height={760} fill={DARK} />
+      {HEAD}
+      {LAUGH}
+      {LEFT_EYE}
+      {RIGHT_EYE}
+    </Svg>
+  );
+}
+
 /** Our mascot. It breathes, blinks and waves by itself, and moves into each new pose. */
 export function Cat({
   width,
