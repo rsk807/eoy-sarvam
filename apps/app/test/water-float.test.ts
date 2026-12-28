@@ -6,6 +6,7 @@ import {
   MAX_DROPS,
   MAX_RIPPLES,
   NO_DIGIT,
+  cardPlace,
   createWater,
   digitsOf,
   levelFor,
@@ -88,6 +89,24 @@ test("a poked cat leaves the water and comes back to it", () => {
   expect(highest).toBeGreaterThan(30);
   run(water, 4);
   expect(Math.abs(water.cat.y - surfaceAt(water, water.cat.x))).toBeLessThan(8);
+});
+
+test("the card grows into the screen, and the number comes up from under water", () => {
+  const card = cardPlace({ width: 154, height: 126 }, true);
+  const water = createWater(glasses(6), card);
+  const under = () => (water.digits[1]?.y ?? 0) - water.level;
+  run(water, 1);
+  expect(under()).toBeGreaterThan(200);
+  water.place = SCREEN;
+  run(water, 3);
+  expect(Math.abs(under())).toBeLessThan(15);
+  expect(water.lift).toBeCloseTo(0);
+  expect(water.murk).toBeCloseTo(SCREEN.murk);
+  expect(Math.abs(water.level - levelFor(6 / 8, SCREEN))).toBeLessThan(1);
+  water.place = card;
+  run(water, 3);
+  expect(under()).toBeGreaterThan(200);
+  expect(Math.abs(water.cat.x - (card.catAt ?? 0))).toBeLessThan(9);
 });
 
 test("nothing outgrows the shader, however fast someone taps", () => {

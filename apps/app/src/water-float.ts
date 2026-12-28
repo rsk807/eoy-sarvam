@@ -19,12 +19,25 @@ export const MAX_BUBBLES = 10;
 
 const RIPPLE_SECONDS = 3.2;
 const SMILE_SECONDS = 1.4;
+/** Far enough under water for the shader to leave a digit out. */
+const HIDDEN_BELOW = 300;
 
 type Drop = { x: number; y: number; r: number; vx: number; vy: number; pull: number; big: boolean };
 type Goal = { glasses: number; filled: number };
-/** The size of the picture, where the water stands with nothing and with everything drunk, and where the cat
- * floats. Without that it floats beside the number. */
-export type Place = { height: number; empty: number; full: number; catAt: number | undefined };
+/** One way to look at the water. It glides from one to another, which is how the card on Home grows into the screen. */
+export type Place = {
+  /** The size of the picture. */
+  height: number;
+  /** Where the water stands with nothing and with everything drunk. */
+  empty: number;
+  full: number;
+  /** Where the cat floats. Without it there is room for the number, and the cat floats beside that. */
+  catAt: number | undefined;
+  /** How far down the picture of the desert starts. */
+  lift: number;
+  /** How deep the light gets. */
+  murk: number;
+};
 
 export type Water = {
   place: Place;
@@ -38,6 +51,8 @@ export type Water = {
   /** How far the water on the right is below that on the left, because the phone is held at an angle. */
   tilt: number;
   tiltTo: number;
+  lift: number;
+  murk: number;
   cat: {
     x: number;
     /** Where it drifts back to. */
@@ -50,7 +65,8 @@ export type Water = {
     smile: number;
     blink: number;
   };
-  digits: Array<{ x: number; y: number; vy: number; turn: number; spin: number }>;
+  /** `sunk` is 1 while the number is hidden under water. */
+  digits: Array<{ x: number; sunk: number; y: number; vy: number; turn: number; spin: number }>;
   ripples: Array<{ x: number; age: number; power: number }>;
   drops: Array<Drop>;
   bubbles: Array<{ x: number; y: number; r: number; phase: number }>;
@@ -62,10 +78,35 @@ const clamp = (value: number, low: number, high: number) => {
   return Math.min(high, Math.max(low, value));
 };
 
+/** The height of the picture of the desert. */
+export const SKY = 800;
+const SCREEN_MURK = 170;
+
 /** A whole screen. It leaves room for the title and the button. */
 export const screenPlace = (height: number): Place => {
   const empty = height - 196;
-  return { height, empty, full: Math.min(empty, Math.max(290, height * 0.38)), catAt: undefined };
+  return {
+    height,
+    empty,
+    full: Math.min(empty, Math.max(290, height * 0.38)),
+    catAt: undefined,
+    lift: 0,
+    murk: SCREEN_MURK,
+  };
+};
+
+/** The card on Home, for its size in points. The water has to be clear or dark enough to read text on. */
+export const cardPlace = (size: { width: number; height: number }, dark: boolean): Place => {
+  const unit = size.width / WIDTH;
+  const height = size.height / unit;
+  return {
+    height,
+    empty: 65 / unit,
+    full: 45 / unit,
+    catAt: 46 / unit,
+    lift: (SKY - height) / 2,
+    murk: dark ? 55 : 420,
+  };
 };
 
 /** Where the water stands when this part of the goal is reached. */
@@ -91,6 +132,7 @@ export const createWater = (goal: Goal, place: Place): Water => {
   const level = levelFor(goal.filled, place);
   const spots = spotsFor(goal.glasses);
   const catAt = place.catAt ?? spots.cat;
+  const sunk = place.catAt === undefined ? 0 : 1;
   return {
     place,
     seconds: 0,
@@ -101,8 +143,17 @@ export const createWater = (goal: Goal, place: Place): Water => {
     next: goal,
     tilt: 0,
     tiltTo: 0,
+    lift: place.lift,
+    murk: place.murk,
     cat: { x: catAt, home: catAt, y: level, vx: 0, vy: 0, turn: 0, spin: 0, smile: 0, blink: 2 },
-    digits: [spots.tens, spots.ones].map((x) => ({ x, y: level, vy: 0, turn: 0, spin: 0 })),
+    digits: [spots.tens, spots.ones].map((x) => ({
+      x,
+      sunk,
+      y: level + sunk * HIDDEN_BELOW,
+      vy: 0,
+      turn: 0,
+      spin: 0,
+    })),
     ripples: [],
     drops: [],
     bubbles: [],
@@ -258,8 +309,9 @@ const moveDigits = (water: Water, dt: number) => {
       digit.vy = 0;
       continue;
     }
+    digit.sunk += ((water.place.catAt === undefined ? 0 : 1) - digit.sunk) * (1 - Math.exp(-7 * dt));
     const { x } = digit;
-    digit.vy += ((surfaceAt(water, x) - digit.y) * 60 - digit.vy * 3.4) * dt;
+    digit.vy += ((surfaceAt(water, x) + digit.sunk * HIDDEN_BELOW - digit.y) * 60 - digit.vy * 3.4) * dt;
     digit.y += digit.vy * dt;
     digit.spin += ((Math.atan(slopeAt(water, x, 40)) * 0.8 - digit.turn) * 40 - digit.spin * 2.6) * dt;
     digit.turn += digit.spin * dt;
@@ -334,6 +386,8 @@ export const step = (water: Water, dt: number) => {
   water.level += water.levelSpeed * dt;
   water.shown += (water.now.glasses - water.shown) * (1 - Math.exp(-7 * dt));
   water.tilt += (water.tiltTo - water.tilt) * (1 - Math.exp(-6 * dt));
+  water.lift += (water.place.lift - water.lift) * (1 - Math.exp(-8 * dt));
+  water.murk += (water.place.murk - water.murk) * (1 - Math.exp(-8 * dt));
   for (const wave of water.ripples) {
     wave.age += dt;
   }

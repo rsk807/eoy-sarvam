@@ -1,7 +1,7 @@
 import { Canvas, Fill, ImageShader, Shader, Skia, useImage } from "@shopify/react-native-skia";
 import type { SkRuntimeEffect } from "@shopify/react-native-skia";
 import { useIsFocused } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { View, useWindowDimensions } from "react-native";
 import {
   GestureDetector,
@@ -28,6 +28,7 @@ import {
   MAX_DROPS,
   MAX_RIPPLES,
   NO_DIGIT,
+  SKY,
   SWELL,
   WIDTH,
   createWater,
@@ -56,6 +57,8 @@ const LONGEST_STEP = 0.033;
 const TILT = 9;
 const MOST_TILT = 44;
 const STIR_SECONDS = 0.09;
+/** Starts over before the seconds get too large for the shader to tell small steps apart. */
+const LOOP_MS = 60 * 60_000;
 
 const rgb = (hex: string) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255);
 const paletteOf = (
@@ -119,6 +122,8 @@ const pictureOf = (water: Water) => {
     level: water.level,
     tilt: water.tilt,
     swell: SWELL,
+    lift: water.lift,
+    murk: water.murk,
     ripples: flat(water.ripples, MAX_RIPPLES, 3, ({ x, age, power }) => [x, age, power]),
     drops: flat(water.drops, MAX_DROPS, 4, ({ x, y, r, vy }) => [x, y, r, Math.min(1, Math.abs(vy) / 975)]),
     bubbles: flat(water.bubbles, MAX_BUBBLES, 3, ({ x, y, r }) => [x, y, r]),
@@ -136,31 +141,40 @@ export type WaterWorld = {
   drop: () => void;
 };
 
+const useMoving = () => {
+  const focused = useIsFocused();
+  const still = useReducedMotion();
+  return focused && !still;
+};
+
 /** The water for this many glasses, which fill this part of the day's goal. */
 export const useWater = (
   { glasses, filled }: { glasses: number; filled: number },
-  { height, empty, full, catAt }: Place,
+  { height, empty, full, catAt, lift, murk }: Place,
 ): WaterWorld => {
-  const still = useReducedMotion();
-  const first = () => createWater({ glasses, filled }, { height, empty, full, catAt });
+  const moving = useMoving();
+  const first = () => createWater({ glasses, filled }, { height, empty, full, catAt, lift, murk });
   const water = useSharedValue(first());
   const picture = useSharedValue(pictureOf(first()));
   useEffect(() => {
     scheduleOnUI(() => {
       "worklet";
-      const place = { height, empty, full, catAt };
-      if (still) {
-        water.set(createWater({ glasses, filled }, place));
-        picture.set(pictureOf(water.get()));
+      const place = { height, empty, full, catAt, lift, murk };
+      const now = water.get();
+      if (moving) {
+        now.place = place;
+        now.next = { glasses, filled };
         return;
       }
-      const now = water.get();
-      now.place = place;
-      now.next = { glasses, filled };
+      // Nothing moves it there, so it has to be there at once.
+      const settled = createWater({ glasses, filled }, place);
+      settled.seconds = now.seconds;
+      water.set(settled);
+      picture.set(pictureOf(settled));
     });
-  }, [water, picture, glasses, filled, height, empty, full, catAt, still]);
+  }, [water, picture, glasses, filled, height, empty, full, catAt, lift, murk, moving]);
   const drop = () => {
-    if (!still) {
+    if (moving) {
       scheduleOnUI(() => {
         "worklet";
         pour(water.get());
@@ -170,13 +184,11 @@ export const useWater = (
   return { water, picture, drop };
 };
 
-/** Keeps the water moving while its screen is open. True while it does. */
+/** Keeps the water moving while its screen is open. */
 const useFlow = ({ water, picture }: WaterWorld, frameSeconds: number, gravity?: SharedValue<Value3D>) => {
-  const focused = useIsFocused();
-  const still = useReducedMotion();
-  const moving = focused && !still;
+  const moving = useMoving();
   const waited = useSharedValue(0);
-  const frames = useFrameCallback(({ timeSincePreviousFrame }) => {
+  const frames = useFrameCallback(({ timestamp, timeSincePreviousFrame }) => {
     const passed = waited.get() + (timeSincePreviousFrame ?? 0) / 1000;
     if (passed < frameSeconds) {
       waited.set(passed);
@@ -184,6 +196,8 @@ const useFlow = ({ water, picture }: WaterWorld, frameSeconds: number, gravity?:
     }
     waited.set(0);
     const now = water.get();
+    // One clock for the card and the screen, so that the waves carry on when one takes over from the other.
+    now.seconds = (timestamp % LOOP_MS) / 1000;
     if (gravity) {
       // Positive when the right side is lower. The water gathers there, so it stands higher on that side.
       now.tiltTo = Math.min(MOST_TILT, Math.max(-MOST_TILT, -gravity.get().x * TILT));
@@ -194,7 +208,6 @@ const useFlow = ({ water, picture }: WaterWorld, frameSeconds: number, gravity?:
   useEffect(() => {
     frames.setActive(moving);
   }, [frames, moving]);
-  return moving;
 };
 
 function WaterArt({
@@ -202,43 +215,44 @@ function WaterArt({
   width,
   height,
   detail,
-  murk,
-  card = false,
+  onReady,
 }: Pick<WaterWorld, "picture"> & {
   width: number;
   height: number;
   /** Which part of the width and height is really drawn. */
   detail: number;
-  /** How deep the light gets, in units. */
-  murk: number;
-  /** Leaves out the digits, and lets the card around it cut off the corners. */
-  card?: boolean;
+  /** Called once there is something to see. */
+  onReady?: (() => void) | undefined;
 }) {
   const dark = useUniwind().theme === "dark";
   const size = { width: Math.ceil(width * detail), height: Math.ceil(height * detail) };
+  const sky = Math.max(size.height, (size.width * SKY) / WIDTH);
   const palette = dark ? NIGHT : DAY;
   const uniforms = useDerivedValue(() => ({
     ...picture.get(),
     ...palette,
-    ...(card ? { tens: HIDDEN, ones: HIDDEN } : null),
-    murk,
-    size: [size.width, size.height],
+    sky: [size.width, sky],
     scale: size.width / WIDTH,
   }));
   const scene = useImage(dark ? night : day);
   const cat = useImage(cats);
   const digits = useImage(numbers);
-  if (!scene || !cat || !digits) {
+  const ready = scene !== null && cat !== null && digits !== null;
+  const report = useEffectEvent(() => onReady?.());
+  useEffect(() => {
+    if (ready) {
+      report();
+    }
+  }, [ready]);
+  if (!ready) {
     return null;
   }
+  // Not opaque, because Android would draw it on a layer of its own that cannot fade or have round corners.
   return (
-    <Canvas
-      opaque={!card}
-      style={{ ...size, transform: [{ scale: 1 / detail }], transformOrigin: "top left" }}
-    >
+    <Canvas style={{ ...size, transform: [{ scale: 1 / detail }], transformOrigin: "top left" }}>
       <Fill>
         <Shader source={waterEffect()} uniforms={uniforms}>
-          <ImageShader image={scene} fit="cover" x={0} y={0} width={size.width} height={size.height} />
+          <ImageShader image={scene} fit="cover" x={0} y={0} width={size.width} height={sky} />
           <ImageShader image={cat} />
           <ImageShader image={digits} />
         </Shader>
@@ -248,11 +262,12 @@ function WaterArt({
 }
 
 /** Fills the screen with the water. A finger stirs it, and a tap pushes the cat or a digit. */
-export function WaterScene({ world }: { world: WaterWorld }) {
+export function WaterScene({ world, onReady }: { world: WaterWorld; onReady: () => void }) {
   const { water, picture } = world;
   const { width, height } = useWindowDimensions();
   const gravity = useAnimatedSensor(SensorType.GRAVITY);
-  const moving = useFlow(world, SCREEN_FRAME, gravity.sensor);
+  const moving = useMoving();
+  useFlow(world, SCREEN_FRAME, gravity.sensor);
   const stirred = useSharedValue(0);
   const unit = width / WIDTH;
   const tap = useTapGesture({
@@ -275,19 +290,16 @@ export function WaterScene({ world }: { world: WaterWorld }) {
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        className="absolute inset-0 overflow-hidden bg-canvas"
+        className="absolute inset-0"
       >
-        <WaterArt picture={picture} width={width} height={height} detail={DETAIL} murk={170} />
+        <WaterArt picture={picture} width={width} height={height} detail={DETAIL} onReady={onReady} />
       </View>
     </GestureDetector>
   );
 }
 
-/** The same water behind a card, with only the cat in it. It has to be clear or dark enough to read text on. */
+/** The same water behind a card, with only the cat in it. */
 export function WaterTank({ world, width, height }: { world: WaterWorld; width: number; height: number }) {
-  const dark = useUniwind().theme === "dark";
   useFlow(world, CARD_FRAME);
-  return (
-    <WaterArt picture={world.picture} width={width} height={height} detail={1} murk={dark ? 55 : 420} card />
-  );
+  return <WaterArt picture={world.picture} width={width} height={height} detail={1} />;
 }

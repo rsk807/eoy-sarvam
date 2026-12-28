@@ -1,9 +1,11 @@
 import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
 import LottieView from "lottie-react-native";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { ComponentRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { useUniwind } from "uniwind";
 
 import { AgentDot } from "@/agent-dot";
 import { getSecondsLeft } from "@/blocker";
@@ -22,7 +24,7 @@ import { clockText, useEverySecond } from "@/time";
 import { useTodos } from "@/todos";
 import { COINS, ErrorText, Icon, SmallButton } from "@/ui";
 import { useDrink, useGlassesText, useTargetGlasses } from "@/water";
-import { WIDTH } from "@/water-float";
+import { cardPlace } from "@/water-float";
 import { WaterTank, useWater } from "@/water-scene";
 
 import streakFire from "../../../assets/streak-fire.json";
@@ -206,9 +208,6 @@ function NextUp({ me }: { me: Me }) {
   );
 }
 
-/** Where the water and the cat are in the card, in points from its top left corner. */
-const TANK = { empty: 65, full: 45, cat: 46 };
-
 /** What they drank today and how much of the goal is left. The water in it rises with each glass. */
 function WaterCard({ glasses }: { glasses: number }) {
   const { t } = useTranslation();
@@ -217,18 +216,15 @@ function WaterCard({ glasses }: { glasses: number }) {
   const glassesText = useGlassesText();
   const { drink, isPending, error } = useDrink();
   const [size, setSize] = useState({ width: 160, height: 150 });
-  const unit = size.width / WIDTH;
-  const world = useWater(
-    { glasses, filled: glasses / target },
-    {
-      height: size.height / unit,
-      empty: TANK.empty / unit,
-      full: TANK.full / unit,
-      catAt: TANK.cat / unit,
-    },
-  );
+  const tank = useRef<ComponentRef<typeof View>>(null);
+  const dark = useUniwind().theme === "dark";
+  const world = useWater({ glasses, filled: glasses / target }, cardPlace(size, dark));
   const left = Math.max(0, target - glasses);
-  const open = () => router.navigate("/water");
+  /** The screen grows out of the water in this card. */
+  const open = () =>
+    tank.current?.measureInWindow((x, y, width, height) =>
+      router.navigate({ pathname: "/water", params: { x, y, width, height } }),
+    );
   const add = () => {
     if (!isPending) {
       world.drop();
@@ -242,6 +238,7 @@ function WaterCard({ glasses }: { glasses: number }) {
       className={`flex-1 gap-2 overflow-hidden p-3 active:opacity-70 ${CARD}`}
     >
       <View
+        ref={tank}
         pointerEvents="none"
         className="absolute inset-0"
         onLayout={({ nativeEvent: { layout } }) => setSize({ width: layout.width, height: layout.height })}

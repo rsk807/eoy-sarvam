@@ -11,7 +11,7 @@ const float = (value: number) => value.toFixed(1);
 
 export const WATER_SHADER = `
 uniform shader scene; uniform shader cat; uniform shader numbers;
-uniform float2 size; uniform float scale; uniform float time; uniform float level; uniform float tilt; uniform float swell; uniform float murk;
+uniform float2 sky; uniform float lift; uniform float scale; uniform float time; uniform float level; uniform float tilt; uniform float swell; uniform float murk;
 uniform float3 ripples[${MAX_RIPPLES}]; uniform float4 drops[${MAX_DROPS}]; uniform float3 bubbles[${MAX_BUBBLES}];
 uniform float4 catAt; uniform float smile;
 uniform float4 tens; uniform float4 ones;
@@ -49,7 +49,7 @@ float4 digits(float2 p) {
   return front + digit(p, tens) * (1.0 - front.a);
 }
 float3 behind(float2 p) {
-  float3 c = scene.eval(clamp(p * scale, float2(0.5), size - 0.5)).rgb; float4 d = digits(p);
+  float3 c = scene.eval(clamp((p + float2(0.0, lift)) * scale, float2(0.5), sky - 0.5)).rgb; float4 d = digits(p);
   return c * (1.0 - d.a) + d.rgb;
 }
 float4 theCat(float2 p) {
