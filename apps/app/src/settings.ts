@@ -37,6 +37,7 @@ const GYM = "gym";
 const GYM_STATUS = "gym-status";
 const WORKOUT = "workout";
 const OUTFIT = "outfit";
+const ADDED_APPS = "added-apps";
 const FAMILY = "family";
 const APPEARANCE = "appearance";
 const BACKGROUND = "background";
@@ -117,6 +118,19 @@ const gymStatusSchema = z.object({
 });
 /** The gym session as the server last described it. */
 export type GymStatus = z.infer<typeof gymStatusSchema>;
+
+const addedAppsSchema = z.array(
+  z.object({
+    /** The package name. */
+    id: z.string(),
+    name: z.string(),
+    /** A small PNG in base64, so it shows without asking Android for every icon. */
+    icon: z.string().optional(),
+    /** The day in India from which it is no longer locked, once they took it off. */
+    freeFrom: z.string().optional(),
+  }),
+);
+export type AddedApp = z.infer<typeof addedAppsSchema>[number];
 
 const outfitSchema = z.object({
   hat: z.string().optional(),
@@ -218,6 +232,9 @@ type Settings = {
   /** What the cat wears. */
   outfit: Outfit;
   setOutfit: (outfit: Outfit) => void;
+  /** What they locked on top of the three in APPS, newest first. Kept on this phone. */
+  addedApps: Array<AddedApp>;
+  setAddedApps: (apps: Array<AddedApp>) => void;
   workout: Workout | undefined;
   saveWorkout: (workout: Workout) => void;
   finishOnboarding: () => void;
@@ -338,6 +355,11 @@ export const useSettings = create<Settings>((set, get) => ({
     storage.set(OUTFIT, JSON.stringify(outfit));
     set({ outfit });
   },
+  addedApps: readSaved(ADDED_APPS, addedAppsSchema) ?? [],
+  setAddedApps: (addedApps) => {
+    storage.set(ADDED_APPS, JSON.stringify(addedApps));
+    set({ addedApps });
+  },
   workout: readSaved(WORKOUT, workoutSchema),
   saveWorkout: (workout) => {
     storage.set(WORKOUT, JSON.stringify(workout));
@@ -376,6 +398,7 @@ export const useSettings = create<Settings>((set, get) => ({
       heldBreak: undefined,
       workout: undefined,
       outfit: {},
+      addedApps: [],
     });
   },
 }));
