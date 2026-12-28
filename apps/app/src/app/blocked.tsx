@@ -19,7 +19,7 @@ import { APPS, lastBlocked, useLanguage, useSettings } from "@/settings";
 import { dayInIndia, useNow } from "@/time";
 import { triesOn, useTries } from "@/tries";
 import { Button, COINS, ErrorText, Icon } from "@/ui";
-import { useDrink } from "@/water";
+import { useGlassWait } from "@/water";
 
 const APPEAR = FadeIn.duration(400);
 const LOCK_DROP = FadeInUp.duration(400).delay(500).easing(EASE);
@@ -29,14 +29,12 @@ function TaskChip({
   title,
   reward,
   label,
-  busy = false,
   onPress,
 }: {
   currency: Currency;
   title: string;
   reward: string;
   label: string;
-  busy?: boolean;
   onPress: () => void;
 }) {
   const coin = COINS[currency];
@@ -44,15 +42,30 @@ function TaskChip({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: busy, busy }}
-      disabled={busy}
       onPress={onPress}
-      className={`min-h-[52px] flex-1 flex-row items-center gap-2 rounded-[20px] bg-card px-4 active:opacity-80 ${busy ? "opacity-50" : ""}`}
+      className="min-h-[52px] flex-1 flex-row items-center gap-2 rounded-[20px] bg-card px-4 active:opacity-80"
     >
       <Icon name={coin.icon} color={coin.color} />
       <Text className="flex-1 font-strong text-[15px] leading-5 text-ink">{title}</Text>
       <Text className={`${coin.text} ${TYPE.code}`}>{reward}</Text>
     </Pressable>
+  );
+}
+
+/** Opens the water, where a glass is added. */
+function WaterChip({ done }: { /** No more glasses are paid today. */ done: boolean }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const wait = useGlassWait();
+  const reward = done ? t("common.done") : `+${WATER_REWARD}`;
+  return (
+    <TaskChip
+      currency="health"
+      title={t("blocking.water")}
+      reward={wait?.minutes ?? reward}
+      label={wait ? t("home.nextGlass", { time: wait.clock }) : t("home.addGlass")}
+      onPress={() => router.navigate("/water")}
+    />
   );
 }
 
@@ -128,7 +141,6 @@ export default function BlockedScreen() {
   const { pausedText, target } = useBlockedApp();
   const { data: me } = useMe();
   const clock = useFocusClock(me);
-  const water = useDrink();
   const emergency = useEmergencyPass();
 
   useEffect(() => {
@@ -145,7 +157,6 @@ export default function BlockedScreen() {
     return <BreakOver />;
   }
 
-  const problem = water.error ?? emergency.error;
   const waterDone = me !== undefined && me.water.glasses >= me.water.cap;
 
   // Only after a breath. On a screen that just opened, a fade keeps the layout from before the insets are known.
@@ -184,9 +195,9 @@ export default function BlockedScreen() {
       }
       footer={
         <MotionView entering={appear} className="gap-2">
-          {problem ? (
+          {emergency.error ? (
             <View className="rounded-2xl bg-card p-3">
-              <ErrorText>{messageOf(problem, t)}</ErrorText>
+              <ErrorText>{messageOf(emergency.error, t)}</ErrorText>
             </View>
           ) : null}
           <View className="flex-row gap-2">
@@ -197,14 +208,7 @@ export default function BlockedScreen() {
               label={t("common.readFor", { points: READING_REWARD, coin: t("coins.mind") })}
               onPress={() => router.navigate("/read")}
             />
-            <TaskChip
-              currency="health"
-              title={t("blocking.water")}
-              reward={waterDone ? t("common.done") : `+${WATER_REWARD}`}
-              label={t("blocking.drank")}
-              busy={water.isPending}
-              onPress={() => water.drink()}
-            />
+            <WaterChip done={waterDone} />
           </View>
           <Button
             title={t("blocking.buyTime")}

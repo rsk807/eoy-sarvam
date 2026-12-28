@@ -13,8 +13,9 @@ import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
 import { MotionView, Pop } from "@/motion";
 import { WATER_REWARD } from "@/rewards";
-import { Button, ErrorText, SafeArea } from "@/ui";
-import { useDrink, useGlassesText, useTargetGlasses } from "@/water";
+import { SlideButton } from "@/slide-button";
+import { ErrorText, SafeArea } from "@/ui";
+import { useDrink, useGlassWait, useGlassesText, useTargetGlasses } from "@/water";
 import { WIDTH, cardPlace, screenPlace } from "@/water-float";
 import { WaterScene, useWater } from "@/water-scene";
 
@@ -31,6 +32,22 @@ const useCard = (): Rect | undefined => {
   };
   return Object.values(card).every((value) => Number.isFinite(value)) && card.width > 0 ? card : undefined;
 };
+
+/** Apart from the rest of the screen, because it changes every second while it waits. */
+function AddGlass({ busy, onAdd }: { busy: boolean; onAdd: () => void }) {
+  const { t } = useTranslation();
+  const wait = useGlassWait();
+  return (
+    <SlideButton
+      title={t("home.slideGlass")}
+      label={t("home.addGlass")}
+      icon="glass-water"
+      busy={busy}
+      wait={wait && { text: t("home.nextGlass", { time: wait.clock }), part: wait.part }}
+      onSlide={onAdd}
+    />
+  );
+}
 
 function Today({ me: { water } }: { me: Me }) {
   const { t } = useTranslation();
@@ -87,7 +104,7 @@ function Today({ me: { water } }: { me: Me }) {
               </Pop>
             ) : null}
             {error ? <ErrorText>{messageOf(error, t)}</ErrorText> : null}
-            <Button title={t("home.addGlass")} icon="plus" busy={isPending} onPress={add} />
+            <AddGlass busy={isPending} onAdd={add} />
           </View>
         </SafeArea>
       </MotionView>

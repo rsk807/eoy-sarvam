@@ -20,7 +20,7 @@ import {
   quizzes,
   users,
 } from "../src/db/schema";
-import { AGENT_TIMEOUT_MS, DAILY_LIMITS, RANKS_SHOWN, streakOf } from "../src/economy";
+import { AGENT_TIMEOUT_MS, DAILY_LIMITS, RANKS_SHOWN, WATER_WAIT_SECONDS, streakOf } from "../src/economy";
 import type { Board, Currency } from "../src/economy";
 import { LANGUAGES } from "../src/languages";
 import { findChapter } from "../src/reading";
@@ -133,9 +133,14 @@ const me = async (phone: ReturnType<typeof bearer>) => {
   }
   return response.json();
 };
+const addGlass = (phone: ReturnType<typeof bearer>, key = newKey()) =>
+  api().water.$post({ json: { key } }, phone);
+/** As if all glasses but the last were drunk before now, far enough apart to count. */
 const drink = async (phone: ReturnType<typeof bearer>, glasses: number) => {
-  for (let glass = 0; glass < glasses; glass += 1) {
-    await api().water.$post({ json: { key: newKey() } }, phone);
+  const today = now;
+  for (let left = glasses - 1; left >= 0; left -= 1) {
+    now = new Date(today.getTime() - left * WATER_WAIT_SECONDS * 1000);
+    expect((await addGlass(phone)).status).toBe(200);
   }
 };
 const createCode = async (phone: ReturnType<typeof bearer>) => {
@@ -349,23 +354,56 @@ describe("water", () => {
     const phone = await signUp();
     await drink(phone, 8);
     const { water, balances } = await me(phone);
-    expect(water).toEqual({ glasses: 8, cap: 6 });
+    expect(water).toMatchObject({ glasses: 8, cap: 6 });
     expect(balances.health).toBe(6);
   });
 
-  test("a retried request counts once", async () => {
+  test("a retried request counts once, and is not told to wait", async () => {
     const phone = await signUp();
     const key = newKey();
-    await api().water.$post({ json: { key } }, phone);
-    await api().water.$post({ json: { key } }, phone);
+    await addGlass(phone, key);
+    expect((await addGlass(phone, key)).status).toBe(200);
     expect((await me(phone)).water.glasses).toBe(1);
+  });
+
+  test("the next glass has to wait, and the phone knows for how long", async () => {
+    const phone = await signUp();
+    const all = { seconds: WATER_WAIT_SECONDS };
+    expect((await me(phone)).water.wait).toEqual({ ...all, left: 0 });
+
+    await addGlass(phone);
+    advance(1500);
+    expect((await me(phone)).water.wait).toEqual({ ...all, left: WATER_WAIT_SECONDS - 1 });
+    const refused = await addGlass(phone);
+    expect(refused.status).toBe(429);
+    expect(await refused.json()).toEqual({ error: "too_soon" });
+    expect((await me(phone)).water.glasses).toBe(1);
+
+    advance(WATER_WAIT_SECONDS * 1000 - 1500);
+    expect((await me(phone)).water.wait).toEqual({ ...all, left: 0 });
+    expect((await addGlass(phone)).status).toBe(200);
+  });
+
+  test("tapping twice at the same moment adds one glass", async () => {
+    const phone = await signUp();
+    const statuses = await Promise.all([addGlass(phone), addGlass(phone)]);
+    expect(statuses.map(({ status }) => status).toSorted((a, b) => a - b)).toEqual([200, 429]);
+  });
+
+  test("midnight does not end the wait, and other people do not share it", async () => {
+    const phone = await signUp();
+    now = new Date("2026-12-25T18:29:00Z"); // 23:59 IST
+    await addGlass(phone);
+    advance(2 * MINUTE);
+    expect((await addGlass(phone)).status).toBe(429);
+    expect((await addGlass(await signUp("meera_dev"))).status).toBe(200);
   });
 
   test("the limit resets at midnight in India", async () => {
     const phone = await signUp();
     now = new Date("2026-12-25T18:29:00Z"); // 23:59 IST
     await drink(phone, 6);
-    advance(2 * MINUTE);
+    advance(WATER_WAIT_SECONDS * 1000);
     await drink(phone, 1);
     const { water, balances, streak } = await me(phone);
     expect(water.glasses).toBe(1);
@@ -537,6 +575,7 @@ describe("ranks", () => {
 
     advance(MINUTE);
     expect((await ranks(phone, "week")).players).toEqual([]);
+    advance(WATER_WAIT_SECONDS * 1000);
     await drink(phone, 1);
     expect((await ranks(phone, "week")).you).toMatchObject({ rank: 1, points: 1, streak: 2 });
     expect((await ranks(phone, "score")).you?.points).toBe(3);
@@ -651,7 +690,8 @@ describe("laptop and agent", () => {
     advance(MINUTE);
     await report(laptop, "working");
     advance(MINUTE);
-    await drink(phone, 2);
+    await call(phone);
+    await call(phone);
     advance(MINUTE);
     await report(laptop, "idle");
     expect((await me(phone)).recap).toMatchObject({ laptop: "MacBook", seconds: 120, earned: 2 });

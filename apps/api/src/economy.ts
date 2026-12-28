@@ -9,6 +9,8 @@ export const WORKING_MULTIPLIER = 2;
 
 /** Nobody can check that a glass was really drunk, so only the first few each day earn Health. */
 export const WATER_DAILY_CAP = 6;
+/** Between two glasses, so nobody can add a whole day of them at once. */
+export const WATER_WAIT_SECONDS = 10 * 60;
 export const EMERGENCY_MINUTES = 2;
 /** Mind for one chapter, and again for passing its quiz. */
 export const READING_REWARD = 2;

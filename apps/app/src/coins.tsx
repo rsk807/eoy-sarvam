@@ -43,12 +43,17 @@ export function CoinPill({
   );
 }
 
-/** Stands where the reward goes on a task that has no screen yet. */
-export function SoonPill() {
-  const { t } = useTranslation();
+/** Stands where the reward goes on a task that pays nothing right now. */
+export function QuietPill({ children }: { children: string }) {
   return (
     <View className="shrink-0 rounded-full border border-line bg-sand px-2 py-1">
-      <Text className={`text-ink-soft ${TYPE.label}`}>{t("coins.soon")}</Text>
+      <Text className={`text-ink-soft ${TYPE.label}`}>{children}</Text>
     </View>
   );
+}
+
+/** For a task that has no screen yet. */
+export function SoonPill() {
+  const { t } = useTranslation();
+  return <QuietPill>{t("coins.soon")}</QuietPill>;
 }

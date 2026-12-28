@@ -4,20 +4,20 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
-import { CoinPill, SoonPill } from "@/coins";
+import { CoinPill, QuietPill, SoonPill } from "@/coins";
 import type { ColorName } from "@/colors";
 import { TYPE, useGoBack } from "@/design";
 import { useGym, useGymClock } from "@/gym";
-import { messageOf, useMe } from "@/me";
+import { useMe } from "@/me";
 import type { Currency } from "@/me";
 import { Pop } from "@/motion";
-import { READING_REWARD } from "@/rewards";
+import { READING_REWARD, WATER_REWARD } from "@/rewards";
 import { SceneBackdrop } from "@/scene";
 import type { GymStatus } from "@/settings";
 import { SheetScreen } from "@/sheet";
-import { COINS, ErrorText, Icon } from "@/ui";
+import { COINS, Icon } from "@/ui";
 import type { IconName } from "@/ui";
-import { useDrink, useGlassesText } from "@/water";
+import { useGlassWait } from "@/water";
 
 /** An action without a screen yet is shown as coming soon. Without points, what it pays depends on how it goes. */
 type Action = {
@@ -46,7 +46,6 @@ function Tile({
   color,
   soft,
   pill,
-  busy = false,
   onPress,
 }: {
   order: number;
@@ -55,17 +54,16 @@ function Tile({
   color: ColorName;
   soft: string;
   pill: ReactNode;
-  busy?: boolean;
   /** Without it the tile cannot be tapped. */
   onPress?: (() => void) | undefined;
 }) {
-  const blocked = busy || onPress === undefined;
+  const blocked = onPress === undefined;
   return (
     <Pop order={order} className="flex-1">
       {/* With `flex-1` here its height counts as 0, and the sheet is then too short for its tiles. */}
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ disabled: blocked, busy }}
+        accessibilityState={{ disabled: blocked }}
         disabled={blocked}
         onPress={onPress}
         className={`grow justify-between gap-3 rounded-[20px] border border-line bg-canvas p-3 active:opacity-70 ${blocked ? "opacity-50" : ""}`}
@@ -84,26 +82,26 @@ function Tile({
   );
 }
 
-function WaterTile({ water: { drink, isPending, isSuccess } }: { water: ReturnType<typeof useDrink> }) {
+function WaterTile({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
   const { data: me } = useMe();
-  const glassesText = useGlassesText();
-  const glasses = me?.water.glasses ?? 0;
+  const wait = useGlassWait();
   const earns = me === undefined || me.water.glasses < me.water.cap;
   return (
     <Tile
       order={1}
-      title={
-        isPending || isSuccess
-          ? t("quickAdd.waterAdded", { amount: glassesText(glasses) })
-          : t("quickAdd.water")
-      }
+      title={t("quickAdd.water")}
       icon="droplet"
       color={COINS.health.color}
       soft={COINS.health.soft}
-      busy={isPending}
-      pill={<CoinPill currency="health" points={earns ? 1 : 0} />}
-      onPress={() => drink()}
+      pill={
+        wait ? (
+          <QuietPill>{wait.minutes}</QuietPill>
+        ) : (
+          <CoinPill currency="health" points={earns ? WATER_REWARD : 0} />
+        )
+      }
+      onPress={onPress}
     />
   );
 }
@@ -137,7 +135,6 @@ export default function QuickAddScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const close = useGoBack();
-  const water = useDrink();
   const { data: gym } = useGym();
   return (
     <View className="flex-1">
@@ -157,7 +154,7 @@ export default function QuickAddScreen() {
               pill={<Icon name="arrow-right" size={16} color="ink-soft" />}
               onPress={() => router.replace("/todo/new")}
             />
-            <WaterTile water={water} />
+            <WaterTile onPress={() => router.replace("/water")} />
           </View>
           {ACTIONS.map((actions, row) => (
             <View key={actions[0]?.title} className="flex-row gap-3">
@@ -186,7 +183,6 @@ export default function QuickAddScreen() {
             </View>
           ))}
         </View>
-        {water.error ? <ErrorText>{messageOf(water.error, t)}</ErrorText> : null}
       </SheetScreen>
     </View>
   );

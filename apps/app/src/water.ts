@@ -2,8 +2,9 @@ import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { useLogWater } from "@/me";
+import { useLogWater, useMe } from "@/me";
 import { useSettings } from "@/settings";
+import { clockText, useNow } from "@/time";
 import { DEFAULT_GLASS_ML, waterGoal } from "@/water-goal";
 
 /** How much a number of glasses comes to, such as 1.5L. */
@@ -37,4 +38,24 @@ export const useDrink = () => {
     error,
     drink: () => mutate(randomUUID(), { onSuccess: askGlassSize }),
   };
+};
+
+/** What is left until the next glass counts, kept up to date. Undefined when it counts now. */
+export const useGlassWait = () => {
+  const { t } = useTranslation();
+  const { data: me, dataUpdatedAt } = useMe();
+  const now = useNow();
+  const wait = me?.water.wait;
+  if (!wait) {
+    return undefined;
+  }
+  // Counted from the answer of the server, because the clock of the phone can be wrong.
+  const left = wait.left - Math.max(0, Math.floor((now - dataUpdatedAt) / 1000));
+  return left > 0
+    ? {
+        clock: clockText(left),
+        minutes: `${Math.ceil(left / 60)} ${t("units.min")}`,
+        part: left / wait.seconds,
+      }
+    : undefined;
 };
