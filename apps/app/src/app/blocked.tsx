@@ -6,6 +6,7 @@ import { FadeIn, FadeInUp } from "react-native-reanimated";
 
 import { AppTile } from "@/app-logos";
 import { useBlockedApp, useFocusClock } from "@/blocked-app";
+import { BreakOver } from "@/break-over";
 import { BreathCircle, useBreath } from "@/breath-circle";
 import { TYPE } from "@/design";
 import { nthText } from "@/i18n/format";
@@ -140,6 +141,10 @@ export default function BlockedScreen() {
     return <Redirect href={{ pathname: "/challenge/[id]", params: { id: heldBreak.id } }} />;
   }
 
+  if (expired) {
+    return <BreakOver />;
+  }
+
   const problem = water.error ?? emergency.error;
   const waterDone = me !== undefined && me.water.glasses >= me.water.cap;
 
@@ -226,7 +231,7 @@ export default function BlockedScreen() {
     >
       <MotionView entering={appear} className="items-center">
         <LockedApps />
-        {tries > 0 && !expired ? (
+        {tries > 0 ? (
           <TryCount count={tries} clock={clock} />
         ) : (
           <>
@@ -239,10 +244,10 @@ export default function BlockedScreen() {
               maxFontSizeMultiplier={1}
               className={`mt-1 text-ink ${clock ? "font-code text-[48px] leading-[60px] tracking-[-2px]" : "font-headline text-[40px] leading-[52px]"}`}
             >
-              {clock ?? t(expired ? "common.timesUp" : "blocking.overlayTitle")}
+              {clock ?? t("blocking.overlayTitle")}
             </Text>
             <Text className={`text-center text-scene-soft ${TYPE.body}`}>
-              {t(!clock ? "blocking.doSomething" : expired ? "blocking.breakOver" : "blocking.focusedSoFar")}
+              {t(clock ? "blocking.focusedSoFar" : "blocking.doSomething")}
             </Text>
           </>
         )}

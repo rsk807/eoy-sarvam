@@ -15,23 +15,36 @@ import { isBatteryOptimizationEnabledAsync } from "expo-battery";
 import { ActivityAction, openApplication, startActivityAsync } from "expo-intent-launcher";
 import { AndroidImportance, requestPermissionsAsync, setNotificationChannelAsync } from "expo-notifications";
 import type { TFunction } from "i18next";
+import { getI18n } from "react-i18next";
 
+import { watchBreak } from "@/break-warning";
 import { APP_NAME, APPS } from "@/settings";
 import { useTries } from "@/tries";
 
-/** The texts are kept on the phone, so the lock screen needs no internet and does not wait for the app. */
-export const syncBlocker = (t: TFunction) => {
+/**
+ * What the blocker shows the next time it covers an app. During a break that is the end of the break. Each call
+ * replaces every value. They are kept on the phone, so the lock screen needs no internet and does not wait for the app.
+ */
+const setWords = (t: TFunction, onBreak: boolean) =>
   configureAndroid({
-    overlayTitle: t("blocking.overlayTitle"),
-    overlayText: t("blocking.overlayText"),
-    notificationTitle: APP_NAME,
-    notificationText: t("blocking.notificationText"),
+    overlayTitle: t(onBreak ? "blocking.breakOver" : "blocking.overlayTitle"),
+    overlayText: t(onBreak ? "blocking.breakOverText" : "blocking.overlayText"),
+    notificationTitle: onBreak ? t("blocking.breakOver") : APP_NAME,
+    notificationText: t(onBreak ? "blocking.breakOverText" : "blocking.notificationText"),
     overlayBackgroundColor: "#090B10",
     overlayTitleColor: "#FFFFFF",
     overlayTextColor: "#98A2B3",
   });
+
+/** Call when the app opens, because a break can end while our code is not running. */
+export const syncWords = (t: TFunction) => setWords(t, getSecondsLeft() > 0);
+
+export const syncBlocker = (t: TFunction) => {
+  syncWords(t);
   setBlockedApps(APPS.map(({ id }) => id));
   startMonitoring();
+  // A break can still be running from before the app was closed.
+  watchBreak(getSecondsLeft, getSecondsLeft());
 };
 
 export const stopBlocker = () => {
@@ -45,11 +58,16 @@ export const getSecondsLeft = () => getRemainingUnlockTime();
 /** The library replaces the time that is left, so add it back. It only takes whole minutes. */
 export const addMinutes = async (minutes: number) => {
   useTries.getState().startBreak();
-  await temporaryUnlock(Math.ceil(getSecondsLeft() / 60) + minutes);
+  const total = Math.ceil(getSecondsLeft() / 60) + minutes;
+  await temporaryUnlock(total);
+  setWords(getI18n().t, true);
+  // The library saves the new time a moment later, so it cannot be read back yet.
+  watchBreak(getSecondsLeft, total * 60);
 };
 
 export const lockNow = async () => {
   useTries.getState().endBreak();
+  setWords(getI18n().t, false);
   await relockApps();
 };
 

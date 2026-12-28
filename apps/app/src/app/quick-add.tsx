@@ -17,7 +17,7 @@ import type { GymStatus } from "@/settings";
 import { SheetScreen } from "@/sheet";
 import { COINS, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
-import { glassesText, useDrink } from "@/water";
+import { useDrink, useGlassesText } from "@/water";
 
 /** An action without a screen yet is shown as coming soon. Without points, what it pays depends on how it goes. */
 type Action = {
@@ -87,6 +87,7 @@ function Tile({
 function WaterTile({ water: { drink, isPending, isSuccess } }: { water: ReturnType<typeof useDrink> }) {
   const { t } = useTranslation();
   const { data: me } = useMe();
+  const glassesText = useGlassesText();
   const glasses = me?.water.glasses ?? 0;
   const earns = me === undefined || me.water.glasses < me.water.cap;
   return (
@@ -94,7 +95,7 @@ function WaterTile({ water: { drink, isPending, isSuccess } }: { water: ReturnTy
       order={1}
       title={
         isPending || isSuccess
-          ? t("quickAdd.waterAdded", { amount: glassesText(glasses, t) })
+          ? t("quickAdd.waterAdded", { amount: glassesText(glasses) })
           : t("quickAdd.water")
       }
       icon="droplet"
