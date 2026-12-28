@@ -2,7 +2,6 @@ import { Canvas, Fill, ImageShader, Shader, Skia, useImage } from "@shopify/reac
 import type { SkRuntimeEffect } from "@shopify/react-native-skia";
 import { differenceInCalendarDays } from "date-fns";
 import { useIsFocused } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
@@ -165,19 +164,6 @@ export function Scene({
     <View pointerEvents="none" className="absolute inset-0 overflow-hidden bg-canvas">
       <SceneArt name={name} width={width} height={height} />
       {climbed === undefined ? null : <Orb dark={dark} height={climbed} from={RISES_FROM[name]} />}
-    </View>
-  );
-}
-
-/** Behind a sheet, which dims it. The status bar icons are light because of that. */
-export function SceneBackdrop({ children }: { children?: ReactNode }) {
-  const focused = useIsFocused();
-  return (
-    <View className="absolute inset-0">
-      {/* Another page can open on top of the sheet, and then this must not decide its icons. */}
-      {focused ? <StatusBar style="light" /> : null}
-      <Scene />
-      {children}
     </View>
   );
 }

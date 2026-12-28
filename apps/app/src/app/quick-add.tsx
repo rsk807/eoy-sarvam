@@ -12,7 +12,6 @@ import { useMe } from "@/me";
 import type { Currency } from "@/me";
 import { Pop } from "@/motion";
 import { READING_REWARD, WATER_REWARD } from "@/rewards";
-import { SceneBackdrop } from "@/scene";
 import type { GymStatus } from "@/settings";
 import { SheetScreen } from "@/sheet";
 import { COINS, Icon } from "@/ui";
@@ -137,53 +136,50 @@ export default function QuickAddScreen() {
   const close = useGoBack();
   const { data: gym } = useGym();
   return (
-    <View className="flex-1">
-      <SceneBackdrop />
-      <SheetScreen swipeToClose onClose={close}>
-        <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
-          {t("quickAdd.title")}
-        </Text>
-        <View className="gap-3">
-          <View className="flex-row gap-3">
-            <Tile
-              order={0}
-              title={t("quickAdd.todo")}
-              icon="sparkles"
-              color="mind"
-              soft="bg-mind-soft"
-              pill={<Icon name="arrow-right" size={16} color="ink-soft" />}
-              onPress={() => router.replace("/todo/new")}
-            />
-            <WaterTile onPress={() => router.replace("/water")} />
-          </View>
-          {ACTIONS.map((actions, row) => (
-            <View key={actions[0]?.title} className="flex-row gap-3">
-              {actions.map(({ title, icon, currency, points, to }, column) => (
-                <Tile
-                  key={title}
-                  order={(row + 1) * 2 + column}
-                  title={t(title)}
-                  icon={icon}
-                  color={COINS[currency].color}
-                  soft={COINS[currency].soft}
-                  pill={
-                    title === "quickAdd.family" ? (
-                      <CallPill />
-                    ) : title === "quickAdd.gym" && gym ? (
-                      <GymPill status={gym} />
-                    ) : to ? (
-                      <CoinPill currency={currency} {...(points !== undefined && { points })} />
-                    ) : (
-                      <SoonPill />
-                    )
-                  }
-                  onPress={to === undefined ? undefined : () => router.replace(to)}
-                />
-              ))}
-            </View>
-          ))}
+    <SheetScreen swipeToClose onClose={close}>
+      <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
+        {t("quickAdd.title")}
+      </Text>
+      <View className="gap-3">
+        <View className="flex-row gap-3">
+          <Tile
+            order={0}
+            title={t("quickAdd.todo")}
+            icon="sparkles"
+            color="mind"
+            soft="bg-mind-soft"
+            pill={<Icon name="arrow-right" size={16} color="ink-soft" />}
+            onPress={() => router.replace("/todo/new")}
+          />
+          <WaterTile onPress={() => router.replace("/water")} />
         </View>
-      </SheetScreen>
-    </View>
+        {ACTIONS.map((actions, row) => (
+          <View key={actions[0]?.title} className="flex-row gap-3">
+            {actions.map(({ title, icon, currency, points, to }, column) => (
+              <Tile
+                key={title}
+                order={(row + 1) * 2 + column}
+                title={t(title)}
+                icon={icon}
+                color={COINS[currency].color}
+                soft={COINS[currency].soft}
+                pill={
+                  title === "quickAdd.family" ? (
+                    <CallPill />
+                  ) : title === "quickAdd.gym" && gym ? (
+                    <GymPill status={gym} />
+                  ) : to ? (
+                    <CoinPill currency={currency} {...(points !== undefined && { points })} />
+                  ) : (
+                    <SoonPill />
+                  )
+                }
+                onPress={to === undefined ? undefined : () => router.replace(to)}
+              />
+            ))}
+          </View>
+        ))}
+      </View>
+    </SheetScreen>
   );
 }
