@@ -43,6 +43,21 @@ const usePlan = () => {
   }, [openedAt, me, todos, goal, lastGlassAt, switches, todoTimes, timer, quiet, t]);
 };
 
+/** The tap arrives before the app is in front, and what fades in on a screen opened then can stay invisible. */
+const whenActive = (task: () => void) => {
+  if (AppState.currentState === "active") {
+    task();
+    return undefined;
+  }
+  const subscription = AppState.addEventListener("change", (state) => {
+    if (state === "active") {
+      subscription.remove();
+      task();
+    }
+  });
+  return () => subscription.remove();
+};
+
 /** Opens what the notification was about, also when the tap started the app. */
 const useTaps = () => {
   const router = useRouter();
@@ -50,13 +65,14 @@ const useTaps = () => {
   useEffect(() => {
     const request = response?.notification.request;
     if (request && isAgentAlert(request)) {
-      clearLastNotificationResponse();
-      router.navigate("/agent-finished");
-      return;
+      return whenActive(() => {
+        clearLastNotificationResponse();
+        router.navigate("/agent-finished");
+      });
     }
     const reminder = request ? reminderIn(request) : undefined;
     if (!reminder) {
-      return;
+      return undefined;
     }
     // Otherwise a second tap on the same reminder does nothing.
     clearLastNotificationResponse();
@@ -74,6 +90,7 @@ const useTaps = () => {
           router.navigate("/tasks");
         }
     }
+    return undefined;
   }, [response, router]);
 };
 
