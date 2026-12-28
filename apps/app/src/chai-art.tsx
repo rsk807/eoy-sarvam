@@ -32,12 +32,16 @@ const DAY = {
   wood: "#B87443",
   edge: "#DD9F6C",
   glass: "#FFFFFF80",
+  contour: "#8A451E80",
+  tea: ["#EDB681", "#B86A30"],
 } as const;
 const NIGHT = {
   sky: ["#2B1C4D", "#8B3B5E", "#F08A4B"],
   wood: "#7A4524",
   edge: "#B87443",
   glass: "#FFFFFF33",
+  contour: "#FFFFFF8C",
+  tea: ["#C27A3C", "#85441A"],
 } as const;
 const useLook = () => (useUniwind().theme === "dark" ? NIGHT : DAY);
 
@@ -163,48 +167,105 @@ export function Counter({ top, children }: { top: number; children?: ReactNode }
   );
 }
 
-const FLAMES = ["#3AA0FF", "#FF9D2E", "#3AA0FF", "#FF9D2E", "#3AA0FF"];
+/** Its top is where the pan stands. */
+export const STOVE = { width: 104, height: 46 };
+/** The burner, in the drawing of the stove. */
+const BURNER = { x: 52, y: 19 };
+const FLAME_TOP = 14;
 
-function Flame({ index, flicker }: { index: number; flicker: SharedValue<number> }) {
-  const style = useAnimatedStyle(() => {
-    const height = index % 2 === 0 ? flicker.get() : 1 - flicker.get();
-    return { transform: [{ scaleY: 1 + height * 0.45 }] };
-  });
+/** One tongue of fire on the burner. Its tip bends to the middle, under the pan. */
+const tongue = (offset: number, width: number, height: number) => {
+  const { x, y } = BURNER;
+  const [foot, tip, top] = [x + offset, x + offset * 0.86, y - height];
   return (
-    <Animated.View
-      style={[
-        { width: 11, height: 17, borderRadius: 6, backgroundColor: FLAMES[index], transformOrigin: "bottom" },
-        style,
-      ]}
-    />
+    `M${foot} ${y}C${foot - width} ${y - height * 0.2} ${foot - width * 0.5} ${y - height * 0.55} ${tip} ${top}` +
+    `C${foot + width * 0.5} ${y - height * 0.55} ${foot + width} ${y - height * 0.2} ${foot} ${y}Z`
+  );
+};
+
+/** The outer flames are gas blue and the ones inside are warm. Each layer flickers at its own time. */
+const FLAMES = [
+  { colors: ["#5FD0FF", "#1E88FF"], phase: 0, d: [-24, -8, 8, 24].map((x) => tongue(x, 7, 21)).join("") },
+  { colors: ["#5FD0FF", "#1E88FF"], phase: 0.4, d: [-16, 0, 16].map((x) => tongue(x, 7, 24)).join("") },
+  { colors: ["#FFE07D", "#FF9F2E"], phase: 0.65, d: [-20, -4, 12].map((x) => tongue(x, 4.5, 13)).join("") },
+  { colors: ["#FFE07D", "#FF9F2E"], phase: 0.2, d: [-12, 4, 20].map((x) => tongue(x, 4.5, 15)).join("") },
+] as const;
+
+type FlameProps = (typeof FLAMES)[number] & { flicker: SharedValue<number> };
+
+function Flame({ colors, phase, d, flicker }: FlameProps) {
+  const style = useAnimatedStyle(() => ({
+    transform: [{ scaleY: 0.94 + 0.14 * Math.sin((flicker.get() + phase) * 2 * Math.PI) }],
+  }));
+  return (
+    <Animated.View style={[FILL, { transformOrigin: "bottom" }, style]}>
+      <Svg style={FILL} viewBox={`0 ${-FLAME_TOP} ${STOVE.width} ${FLAME_TOP + BURNER.y}`}>
+        <Defs>
+          <LinearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={colors[0]} />
+            <Stop offset="1" stopColor={colors[1]} />
+          </LinearGradient>
+        </Defs>
+        <Path d={d} fill="url(#flame)" fillOpacity={0.92} />
+      </Svg>
+    </Animated.View>
   );
 }
 
 /** The fire is as strong as `heat`, from 0 to 1. */
 export function Stove({ heat }: { heat: SharedValue<number> }) {
-  const flicker = useLoop(160);
-  const style = useAnimatedStyle(() => ({ opacity: heat.get() }));
+  const flicker = useLoop(620, false);
+  const fire = useAnimatedStyle(() => ({
+    opacity: heat.get(),
+    transform: [{ scaleY: 0.4 + 0.6 * heat.get() }],
+  }));
+  const glow = useAnimatedStyle(() => ({ opacity: heat.get() }));
   return (
-    <View className="items-center">
-      <Animated.View style={[{ flexDirection: "row", gap: 3, marginBottom: -5 }, style]}>
-        {FLAMES.map((color, index) => (
-          <Flame key={`${color} ${index}`} index={index} flicker={flicker} />
+    <View style={{ width: STOVE.width, height: STOVE.height }}>
+      <Animated.View style={[{ position: "absolute", top: -26, left: -14, right: -14, height: 58 }, glow]}>
+        <Svg style={FILL} viewBox="0 0 132 58">
+          <Defs>
+            <RadialGradient id="glow" cx="50%" cy="50%" rx="50%" ry="50%">
+              <Stop offset="0" stopColor="#FFB547" stopOpacity={0.7} />
+              <Stop offset="0.6" stopColor="#FF9F2E" stopOpacity={0.22} />
+              <Stop offset="1" stopColor="#FF9F2E" stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Ellipse cx={66} cy={29} rx={66} ry={29} fill="url(#glow)" />
+        </Svg>
+      </Animated.View>
+      <Animated.View
+        style={[
+          { position: "absolute", top: -FLAME_TOP, left: 0, right: 0, height: FLAME_TOP + BURNER.y },
+          { transformOrigin: "bottom" },
+          fire,
+        ]}
+      >
+        {FLAMES.map((flame) => (
+          <Flame key={flame.phase} {...flame} flicker={flicker} />
         ))}
       </Animated.View>
-      <View
-        style={{
-          width: 104,
-          height: 34,
-          borderTopLeftRadius: 8,
-          borderTopRightRadius: 8,
-          backgroundColor: "#2F3442",
-        }}
-      />
+      <Svg style={FILL} viewBox="0 0 104 46">
+        <Path
+          d="M16 23V4.5Q16 1.5 19 1.5H31M88 23V4.5Q88 1.5 85 1.5H73"
+          stroke="#5B6377"
+          strokeWidth={3}
+          strokeLinecap="round"
+          fill="none"
+        />
+        <Rect x={24} y={17} width={56} height={6} rx={3} fill="#8791A5" />
+        <Rect x={26} y={17} width={52} height={2} rx={1} fill="#D2D8E3" />
+        <Path d="M0 46V30Q0 22 8 22H96Q104 22 104 30V46Z" fill="#2F3442" />
+        <Path d="M3 26Q5 23.5 8 23.5H96Q99 23.5 101 26" stroke="#5B6377" strokeWidth={1.5} fill="none" />
+        <Circle cx={52} cy={35} r={6} fill="#AAB2C2" />
+        <Path d="M52 30.5V35" stroke="#2F3442" strokeWidth={2} strokeLinecap="round" />
+      </Svg>
     </View>
   );
 }
 
-export const PAN = { width: 132, height: 62, lip: { x: 10, y: 14 } };
+/** The pot is around `center` and stands on `foot`. The handle is on its right. */
+export const PAN = { width: 120, height: 62, center: 48, foot: 58, lip: { x: 10, y: 14 } };
 
 /** What is in it turns from milk to tea as `brew` goes from 0 to 1. */
 export function Pan({ brew }: { brew: SharedValue<number> }) {
@@ -212,15 +273,15 @@ export function Pan({ brew }: { brew: SharedValue<number> }) {
   const inside = { cx: 48, cy: 13, rx: 36, ry: 5.5 };
   return (
     <View style={{ width: PAN.width, height: PAN.height }}>
-      <Svg style={FILL} viewBox="0 0 132 62">
-        <Path d="M88 18h42" stroke="#3A3F4D" strokeWidth={10} strokeLinecap="round" />
+      <Svg style={FILL} viewBox="0 0 120 62">
+        <Path d="M88 18h26" stroke="#3A3F4D" strokeWidth={10} strokeLinecap="round" />
         <Path d="M6 12H90V38Q90 58 70 58H26Q6 58 6 38Z" fill="#AAB2C2" />
         <Path d="M6 12H20V58Q6 56 6 38Z" fill="#D2D8E3" />
         <Ellipse cx={48} cy={12} rx={42} ry={8} fill="#8791A5" />
         <Ellipse {...inside} fill="#F1E6D6" />
       </Svg>
       <Animated.View style={[FILL, style]}>
-        <Svg style={FILL} viewBox="0 0 132 62">
+        <Svg style={FILL} viewBox="0 0 120 62">
           <Ellipse {...inside} fill={TEA} />
         </Svg>
       </Animated.View>
@@ -280,12 +341,56 @@ export function Steam({ size = 24 }: { size?: number }) {
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 /** How much narrower the glass is at the bottom, on each side. */
 const TAPER = 0.15;
+/** Half the height of the rim, which is seen a little from above, as a part of the width. */
+const RIM = 0.045;
+/** The thick glass below the tea, as a part of the height. */
+export const BASE = 0.1;
+const FLUTES = 7;
 
-/** The part of the glass between two heights, which are measured from the top. */
-const slice = (width: number, height: number, from: number, to: number) => {
+/** A flat circle. It is not an arc, because an arc without a height is drawn as a full circle. */
+const oval = (x: number, y: number, rx: number, ry: number) => {
   "worklet";
-  const edge = (y: number) => TAPER * width * (y / height);
-  return `M${edge(from)} ${from}L${width - edge(from)} ${from}L${width - edge(to)} ${to}L${edge(to)} ${to}Z`;
+  const [kx, ky] = [rx * 0.55, ry * 0.55];
+  return (
+    `M${x - rx} ${y}C${x - rx} ${y - ky} ${x - kx} ${y - ry} ${x} ${y - ry}` +
+    `C${x + kx} ${y - ry} ${x + rx} ${y - ky} ${x + rx} ${y}` +
+    `C${x + rx} ${y + ky} ${x + kx} ${y + ry} ${x} ${y + ry}` +
+    `C${x - kx} ${y + ry} ${x - rx} ${y + ky} ${x - rx} ${y}Z`
+  );
+};
+
+/**
+ * The part of the glass between two heights, which are measured from the top. Its lower corners are round.
+ * It is open at the top, so that a line around it does not cross the rim.
+ */
+const slice = (width: number, height: number, from: number, to: number, inset = 0) => {
+  "worklet";
+  const edge = (y: number) => inset + TAPER * width * (y / height);
+  const round = Math.min(width * 0.09, to - from);
+  const [left, right] = [edge(to), width - edge(to)];
+  return (
+    `M${width - edge(from)} ${from}L${width - edge(to - round)} ${to - round}Q${right} ${to} ${right - round} ${to}` +
+    `L${left + round} ${to}Q${left} ${to} ${edge(to - round)} ${to - round}L${edge(from)} ${from}`
+  );
+};
+
+/**
+ * The flutes at the bottom of the glass, below the time that is left of a break.
+ * The ones at the sides are narrower, because the glass is round.
+ */
+const flutes = (width: number, height: number, from: number, to: number, inset: number) => {
+  const at = (index: number, y: number) => {
+    const edge = inset + TAPER * width * (y / height);
+    return edge + (width - 2 * edge) * (0.5 - 0.5 * Math.cos((index / FLUTES) * Math.PI));
+  };
+  const arch = height * 0.05;
+  return Array.from({ length: FLUTES }, (_, index) => {
+    const [left, right] = [at(index, from + arch), at(index + 1, from + arch)];
+    return (
+      `M${at(index, to)} ${to}L${left} ${from + arch}Q${(left + right) / 2} ${from - arch} ${right} ${from + arch}` +
+      `L${at(index + 1, to)} ${to}`
+    );
+  });
 };
 
 /** A chai glass that is full to `level`, from 0 to 1. */
@@ -298,37 +403,104 @@ export function ChaiGlass({
   height: number;
   level: SharedValue<number>;
 }) {
-  const { glass } = useLook();
-  const line = Math.max(2, width / 60);
+  const { glass, contour, tea: colors } = useLook();
+  const line = Math.min(3, Math.max(1, width * 0.03));
+  const rim = width * RIM;
+  const top = rim + line / 2;
+  const floor = height * (1 - BASE);
+  const inset = line * 1.2;
+  const body = slice(width, height - line / 2, top, height - line / 2, line / 2);
   const tea = useAnimatedProps(() => ({
-    d: slice(width, height, height * (1 - level.get()), height),
+    d: slice(width, height, floor - (floor - top) * level.get(), floor, inset),
   }));
   const foam = useAnimatedProps(() => {
-    const top = height * (1 - level.get());
-    return { d: slice(width, height, top, Math.min(height, top + line * 2)) };
+    const y = floor - (floor - top) * level.get();
+    const reach = width / 2 - inset - TAPER * width * (y / height);
+    return { d: oval(width / 2, y, reach, rim * 0.8 * Math.min(1, level.get() * 12)) };
   });
-  const ribs = Array.from({ length: 11 }, (_, index) => (index + 1) / 12);
+  const facets = flutes(width, height, height * 0.67, floor + line, inset);
+  // The tea is redrawn while it moves, so the glass around it is drawn apart.
   return (
-    <Svg width={width} height={height}>
-      <Defs>
-        <LinearGradient id="tea" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#E2A467" />
-          <Stop offset="1" stopColor={TEA} />
-        </LinearGradient>
-      </Defs>
-      <Path d={slice(width, height, 0, height)} fill={glass} />
-      <AnimatedPath animatedProps={tea} fill="url(#tea)" />
-      <AnimatedPath animatedProps={foam} fill="#F4CF9F" />
-      {ribs.map((part) => (
+    <View style={{ width, height }}>
+      <Svg style={FILL} width={width} height={height}>
+        <Path d={body} fill={glass} />
+        <Path d={oval(width / 2, top, width / 2 - line / 2, rim)} fill={glass} />
+      </Svg>
+      <Svg style={FILL} width={width} height={height}>
+        <Defs>
+          <LinearGradient id="tea" gradientUnits="userSpaceOnUse" x1={0} y1={top} x2={0} y2={floor}>
+            <Stop offset="0" stopColor={colors[0]} />
+            <Stop offset="1" stopColor={colors[1]} />
+          </LinearGradient>
+        </Defs>
+        <AnimatedPath animatedProps={tea} fill="url(#tea)" />
+        <AnimatedPath animatedProps={foam} fill="#F4CF9F" />
+      </Svg>
+      <Svg style={FILL} width={width} height={height}>
+        <Defs>
+          <LinearGradient
+            id="flute"
+            gradientUnits="userSpaceOnUse"
+            x1={0}
+            y1={height * 0.66}
+            x2={0}
+            y2={height * 0.88}
+          >
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.12} />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0.6} />
+          </LinearGradient>
+        </Defs>
         <Path
-          key={part}
-          d={`M${width * part} 0L${width * (TAPER + part * (1 - 2 * TAPER))} ${height}`}
-          stroke="#FFFFFF"
-          strokeOpacity={0.2}
-          strokeWidth={line}
+          d={slice(width, height, floor, height - line / 2, line / 2)}
+          fill="#FFFFFF"
+          fillOpacity={0.35}
         />
-      ))}
-      <Path d={`M0 ${line / 2}H${width}`} stroke="#FFFFFF" strokeOpacity={0.8} strokeWidth={line} />
+        {facets.map((d, index) => (
+          <Path
+            key={d}
+            d={d}
+            fill="#FFFFFF"
+            fillOpacity={index % 2 === 0 ? 0.1 : 0}
+            stroke="url(#flute)"
+            strokeWidth={line * 0.7}
+          />
+        ))}
+        <Path
+          d={`M${width * 0.09} ${height * 0.17}Q${width * 0.12} ${height * 0.13} ${width * 0.15} ${height * 0.17}L${width * 0.175} ${height * 0.72}Z`}
+          fill="#FFFFFF"
+          fillOpacity={0.6}
+        />
+        <Path
+          d={slice(width, height, top, height - line * 1.4, line * 1.4)}
+          stroke="#FFFFFF"
+          strokeOpacity={0.5}
+          strokeWidth={line * 0.8}
+          fill="none"
+        />
+        <Path d={body} stroke={contour} strokeWidth={line} strokeLinejoin="round" fill="none" />
+        <Path
+          d={oval(width / 2, top, width / 2 - line / 2, rim)}
+          stroke="#FFFFFF"
+          strokeOpacity={0.9}
+          strokeWidth={line}
+          fill="none"
+        />
+      </Svg>
+    </View>
+  );
+}
+
+/** What a glass of this width leaves on the counter. */
+export function GlassShadow({ width }: { width: number }) {
+  return (
+    <Svg width={width} height={width * 0.2} viewBox="0 0 100 20">
+      <Defs>
+        <RadialGradient id="shadow" cx="50%" cy="50%" rx="50%" ry="50%">
+          <Stop offset="0.4" stopColor="#2B1405" stopOpacity={0.45} />
+          <Stop offset="1" stopColor="#2B1405" stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Ellipse cx={50} cy={10} rx={50} ry={10} fill="url(#shadow)" />
     </Svg>
   );
 }
