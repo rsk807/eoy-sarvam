@@ -33,6 +33,7 @@ import { useSettings } from "@/settings";
 import { Splash } from "@/splash";
 import { SystemBars, ThemeFade } from "@/theme";
 import { useTries } from "@/tries";
+import { Widget } from "@/widget";
 
 void preventAutoHideAsync();
 
@@ -156,6 +157,7 @@ export default function RootLayout() {
             </Stack>
             {signedIn && onboarded ? <Live /> : null}
             <Reminders active={signedIn && onboarded} />
+            <Widget active={signedIn} />
             {signedIn ? <AppLock /> : null}
             <ThemeFade />
             <Splash />

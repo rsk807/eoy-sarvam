@@ -34,7 +34,7 @@ export type Me = Omit<MeResponse, "calls" | "water"> &
     water: Omit<WaterResponse, "wait"> & Partial<Pick<WaterResponse, "wait">>;
   };
 
-const fetchMe = async (): Promise<Me> => {
+export const fetchMe = async (): Promise<Me> => {
   const response = await api.me.$get();
   if (response.status === 401) {
     await useSession.getState().signOut();

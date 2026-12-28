@@ -6,5 +6,13 @@
     "types": ["react"],
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "plugins", "app.config.ts", ".expo/types/**/*.ts", "expo-env.d.ts", "uniwind-types.d.ts"]
+  "include": [
+    "index.ts",
+    "src",
+    "plugins",
+    "app.config.ts",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts",
+    "uniwind-types.d.ts"
+  ]
 }

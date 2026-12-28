@@ -2,7 +2,7 @@
   "name": "@playcosi/app",
   "version": "0.1.0",
   "private": true,
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "scripts": {
     "dev": "APP_VARIANT=development EXPO_NO_TYPESCRIPT_SETUP=1 expo start --dev-client",
     "android": "APP_VARIANT=development expo run:android",
@@ -92,6 +92,7 @@
     "react-hook-form": "^7.94.0",
     "react-i18next": "^18.0.4",
     "react-native": "0.88.2",
+    "react-native-android-widget": "^0.26.1",
     "react-native-call-log": "^3.0.0",
     "react-native-collapsible-tab": "^0.1.5",
     "react-native-ease": "^0.10.0",

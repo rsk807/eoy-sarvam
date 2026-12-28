@@ -5,6 +5,8 @@ import { create } from "zustand";
 
 import { isLanguage, pickLanguage } from "@/languages";
 import type { Language } from "@/languages";
+import { progressSchema } from "@/progress";
+import type { Progress } from "@/progress";
 import { ALL_ON, NIGHT, NO_TIMER } from "@/reminders";
 import type { QuietHours, ReminderKind, ReminderSwitches, TodoTimes, WaterTimer } from "@/reminders";
 
@@ -50,6 +52,7 @@ const WATER_TIMER = "water-timer";
 const GLASS_ML = "glass-ml";
 const GLASS_ASKED = "glass-asked";
 const CHAI_MADE = "chai-made";
+const PROGRESS = "progress";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -352,6 +355,17 @@ export const savedGymStatus = {
   get: () => readSaved(GYM_STATUS, gymStatusSchema),
   set: (status: GymStatus) => {
     storage.set(GYM_STATUS, JSON.stringify(status));
+  },
+};
+
+/** Kept for the widget, which Android can draw while the app is closed and the phone is offline. */
+export const savedProgress = {
+  get: () => readSaved(PROGRESS, progressSchema),
+  set: (progress: Progress) => {
+    storage.set(PROGRESS, JSON.stringify(progress));
+  },
+  clear: () => {
+    storage.remove(PROGRESS);
   },
 };
 

@@ -122,12 +122,36 @@
       "expo-sharing",
       "expo-sensors",
       "@react-native-community/datetimepicker",
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "../../node_modules/@expo-google-fonts/bricolage-grotesque/700Bold/BricolageGrotesque_700Bold.ttf",
+            "../../node_modules/@expo-google-fonts/dm-sans/500Medium/DMSans_500Medium.ttf",
+            "../../node_modules/@expo-google-fonts/dm-sans/600SemiBold/DMSans_600SemiBold.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "Progress",
+              "label": "Streak and coins",
+              "description": "Your streak and coins on the home screen",
+              "previewImage": "./assets/widget-preview.png",
+              "minWidth": "110dp",
+              "minHeight": "40dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ],
       "./plugins/with-passkey-fallback.ts",
       [
         "expo-build-properties",
         {
           "android": {
-            "buildArchs": ["arm64-v8a"]
+            "buildArchs": ["arm64-v8a", "armeabi-v7a", "x86_64"]
           }
         }
       ]
