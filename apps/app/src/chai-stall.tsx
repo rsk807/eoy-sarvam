@@ -27,14 +27,17 @@ import { CAT_RATIO, Cat } from "@/cat";
 import type { Pose } from "@/cat";
 import {
   Awning,
+  BASE,
   Bell,
   ChaiGlass,
   Counter,
   FILL,
   FULL,
+  GlassShadow,
   PAN,
   Pan,
   Posts,
+  STOVE,
   STREAM,
   Sky,
   Steam,
@@ -114,8 +117,11 @@ const usePlaces = () => {
     x: EDGE + slot * (CURRENCIES.indexOf(currency) + 0.5),
     y: purse + COIN_MIDDLE,
   });
-  const pan = { x: width - PAN.width + 8, y: counter - 104 };
-  return { width, top, purse, menu, counter, awning, cat, glass, coin, pan };
+  // The handle of the pan ends just before the edge of the screen, and the stove is right below the pot.
+  const stoveCenterX = width - 6 - PAN.width + PAN.center;
+  const stove = { x: stoveCenterX - STOVE.width / 2, y: counter - STOVE.height };
+  const pan = { x: stoveCenterX - PAN.center, y: stove.y - PAN.foot };
+  return { width, top, purse, menu, counter, awning, cat, glass, coin, stoveCenterX, stove, pan };
 };
 
 function Coin({ currency, size = COIN }: { currency: Currency; size?: number }) {
@@ -267,6 +273,9 @@ export function GlassChoice({
       className={`flex-1 items-center active:opacity-70 ${enough ? "" : "opacity-50"}`}
     >
       <View className="justify-end" style={{ height: GLASS_SPACE }}>
+        <View className="absolute -inset-x-1" style={{ bottom: width * -0.1 }}>
+          <GlassShadow width={width + 8} />
+        </View>
         <ChaiGlass width={width} height={height} level={level} />
       </View>
       <Text
@@ -507,7 +516,8 @@ export function ChaiStall({ closed, onLeave }: { closed?: Closed; onLeave: () =>
       { rotate: `${-52 * tilted.get()}deg` },
     ],
   }));
-  const streamHeight = glassAt.y - spout.y;
+  const small = GLASSES[order?.minutes ?? BREAKS[0]];
+  const streamHeight = glassAt.y - small.height * BASE - spout.y;
   const streamStyle = useAnimatedStyle(() => ({
     opacity: falls.get() > 0 && ends.get() < 1 ? 1 : 0,
     transform: [
@@ -515,7 +525,6 @@ export function ChaiStall({ closed, onLeave }: { closed?: Closed; onLeave: () =>
       { scaleY: Math.max(0.001, falls.get() - ends.get()) },
     ],
   }));
-  const small = GLASSES[order?.minutes ?? BREAKS[0]];
   const growing = useAnimatedStyle(() => {
     const left = 1 - grown.get();
     return {
@@ -532,7 +541,7 @@ export function ChaiStall({ closed, onLeave }: { closed?: Closed; onLeave: () =>
   const me = query.data;
   const short = step === "awake" && me !== undefined && longestBreak(me) === undefined;
   const spent = order?.coins ?? [];
-  const panTop = { x: places.pan.x + 48, y: places.pan.y + 8 };
+  const panTop = { x: places.stoveCenterX, y: places.pan.y + 8 };
 
   const words = () => {
     if (step === "asleep" && closed) {
@@ -575,7 +584,7 @@ export function ChaiStall({ closed, onLeave }: { closed?: Closed; onLeave: () =>
       ) : null}
 
       <Counter top={places.counter} />
-      <View pointerEvents="none" style={{ position: "absolute", right: 16, top: places.counter - 46 }}>
+      <View pointerEvents="none" style={{ position: "absolute", left: places.stove.x, top: places.stove.y }}>
         <Stove heat={heat} />
       </View>
       {closed && step !== "pouring" && step !== "cooking" ? (
