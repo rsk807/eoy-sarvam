@@ -68,12 +68,14 @@ export default function QuickAddScreen() {
           <Thing
             order={0}
             name="todo"
+            stop="addTodo"
             title={t("quickAdd.todo")}
             onPress={() => router.replace("/todo/new")}
           />
           <Thing
             order={1}
             name="water"
+            stop="addWater"
             title={t("quickAdd.water")}
             pay={<WaterPay />}
             onPress={() => router.replace("/water")}
@@ -81,6 +83,7 @@ export default function QuickAddScreen() {
           <Thing
             order={2}
             name="book"
+            stop="addBook"
             title={t("quickAdd.read")}
             pay={<CoinText currency="mind" points={reward(READING_REWARD)} />}
             onPress={() => router.replace("/read")}
@@ -90,6 +93,7 @@ export default function QuickAddScreen() {
           <Thing
             order={3}
             name="maths"
+            stop="addMaths"
             title={t("maths.title")}
             pay={<CoinText currency="mind" />}
             onPress={() => router.replace("/maths")}
@@ -97,6 +101,7 @@ export default function QuickAddScreen() {
           <Thing
             order={4}
             name="gym"
+            stop="addGym"
             title={t("quickAdd.gym")}
             pay={<GymPay />}
             onPress={() => router.replace("/gym")}
@@ -104,6 +109,7 @@ export default function QuickAddScreen() {
           <Thing
             order={5}
             name="call"
+            stop="addCall"
             title={t("quickAdd.family")}
             pay={<CallPay />}
             onPress={() => router.replace("/call")}

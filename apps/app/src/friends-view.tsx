@@ -21,6 +21,7 @@ import { CURRENCIES, messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { Flame, initialsOf } from "@/player";
 import { TabPage } from "@/tab-bar";
+import { TourStop, useStop } from "@/tour-stops";
 import { Button, COINS, ErrorText, Icon, SmallButton } from "@/ui";
 import { USERNAME_INPUT_LENGTH, cleanUsername, isUsername } from "@/username";
 
@@ -156,6 +157,7 @@ function AddRow({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
   return (
     <Pressable
+      ref={useStop("addFriend")}
       accessibilityRole="button"
       onPress={onPress}
       className="min-h-[68px] flex-row items-center gap-3 border-t border-line py-2.5 active:opacity-60"
@@ -342,7 +344,9 @@ export function FriendsView() {
                   <Button title={t("friends.add")} icon="user-plus" onPress={() => setAdding(true)} />
                 ) : null}
                 <View>
-                  <People data={data} />
+                  <TourStop stop="people">
+                    <People data={data} />
+                  </TourStop>
                   {adding ? <AddFriend onDone={() => setAdding(false)} /> : null}
                   {alone || adding ? null : <AddRow onPress={() => setAdding(true)} />}
                 </View>

@@ -7,6 +7,7 @@ import { useSetSharing } from "@/friends";
 import { messageOf } from "@/me";
 import { MotionView, useGrow } from "@/motion";
 import { SwitchRow } from "@/switch-row";
+import { TourStop } from "@/tour-stops";
 import { ErrorText } from "@/ui";
 
 const CAT_WIDTH = 104;
@@ -45,13 +46,15 @@ export function BreakSharing({ sharing }: { sharing: boolean }) {
           />
         </MotionView>
       </View>
-      <SwitchRow
-        title={t("friends.share")}
-        note={t("friends.shareNote")}
-        on={on}
-        busy={change.isPending}
-        onChange={(next) => change.mutate(next)}
-      />
+      <TourStop stop="friends">
+        <SwitchRow
+          title={t("friends.share")}
+          note={t("friends.shareNote")}
+          on={on}
+          busy={change.isPending}
+          onChange={(next) => change.mutate(next)}
+        />
+      </TourStop>
     </View>
   );
 }

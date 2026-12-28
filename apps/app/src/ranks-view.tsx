@@ -17,6 +17,7 @@ import { useRanks } from "@/ranks";
 import type { Board, Player, You } from "@/ranks";
 import { Segmented } from "@/segmented";
 import { TabPage } from "@/tab-bar";
+import { useStop } from "@/tour-stops";
 import { COINS, ErrorText } from "@/ui";
 
 const BOARD_ORDER: Array<Board> = ["score", "streak", "week"];
@@ -175,6 +176,7 @@ export function RanksView() {
   const { t } = useTranslation();
   const [board, setBoard] = useState<Board>("score");
   const ranks = useRanks(board);
+  const podium = useStop("ranks");
   const options = BOARD_ORDER.map((id) => ({ id, label: t(`ranks.${id}`) }));
   const you = ranks.data?.you;
   return (
@@ -190,7 +192,7 @@ export function RanksView() {
         {({ players }) => (
           <>
             {ranks.isError ? <ErrorText>{messageOf(ranks.error, t)}</ErrorText> : null}
-            <View key={board} className="flex-row items-end gap-2 pt-2">
+            <View key={board} ref={podium} className="flex-row items-end gap-2 pt-2">
               {PLACES.map((place) => (
                 <PodiumPlace key={place.rank} place={place} player={players[place.rank - 1]} board={board} />
               ))}

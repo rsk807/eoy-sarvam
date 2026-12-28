@@ -3,5 +3,5 @@ import { HowItWorks } from "@/how-it-works";
 
 /** For seeing it again, from Profile. */
 export default function HowItWorksScreen() {
-  return <HowItWorks onDone={useGoBack()} />;
+  return <HowItWorks replay onDone={useGoBack()} />;
 }
