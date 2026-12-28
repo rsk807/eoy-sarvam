@@ -9,7 +9,7 @@ import { useAnimatedStyle } from "react-native-reanimated";
 import { BookCover } from "@/book-cover";
 import { BackButton, TYPE, useGoBack } from "@/design";
 import { genreText } from "@/genres";
-import { messageOf } from "@/me";
+import { messageOf, useReward } from "@/me";
 import { MotionView, useGrow } from "@/motion";
 import { useBook, useBookPreview, useReadingProgress } from "@/reading";
 import { READING_REWARD } from "@/rewards";
@@ -43,6 +43,7 @@ function Cover({ children }: { children: ReactNode }) {
 
 function About({ book }: { book: Book }) {
   const { t } = useTranslation();
+  const reward = useReward();
   const { title, author, genre, minutes, summary, contents } = book;
   const [expanded, setExpanded] = useState(false);
   const done = contents.filter((chapter) => chapter.done).length;
@@ -62,7 +63,7 @@ function About({ book }: { book: Book }) {
           label={t("library.perChapter", { genre: genreText(genre, t), minutes: minutes ?? 1 })}
           tone="plain"
         />
-        <Tag label={`+${READING_REWARD} ${t("coins.mind")}`} tone="mind" />
+        <Tag label={`+${reward(READING_REWARD)} ${t("coins.mind")}`} tone="mind" />
       </View>
       {summary ? (
         <Pressable
@@ -129,6 +130,7 @@ function ChapterRow({
 
 export default function BookIntroScreen() {
   const { t } = useTranslation();
+  const reward = useReward();
   const router = useRouter();
   const goBack = useGoBack();
   const { bookId } = useLocalSearchParams<{ bookId: string }>();
@@ -224,7 +226,7 @@ export default function BookIntroScreen() {
               </View>
               <View className="flex-row flex-wrap justify-center gap-1">
                 <Tag label={genreText(preview.genre, t)} tone="plain" />
-                <Tag label={`+${READING_REWARD} ${t("coins.mind")}`} tone="mind" />
+                <Tag label={`+${reward(READING_REWARD)} ${t("coins.mind")}`} tone="mind" />
               </View>
               <View className="mt-8 items-center gap-3">
                 <ActivityIndicator colorClassName="accent-ink" size="large" />

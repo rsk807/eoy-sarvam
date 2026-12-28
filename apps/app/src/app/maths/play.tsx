@@ -9,7 +9,7 @@ import { BackButton, RoundButton, TYPE, useGoBack } from "@/design";
 import { Emoji } from "@/emoji";
 import { isLevel, limitText, spoken, timeText, useFinishRound, useStartRound } from "@/maths";
 import type { Level, Round, RoundResult } from "@/maths";
-import { FriendlyError, messageOf } from "@/me";
+import { FriendlyError, messageOf, useReward } from "@/me";
 import { Pop, Rise } from "@/motion";
 import { NumberPad } from "@/number-pad";
 import { QuietPill } from "@/rounds-pill";
@@ -106,7 +106,8 @@ function Problem({ text, typed, wrong }: { text: string; typed: string; wrong: b
 function Result({ result, onAgain }: { result: RoundResult; onAgain: () => void }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { level, solved, problems, pass, timeMs, earned, fast, newBest, rounds } = result;
+  const reward = useReward();
+  const { level, solved, problems, pass, timeMs, earned, fast, wasFast, newBest, rounds } = result;
   const limit = limitText(fast.seconds, t);
   const coin = t("coins.mind");
   const [title, note] =
@@ -114,9 +115,7 @@ function Result({ result, onAgain }: { result: RoundResult; onAgain: () => void 
       ? [t("maths.nothing", { coin }), t("maths.solveToEarn", { pass, problems })]
       : [
           `+${earned} ${coin}`,
-          earned === fast.coins
-            ? t("maths.fast", { limit })
-            : t("maths.under", { points: fast.coins, limit }),
+          wasFast ? t("maths.fast", { limit }) : t("maths.under", { points: reward(fast.coins), limit }),
         ];
   return (
     <SafeArea className="flex-1 bg-canvas">

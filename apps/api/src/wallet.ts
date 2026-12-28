@@ -1,17 +1,18 @@
 import { and, count, desc, eq, gt, gte, lte, sql } from "drizzle-orm";
 
-import { isAgentWorking } from "./agent";
+import { getRewardMultiplier } from "./agent";
 import type { Database } from "./db";
 import { ledger, unlocks, users } from "./db/schema";
 import type { Balances, BreakMinutes, Currency } from "./economy";
 import {
   CALLS_PAID_DAILY,
   CALL_REWARD,
+  COIN_PRICES,
   EMERGENCY_MINUTES,
   WATER_DAILY_CAP,
+  WATER_REWARD,
   WATER_WAIT_SECONDS,
   dayOf,
-  priceOf,
 } from "./economy";
 
 export const lockUser = (tx: Database, userId: string) =>
@@ -98,7 +99,8 @@ export const logWater = (db: Database, userId: string, key: string, now: Date) =
     if ((await getWaterWait(tx, userId, now)) > 0) {
       return undefined;
     }
-    const earned = glasses < WATER_DAILY_CAP ? 1 : 0;
+    const earned =
+      glasses < WATER_DAILY_CAP ? WATER_REWARD * (await getRewardMultiplier(tx, userId, now)) : 0;
     await tx
       .insert(ledger)
       .values({ userId, currency: "health", amount: earned, reason: "water", key, day, createdAt: now });
@@ -128,7 +130,7 @@ export const logCall = (db: Database, userId: string, key: string, now: Date) =>
     if (known) {
       return { earned: known.amount, paid, limit: CALLS_PAID_DAILY };
     }
-    const earned = paid < CALLS_PAID_DAILY ? CALL_REWARD : 0;
+    const earned = paid < CALLS_PAID_DAILY ? CALL_REWARD * (await getRewardMultiplier(tx, userId, now)) : 0;
     await tx
       .insert(ledger)
       .values({ userId, currency: "charisma", amount: earned, reason: "call", key, day, createdAt: now });
@@ -161,10 +163,9 @@ export const buyUnlock = (db: Database, userId: string, input: BuyInput, now: Da
       return { ok: true, unlock: repeated } as const;
     }
 
-    const working = await isAgentWorking(tx, userId, now);
-    const parts = input.coins.map((currency) => ({ currency, price: priceOf(currency, working) }));
+    const parts = input.coins.map((currency) => ({ currency, price: COIN_PRICES[currency] }));
     const cost = parts.reduce((sum, { price }) => sum + price, 0);
-    // The agent may have started since the phone showed the price. Never charge more than the user agreed to.
+    // The price may have changed since the phone showed it. Never charge more than the user agreed to.
     if (cost !== input.expectedCost) {
       return { ok: false, error: "price_changed" } as const;
     }

@@ -17,7 +17,7 @@ import { BackButton, TYPE, useGoBack } from "@/design";
 import { genreText } from "@/genres";
 import { numberText } from "@/i18n/format";
 import { KeepReading } from "@/keep-reading";
-import { messageOf } from "@/me";
+import { messageOf, useReward } from "@/me";
 import { Fill } from "@/motion";
 import {
   coverSource,
@@ -421,6 +421,7 @@ function Filters({
 
 export default function LibraryScreen() {
   const { t } = useTranslation();
+  const reward = useReward();
   const goBack = useGoBack();
   const list = useRef<FlatList<Row>>(null);
   const [filtersTop, setFiltersTop] = useState(0);
@@ -471,7 +472,7 @@ export default function LibraryScreen() {
             {t("library.title")}
           </Text>
           <Tag
-            label={t("library.rewardPerChapter", { points: READING_REWARD, coin: t("coins.mind") })}
+            label={t("library.rewardPerChapter", { points: reward(READING_REWARD), coin: t("coins.mind") })}
             tone="mind"
           />
         </View>

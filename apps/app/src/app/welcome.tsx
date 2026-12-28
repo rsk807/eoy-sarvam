@@ -35,7 +35,7 @@ const TASKS: Array<Task> = [
   { id: "phone", title: "quickAdd.family", icon: "call", currency: "charisma", points: CALL_REWARD },
 ];
 
-const STEPS = ["hello", "which", "locked", "earn", "paid", "cheaper", "deal", "shield"] as const;
+const STEPS = ["hello", "which", "locked", "earn", "paid", "double", "deal", "shield"] as const;
 type Step = (typeof STEPS)[number];
 const POSES: Record<Step, Pose> = {
   hello: { arm: "wave" },
@@ -43,7 +43,7 @@ const POSES: Record<Step, Pose> = {
   locked: { eyes: "happy", smile: false, arm: "down", tilt: 4 },
   earn: {},
   paid: { eyes: "happy" },
-  cheaper: { eyes: "wink", tilt: -6 },
+  double: { eyes: "wink", tilt: -6 },
   deal: { arm: "stop" },
   shield: { eyes: "happy", arm: "slap" },
 };
@@ -95,7 +95,7 @@ export default function WelcomeScreen() {
     locked: t("meet.locked", { app }),
     earn: t("meet.earn"),
     paid: task ? t("meet.paid", { points: task.points, coin: t(`coins.${task.currency}`) }) : "",
-    cheaper: t("meet.cheaper"),
+    double: t("meet.double"),
     deal: t("meet.deal"),
     shield: t("meet.shield"),
   };
@@ -137,7 +137,7 @@ export default function WelcomeScreen() {
       </View>
     ),
     paid: <Button title={t("meet.goodDeal")} onPress={next} />,
-    cheaper: <Button title={t("meet.nice")} onPress={next} />,
+    double: <Button title={t("meet.nice")} onPress={next} />,
     deal: <Button title={t("meet.tapPaw")} kind="quiet" onPress={slap} />,
     shield: <Button title={t("meet.setUp")} onPress={signUp} />,
   };

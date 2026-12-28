@@ -1,5 +1,6 @@
 import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
 
+import { getRewardMultiplier } from "./agent";
 import type { Database } from "./db";
 import { friendChallenges, friends, ledger, unlocks, users } from "./db/schema";
 import { CHALLENGES_DAILY, CHALLENGES_PAID_DAILY, CHALLENGE_REWARD, LAST_SECONDS, dayOf } from "./economy";
@@ -237,25 +238,20 @@ export const createChallenges = (db: Database, ai: Ai | undefined, live: Live) =
         .groupBy(ledger.userId);
       const canEarn = (person: string) =>
         (paid.find((row) => row.userId === person)?.times ?? 0) < CHALLENGES_PAID_DAILY;
-      const rows = both.flatMap((person) =>
-        canEarn(person)
-          ? [
-              {
-                userId: person,
-                currency: challenge.currency,
-                amount: CHALLENGE_REWARD,
-                reason: "challenge" as const,
-                key: `challenge:${id}`,
-                day,
-                createdAt: now,
-              },
-            ]
-          : [],
-      );
+      const payFor = async (person: string) => ({
+        userId: person,
+        currency: challenge.currency,
+        amount: CHALLENGE_REWARD * (await getRewardMultiplier(tx, person, now)),
+        reason: "challenge" as const,
+        key: `challenge:${id}`,
+        day,
+        createdAt: now,
+      });
+      const rows = await Promise.all(both.flatMap((person) => (canEarn(person) ? [payFor(person)] : [])));
       if (rows.length > 0) {
         await tx.insert(ledger).values(rows);
       }
-      const earned = canEarn(userId) ? CHALLENGE_REWARD : 0;
+      const earned = rows.find((row) => row.userId === userId)?.amount ?? 0;
       await tx.update(friendChallenges).set({ doneAt: now, earned }).where(eq(friendChallenges.id, id));
       return { ok: true, result: { done: true, earned } };
     });

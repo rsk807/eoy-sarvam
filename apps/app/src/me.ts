@@ -28,9 +28,10 @@ export const messageOf = (error: unknown, t: TFunction) =>
 
 type MeResponse = InferResponseType<typeof api.me.$get, 200>;
 type WaterResponse = MeResponse["water"];
-/** An app update can arrive before the API it needs, and then `calls` and the wait for water are missing. */
-export type Me = Omit<MeResponse, "calls" | "water"> &
-  Partial<Pick<MeResponse, "calls">> & {
+type Newer = "calls" | "rewardMultiplier";
+/** An app update can arrive before the API it needs, and then these and the wait for water are missing. */
+export type Me = Omit<MeResponse, Newer | "water"> &
+  Partial<Pick<MeResponse, Newer>> & {
     water: Omit<WaterResponse, "wait"> & Partial<Pick<WaterResponse, "wait">>;
   };
 
@@ -48,6 +49,12 @@ export const fetchMe = async (): Promise<Me> => {
 
 export const useMe = (refetchInterval = 15_000) =>
   useQuery({ queryKey: ["me"], queryFn: fetchMe, refetchInterval });
+
+/** Turns a normal reward into what it pays right now, because everything pays more while the agent works. */
+export const useReward = () => {
+  const times = useMe().data?.rewardMultiplier ?? 1;
+  return (coins: number) => coins * times;
+};
 
 const useRefreshMe = () => {
   const client = useQueryClient();

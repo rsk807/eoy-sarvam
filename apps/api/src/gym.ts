@@ -1,5 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 
+import { getRewardMultiplier } from "./agent";
 import type { Database } from "./db";
 import { gymSessions, ledger } from "./db/schema";
 import { GYM_MAX_MINUTES, GYM_MIN_MINUTES, GYM_REWARD, dayOf } from "./economy";
@@ -89,7 +90,7 @@ export const createGym = (db: Database, ai: Ai | undefined) => {
         .values({
           userId,
           currency: "strength",
-          amount: GYM_REWARD,
+          amount: GYM_REWARD * (await getRewardMultiplier(tx, userId, now)),
           reason: "gym",
           key: payKey(day),
           day,

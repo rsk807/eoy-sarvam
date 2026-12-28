@@ -5,6 +5,7 @@ import { View } from "react-native";
 
 import { BookCover } from "@/book-cover";
 import { rangeText } from "@/i18n/format";
+import { useReward } from "@/me";
 import { mergeRecentEntries, useBooks, useReadingProgress, useShelf } from "@/reading";
 import { READING_REWARD } from "@/rewards";
 import { useLanguage, useSettings } from "@/settings";
@@ -27,6 +28,7 @@ export type Suggestion = {
 /** For when there is no book to suggest. */
 export const useAnyChapter = (): Suggestion => {
   const { t } = useTranslation();
+  const reward = useReward();
   const router = useRouter();
   return {
     art: (
@@ -35,7 +37,7 @@ export const useAnyChapter = (): Suggestion => {
       </View>
     ),
     note: t("home.nextUp"),
-    title: t("common.readFor", { points: READING_REWARD, coin: t("coins.mind") }),
+    title: t("common.readFor", { points: reward(READING_REWARD), coin: t("coins.mind") }),
     action: t("home.read"),
     onPress: () => router.navigate("/read"),
   };
@@ -78,6 +80,7 @@ export const useWeekSuggestion = (): { suggestion?: Suggestion & { isNew: boolea
 /** The book they are reading, or one to start with. */
 export const useSuggestion = (): Suggestion | undefined => {
   const { t } = useTranslation();
+  const reward = useReward();
   const router = useRouter();
   const anyChapter = useAnyChapter();
   const shelf = useShelf();
@@ -95,7 +98,7 @@ export const useSuggestion = (): Suggestion | undefined => {
       art: <BookCover {...resume} />,
       note: resume.chapter ? `${t("home.keepReading")} · ${resume.chapter}` : t("home.keepReading"),
       title: resume.title,
-      reward: READING_REWARD,
+      reward: reward(READING_REWARD),
       action: t("home.read"),
       onPress: () => router.navigate({ pathname: "/read/[id]", params: { id: resume.chapterId } }),
     };

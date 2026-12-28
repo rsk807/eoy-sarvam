@@ -21,7 +21,7 @@ import type { EasingFunction, EasingFunctionFactory, SharedValue } from "react-n
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useBlockedApp } from "@/blocked-app";
-import { BREAKS, KINDS, canPayWith, longestBreak, mixText, pickCoins, priceOf } from "@/break-price";
+import { BREAKS, KINDS, canPayWith, longestBreak, mixText, pickCoins } from "@/break-price";
 import type { BreakMinutes } from "@/break-price";
 import { CAT_RATIO, Cat } from "@/cat";
 import type { Pose } from "@/cat";
@@ -255,7 +255,7 @@ function GlassChoice({
   const { name, width, height } = GLASSES[minutes];
   const enough = coins.length === KINDS[minutes];
   const kinds = t("blocking.kinds", { amount: KINDS[minutes] });
-  const mix = mixText(coins.map((coin) => ({ amount: priceOf(me, coin), name: t(`coins.${coin}`) })));
+  const mix = mixText(coins.map((coin) => ({ amount: me.prices[coin], name: t(`coins.${coin}`) })));
   const title = t(name, { minutes });
   return (
     <Pressable
@@ -282,7 +282,7 @@ function GlassChoice({
           coins.map((coin) => (
             <View key={coin} className="flex-row items-center gap-1">
               <Text allowFontScaling={false} className="font-code text-[14px] leading-5 text-ink">
-                {priceOf(me, coin)}
+                {me.prices[coin]}
               </Text>
               <Coin currency={coin} size={20} />
             </View>
@@ -322,7 +322,7 @@ function Purse({
       {CURRENCIES.map((coin) => {
         const enough = canPayWith(me, coin);
         const balance = me.balances[coin];
-        const cost = priceOf(me, coin);
+        const cost = me.prices[coin];
         const name = t(`coins.${coin}`);
         const selected = used.includes(coin);
         return (
@@ -461,7 +461,7 @@ export function ChaiStall({ closed, onLeave }: { closed?: Closed; onLeave: () =>
 
   const pay = (me: Me, chosen: Order) => {
     const cooked = wait(COIN_EVERY * (chosen.coins.length - 1) + COIN_FLIES + SPLASH);
-    const parts = chosen.coins.map((coin) => ({ amount: priceOf(me, coin), name: t(`coins.${coin}`) }));
+    const parts = chosen.coins.map((coin) => ({ amount: me.prices[coin], name: t(`coins.${coin}`) }));
     const serve = async () => {
       await cooked;
       if (gone.current) {
@@ -544,11 +544,10 @@ export function ChaiStall({ closed, onLeave }: { closed?: Closed; onLeave: () =>
     if (short) {
       return { title: t("blocking.notEnough"), note: t("blocking.notEnoughNote", { amount: KINDS[5] }) };
     }
-    const note =
-      me && me.priceMultiplier < 1
-        ? t("blocking.cheaper")
-        : t("blocking.whichChaiNote", { few: KINDS[5], many: KINDS[10] });
-    return { title: t("blocking.whichChai"), note };
+    return {
+      title: t("blocking.whichChai"),
+      note: t("blocking.whichChaiNote", { few: KINDS[5], many: KINDS[10] }),
+    };
   };
   const { title, note } = words();
 

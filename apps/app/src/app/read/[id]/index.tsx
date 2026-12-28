@@ -13,7 +13,7 @@ import { ENGLISH, LANGUAGES } from "@/languages";
 import type { Language } from "@/languages";
 import { ListenBar } from "@/listen-bar";
 import type { ListenBarHandle } from "@/listen-bar";
-import { messageOf } from "@/me";
+import { messageOf, useReward } from "@/me";
 import { Rise } from "@/motion";
 import { buildReaderLines, centeredLine, jumpDirectionFor, scrollYForLine } from "@/reader-follow";
 import type { LineRect, ReaderLine } from "@/reader-follow";
@@ -293,6 +293,7 @@ const usePages = (id: string, finished: boolean, onEnd: () => void) => {
 export default function ReaderScreen() {
   useKeepAwake();
   const { t } = useTranslation();
+  const payNow = useReward();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const bookId = Number(id.split("-")[0]);
@@ -601,7 +602,7 @@ export default function ReaderScreen() {
 
   const openQuiz = () => router.navigate({ pathname: "/read/[id]/quiz", params: { id } });
   const nextId = chapter?.nextChapterId;
-  const reward = `+${READING_REWARD} ${t("coins.mind")}`;
+  const reward = `+${payNow(READING_REWARD)} ${t("coins.mind")}`;
 
   if (!chapter) {
     return (

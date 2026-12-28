@@ -23,7 +23,6 @@ import {
   CALL_REWARD,
   CHALLENGE_REWARD,
   CURRENCIES,
-  DAILY_BONUS,
   MATHS_LEVELS,
   MATHS_PROBLEMS,
   WATER_DAILY_CAP,
@@ -293,7 +292,9 @@ export const createApp = (
           username: user.username,
           balances,
           prices: COIN_PRICES,
-          priceMultiplier: current.working ? WORKING_MULTIPLIER : 1,
+          // Apps from before 29 December 2026 multiply the prices by this.
+          priceMultiplier: 1,
+          rewardMultiplier: current.working ? WORKING_MULTIPLIER : 1,
           sharing,
           water: { glasses, cap: WATER_DAILY_CAP, wait: { seconds: WATER_WAIT_SECONDS, left: waterWait } },
           calls: { reward: CALL_REWARD, paid: paidCalls, limit: CALLS_PAID_DAILY },
@@ -317,11 +318,10 @@ export const createApp = (
 
       .get("/daily", phone, async (c) => c.json(await getDaily(db, c.get("user").id, clock()), 200))
 
-      .post("/daily/bonus", phone, async (c) =>
-        (await payDailyBonus(db, c.get("user").id, clock()))
-          ? c.json(DAILY_BONUS, 200)
-          : c.json({ error: "not_done" } as const, 409),
-      )
+      .post("/daily/bonus", phone, async (c) => {
+        const bonus = await payDailyBonus(db, c.get("user").id, clock());
+        return bonus ? c.json(bonus, 200) : c.json({ error: "not_done" } as const, 409);
+      })
 
       .get("/ranks", phone, zValidator("query", z.object({ by: z.enum(BOARDS) })), async (c) =>
         c.json(await getRanks(db, c.get("user").id, c.req.valid("query").by, clock())),

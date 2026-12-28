@@ -1,5 +1,6 @@
 import { and, count, desc, eq, gte, isNotNull, isNull, or } from "drizzle-orm";
 
+import { getRewardMultiplier } from "./agent";
 import type { Database } from "./db";
 import { ledger, todos } from "./db/schema";
 import { TODOS_PAID_DAILY, TODO_MAX_DAYS, TODO_REWARDS, addDays, dayOf } from "./economy";
@@ -88,7 +89,8 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
         return { ok: true, result: { done: true, earned: todo.earned ?? 0 } } as const;
       }
       const day = dayOf(now);
-      const earned = rewardFor(todo.due, day, await countPaid(tx, userId, day));
+      const reward = rewardFor(todo.due, day, await countPaid(tx, userId, day));
+      const earned = reward * (await getRewardMultiplier(tx, userId, now));
       await tx.update(todos).set({ doneAt: now, earned }).where(eq(todos.id, id));
       if (earned > 0) {
         await tx.insert(ledger).values({
@@ -129,7 +131,7 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
         todos: rows.map(({ doneAt, earned, ...todo }) => ({
           ...todo,
           doneOn: doneAt ? dayOf(doneAt) : null,
-          /** What it paid, or would pay now. */
+          /** What it paid, or its normal reward. */
           reward: doneAt ? (earned ?? 0) : rewardFor(todo.due, today, used),
         })),
       };
