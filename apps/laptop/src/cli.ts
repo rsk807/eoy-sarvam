@@ -108,6 +108,8 @@ const pair = async (code: string, api: string, skipQuestion: boolean) => {
   }
   const { token } = z.object({ token: z.string() }).parse(await response.json());
   await writeSafely(configFile, JSON.stringify({ api, token }), 0o600);
+  // It belongs to the pairing before this one, and would keep the first report from being sent.
+  await rm(heartbeatFile, { force: true });
   await writeSafely(installedFile, await readFile(import.meta.filename, "utf8"), 0o600);
   await updateSettings((settings) => addHooks(settings, process.execPath, installedFile));
   console.log("Paired. Restart any open Claude Code session, then give it a task.");
