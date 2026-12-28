@@ -187,6 +187,8 @@ export const te: Dictionary = {
     overlayNote: "లాక్ స్క్రీన్‌ను పైన పెడుతుంది",
     notifications: "నోటిఫికేషన్స్",
     notificationsNote: "Claude పని అయిపోయినప్పుడు చెబుతుంది",
+    alarms: "అలారం మరియు రిమైండర్",
+    alarmsNote: "రిమైండర్‌ను సమయానికి చూపిస్తుంది",
     battery: "బ్యాటరీ",
     batteryNote: "షీల్డ్ ఆగకుండా ఉంచుతుంది",
     restricted:
@@ -306,6 +308,7 @@ export const te: Dictionary = {
     todos: "టు-డులు",
     todosWhen: "{{time}}, లేదా మీరు ఎంచుకున్న సమయం",
     late: "Android రిమైండర్‌ను ఒక గంట వరకు ఆలస్యంగా చూపించవచ్చు.",
+    onTime: "రిమైండర్‌లను సమయానికి పొందండి",
     breaks: "బ్రేక్‌లు",
     breakWarning: "1 నిమిషం మిగిలింది",
     breakWarningNote: "యాప్‌లు మళ్లీ లాక్ అయ్యే ముందు",

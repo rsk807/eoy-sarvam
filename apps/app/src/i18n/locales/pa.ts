@@ -187,6 +187,8 @@ export const pa: Dictionary = {
     overlayNote: "ਲਾਕ ਸਕਰੀਨ ਉੱਤੇ ਲਿਆਉਂਦਾ ਹੈ",
     notifications: "ਨੋਟੀਫਿਕੇਸ਼ਨ",
     notificationsNote: "Claude ਦੇ ਪੂਰਾ ਹੋਣ 'ਤੇ ਦੱਸਦਾ ਹੈ",
+    alarms: "ਅਲਾਰਮ ਅਤੇ ਰਿਮਾਈਂਡਰ",
+    alarmsNote: "ਰਿਮਾਈਂਡਰ ਸਮੇਂ ਸਿਰ ਦਿਖਾਉਂਦਾ ਹੈ",
     battery: "ਬੈਟਰੀ",
     batteryNote: "ਸ਼ੀਲਡ ਨੂੰ ਚਾਲੂ ਰੱਖਦਾ ਹੈ",
     restricted:
@@ -306,6 +308,7 @@ export const pa: Dictionary = {
     todos: "ਟੂ-ਡੂ",
     todosWhen: "{{time}}, ਜਾਂ ਤੁਹਾਡਾ ਚੁਣਿਆ ਸਮਾਂ",
     late: "Android ਰਿਮਾਈਂਡਰ ਇੱਕ ਘੰਟੇ ਤੱਕ ਦੇਰ ਨਾਲ ਦਿਖਾ ਸਕਦਾ ਹੈ।",
+    onTime: "ਰਿਮਾਈਂਡਰ ਸਮੇਂ ਸਿਰ ਪਾਓ",
     breaks: "ਬ੍ਰੇਕ",
     breakWarning: "1 ਮਿੰਟ ਬਾਕੀ",
     breakWarningNote: "ਐਪਾਂ ਦੁਬਾਰਾ ਲਾਕ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ",

@@ -11,7 +11,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   }
   return {
     ...main,
-    name: "SP Dev",
+    name: "Dopify Dev",
     // Its own scheme, so the blocker and pairing links open the right app.
     scheme: "stopprocrastinating-dev",
     android: {

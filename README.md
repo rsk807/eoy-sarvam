@@ -117,7 +117,7 @@ The API and the landing page are now on http://localhost:3000. Audio, quizzes, t
 
 Copy `apps/app/.env.example` to `apps/app/.env`, set the API address in it and run `bun run dev:app`.
 
-- Expo Go won't work, because the blocker is native code. You need our SP Dev build on the phone.
+- Expo Go won't work, because the blocker is native code. You need our Dopify Dev build on the phone.
 - Sign-up uses passkeys, and Android ties those to the deployed domain. You can't create an account against an API on your own computer.
 
 </details>

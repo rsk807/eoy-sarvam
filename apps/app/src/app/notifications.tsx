@@ -6,7 +6,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { requestPermission } from "@/blocker";
 import { minutesText, pickTime } from "@/clock-time";
 import { BackButton, CARD, TYPE, useGoBack } from "@/design";
-import { openChannelSettings, useReminderAccess } from "@/notifications";
+import { openChannelSettings, useOnTime, useReminderAccess } from "@/notifications";
 import { NIGHT, REMINDER_KINDS, TODOS_AT, streakTime } from "@/reminders";
 import type { ReminderKind } from "@/reminders";
 import { SectionTitle } from "@/section-title";
@@ -29,7 +29,7 @@ function Card({ children }: { children: ReactNode }) {
 /** Android can hold back all notifications, or only the reminders. */
 function Blocked() {
   const { t } = useTranslation();
-  const { access, refetch } = useReminderAccess();
+  const { data: access, refetch } = useReminderAccess();
   if (access === undefined || access === "allowed") {
     return null;
   }
@@ -50,6 +50,25 @@ function Blocked() {
         </View>
       </View>
       <SmallButton title={t(denied ? "profile.allow" : "common.openSettings")} onPress={() => void fix()} />
+    </View>
+  );
+}
+
+/** Android only shows a reminder at the exact time when someone allows it. */
+function Late() {
+  const { t } = useTranslation();
+  const { data: onTime, refetch } = useOnTime();
+  if (onTime !== false) {
+    return null;
+  }
+  const fix = async () => {
+    await requestPermission.alarms();
+    await refetch();
+  };
+  return (
+    <View className="gap-3">
+      <Text className={`text-ink-soft ${TYPE.note}`}>{t("reminders.late")}</Text>
+      <SmallButton title={t("reminders.onTime")} icon="alarm-clock" outline onPress={() => void fix()} />
     </View>
   );
 }
@@ -189,7 +208,7 @@ export default function NotificationsScreen() {
             </View>
           ))}
         </Card>
-        <Text className={`text-ink-soft ${TYPE.note}`}>{t("reminders.late")}</Text>
+        <Late />
         <View className="pt-3">
           <SectionTitle title={t("reminders.breaks")} />
         </View>

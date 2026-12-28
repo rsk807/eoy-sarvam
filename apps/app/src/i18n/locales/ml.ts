@@ -187,6 +187,8 @@ export const ml: Dictionary = {
     overlayNote: "ലോക്ക് സ്ക്രീൻ മുകളിൽ വയ്ക്കും",
     notifications: "നോട്ടിഫിക്കേഷനുകൾ",
     notificationsNote: "Claude ജോലി തീർത്താൽ അറിയിക്കും",
+    alarms: "അലാറവും റിമൈൻഡറും",
+    alarmsNote: "റിമൈൻഡർ കൃത്യസമയത്ത് കാണിക്കും",
     battery: "ബാറ്ററി",
     batteryNote: "ഷീൽഡ് തുടർന്നും ഓണായിരിക്കാൻ",
     restricted:
@@ -306,6 +308,7 @@ export const ml: Dictionary = {
     todos: "ടു-ഡു",
     todosWhen: "{{time}}, അല്ലെങ്കിൽ നിങ്ങൾ തിരഞ്ഞെടുത്ത സമയം",
     late: "Android ഒരു മണിക്കൂർ വരെ വൈകി റിമൈൻഡർ കാണിച്ചേക്കാം.",
+    onTime: "റിമൈൻഡർ കൃത്യസമയത്ത് നേടൂ",
     breaks: "ബ്രേക്കുകൾ",
     breakWarning: "1 മിനിറ്റ് ബാക്കി",
     breakWarningNote: "ആപ്പുകൾ വീണ്ടും ലോക്ക് ആകുന്നതിന് മുമ്പ്",

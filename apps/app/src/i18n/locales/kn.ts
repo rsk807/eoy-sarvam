@@ -187,6 +187,8 @@ export const kn: Dictionary = {
     overlayNote: "ಲಾಕ್ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಬರುತ್ತದೆ",
     notifications: "ನೋಟಿಫಿಕೇಷನ್ಸ್",
     notificationsNote: "Claude ಮುಗಿಸಿದಾಗ ತಿಳಿಸುತ್ತದೆ",
+    alarms: "ಅಲಾರಂ ಮತ್ತು ರಿಮೈಂಡರ್",
+    alarmsNote: "ರಿಮೈಂಡರ್ ಅನ್ನು ಸರಿಯಾದ ಸಮಯಕ್ಕೆ ತೋರಿಸುತ್ತದೆ",
     battery: "ಬ್ಯಾಟರಿ",
     batteryNote: "ಶೀಲ್ಡ್ ಚಾಲ್ತಿಯಲ್ಲಿರಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ",
     restricted:
@@ -306,6 +308,7 @@ export const kn: Dictionary = {
     todos: "ಟು-ಡು",
     todosWhen: "{{time}}, ಅಥವಾ ನೀವು ಆರಿಸಿದ ಸಮಯ",
     late: "Android ರಿಮೈಂಡರ್ ಅನ್ನು ಒಂದು ಗಂಟೆಯವರೆಗೆ ತಡವಾಗಿ ತೋರಿಸಬಹುದು.",
+    onTime: "ಸರಿಯಾದ ಸಮಯಕ್ಕೆ ರಿಮೈಂಡರ್ ಪಡೆಯಿರಿ",
     breaks: "ಬ್ರೇಕ್‌ಗಳು",
     breakWarning: "1 ನಿಮಿಷ ಉಳಿದಿದೆ",
     breakWarningNote: "ಆ್ಯಪ್‌ಗಳು ಮತ್ತೆ ಲಾಕ್ ಆಗುವ ಮೊದಲು",

@@ -187,6 +187,8 @@ export const gu: Dictionary = {
     overlayNote: "લોક સ્ક્રીન ઉપર લાવે છે",
     notifications: "નોટિફિકેશન",
     notificationsNote: "Claude નું કામ પૂરું થાય એટલે જણાવે છે",
+    alarms: "અલાર્મ અને રિમાઇન્ડર",
+    alarmsNote: "રિમાઇન્ડર સમયસર બતાવે છે",
     battery: "બેટરી",
     batteryNote: "શીલ્ડ ચાલુ રાખે છે",
     restricted:
@@ -306,6 +308,7 @@ export const gu: Dictionary = {
     todos: "ટુ-ડુ",
     todosWhen: "{{time}}, અથવા તમે પસંદ કરેલો સમય",
     late: "Android રિમાઇન્ડર એક કલાક સુધી મોડું બતાવી શકે છે.",
+    onTime: "રિમાઇન્ડર સમયસર મેળવો",
     breaks: "બ્રેક",
     breakWarning: "1 મિનિટ બાકી",
     breakWarningNote: "ઍપ ફરી લૉક થાય તે પહેલાં",

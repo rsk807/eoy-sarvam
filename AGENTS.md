@@ -112,7 +112,7 @@ bun run check            # format, lint, types and tests
 bun run format           # fix formatting
 ```
 
-Copy each `.env.example` to `.env` first. Expo Go does not work, because the blocker is native code. Use the installed SP Dev app.
+Copy each `.env.example` to `.env` first. Expo Go does not work, because the blocker is native code. Use the installed Dopify Dev app, which older builds call SP Dev.
 
 ## Before you say it is done
 

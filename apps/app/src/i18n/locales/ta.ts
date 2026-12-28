@@ -188,6 +188,8 @@ export const ta: Dictionary = {
     overlayNote: "லாக் ஸ்கிரீனை மேலே வைக்கும்",
     notifications: "நோட்டிஃபிகேஷன்ஸ்",
     notificationsNote: "Claude முடித்ததும் சொல்லும்",
+    alarms: "அலாரம் மற்றும் நினைவூட்டல்",
+    alarmsNote: "நினைவூட்டலைச் சரியான நேரத்தில் காட்டும்",
     battery: "பேட்டரி",
     batteryNote: "ஷீல்டை ஆனில் வைத்திருக்கும்",
     restricted:
@@ -307,6 +309,7 @@ export const ta: Dictionary = {
     todos: "டு-டூ",
     todosWhen: "{{time}}, அல்லது நீங்கள் தேர்வு செய்த நேரம்",
     late: "Android நினைவூட்டலை ஒரு மணி நேரம் வரை தாமதமாகக் காட்டலாம்.",
+    onTime: "நினைவூட்டலைச் சரியான நேரத்தில் பெறுங்கள்",
     breaks: "பிரேக்",
     breakWarning: "1 நிமிடம் மீதம்",
     breakWarningNote: "ஆப்கள் மீண்டும் லாக் ஆகும் முன்",

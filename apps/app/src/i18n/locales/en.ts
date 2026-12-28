@@ -180,6 +180,8 @@ export const en = {
     overlayNote: "Puts the lock screen on top",
     notifications: "Notifications",
     notificationsNote: "Tells you when Claude is done",
+    alarms: "Alarms and reminders",
+    alarmsNote: "Shows reminders on time",
     battery: "Battery",
     batteryNote: "Keeps the shield awake",
     restricted:
@@ -299,6 +301,7 @@ export const en = {
     todos: "To-dos",
     todosWhen: "{{time}}, or the time you pick",
     late: "Android can show a reminder up to an hour late.",
+    onTime: "Get reminders on time",
     breaks: "Breaks",
     breakWarning: "1 minute left",
     breakWarningNote: "Before your apps lock again",

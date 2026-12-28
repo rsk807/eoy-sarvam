@@ -187,6 +187,8 @@ export const hi: Dictionary = {
     overlayNote: "लॉक स्क्रीन सबसे ऊपर दिखाता है",
     notifications: "नोटिफिकेशन",
     notificationsNote: "Claude का काम खत्म होने पर बताता है",
+    alarms: "अलार्म और रिमाइंडर",
+    alarmsNote: "रिमाइंडर समय पर दिखाता है",
     battery: "बैटरी",
     batteryNote: "शील्ड को चालू रखती है",
     restricted:
@@ -306,6 +308,7 @@ export const hi: Dictionary = {
     todos: "टू-डू",
     todosWhen: "{{time}}, या आपका चुना समय",
     late: "Android रिमाइंडर एक घंटे तक देर से दिखा सकता है.",
+    onTime: "रिमाइंडर समय पर पाएं",
     breaks: "ब्रेक",
     breakWarning: "1 मिनट बाकी",
     breakWarningNote: "ऐप्स फिर लॉक होने से पहले",
