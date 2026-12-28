@@ -11,6 +11,7 @@ import { createAuth, endSession, findSession, signInResponse, signUpResponse } f
 import type { createBookshelf } from "./bookshelf";
 import { GENRES } from "./catalogue";
 import { IDEAS, IDEA_IDS, createChallenges } from "./challenges";
+import { getDaily, payDailyBonus } from "./daily";
 import type { Database } from "./db";
 import { laptops, pairingCodes } from "./db/schema";
 import { describeError } from "./describe-error";
@@ -21,6 +22,7 @@ import {
   CALL_REWARD,
   CHALLENGE_REWARD,
   CURRENCIES,
+  DAILY_BONUS,
   MATHS_LEVELS,
   MATHS_PROBLEMS,
   WATER_DAILY_CAP,
@@ -298,6 +300,14 @@ export const createApp = (
           laptops: paired,
         });
       })
+
+      .get("/daily", phone, async (c) => c.json(await getDaily(db, c.get("user").id, clock()), 200))
+
+      .post("/daily/bonus", phone, async (c) =>
+        (await payDailyBonus(db, c.get("user").id, clock()))
+          ? c.json(DAILY_BONUS, 200)
+          : c.json({ error: "not_done" } as const, 409),
+      )
 
       .get("/ranks", phone, zValidator("query", z.object({ by: z.enum(BOARDS) })), async (c) =>
         c.json(await getRanks(db, c.get("user").id, c.req.valid("query").by, clock())),

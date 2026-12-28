@@ -53,6 +53,7 @@ At zero, everything locks again. There is one free 2-minute emergency pass a day
 | Do a friend's challenge | 1 coin for each of you | 4 a day |
 | Work out for 20 minutes, at the gym or at home, and prove it with a photo | 4 Strength | Once a day |
 | Call your family and talk for 3 minutes | 1 Charisma | 2 a day |
+| Finish all three daily tasks | 2 Mind on top | Once a day |
 
 ### What a break costs
 
