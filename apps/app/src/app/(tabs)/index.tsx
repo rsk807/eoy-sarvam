@@ -18,6 +18,7 @@ import { getSecondsLeft } from "@/blocker";
 import { longestBreak } from "@/break-price";
 import { CARD, RoundButton, TYPE } from "@/design";
 import { weekdayText } from "@/i18n/format";
+import { Marquee } from "@/marquee";
 import { useMe } from "@/me";
 import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
@@ -206,9 +207,7 @@ function SuggestionRow({ suggestion, me }: { suggestion: Suggestion; me: Me }) {
         <Text className="font-note text-[14px] leading-5 text-scene-soft" style={TABULAR}>
           {note}
         </Text>
-        <Text numberOfLines={3} className={`mt-0.5 text-ink ${TYPE.headline}`}>
-          {title}
-        </Text>
+        <Marquee className={`mt-0.5 text-ink ${TYPE.headline}`}>{title}</Marquee>
         <View className="mt-3 flex-row flex-wrap gap-2">
           <SmallButton title={action} label={`${action}, ${title}`} onPress={onPress} />
           <BreakButton me={me} />
