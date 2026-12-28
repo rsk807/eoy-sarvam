@@ -1,6 +1,7 @@
 // One import per icon, because Metro would bundle all of Lucide from its main entry.
 import AlarmClockPlusIcon from "lucide-react-native/icons/alarm-clock-plus";
 import ArrowDownIcon from "lucide-react-native/icons/arrow-down";
+import ArrowLeftIcon from "lucide-react-native/icons/arrow-left";
 import ArrowRightIcon from "lucide-react-native/icons/arrow-right";
 import ArrowUpIcon from "lucide-react-native/icons/arrow-up";
 import AtSignIcon from "lucide-react-native/icons/at-sign";
@@ -44,6 +45,7 @@ import MinusIcon from "lucide-react-native/icons/minus";
 import MoonIcon from "lucide-react-native/icons/moon";
 import PauseIcon from "lucide-react-native/icons/pause";
 import PencilIcon from "lucide-react-native/icons/pencil";
+import PersonCyclingIcon from "lucide-react-native/icons/person-cycling";
 import PhoneIcon from "lucide-react-native/icons/phone";
 import PlayIcon from "lucide-react-native/icons/play";
 import PlusIcon from "lucide-react-native/icons/plus";
@@ -68,6 +70,7 @@ import ZapIcon from "lucide-react-native/icons/zap";
 export const ICONS = {
   "alarm-clock-plus": AlarmClockPlusIcon,
   "arrow-down": ArrowDownIcon,
+  "arrow-left": ArrowLeftIcon,
   "arrow-right": ArrowRightIcon,
   "arrow-up": ArrowUpIcon,
   "at-sign": AtSignIcon,
@@ -111,6 +114,7 @@ export const ICONS = {
   moon: MoonIcon,
   pause: PauseIcon,
   pencil: PencilIcon,
+  "person-cycling": PersonCyclingIcon,
   phone: PhoneIcon,
   play: PlayIcon,
   plus: PlusIcon,

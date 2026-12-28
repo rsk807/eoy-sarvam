@@ -5,6 +5,7 @@ import {
   hourText,
   nthText,
   numberText,
+  rangeText,
   shortDate,
   timeText,
   weekdayLetter,
@@ -79,6 +80,14 @@ test("dates and numbers in English", () => {
   expect(weekdayLetter("2026-12-26", ENGLISH)).toBe("S");
   expect(shortDate("2026-12-26", ENGLISH)).toMatch(/^Sat,? 26 Dec$/);
   expect(numberText(1_234_567)).toBe("12,34,567");
+});
+
+test("a week in one month names it once, and a week in two months names both", () => {
+  const english = createI18n(ENGLISH);
+  expect<string>(rangeText("2026-12-21", "2026-12-27", ENGLISH, english.t)).toBe("21 to 27 December");
+  expect<string>(rangeText("2026-12-28", "2027-01-03", ENGLISH, english.t)).toBe("28 December to 3 January");
+  const malayalam = createI18n("ml-IN");
+  expect<string>(rangeText("2026-12-21", "2026-12-27", "ml-IN", malayalam.t)).toBe("ഡിസംബർ 21 മുതൽ 27 വരെ");
 });
 
 test("clock times, with the digits 0 to 9", () => {

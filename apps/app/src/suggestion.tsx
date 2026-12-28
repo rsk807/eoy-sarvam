@@ -6,10 +6,15 @@ import { View } from "react-native";
 import { BookCover } from "@/book-cover";
 import { mergeRecentEntries, useBooks, useReadingProgress, useShelf } from "@/reading";
 import { READING_REWARD } from "@/rewards";
+import { useSettings } from "@/settings";
 import { Icon } from "@/ui";
+import { useWeek } from "@/week";
+import { WeekCard } from "@/week-card";
 
 export type Suggestion = {
   art: ReactNode;
+  /** When the art does not have the shape of a book. */
+  artSize?: { width: number; height: number };
   note: string;
   title: string;
   /** What it pays in Mind, when the title does not say so. */
@@ -32,6 +37,35 @@ export const useAnyChapter = (): Suggestion => {
     title: t("common.readFor", { points: READING_REWARD, coin: t("coins.mind") }),
     action: t("home.read"),
     onPress: () => router.navigate("/read"),
+  };
+};
+
+const SMALL_CARD = { width: 96, height: (96 * 16) / 9 };
+
+/** The new weekly card, until they open it. */
+export const useWeekSuggestion = (): { suggestion?: Suggestion; isWaiting: boolean } => {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const openedWeek = useSettings((settings) => settings.openedWeek);
+  const { data, isLoading, failureCount } = useWeek();
+  if (!data?.week || !data.isNew || data.week.from === openedWeek) {
+    // After a first failure the book does not wait any longer.
+    return { isWaiting: isLoading && failureCount === 0 };
+  }
+  return {
+    isWaiting: false,
+    suggestion: {
+      art: (
+        <View importantForAccessibility="no-hide-descendants">
+          <WeekCard week={data.week} width={SMALL_CARD.width} />
+        </View>
+      ),
+      artSize: SMALL_CARD,
+      note: t("week.sundayEvening"),
+      title: t("week.ready"),
+      action: t("week.seeIt"),
+      onPress: () => router.navigate("/week"),
+    },
   };
 };
 

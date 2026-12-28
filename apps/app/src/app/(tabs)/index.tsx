@@ -19,7 +19,7 @@ import { Fill, Pop, Rise, RollingNumber } from "@/motion";
 import { FOCUS_TARGET } from "@/rewards";
 import { Scene } from "@/scene";
 import { useLanguage } from "@/settings";
-import { useSuggestion } from "@/suggestion";
+import { useSuggestion, useWeekSuggestion } from "@/suggestion";
 import { TabPage } from "@/tab-bar";
 import { clockText, useEverySecond } from "@/time";
 import { useTodos } from "@/todos";
@@ -177,19 +177,24 @@ function BreakButton({ me }: { me: Me }) {
 }
 
 function NextUp({ me }: { me: Me }) {
-  const suggestion = useSuggestion();
+  const week = useWeekSuggestion();
+  const book = useSuggestion();
+  const suggestion = week.suggestion ?? book;
   const stop = useStop("next");
-  if (!suggestion) {
+  if (!suggestion || week.isWaiting) {
     return <View style={{ height: ART.height }} />;
   }
-  const { art, note, title, action, onPress } = suggestion;
+  const { art, artSize = ART, note, title, action, onPress } = suggestion;
   return (
     <Rise order={3}>
       <View ref={stop} className="flex-row items-center gap-5">
         <Pressable accessible={false} onPress={onPress} className="active:opacity-80">
           <View
             className="overflow-hidden rounded-lg bg-sand"
-            style={[ART, { transform: [{ rotate: "-3deg" }], boxShadow: "0 12px 28px rgba(0, 0, 0, 0.35)" }]}
+            style={[
+              artSize,
+              { transform: [{ rotate: "-3deg" }], boxShadow: "0 12px 28px rgba(0, 0, 0, 0.35)" },
+            ]}
           >
             {art}
           </View>
