@@ -126,16 +126,12 @@ export const gu: Dictionary = {
     welcomeBack: "ફરી સ્વાગત છે!",
     touchCreate: "એકાઉન્ટ બનાવવા અડો",
     touchSignIn: "સાઇન ઇન કરવા અડો",
-    splashText: "AI એજન્ટ કામ કરે ત્યારે તમે ફોકસમાં રહો",
-    splashCheck: "સેશન અને લેપટોપનો AI એજન્ટ ચેક કરી રહ્યા છીએ",
-    companion: "Android સાથી એપ",
     openApp: "{{app}} ખોલો",
     locked: "લોક છે",
   },
   update: {
     downloading: "અપડેટ ડાઉનલોડ થઈ રહ્યું છે",
     checking: "અપડેટ ચેક કરી રહ્યા છીએ",
-    moment: "બસ થોડી વાર",
   },
   meet: {
     hello: "હાય, હું Dopify છું. તમારા ફોનનું ધ્યાન રાખું છું.",
@@ -193,6 +189,8 @@ export const gu: Dictionary = {
     overlayNote: "લોક સ્ક્રીન ઉપર લાવે છે",
     notifications: "નોટિફિકેશન",
     notificationsNote: "Claude નું કામ પૂરું થાય એટલે જણાવે છે",
+    alarms: "અલાર્મ અને રિમાઇન્ડર",
+    alarmsNote: "રિમાઇન્ડર સમયસર બતાવે છે",
     battery: "બેટરી",
     batteryNote: "શીલ્ડ ચાલુ રાખે છે",
     restricted:
@@ -312,6 +310,7 @@ export const gu: Dictionary = {
     todos: "ટુ-ડુ",
     todosWhen: "{{time}}, અથવા તમે પસંદ કરેલો સમય",
     late: "Android રિમાઇન્ડર એક કલાક સુધી મોડું બતાવી શકે છે.",
+    onTime: "રિમાઇન્ડર સમયસર મેળવો",
     breaks: "બ્રેક",
     breakWarning: "1 મિનિટ બાકી",
     breakWarningNote: "ઍપ ફરી લૉક થાય તે પહેલાં",

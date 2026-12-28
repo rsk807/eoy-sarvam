@@ -126,16 +126,12 @@ export const mr: Dictionary = {
     welcomeBack: "पुन्हा स्वागत आहे!",
     touchCreate: "अकाउंट बनवायला स्पर्श करा",
     touchSignIn: "साइन इन करायला स्पर्श करा",
-    splashText: "तुमचा AI एजंट बनवत असताना तुम्ही तल्लख राहा",
-    splashCheck: "सेशन आणि लॅपटॉप एजंट तपासत आहे",
-    companion: "Android साथी ॲप",
     openApp: "{{app}} उघडा",
     locked: "लॉक आहे",
   },
   update: {
     downloading: "अपडेट डाउनलोड होत आहे",
     checking: "अपडेट तपासत आहोत",
-    moment: "एक क्षण थांबा",
   },
   meet: {
     hello: "हाय, मी Dopify. तुमच्या फोनची काळजी घेणं हे माझं काम.",
@@ -193,6 +189,8 @@ export const mr: Dictionary = {
     overlayNote: "लॉक स्क्रीन सर्वात वर दाखवते",
     notifications: "नोटिफिकेशन्स",
     notificationsNote: "Claude चं काम संपलं की सांगते",
+    alarms: "अलार्म आणि रिमाइंडर",
+    alarmsNote: "रिमाइंडर वेळेवर दाखवतं",
     battery: "बॅटरी",
     batteryNote: "शील्ड सुरू राहण्यास मदत करतं",
     restricted:
@@ -312,6 +310,7 @@ export const mr: Dictionary = {
     todos: "टू-डू",
     todosWhen: "{{time}}, किंवा तुम्ही निवडलेली वेळ",
     late: "Android रिमाइंडर एक तासापर्यंत उशिरा दाखवू शकतं.",
+    onTime: "रिमाइंडर वेळेवर मिळवा",
     breaks: "ब्रेक",
     breakWarning: "1 मिनिट बाकी",
     breakWarningNote: "ॲप्स पुन्हा लॉक होण्याआधी",

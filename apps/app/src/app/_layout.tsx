@@ -13,7 +13,7 @@ import { Newsreader_700Bold } from "@expo-google-fonts/newsreader/700Bold";
 import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
-import { hideAsync, preventAutoHideAsync } from "expo-splash-screen";
+import { preventAutoHideAsync } from "expo-splash-screen";
 import { HeroUINativeProvider } from "heroui-native";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,7 +33,7 @@ import { useSettings } from "@/settings";
 import { Splash } from "@/splash";
 import { SystemBars, ThemeFade } from "@/theme";
 import { useTries } from "@/tries";
-import { UpdateScreen } from "@/update-screen";
+import { Widget } from "@/widget";
 
 void preventAutoHideAsync();
 
@@ -79,12 +79,6 @@ export default function RootLayout() {
     });
     return () => subscription.remove();
   }, []);
-
-  useEffect(() => {
-    if (ready) {
-      void hideAsync();
-    }
-  }, [ready]);
 
   useEffect(() => {
     if (!signedIn || !onboarded) {
@@ -163,10 +157,10 @@ export default function RootLayout() {
             </Stack>
             {signedIn && onboarded ? <Live /> : null}
             <Reminders active={signedIn && onboarded} />
+            <Widget active={signedIn} />
             {signedIn ? <AppLock /> : null}
             <ThemeFade />
             <Splash />
-            <UpdateScreen />
           </HeroUINativeProvider>
         </QueryClientProvider>
       </KeyboardProvider>

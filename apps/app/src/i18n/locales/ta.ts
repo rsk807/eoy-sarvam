@@ -126,16 +126,12 @@ export const ta: Dictionary = {
     welcomeBack: "மீண்டும் வருக!",
     touchCreate: "கணக்கை உருவாக்க தொடுங்கள்",
     touchSignIn: "சைன் இன் செய்ய தொடுங்கள்",
-    splashText: "AI ஏஜென்ட் வேலை செய்யட்டும், நீங்கள் கூர்மையாக இருங்கள்",
-    splashCheck: "செஷனையும் லேப்டாப் ஏஜென்ட்டையும் சரிபார்க்கிறது",
-    companion: "Android துணை ஆப்",
     openApp: "{{app}} திற",
     locked: "பூட்டப்பட்டது",
   },
   update: {
     downloading: "அப்டேட் டவுன்லோட் ஆகிறது",
     checking: "அப்டேட் உள்ளதா என பார்க்கிறது",
-    moment: "ஒரு நிமிடம்",
   },
   meet: {
     hello: "ஹாய், நான் Dopify. உங்கள் ஃபோனைப் பார்த்துக்கொள்வது என் வேலை.",
@@ -193,6 +189,8 @@ export const ta: Dictionary = {
     overlayNote: "லாக் ஸ்கிரீனை மேலே வைக்கும்",
     notifications: "நோட்டிஃபிகேஷன்ஸ்",
     notificationsNote: "Claude முடித்ததும் சொல்லும்",
+    alarms: "அலாரம் மற்றும் நினைவூட்டல்",
+    alarmsNote: "நினைவூட்டலைச் சரியான நேரத்தில் காட்டும்",
     battery: "பேட்டரி",
     batteryNote: "ஷீல்டை ஆனில் வைத்திருக்கும்",
     restricted:
@@ -312,6 +310,7 @@ export const ta: Dictionary = {
     todos: "டு-டூ",
     todosWhen: "{{time}}, அல்லது நீங்கள் தேர்வு செய்த நேரம்",
     late: "Android நினைவூட்டலை ஒரு மணி நேரம் வரை தாமதமாகக் காட்டலாம்.",
+    onTime: "நினைவூட்டலைச் சரியான நேரத்தில் பெறுங்கள்",
     breaks: "பிரேக்",
     breakWarning: "1 நிமிடம் மீதம்",
     breakWarningNote: "ஆப்கள் மீண்டும் லாக் ஆகும் முன்",

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Stop Procrastinating",
+    "name": "Dopify",
     "slug": "stop-procrastinating",
     "owner": "playcosi",
     "scheme": "stopprocrastinating",
@@ -8,7 +8,7 @@
     "platforms": ["android"],
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#CFD8FF",
+    "backgroundColor": "#090B10",
     "icon": "./assets/icon.png",
     "runtimeVersion": {
       "policy": "fingerprint"
@@ -22,7 +22,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png",
-        "backgroundColor": "#CFD8FF"
+        "backgroundColor": "#0E141B"
       },
       "permissions": [
         "android.permission.READ_CALL_LOG",
@@ -31,6 +31,7 @@
         "android.permission.CAMERA",
         "android.permission.VIBRATE",
         "android.permission.USE_BIOMETRIC",
+        "android.permission.SCHEDULE_EXACT_ALARM",
         "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
       ],
       "blockedPermissions": [
@@ -46,19 +47,19 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
-          "imageWidth": 180,
-          "backgroundColor": "#CFD8FF"
+          "image": "./assets/cat-head.png",
+          "imageWidth": 160,
+          "backgroundColor": "#090B10"
         }
       ],
       [
         "expo-app-blocker",
         {
           "android": {
-            "notificationTitle": "Stop Procrastinating",
+            "notificationTitle": "Dopify",
             "notificationText": "{appName} is blocked. Earn some time first.",
             "overlay": {
-              "icon": "./assets/splash-icon.png"
+              "icon": "./assets/cat-head.png"
             }
           }
         }
@@ -67,7 +68,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#FF5A3C"
+          "color": "#58C211"
         }
       ],
       [
@@ -121,12 +122,36 @@
       "expo-sharing",
       "expo-sensors",
       "@react-native-community/datetimepicker",
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "../../node_modules/@expo-google-fonts/bricolage-grotesque/700Bold/BricolageGrotesque_700Bold.ttf",
+            "../../node_modules/@expo-google-fonts/dm-sans/500Medium/DMSans_500Medium.ttf",
+            "../../node_modules/@expo-google-fonts/dm-sans/600SemiBold/DMSans_600SemiBold.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "Progress",
+              "label": "Streak and coins",
+              "description": "Your streak and coins on the home screen",
+              "previewImage": "./assets/widget-preview.png",
+              "minWidth": "110dp",
+              "minHeight": "40dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ],
       "./plugins/with-passkey-fallback.ts",
       [
         "expo-build-properties",
         {
           "android": {
-            "buildArchs": ["arm64-v8a"]
+            "buildArchs": ["arm64-v8a", "armeabi-v7a", "x86_64"]
           }
         }
       ]

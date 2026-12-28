@@ -126,16 +126,12 @@ export const or: Dictionary = {
     welcomeBack: "ପୁଣି ସ୍ୱାଗତ!",
     touchCreate: "ଆକାଉଣ୍ଟ ବନାଇବାକୁ ଛୁଅନ୍ତୁ",
     touchSignIn: "ସାଇନ ଇନ ପାଇଁ ଛୁଅନ୍ତୁ",
-    splashText: "AI ଏଜେଣ୍ଟ କାମ କରୁ, ଆପଣ ସଜାଗ ରୁହନ୍ତୁ",
-    splashCheck: "ସେସନ୍ ଓ ଲାପଟପ୍ ଏଜେଣ୍ଟ ଯାଞ୍ଚ ହେଉଛି",
-    companion: "Android ସାଥୀ ଆପ୍",
     openApp: "{{app}} ଖୋଲନ୍ତୁ",
     locked: "ଲକ୍ ଅଛି",
   },
   update: {
     downloading: "ଅପଡେଟ୍ ଡାଉନଲୋଡ୍ ହେଉଛି",
     checking: "ଅପଡେଟ୍ ଚେକ୍ ହେଉଛି",
-    moment: "ଟିକେ ଅପେକ୍ଷା କରନ୍ତୁ",
   },
   meet: {
     hello: "ହାଏ, ମୁଁ Dopify। ଆପଣଙ୍କ ଫୋନର ଯତ୍ନ ନିଏ।",
@@ -193,6 +189,8 @@ export const or: Dictionary = {
     overlayNote: "ଲକ୍ ସ୍କ୍ରିନ୍ ସବୁଠାରୁ ଉପରେ ରଖେ",
     notifications: "ନୋଟିଫିକେଶନ",
     notificationsNote: "Claude କାମ ସାରିଲେ ଜଣାଏ",
+    alarms: "ଆଲାର୍ମ ଓ ରିମାଇଣ୍ଡର",
+    alarmsNote: "ରିମାଇଣ୍ଡର ଠିକ ସମୟରେ ଦେଖାଏ",
     battery: "ବ୍ୟାଟେରୀ",
     batteryNote: "ଶିଲ୍ଡକୁ ଚାଲୁ ରଖେ",
     restricted:
@@ -312,6 +310,7 @@ export const or: Dictionary = {
     todos: "ଟୁ-ଡୁ",
     todosWhen: "{{time}}, କିମ୍ବା ଆପଣ ବାଛିଥିବା ସମୟ",
     late: "Android ରିମାଇଣ୍ଡର ଏକ ଘଣ୍ଟା ପର୍ଯ୍ୟନ୍ତ ଡେରିରେ ଦେଖାଇପାରେ।",
+    onTime: "ଠିକ ସମୟରେ ରିମାଇଣ୍ଡର ପାଆନ୍ତୁ",
     breaks: "ବ୍ରେକ୍",
     breakWarning: "1 ମିନିଟ୍ ବାକି",
     breakWarningNote: "ଆପ୍ ପୁଣି ଲକ୍ ହେବା ଆଗରୁ",

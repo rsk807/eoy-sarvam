@@ -4,8 +4,9 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { create } from "zustand";
 
+import { LogoTile } from "@/design";
 import { APP_NAME } from "@/settings";
-import { Button, Logo } from "@/ui";
+import { Button } from "@/ui";
 
 /** True when the phone has no screen lock at all, because then there is nothing to ask for. */
 const confirmOwner = async (promptMessage: string) => {
@@ -52,7 +53,7 @@ export function AppLock() {
       className="absolute inset-0 items-center justify-center gap-6 bg-canvas px-8"
       accessibilityViewIsModal
     >
-      <Logo size={88} />
+      <LogoTile size={88} radius={20} />
       <Text className="font-headline text-2xl text-ink">{t("start.locked")}</Text>
       <View className="w-full">
         <Button title={t("common.unlock")} icon="fingerprint-pattern" onPress={unlock} />

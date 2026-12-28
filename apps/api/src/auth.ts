@@ -12,7 +12,7 @@ import type { Database } from "./db";
 import { challenges, passkeys, sessions, users } from "./db/schema";
 import { createToken, hashToken } from "./tokens";
 
-const APP_NAME = "Stop Procrastinating";
+const APP_NAME = "Dopify";
 const CHALLENGE_MS = 5 * 60_000;
 const DAY_MS = 24 * 60 * 60_000;
 export const SESSION_MS = 90 * DAY_MS;

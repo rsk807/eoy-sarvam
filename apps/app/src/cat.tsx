@@ -283,8 +283,45 @@ const useArm = (arm: NonNullable<Pose["arm"]>, moving: boolean) => {
   return useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.get()}deg` }, { scale: reach.get() }] }));
 };
 
+type CatProps = Pose & {
+  width: number;
+  /** It hops each time this number changes. */
+  hops?: number;
+};
+
+/** The app icon. */
+export function Logo({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="69 92 760 760">
+      <Rect x={69} y={92} width={760} height={760} fill={DARK} />
+      {HEAD}
+      {LAUGH}
+      {LEFT_EYE}
+      {RIGHT_EYE}
+    </Svg>
+  );
+}
+
+/** Only the head, the same picture as cat-head.png. Drawn, because loading a picture takes a moment. */
+export function CatHead({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="169 186 560 560">
+      {HEAD}
+      {LAUGH}
+      {LEFT_EYE}
+      {RIGHT_EYE}
+    </Svg>
+  );
+}
+
 /** Our mascot. It breathes, blinks and waves by itself, and moves into each new pose. */
-export function Cat({
+export function Cat(props: CatProps) {
+  return <MovingCat {...props} moving={useIsFocused()} />;
+}
+
+/** The same cat outside a screen, where nothing tells it whether people can see it. */
+export function MovingCat({
+  moving,
   width,
   eyes = "open",
   smile = true,
@@ -292,12 +329,7 @@ export function Cat({
   holds,
   tilt = 0,
   hops = 0,
-}: Pose & {
-  width: number;
-  /** It hops each time this number changes. */
-  hops?: number;
-}) {
-  const moving = useIsFocused();
+}: CatProps & { moving: boolean }) {
   const unit = width / CAT.width;
   const around = (x: number, y: number) => ({
     transformOrigin: [(x - SHEET.x) * unit, (y - SHEET.y) * unit, 0],

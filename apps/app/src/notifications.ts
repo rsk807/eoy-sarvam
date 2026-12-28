@@ -8,6 +8,7 @@ import {
   clearLastNotificationResponse,
   dismissNotificationAsync,
   getAllScheduledNotificationsAsync,
+  getExactAlarmPermissionsAsync,
   getNotificationChannelAsync,
   getPermissionsAsync,
   getPresentedNotificationsAsync,
@@ -115,11 +116,14 @@ const inTurn = (task: () => Promise<void>) => {
   return last;
 };
 
+const isOnTime = async () => (await getExactAlarmPermissionsAsync()).granted;
+
 /** Makes Android's list of reminders the same as the plan. */
 export const applyPlan = ({ reminders, unknown }: ReminderPlan, quiet: QuietHours, t: TFunction) =>
   inTurn(async () => {
     const requests = reminders.map((reminder) => requestOf(reminder, t));
-    const plan = JSON.stringify([requests, unknown, quiet]);
+    // Android keeps the timing a reminder was planned with, so plan them again once they may be exact.
+    const plan = JSON.stringify([requests, unknown, quiet, await isOnTime()]);
     if (plan === applied || useSession.getState().status !== "signedIn") {
       return;
     }
@@ -199,9 +203,8 @@ const readAccess = async () => {
   return channel?.importance === AndroidImportance.NONE ? ("channelOff" as const) : ("allowed" as const);
 };
 
-/** Whether Android shows our reminders. */
-export const useReminderAccess = () => {
-  const { data, refetch } = useQuery({ queryKey: ["reminder-access"], queryFn: readAccess });
+const useAndroidSetting = <Value>(name: string, read: () => Promise<Value>) => {
+  const { data, refetch } = useQuery({ queryKey: [name], queryFn: read });
   useEffect(() => {
     // Android's settings report nothing back.
     const subscription = AppState.addEventListener("change", (state) => {
@@ -211,8 +214,14 @@ export const useReminderAccess = () => {
     });
     return () => subscription.remove();
   }, [refetch]);
-  return { access: data, refetch };
+  return { data, refetch };
 };
+
+/** Whether Android shows our reminders. */
+export const useReminderAccess = () => useAndroidSetting("reminder-access", readAccess);
+
+/** Whether Android shows them at the exact time, and not up to an hour later. */
+export const useOnTime = () => useAndroidSetting("reminders-on-time", isOnTime);
 
 export const openChannelSettings = () =>
   startActivityAsync(ActivityAction.CHANNEL_NOTIFICATION_SETTINGS, {

@@ -126,16 +126,12 @@ export const te: Dictionary = {
     welcomeBack: "మళ్లీ స్వాగతం!",
     touchCreate: "అకౌంట్ క్రియేట్ చేయడానికి టచ్ చేయండి",
     touchSignIn: "సైన్ ఇన్ చేయడానికి టచ్ చేయండి",
-    splashText: "AI ఏజెంట్ పని చేస్తుంటే మీరు చురుగ్గా ఉండండి",
-    splashCheck: "సెషన్ మరియు ల్యాప్‌టాప్ ఏజెంట్‌ను చెక్ చేస్తోంది",
-    companion: "Android కంపానియన్",
     openApp: "{{app}} ఓపెన్ చేయండి",
     locked: "లాక్‌లో ఉంది",
   },
   update: {
     downloading: "అప్‌డేట్ డౌన్‌లోడ్ అవుతోంది",
     checking: "అప్‌డేట్‌లు చెక్ చేస్తోంది",
-    moment: "ఒక్క క్షణం",
   },
   meet: {
     hello: "హాయ్, నేను Dopify. మీ ఫోన్‌ను చూసుకోవడం నా పని.",
@@ -193,6 +189,8 @@ export const te: Dictionary = {
     overlayNote: "లాక్ స్క్రీన్‌ను పైన పెడుతుంది",
     notifications: "నోటిఫికేషన్స్",
     notificationsNote: "Claude పని అయిపోయినప్పుడు చెబుతుంది",
+    alarms: "అలారం మరియు రిమైండర్",
+    alarmsNote: "రిమైండర్‌ను సమయానికి చూపిస్తుంది",
     battery: "బ్యాటరీ",
     batteryNote: "షీల్డ్ ఆగకుండా ఉంచుతుంది",
     restricted:
@@ -312,6 +310,7 @@ export const te: Dictionary = {
     todos: "టు-డులు",
     todosWhen: "{{time}}, లేదా మీరు ఎంచుకున్న సమయం",
     late: "Android రిమైండర్‌ను ఒక గంట వరకు ఆలస్యంగా చూపించవచ్చు.",
+    onTime: "రిమైండర్‌లను సమయానికి పొందండి",
     breaks: "బ్రేక్‌లు",
     breakWarning: "1 నిమిషం మిగిలింది",
     breakWarningNote: "యాప్‌లు మళ్లీ లాక్ అయ్యే ముందు",

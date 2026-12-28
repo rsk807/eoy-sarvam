@@ -126,16 +126,12 @@ export const kn: Dictionary = {
     welcomeBack: "ಮತ್ತೆ ಸ್ವಾಗತ!",
     touchCreate: "ಖಾತೆ ತೆರೆಯಲು ಸ್ಪರ್ಶಿಸಿ",
     touchSignIn: "ಸೈನ್ ಇನ್ ಆಗಲು ಸ್ಪರ್ಶಿಸಿ",
-    splashText: "AI ಏಜೆಂಟ್ ಕೆಲಸ ಮಾಡಲಿ, ನೀವು ಚುರುಕಾಗಿರಿ",
-    splashCheck: "ಸೆಷನ್ ಮತ್ತು ಲ್ಯಾಪ್‌ಟಾಪ್ ಏಜೆಂಟ್ ಚೆಕ್ ಆಗುತ್ತಿದೆ",
-    companion: "Android ಜೊತೆಗಾರ ಆ್ಯಪ್",
     openApp: "{{app}} ತೆರೆಯಿರಿ",
     locked: "ಲಾಕ್ ಆಗಿದೆ",
   },
   update: {
     downloading: "ಅಪ್‌ಡೇಟ್ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ",
     checking: "ಅಪ್‌ಡೇಟ್‌ಗಳಿಗಾಗಿ ಚೆಕ್ ಮಾಡುತ್ತಿದೆ",
-    moment: "ಒಂದು ಕ್ಷಣ",
   },
   meet: {
     hello: "ಹಾಯ್, ನಾನು Dopify. ನಿಮ್ಮ ಫೋನ್ ನೋಡಿಕೊಳ್ಳುತ್ತೇನೆ.",
@@ -193,6 +189,8 @@ export const kn: Dictionary = {
     overlayNote: "ಲಾಕ್ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಬರುತ್ತದೆ",
     notifications: "ನೋಟಿಫಿಕೇಷನ್ಸ್",
     notificationsNote: "Claude ಮುಗಿಸಿದಾಗ ತಿಳಿಸುತ್ತದೆ",
+    alarms: "ಅಲಾರಂ ಮತ್ತು ರಿಮೈಂಡರ್",
+    alarmsNote: "ರಿಮೈಂಡರ್ ಅನ್ನು ಸರಿಯಾದ ಸಮಯಕ್ಕೆ ತೋರಿಸುತ್ತದೆ",
     battery: "ಬ್ಯಾಟರಿ",
     batteryNote: "ಶೀಲ್ಡ್ ಚಾಲ್ತಿಯಲ್ಲಿರಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ",
     restricted:
@@ -312,6 +310,7 @@ export const kn: Dictionary = {
     todos: "ಟು-ಡು",
     todosWhen: "{{time}}, ಅಥವಾ ನೀವು ಆರಿಸಿದ ಸಮಯ",
     late: "Android ರಿಮೈಂಡರ್ ಅನ್ನು ಒಂದು ಗಂಟೆಯವರೆಗೆ ತಡವಾಗಿ ತೋರಿಸಬಹುದು.",
+    onTime: "ಸರಿಯಾದ ಸಮಯಕ್ಕೆ ರಿಮೈಂಡರ್ ಪಡೆಯಿರಿ",
     breaks: "ಬ್ರೇಕ್‌ಗಳು",
     breakWarning: "1 ನಿಮಿಷ ಉಳಿದಿದೆ",
     breakWarningNote: "ಆ್ಯಪ್‌ಗಳು ಮತ್ತೆ ಲಾಕ್ ಆಗುವ ಮೊದಲು",

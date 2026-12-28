@@ -25,6 +25,7 @@ const ROWS: Array<Permission> = [
   { id: "usage", icon: "chart-no-axes-combined" },
   { id: "overlay", icon: "layers" },
   { id: "notifications", icon: "bell-ring" },
+  { id: "alarms", icon: "alarm-clock" },
   { id: "battery", icon: "battery-plus" },
 ];
 
@@ -34,7 +35,7 @@ const SHIELD_TOP = 2;
 const SHIELD_HEIGHT = 20;
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
-/** Fills up from the bottom, a quarter for each permission. */
+/** Fills up from the bottom, the same amount for each permission. */
 function Shield({ granted }: { granted: number }) {
   const { t } = useTranslation();
   const filled = useGrow(granted / ROWS.length, { duration: 600 });
