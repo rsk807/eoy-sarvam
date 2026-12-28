@@ -132,6 +132,7 @@ export default function RootLayout() {
               <Stack.Protected guard={signedIn && onboarded} redirectTo={start}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="body" />
+                <Stack.Screen name="water" options={{ animation: "fade" }} />
                 <Stack.Screen name="quick-add" options={SHEET} />
                 <Stack.Screen name="read/index" />
                 <Stack.Screen name="read/book/[bookId]" />

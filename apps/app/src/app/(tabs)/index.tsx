@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
 import LottieView from "lottie-react-native";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 
@@ -21,6 +22,8 @@ import { clockText, useEverySecond } from "@/time";
 import { useTodos } from "@/todos";
 import { COINS, ErrorText, Icon, SmallButton } from "@/ui";
 import { useDrink, useGlassesText, useTargetGlasses } from "@/water";
+import { WIDTH } from "@/water-float";
+import { WaterTank, useWater } from "@/water-scene";
 
 import streakFire from "../../../assets/streak-fire.json";
 
@@ -203,38 +206,69 @@ function NextUp({ me }: { me: Me }) {
   );
 }
 
-/** What they drank today and how much of the goal is left. */
+/** Where the water and the cat are in the card, in points from its top left corner. */
+const TANK = { empty: 65, full: 45, cat: 46 };
+
+/** What they drank today and how much of the goal is left. The water in it rises with each glass. */
 function WaterCard({ glasses }: { glasses: number }) {
   const { t } = useTranslation();
+  const router = useRouter();
   const target = useTargetGlasses();
   const glassesText = useGlassesText();
   const { drink, isPending, error } = useDrink();
+  const [size, setSize] = useState({ width: 160, height: 150 });
+  const unit = size.width / WIDTH;
+  const world = useWater(
+    { glasses, filled: glasses / target },
+    {
+      height: size.height / unit,
+      empty: TANK.empty / unit,
+      full: TANK.full / unit,
+      catAt: TANK.cat / unit,
+    },
+  );
   const left = Math.max(0, target - glasses);
+  const open = () => router.navigate("/water");
+  const add = () => {
+    if (!isPending) {
+      world.drop();
+      drink();
+    }
+  };
   return (
-    <View className={`flex-1 gap-2 p-3 ${CARD}`}>
-      <View className="flex-row items-center justify-between">
-        <View className={`h-9 w-9 items-center justify-center rounded-2xl ${COINS.health.soft}`}>
-          <Icon name={COINS.health.icon} color={COINS.health.color} />
-        </View>
-        <RoundButton
-          icon="plus"
-          label={t("home.addGlass")}
-          onPress={() => (isPending ? undefined : drink())}
-        />
+    <Pressable
+      accessible={false}
+      onPress={open}
+      className={`flex-1 gap-2 overflow-hidden p-3 active:opacity-70 ${CARD}`}
+    >
+      <View
+        pointerEvents="none"
+        className="absolute inset-0"
+        onLayout={({ nativeEvent: { layout } }) => setSize({ width: layout.width, height: layout.height })}
+      >
+        <WaterTank world={world} {...size} />
       </View>
-      <View accessible>
+      <View className="h-14 flex-row items-center justify-end">
+        <RoundButton icon="plus" label={t("home.addGlass")} onPress={add} />
+      </View>
+      {/* The whole card opens the water, and this part says so to a screen reader. */}
+      <Pressable accessibilityRole="button" onPress={open}>
         <Text numberOfLines={2} className={`text-ink ${TYPE.title}`} style={TABULAR}>
           {t("home.glasses", { glasses, count: target })}
         </Text>
-        <Text numberOfLines={2} className={`text-ink-soft ${TYPE.note}`} style={TABULAR}>
+        <Text numberOfLines={2} className={`text-scene-soft ${TYPE.note}`} style={TABULAR}>
           {left > 0 ? t("home.glassesLeft", { left, amount: glassesText(left) }) : t("home.goalReached")}
         </Text>
+      </Pressable>
+      <View className="h-1.5 overflow-hidden rounded-full bg-breath">
+        <Fill value={glasses / target} color="bg-ink" />
       </View>
-      <View className="h-1.5 overflow-hidden rounded-full bg-sand">
-        <Fill value={glasses / target} color="bg-health" />
-      </View>
-      {error ? <ErrorText>{messageOf(error, t)}</ErrorText> : null}
-    </View>
+      {error ? (
+        <View className="rounded-xl bg-card p-1">
+          <ErrorText>{messageOf(error, t)}</ErrorText>
+        </View>
+      ) : null}
+    </Pressable>
   );
 }
 
@@ -276,7 +310,7 @@ function TodosCard() {
       onPress={() => router.navigate(empty ? "/todo/new" : "/tasks")}
       className={`flex-1 gap-2 p-3 active:opacity-70 ${CARD}`}
     >
-      <View className="h-12 flex-row items-center justify-between">
+      <View className="h-14 flex-row items-center justify-between">
         <View className={`h-9 w-9 items-center justify-center rounded-2xl ${COINS.mind.soft}`}>
           <Icon name="list-todo" color={COINS.mind.color} />
         </View>
