@@ -53,7 +53,6 @@ export const te: Dictionary = {
     charisma: "కరిష్మా",
     none: "0 పాయింట్లు",
     capped: "0 పాయింట్లు · లిమిట్ అయింది",
-    soon: "త్వరలో",
   },
   tabs: {
     index: "హోమ్",

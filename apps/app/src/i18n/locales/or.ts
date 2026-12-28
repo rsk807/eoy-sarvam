@@ -53,7 +53,6 @@ export const or: Dictionary = {
     charisma: "କରିସ୍ମା",
     none: "0 ପଏଣ୍ଟ",
     capped: "0 ପଏଣ୍ଟ · ଲିମିଟ ପୂରା",
-    soon: "ଶୀଘ୍ର",
   },
   tabs: {
     index: "ହୋମ",

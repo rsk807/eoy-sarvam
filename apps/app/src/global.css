@@ -38,6 +38,9 @@
       /* The top of Profile while a streak is alive. */
       --color-streak: #ffb020;
       --color-on-streak: #111318;
+      /* The shelves that the quick actions stand on. */
+      --color-wood: #dd9f6c;
+      --color-wood-deep: #b87443;
       --color-good: #15803d;
       --color-good-soft: #dcfce7;
       --color-bad: #dc2626;
@@ -66,6 +69,8 @@
       --color-charisma-soft: #2a2342;
       --color-streak: #2b1e0a;
       --color-on-streak: #ffc04a;
+      --color-wood: #b87443;
+      --color-wood-deep: #7a4524;
       --color-good: #4ade80;
       --color-good-soft: #133021;
       --color-bad: #f87171;

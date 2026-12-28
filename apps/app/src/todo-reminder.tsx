@@ -44,7 +44,7 @@ export function TodoReminder({
         onPress={() => pickTime(minutes, onPick)}
         className="min-h-12 flex-row items-center gap-2 active:opacity-70"
       >
-        <Icon name="bell-ring" size={18} color="ink-soft" />
+        <Icon name="bell" size={18} />
         <Text className={`flex-1 text-ink-soft ${TYPE.note}`}>{t("todos.remindAt")}</Text>
         <Text className={`text-mind ${TYPE.label}`}>{time}</Text>
       </Pressable>

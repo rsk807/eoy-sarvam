@@ -44,7 +44,6 @@ export const en = {
     charisma: "Charisma",
     none: "0 pts",
     capped: "0 pts · Cap",
-    soon: "Soon",
   },
   tabs: {
     index: "Home",

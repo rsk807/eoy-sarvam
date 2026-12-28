@@ -57,7 +57,7 @@ export default function ReadyScreen() {
           <View className={`px-4 py-1 ${CARD}`}>
             <SummaryRow
               order={0}
-              icon="lock"
+              icon="padlock"
               color="ink"
               soft="bg-sand"
               text={t("common.appsLocked", { count: APPS.length })}
@@ -65,7 +65,7 @@ export default function ReadyScreen() {
             />
             <SummaryRow
               order={3}
-              icon="droplet"
+              icon="water"
               color="health"
               soft="bg-health-soft"
               text={

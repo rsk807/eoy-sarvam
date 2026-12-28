@@ -424,7 +424,7 @@ function TodosCard() {
     >
       <View className="h-14 flex-row items-center justify-between">
         <View className={`h-9 w-9 items-center justify-center rounded-2xl ${COINS.mind.soft}`}>
-          <Icon name="list-todo" color={COINS.mind.color} />
+          <Icon name="todo" />
         </View>
         <Icon name={empty ? "plus" : "arrow-right"} color="ink-soft" />
       </View>

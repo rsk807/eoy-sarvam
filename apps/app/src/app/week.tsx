@@ -54,7 +54,7 @@ function InstagramNote() {
   const onBreak = secondsLeft > 0;
   return (
     <View className="flex-row items-center justify-center gap-3 px-4">
-      <Icon name={onBreak ? "hourglass" : "lock"} size={18} color="ink-soft" />
+      <Icon name={onBreak ? "timer" : "padlock"} size={18} color="ink-soft" />
       <Text className={`shrink text-ink-soft ${TYPE.note}`}>
         {t(onBreak ? "week.onBreak" : "week.locked")}
       </Text>

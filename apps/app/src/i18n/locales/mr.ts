@@ -53,7 +53,6 @@ export const mr: Dictionary = {
     charisma: "करिश्मा",
     none: "0 पॉइंट",
     capped: "0 पॉइंट · लिमिट",
-    soon: "लवकरच",
   },
   tabs: {
     index: "होम",

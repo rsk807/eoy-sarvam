@@ -17,9 +17,9 @@ import type { IconName } from "@/ui";
 import { GlassSizeRow, WaterTiming, useIntervalText } from "@/water-settings";
 
 const LOOKS: Record<ReminderKind, { icon: IconName; coin: keyof typeof COINS }> = {
-  streak: { icon: "flame", coin: "strength" },
-  water: { icon: "droplet", coin: "health" },
-  todos: { icon: "list-todo", coin: "mind" },
+  streak: { icon: "fire", coin: "strength" },
+  water: { icon: "water", coin: "health" },
+  todos: { icon: "todo", coin: "mind" },
 };
 
 function Card({ children }: { children: ReactNode }) {
@@ -132,7 +132,7 @@ function BreakWarning() {
     <Card>
       <SwitchRow
         inCard
-        icon="hourglass"
+        icon="timer"
         tile={{ color: "ink", soft: "bg-sand" }}
         title={t("reminders.breakWarning")}
         note={t("reminders.breakWarningNote")}
@@ -176,7 +176,7 @@ function QuietHours() {
     <Card>
       <SwitchRow
         inCard
-        icon="moon"
+        icon="night"
         tile={{ color: "ink", soft: "bg-sand" }}
         title={t("reminders.quietTitle")}
         note={t("reminders.quietNote")}

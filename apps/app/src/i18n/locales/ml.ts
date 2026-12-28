@@ -53,7 +53,6 @@ export const ml: Dictionary = {
     charisma: "കരിഷ്മ",
     none: "0 പോയിന്റ്",
     capped: "0 പോയിന്റ് · പരിധി കഴിഞ്ഞു",
-    soon: "ഉടൻ",
   },
   tabs: {
     index: "ഹോം",
