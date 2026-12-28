@@ -246,7 +246,7 @@ function Pager({ suggestions, start, me }: { suggestions: Array<Suggestion>; sta
         contentOffset={offset}
         onScroll={onScroll}
         scrollEventThrottle={16}
-        style={{ marginHorizontal: -PAGE_PADDING, marginTop: -SHADOW, marginBottom: -SHADOW + 12 }}
+        style={{ marginHorizontal: -PAGE_PADDING, marginTop: -SHADOW - 8, marginBottom: -SHADOW + 8 }}
       >
         {suggestions.map((suggestion, index) => (
           <View

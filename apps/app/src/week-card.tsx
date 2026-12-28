@@ -9,7 +9,7 @@ import { useColor } from "@/colors";
 import { LogoTile } from "@/design";
 import { numberText, rangeText, weekdayLetter, weekdayText } from "@/i18n/format";
 import { ENGLISH } from "@/languages";
-import { APP_NAME, useLanguage } from "@/settings";
+import { useLanguage } from "@/settings";
 import { DAY_MS, dayInIndia } from "@/time";
 import { countTriesBetween, useTries } from "@/tries";
 import { COINS, Icon } from "@/ui";
@@ -19,16 +19,59 @@ import type { Week } from "@/week-numbers";
 import morning from "../assets/alpine-morning.jpg";
 import twilight from "../assets/alpine-twilight.jpg";
 
-/** A third of the picture that is shared. */
-const CARD = { width: 360, height: 640 };
-const COLUMN = CARD.width / 7;
-/** Where the mountains stand. */
+const WIDTH = 360;
+const COLUMN = WIDTH / 7;
+/** Where the mountains stand in the drawing. */
 const BASE = 477;
-/** Its flag stays below three lines of text. */
+/** The highest mountain in the drawing. Its flag stays below three lines of text. */
 const HIGHEST = 122;
+
+export const SHAPES = ["story", "post"] as const;
+/** A post is square, because Instagram's feed cuts everything else to a square at first. */
+export type Shape = (typeof SHAPES)[number];
+
+/** Where things are, from the top. The shared picture is three times as large. */
+const LAYOUTS = {
+  story: {
+    height: 640,
+    base: BASE,
+    highest: HIGHEST,
+    heading: 68,
+    big: { top: 82, fontSize: 130, lineHeight: 142 },
+    bigLong: { top: 100, fontSize: 84, lineHeight: 110 },
+    text: { top: 218, fontSize: 28, lineHeight: 33 },
+    textWide: { top: 218, fontSize: 21, lineHeight: 28 },
+    flat: { top: 98, fontSize: 54, lineHeight: 57 },
+    flatWide: { top: 98, fontSize: 38, lineHeight: 50 },
+    orb: 104,
+    flatOrb: 316,
+    small: 514,
+    logo: { top: 590, left: 28 },
+  },
+  post: {
+    height: 360,
+    base: 266,
+    highest: 48,
+    heading: 18,
+    big: { top: 36, fontSize: 84, lineHeight: 92 },
+    bigLong: { top: 40, fontSize: 64, lineHeight: 84 },
+    text: { top: 128, fontSize: 22, lineHeight: 25 },
+    textWide: { top: 126, fontSize: 17, lineHeight: 22 },
+    flat: { top: 46, fontSize: 40, lineHeight: 44 },
+    flatWide: { top: 44, fontSize: 28, lineHeight: 38 },
+    orb: 58,
+    flatOrb: 120,
+    small: 292,
+    logo: { top: 16, right: 28 },
+  },
+};
+
+export const heightOf = (shape: Shape, width: number) => (width * LAYOUTS[shape].height) / WIDTH;
 /** The highest one in a flat week. */
 const HILL = 20;
 const CYCLIST = 70;
+/** People share the picture, so it has the new name already. APP_NAME changes with the next APK. */
+const BRAND = "Dopify";
 
 type Peak = { x: number; height: number };
 
@@ -48,19 +91,27 @@ function Mountains({
   best,
   flat,
   color,
-}: Pick<Week, "days"> & { best?: number; flat: boolean; color: string }) {
+  shape,
+}: Pick<Week, "days"> & { best?: number; flat: boolean; color: string; shape: Shape }) {
+  const { height, base, highest: top } = LAYOUTS[shape];
   const ink = useColor("ink");
   const most = Math.max(1, ...days);
-  const [lowest, highest] = flat ? [4, HILL] : [12, HIGHEST];
+  const [lowest, highest] = flat ? [4, HILL] : [12, top];
   const peaks = days.map((coins, index) => ({
     x: COLUMN * (index + 0.5),
     height: lowest + (highest - lowest) * (coins / most),
   }));
   const flag = best === undefined ? undefined : peaks[best];
   return (
-    <Svg width={CARD.width} height={CARD.height} style={{ position: "absolute" }}>
+    <Svg
+      width={WIDTH}
+      height={height}
+      viewBox={`0 ${BASE - base} ${WIDTH} ${height}`}
+      style={{ position: "absolute" }}
+    >
       {flat ? null : (
         <Path
+          transform={`translate(0 ${BASE * (1 - top / HIGHEST)}) scale(1 ${top / HIGHEST})`}
           d={`M0 420L32 393L85 440L132 378L185 430L240 385L300 440L334 392L360 410V${BASE}H0Z`}
           fill={color}
           opacity={0.45}
@@ -84,7 +135,7 @@ function Mountains({
             {flat ? null : <Path d={shadeOf(peak)} fill="#000000" opacity={0.2} />}
           </G>
         ))}
-      <Rect y={BASE - 1} width={CARD.width} height={CARD.height - BASE + 1} fill={color} />
+      <Rect y={BASE - 1} width={WIDTH} height={height - base + 1} fill={color} />
     </Svg>
   );
 }
@@ -110,12 +161,13 @@ type CardProps = {
   week: Week;
   /** Shown when they want their name on it. */
   username?: string;
+  shape?: Shape;
   /** Only this view goes into the picture, so its corners are square. */
   ref?: Ref<HostInstance>;
   onLoad?: () => void;
 };
 
-function FullCard({ week, username, ref, onLoad }: CardProps) {
+function FullCard({ week, username, shape = "story", ref, onLoad }: CardProps) {
   const { t } = useTranslation();
   const language = useLanguage();
   const dark = useUniwind().theme === "dark";
@@ -130,6 +182,8 @@ function FullCard({ week, username, ref, onLoad }: CardProps) {
   const heading = username ? `@${username}, ${range}` : range;
   // The other languages need more room for the same words.
   const wide = language !== ENGLISH;
+  const layout = LAYOUTS[shape];
+  const size = { width: WIDTH, height: layout.height };
   const big = flat ? undefined : numberText(joke.value);
   const text = t(`week.${joke.kind}`);
   const small = [
@@ -157,28 +211,28 @@ function FullCard({ week, username, ref, onLoad }: CardProps) {
       accessibilityRole="image"
       accessibilityLabel={spoken}
       className="bg-canvas"
-      style={CARD}
+      style={size}
     >
       <Image
         source={dark ? twilight : morning}
         // Otherwise the picture can catch it half faded in.
         fadeDuration={0}
         onLoad={onLoad}
-        style={[CARD, { position: "absolute" }]}
+        style={[size, { position: "absolute" }]}
       />
-      <Orb dark={dark} top={flat ? 316 : 104} />
-      <Mountains days={week.days} best={best} flat={flat} color={color} />
+      <Orb dark={dark} top={flat ? layout.flatOrb : layout.orb} />
+      <Mountains days={week.days} best={best} flat={flat} color={color} shape={shape} />
       {flat ? (
         <View
           className="absolute"
           // On the side without the flag. The wheels end a little above the edge of the icon.
-          style={{ top: BASE - CYCLIST + 4, left: best !== undefined && best > 2 ? 60 : 195 }}
+          style={{ top: layout.base - CYCLIST + 4, left: best !== undefined && best > 2 ? 60 : 195 }}
         >
           <Icon name="person-cycling" size={CYCLIST} />
         </View>
       ) : null}
 
-      <View className="absolute inset-x-7" style={{ top: 68 }}>
+      <View className="absolute left-7" style={{ top: layout.heading, right: shape === "post" ? 120 : 28 }}>
         <CardText
           numberOfLines={1}
           adjustsFontSizeToFit
@@ -191,24 +245,20 @@ function FullCard({ week, username, ref, onLoad }: CardProps) {
         <CardText
           numberOfLines={1}
           className="absolute left-6 font-headline tracking-[-4px] text-ink"
-          style={
-            big.length > 3
-              ? { top: 100, fontSize: 84, lineHeight: 110 }
-              : { top: 82, fontSize: 130, lineHeight: 142 }
-          }
+          style={big.length > 3 ? layout.bigLong : layout.big}
         >
           {big}
         </CardText>
       ) : null}
       <CardText
         numberOfLines={big ? 3 : 5}
-        className={`absolute inset-x-7 font-headline tracking-[-0.5px] text-ink ${big ? (wide ? "text-[21px] leading-[28px]" : "text-[28px] leading-[33px]") : wide ? "text-[38px] leading-[50px]" : "text-[54px] leading-[57px]"}`}
-        style={{ top: big ? 218 : 98 }}
+        className="absolute inset-x-7 font-headline tracking-[-0.5px] text-ink"
+        style={big ? (wide ? layout.textWide : layout.text) : wide ? layout.flatWide : layout.flat}
       >
         {text}
       </CardText>
 
-      <View className="absolute inset-x-0 flex-row" style={{ top: BASE + 6 }}>
+      <View className="absolute inset-x-0 flex-row" style={{ top: layout.base + 6 }}>
         {days.map(({ day }) => (
           <CardText
             key={day}
@@ -218,7 +268,7 @@ function FullCard({ week, username, ref, onLoad }: CardProps) {
           </CardText>
         ))}
       </View>
-      <View className="absolute inset-x-7 flex-row gap-6" style={{ top: 514 }}>
+      <View className="absolute inset-x-7 flex-row gap-6" style={{ top: layout.small }}>
         {small.map(({ value, label }) => (
           <View key={label} className="shrink">
             <CardText
@@ -237,26 +287,32 @@ function FullCard({ week, username, ref, onLoad }: CardProps) {
           </View>
         ))}
       </View>
-      <View className="absolute left-7 flex-row items-center gap-2" style={{ top: 590 }}>
+      <View className="absolute flex-row items-center gap-2" style={layout.logo}>
         <LogoTile size={26} radius={7} />
-        <CardText className="font-strong text-[15px] leading-5 text-on-ink">{APP_NAME}</CardText>
+        <CardText
+          className={`font-strong text-[15px] leading-5 ${shape === "post" ? "text-ink" : "text-on-ink"}`}
+        >
+          {BRAND}
+        </CardText>
       </View>
     </View>
   );
 }
 
 /** Lays the card out at its full size, and then shrinks what is around it, so the picture is always sharp. */
-export function WeekCard({ width, ...card }: CardProps & { width: number }) {
-  const scale = width / CARD.width;
+export function WeekCard({ width, shape = "story", ...card }: CardProps & { width: number }) {
+  const { height } = LAYOUTS[shape];
   return (
-    <View className="overflow-hidden" style={{ width, height: CARD.height * scale }}>
-      <View style={[CARD, { transformOrigin: "top left", transform: [{ scale }] }]}>
-        <FullCard {...card} />
+    <View className="overflow-hidden" style={{ width, height: heightOf(shape, width) }}>
+      <View
+        style={{ width: WIDTH, height, transformOrigin: "top left", transform: [{ scale: width / WIDTH }] }}
+      >
+        <FullCard shape={shape} {...card} />
       </View>
     </View>
   );
 }
 
 /** How wide the card can be in this space. */
-export const widthIn = (space: { width: number; height: number }) =>
-  Math.min(space.width, (space.height * CARD.width) / CARD.height);
+export const widthIn = (space: { width: number; height: number }, shape: Shape) =>
+  Math.min(space.width, (space.height * WIDTH) / LAYOUTS[shape].height);

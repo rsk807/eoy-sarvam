@@ -9,12 +9,14 @@ import { getSecondsLeft, readPermissions } from "@/blocker";
 import { RoundButton, TYPE, useGoBack } from "@/design";
 import { messageOf, useMe } from "@/me";
 import { QueryGate } from "@/me-gate";
+import { Segmented } from "@/segmented";
 import { useSettings } from "@/settings";
 import { SwitchTrack } from "@/switch-row";
 import { useEverySecond } from "@/time";
 import { Button, ErrorText, Icon, SafeArea } from "@/ui";
 import { usePicture, useWeek } from "@/week";
-import { WeekCard, widthIn } from "@/week-card";
+import { SHAPES, WeekCard, widthIn } from "@/week-card";
+import type { Shape } from "@/week-card";
 import type { Week } from "@/week-numbers";
 
 const WIDEST = 285;
@@ -66,8 +68,10 @@ function Loaded({ week }: { week: Week }) {
   const { showUsername, setOpenedWeek } = useSettings();
   const card = useRef<HostInstance>(null);
   const [isLoaded, setIsLoaded] = useState(false);
-  const [width, setWidth] = useState<number>();
-  const picture = usePicture(card, isLoaded);
+  const [space, setSpace] = useState<{ width: number; height: number }>();
+  const [shape, setShape] = useState<Shape>("story");
+  const picture = usePicture(card, shape, isLoaded);
+  const width = space && Math.min(WIDEST, widthIn(space, shape));
   const { from } = week;
   useEffect(() => setOpenedWeek(from), [setOpenedWeek, from]);
 
@@ -75,13 +79,14 @@ function Loaded({ week }: { week: Week }) {
     <View className="flex-1 gap-4 pb-4">
       <View
         className="flex-1 items-center justify-center"
-        onLayout={({ nativeEvent }) => setWidth(Math.min(WIDEST, widthIn(nativeEvent.layout)))}
+        onLayout={({ nativeEvent }) => setSpace(nativeEvent.layout)}
       >
         {width ? (
           <View className="overflow-hidden rounded-[20px] border border-line">
             <WeekCard
               ref={card}
               week={week}
+              shape={shape}
               username={showUsername ? me?.username : undefined}
               width={width - 2}
               onLoad={() => setIsLoaded(true)}
@@ -89,6 +94,15 @@ function Loaded({ week }: { week: Week }) {
           </View>
         ) : null}
       </View>
+      <Segmented
+        label={t("week.shape")}
+        options={SHAPES.map((id) => ({ id, label: t(`week.${id}`) }))}
+        value={shape}
+        onChange={(next) => {
+          picture.reset();
+          setShape(next);
+        }}
+      />
       <InstagramNote />
       {picture.error ? <ErrorText>{messageOf(picture.error, t)}</ErrorText> : null}
       {picture.isSuccess && picture.variables === "save" ? (

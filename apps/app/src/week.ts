@@ -10,6 +10,8 @@ import { captureRef } from "react-native-view-shot";
 
 import { api } from "@/api";
 import { FriendlyError } from "@/me";
+import { heightOf } from "@/week-card";
+import type { Shape } from "@/week-card";
 
 const fetchWeek = async () => {
   const response = await api.week.$get();
@@ -28,19 +30,18 @@ export const useWeek = () =>
     gcTime: Infinity,
   });
 
-/** The size of a story. */
-const SIZE = { width: 1080, height: 1920 };
+const PICTURE_WIDTH = 1080;
 /** A JPEG, because sharing a PNG to Instagram's messages failed on a phone. */
-const PICTURE = { ...SIZE, format: "jpg", quality: 0.95 } as const;
+const PICTURE = { width: PICTURE_WIDTH, format: "jpg", quality: 0.95 } as const;
 /** The last Android version that asks before an app may save a picture. */
 const ANDROID_10 = 29;
 
-const capture = async (card: RefObject<HostInstance | null>, isLoaded: boolean) => {
+const capture = async (card: RefObject<HostInstance | null>, shape: Shape, isLoaded: boolean) => {
   try {
     if (!isLoaded) {
       throw new Error("the background is not there yet");
     }
-    return await captureRef(card, PICTURE);
+    return await captureRef(card, { ...PICTURE, height: heightOf(shape, PICTURE_WIDTH) });
   } catch (error) {
     throw new FriendlyError((t) => t("week.pictureFailed"), { cause: error });
   }
@@ -66,11 +67,11 @@ const save = async (uri: string) => {
 };
 
 /** Makes a picture of the card, and shares or saves it. */
-export const usePicture = (card: RefObject<HostInstance | null>, isLoaded: boolean) => {
+export const usePicture = (card: RefObject<HostInstance | null>, shape: Shape, isLoaded: boolean) => {
   const isRunning = useRef(false);
   const { mutate, ...picture } = useMutation({
     mutationFn: async (action: "share" | "save") => {
-      const uri = await capture(card, isLoaded);
+      const uri = await capture(card, shape, isLoaded);
       await (action === "share" ? share(uri) : save(uri));
     },
     // It never needs the internet.

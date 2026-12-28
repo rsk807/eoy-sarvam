@@ -10,7 +10,7 @@ import { READING_REWARD } from "@/rewards";
 import { useLanguage, useSettings } from "@/settings";
 import { Icon } from "@/ui";
 import { useWeek } from "@/week";
-import { WeekCard } from "@/week-card";
+import { WeekCard, heightOf } from "@/week-card";
 
 export type Suggestion = {
   art: ReactNode;
@@ -41,7 +41,8 @@ export const useAnyChapter = (): Suggestion => {
   };
 };
 
-const SMALL_CARD = { width: 96, height: (96 * 16) / 9 };
+/** As high as a book cover, so that the dots below stay above the tab bar. */
+const SMALL_CARD = { width: 88, height: heightOf("story", 88) };
 
 /** The last weekly card. It is new until they open it, or until Monday ends. */
 export const useWeekSuggestion = (): { suggestion?: Suggestion & { isNew: boolean }; isWaiting: boolean } => {
