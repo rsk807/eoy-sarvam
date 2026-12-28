@@ -1,6 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColor } from "@/colors";
 import { useFriends } from "@/friends";
 import { SlotFade, useSlide } from "@/sliding-pill";
+import { useStop } from "@/tour-stops";
 import { Icon, SafeArea } from "@/ui";
 
 /** Space to leave at the end of a tab's content, so the floating bar covers nothing. */
@@ -34,6 +34,10 @@ const TABS = [
   { name: "friends", icon: "users" },
   { name: "profile", icon: "user" },
 ] as const;
+
+type TabState = { index: number; routes: ReadonlyArray<{ key: string; name: string }> };
+/** For showing the bar outside the tabs, with Home open. */
+export const HOME_TAB: TabState = { index: 0, routes: TABS.map(({ name }) => ({ key: name, name })) };
 
 /** The scrolling content of a tab. A footer floats above the bar. */
 export function TabPage({
@@ -131,6 +135,7 @@ function PlusButton() {
   return (
     <View className="flex-1 items-center">
       <Pressable
+        ref={useStop("plus")}
         accessibilityRole="button"
         accessibilityLabel={t("tabs.quickActions")}
         hitSlop={TOUCH_SLOP}
@@ -143,10 +148,11 @@ function PlusButton() {
   );
 }
 
-export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
+export function TabBar({ state, navigateToTab }: { state: TabState; navigateToTab: (key: string) => void }) {
   const { bottom } = useSafeAreaInsets();
   const { t } = useTranslation();
   const position = useSlide(slotOf(state.index));
+  const friends = useStop("friends");
   const requests = useFriends(REQUESTS_EVERY_MS).data?.requests.length ?? 0;
   return (
     <View
@@ -173,16 +179,18 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
               onPress={() => navigateToTab(key)}
               className="h-11 flex-1 items-center justify-center active:opacity-60"
             >
-              <View>
-                <Icon name={tab.icon} size={22} strokeWidth={1.75} color="ink-soft" />
-                <SlotFade position={position} slot={slot}>
-                  <Icon name={tab.icon} size={22} strokeWidth={2.25} />
-                </SlotFade>
-                {waiting > 0 ? (
-                  <View
-                    className={`absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 bg-bad ${selected ? "border-bar-on" : "border-bar"}`}
-                  />
-                ) : null}
+              <View ref={tab.name === "friends" ? friends : null} className="p-2">
+                <View>
+                  <Icon name={tab.icon} size={22} strokeWidth={1.75} color="ink-soft" />
+                  <SlotFade position={position} slot={slot}>
+                    <Icon name={tab.icon} size={22} strokeWidth={2.25} />
+                  </SlotFade>
+                  {waiting > 0 ? (
+                    <View
+                      className={`absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 bg-bad ${selected ? "border-bar-on" : "border-bar"}`}
+                    />
+                  ) : null}
+                </View>
               </View>
             </Pressable>
           </Fragment>

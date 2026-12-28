@@ -128,6 +128,7 @@ export default function RootLayout() {
                 <Stack.Screen name="setup/gym" />
                 <Stack.Screen name="setup/family" />
                 <Stack.Screen name="setup/ready" />
+                <Stack.Screen name="setup/how-it-works" options={{ animation: "fade" }} />
               </Stack.Protected>
               <Stack.Protected guard={signedIn && onboarded} redirectTo={start}>
                 <Stack.Screen name="(tabs)" />
@@ -153,6 +154,7 @@ export default function RootLayout() {
                 <Stack.Screen name="unlocked" options={{ animation: "fade" }} />
                 <Stack.Screen name="agent-finished" options={{ animation: "fade" }} />
                 <Stack.Screen name="notifications" />
+                <Stack.Screen name="how-it-works" options={{ animation: "fade" }} />
                 <Stack.Screen name="glass-size" options={SHEET} />
               </Stack.Protected>
               <Stack.Protected guard={signedIn} redirectTo={start}>

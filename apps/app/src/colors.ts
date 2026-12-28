@@ -11,6 +11,7 @@ export type ColorName =
   | "ink-soft"
   | "on-ink"
   | "scene-soft"
+  | "scrim"
   | "night-text"
   | "mind"
   | "health"

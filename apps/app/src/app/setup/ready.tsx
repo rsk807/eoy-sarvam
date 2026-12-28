@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
@@ -44,7 +45,8 @@ function SummaryRow({
 export default function ReadyScreen() {
   const { t } = useTranslation();
   const { data: me } = useMe();
-  const { gym, finishOnboarding } = useSettings();
+  const router = useRouter();
+  const gym = useSettings((settings) => settings.gym);
   const laptop = me?.laptops.at(-1);
   return (
     <ScenePage
@@ -82,7 +84,11 @@ export default function ReadyScreen() {
               done={laptop !== undefined}
             />
           </View>
-          <Button title={t("setup.openDashboard")} trailingIcon="arrow-right" onPress={finishOnboarding} />
+          <Button
+            title={t("practice.title")}
+            trailingIcon="arrow-right"
+            onPress={() => router.navigate("/setup/how-it-works")}
+          />
         </>
       }
     >

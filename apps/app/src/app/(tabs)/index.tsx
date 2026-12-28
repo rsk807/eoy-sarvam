@@ -22,6 +22,7 @@ import { useSuggestion } from "@/suggestion";
 import { TabPage } from "@/tab-bar";
 import { clockText, useEverySecond } from "@/time";
 import { useTodos } from "@/todos";
+import { useStop } from "@/tour-stops";
 import { COINS, Icon, SmallButton } from "@/ui";
 import { useGlassWait, useGlassesText, useTargetGlasses } from "@/water";
 import { cardPlace } from "@/water-float";
@@ -176,13 +177,14 @@ function BreakButton({ me }: { me: Me }) {
 
 function NextUp({ me }: { me: Me }) {
   const suggestion = useSuggestion();
+  const stop = useStop("next");
   if (!suggestion) {
     return <View style={{ height: ART.height }} />;
   }
   const { art, note, title, action, onPress } = suggestion;
   return (
     <Rise order={3}>
-      <View className="flex-row items-center gap-5">
+      <View ref={stop} className="flex-row items-center gap-5">
         <Pressable accessible={false} onPress={onPress} className="active:opacity-80">
           <View
             className="overflow-hidden rounded-lg bg-sand"
@@ -248,6 +250,7 @@ function WaterCard({ glasses }: { glasses: number }) {
     );
   return (
     <Pressable
+      ref={useStop("water")}
       accessible={false}
       onPress={open}
       className={`flex-1 gap-2 overflow-hidden p-3 active:opacity-70 ${CARD}`}
