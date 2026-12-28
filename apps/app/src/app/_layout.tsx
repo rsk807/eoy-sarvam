@@ -149,6 +149,7 @@ export default function RootLayout() {
                 <Stack.Screen name="agent-finished" options={{ animation: "fade" }} />
                 <Stack.Screen name="notifications" />
                 <Stack.Screen name="how-it-works" options={{ animation: "fade" }} />
+                <Stack.Screen name="about" />
                 <Stack.Screen name="week" />
                 <Stack.Screen name="glass-size" options={SHEET} />
               </Stack.Protected>
