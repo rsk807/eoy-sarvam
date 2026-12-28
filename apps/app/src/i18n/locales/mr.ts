@@ -124,16 +124,12 @@ export const mr: Dictionary = {
     handleRules: "3 ते 20 अक्षरे, अंक किंवा _",
     createAccount: "अकाउंट तयार करा",
     signIn: "पासकीने साइन इन करा",
-    splashText: "तुमचा AI एजंट बनवत असताना तुम्ही तल्लख राहा",
-    splashCheck: "सेशन आणि लॅपटॉप एजंट तपासत आहे",
-    companion: "Android साथी ॲप",
     openApp: "{{app}} उघडा",
     locked: "लॉक आहे",
   },
   update: {
     downloading: "अपडेट डाउनलोड होत आहे",
     checking: "अपडेट तपासत आहोत",
-    moment: "एक क्षण थांबा",
   },
   meet: {
     hello: "हाय, मी Dopify. तुमच्या फोनची काळजी घेणं हे माझं काम.",

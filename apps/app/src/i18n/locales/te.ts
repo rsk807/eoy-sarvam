@@ -124,16 +124,12 @@ export const te: Dictionary = {
     handleRules: "3 నుంచి 20 అక్షరాలు, నంబర్లు లేదా _",
     createAccount: "అకౌంట్ క్రియేట్ చేయండి",
     signIn: "పాస్‌కీతో సైన్ ఇన్ చేయండి",
-    splashText: "AI ఏజెంట్ పని చేస్తుంటే మీరు చురుగ్గా ఉండండి",
-    splashCheck: "సెషన్ మరియు ల్యాప్‌టాప్ ఏజెంట్‌ను చెక్ చేస్తోంది",
-    companion: "Android కంపానియన్",
     openApp: "{{app}} ఓపెన్ చేయండి",
     locked: "లాక్‌లో ఉంది",
   },
   update: {
     downloading: "అప్‌డేట్ డౌన్‌లోడ్ అవుతోంది",
     checking: "అప్‌డేట్‌లు చెక్ చేస్తోంది",
-    moment: "ఒక్క క్షణం",
   },
   meet: {
     hello: "హాయ్, నేను Dopify. మీ ఫోన్‌ను చూసుకోవడం నా పని.",

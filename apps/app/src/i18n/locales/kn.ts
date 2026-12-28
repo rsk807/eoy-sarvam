@@ -124,16 +124,12 @@ export const kn: Dictionary = {
     handleRules: "3 ರಿಂದ 20 ಅಕ್ಷರಗಳು, ಸಂಖ್ಯೆಗಳು ಅಥವಾ _",
     createAccount: "ಖಾತೆ ತೆರೆಯಿರಿ",
     signIn: "ಪಾಸ್‌ಕೀಯಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ",
-    splashText: "AI ಏಜೆಂಟ್ ಕೆಲಸ ಮಾಡಲಿ, ನೀವು ಚುರುಕಾಗಿರಿ",
-    splashCheck: "ಸೆಷನ್ ಮತ್ತು ಲ್ಯಾಪ್‌ಟಾಪ್ ಏಜೆಂಟ್ ಚೆಕ್ ಆಗುತ್ತಿದೆ",
-    companion: "Android ಜೊತೆಗಾರ ಆ್ಯಪ್",
     openApp: "{{app}} ತೆರೆಯಿರಿ",
     locked: "ಲಾಕ್ ಆಗಿದೆ",
   },
   update: {
     downloading: "ಅಪ್‌ಡೇಟ್ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ",
     checking: "ಅಪ್‌ಡೇಟ್‌ಗಳಿಗಾಗಿ ಚೆಕ್ ಮಾಡುತ್ತಿದೆ",
-    moment: "ಒಂದು ಕ್ಷಣ",
   },
   meet: {
     hello: "ಹಾಯ್, ನಾನು Dopify. ನಿಮ್ಮ ಫೋನ್ ನೋಡಿಕೊಳ್ಳುತ್ತೇನೆ.",

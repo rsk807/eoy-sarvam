@@ -124,16 +124,12 @@ export const bn: Dictionary = {
     handleRules: "3 থেকে 20টা লেটার, নাম্বার বা _",
     createAccount: "অ্যাকাউন্ট বানান",
     signIn: "পাসকি দিয়ে সাইন ইন করুন",
-    splashText: "AI এজেন্ট কাজ করুক, আপনি শার্প থাকুন",
-    splashCheck: "সেশন আর ল্যাপটপের এজেন্ট চেক করা হচ্ছে",
-    companion: "Android সঙ্গী অ্যাপ",
     openApp: "{{app}} খুলুন",
     locked: "লক করা আছে",
   },
   update: {
     downloading: "আপডেট ডাউনলোড হচ্ছে",
     checking: "আপডেট চেক হচ্ছে",
-    moment: "একটু অপেক্ষা করুন",
   },
   meet: {
     hello: "হাই, আমি Dopify। আপনার ফোনের খেয়াল রাখি।",

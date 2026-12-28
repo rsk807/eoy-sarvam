@@ -117,16 +117,12 @@ export const en = {
     handleRules: "3 to 20 letters, numbers or _",
     createAccount: "Create account",
     signIn: "Sign in with passkey",
-    splashText: "Stay sharp while your AI agent builds",
-    splashCheck: "Checking session & laptop agent",
-    companion: "Android Companion",
     openApp: "Open {{app}}",
     locked: "Locked",
   },
   update: {
     downloading: "Downloading update",
     checking: "Checking for updates",
-    moment: "Just a moment",
   },
   meet: {
     hello: "Hey, I'm Dopify. I look after your phone.",

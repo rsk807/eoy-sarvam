@@ -9,7 +9,7 @@ import { ALL_ON, NIGHT, NO_TIMER } from "@/reminders";
 import type { QuietHours, ReminderKind, ReminderSwitches, TodoTimes, WaterTimer } from "@/reminders";
 
 /** The same in every language. */
-export const APP_NAME = "Stop Procrastinating";
+export const APP_NAME = "Dopify";
 
 export const APPS = [
   { id: "com.instagram.android", name: "Instagram" },

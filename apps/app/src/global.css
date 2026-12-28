@@ -78,6 +78,9 @@
   --color-night: #090b10;
   --color-night-card: #13161f;
   --color-night-text: #f8fafc;
+  /* The green of the cat, the same in both themes. */
+  --color-brand: #6eda1a;
+  --color-on-brand: #0b1a05;
 
   --font-headline: "BricolageGrotesque_700Bold";
   --font-title: "BricolageGrotesque_600SemiBold";

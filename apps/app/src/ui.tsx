@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Circle } from "react-native-svg";
 import { withUniwind } from "uniwind";
 
 import { useColor } from "@/colors";
@@ -50,42 +50,6 @@ export function Icon({
 }) {
   const Glyph = ICONS[name];
   return <Glyph size={size} color={useColor(color)} strokeWidth={strokeWidth} />;
-}
-
-export function Logo({ size }: { size: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 256 256">
-      <Defs>
-        <LinearGradient id="tile" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#191D29" />
-          <Stop offset="1" stopColor="#0B0D13" />
-        </LinearGradient>
-        <LinearGradient id="spark" x1="130" y1="114" x2="196" y2="56" gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#6C8CFF" />
-          <Stop offset="1" stopColor="#2DD4BF" />
-        </LinearGradient>
-      </Defs>
-      <Rect width="256" height="256" rx="60" fill="url(#tile)" />
-      <Rect
-        x="2"
-        y="2"
-        width="252"
-        height="252"
-        rx="58"
-        stroke="#FFFFFF"
-        strokeOpacity={0.12}
-        strokeWidth="2"
-        fill="none"
-      />
-      <Rect x="74" y="64" width="32" height="128" rx="16" fill="#F3F5F8" />
-      <Rect x="132" y="132" width="32" height="60" rx="16" fill="#F3F5F8" opacity="0.4" />
-      <Path
-        d="M132 106L172 66C177 61 186 64.5 186 71.5V106C186 111.5 181.5 116 176 116H142C136.5 116 132 111.5 132 106Z"
-        fill="url(#spark)"
-      />
-      <Path d="M136 122L168 90" stroke="#0B0D13" strokeWidth="6" strokeLinecap="round" />
-    </Svg>
-  );
 }
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);

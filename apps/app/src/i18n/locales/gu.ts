@@ -124,16 +124,12 @@ export const gu: Dictionary = {
     handleRules: "3 થી 20 અક્ષર, આંકડા કે _",
     createAccount: "એકાઉન્ટ બનાવો",
     signIn: "પાસકીથી સાઈન ઇન કરો",
-    splashText: "AI એજન્ટ કામ કરે ત્યારે તમે ફોકસમાં રહો",
-    splashCheck: "સેશન અને લેપટોપનો AI એજન્ટ ચેક કરી રહ્યા છીએ",
-    companion: "Android સાથી એપ",
     openApp: "{{app}} ખોલો",
     locked: "લોક છે",
   },
   update: {
     downloading: "અપડેટ ડાઉનલોડ થઈ રહ્યું છે",
     checking: "અપડેટ ચેક કરી રહ્યા છીએ",
-    moment: "બસ થોડી વાર",
   },
   meet: {
     hello: "હાય, હું Dopify છું. તમારા ફોનનું ધ્યાન રાખું છું.",

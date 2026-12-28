@@ -283,8 +283,52 @@ const useArm = (arm: NonNullable<Pose["arm"]>, moving: boolean) => {
   return useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.get()}deg` }, { scale: reach.get() }] }));
 };
 
+type CatProps = Pose & {
+  width: number;
+  /** It hops each time this number changes. */
+  hops?: number;
+};
+
+/** The app icon. */
+export function Logo({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="128 139 745 745">
+      <Rect x={128} y={139} width={745} height={745} fill={DARK} />
+      <G fill="#93EC2F">
+        <Path d="M728.5 309.5L713 361A12 12 0 0 0 735 372L761 325C768 312 757 298 744 298C735 298 730 303 728.5 309.5Z" />
+        <Path d="M795 348L751.5 386.5A11.7 11.7 0 0 0 765 405.5L814 377A17.3 17.3 0 0 0 795 348Z" />
+        <Path d="M770 424L811 420A14.4 14.4 0 0 1 811 448.7L770 444A10.1 10.1 0 0 1 770 424Z" />
+      </G>
+      {ARM}
+      {BODY}
+      {HEAD}
+      {LAUGH}
+      {LEFT_EYE}
+      {RIGHT_EYE}
+    </Svg>
+  );
+}
+
+/** Only the head, the same picture as cat-head.png. Drawn, because loading a picture takes a moment. */
+export function CatHead({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="169 186 560 560">
+      {HEAD}
+      {LAUGH}
+      {LEFT_EYE}
+      {RIGHT_EYE}
+    </Svg>
+  );
+}
+
 /** Our mascot. It breathes, blinks and waves by itself, and moves into each new pose. */
-export function Cat({
+export function Cat(props: CatProps) {
+  return <MovingCat {...props} moving={useIsFocused()} />;
+}
+
+/** The same cat outside a screen, where nothing tells it whether people can see it. */
+export function MovingCat({
+  moving,
   width,
   eyes = "open",
   smile = true,
@@ -292,12 +336,7 @@ export function Cat({
   holds,
   tilt = 0,
   hops = 0,
-}: Pose & {
-  width: number;
-  /** It hops each time this number changes. */
-  hops?: number;
-}) {
-  const moving = useIsFocused();
+}: CatProps & { moving: boolean }) {
   const unit = width / CAT.width;
   const around = (x: number, y: number) => ({
     transformOrigin: [(x - SHEET.x) * unit, (y - SHEET.y) * unit, 0],

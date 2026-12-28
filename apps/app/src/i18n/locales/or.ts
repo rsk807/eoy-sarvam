@@ -124,16 +124,12 @@ export const or: Dictionary = {
     handleRules: "3 ରୁ 20 ଅକ୍ଷର, ସଂଖ୍ୟା କିମ୍ବା _",
     createAccount: "ଆକାଉଣ୍ଟ ବନାନ୍ତୁ",
     signIn: "ପାସକିରେ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ",
-    splashText: "AI ଏଜେଣ୍ଟ କାମ କରୁ, ଆପଣ ସଜାଗ ରୁହନ୍ତୁ",
-    splashCheck: "ସେସନ୍ ଓ ଲାପଟପ୍ ଏଜେଣ୍ଟ ଯାଞ୍ଚ ହେଉଛି",
-    companion: "Android ସାଥୀ ଆପ୍",
     openApp: "{{app}} ଖୋଲନ୍ତୁ",
     locked: "ଲକ୍ ଅଛି",
   },
   update: {
     downloading: "ଅପଡେଟ୍ ଡାଉନଲୋଡ୍ ହେଉଛି",
     checking: "ଅପଡେଟ୍ ଚେକ୍ ହେଉଛି",
-    moment: "ଟିକେ ଅପେକ୍ଷା କରନ୍ତୁ",
   },
   meet: {
     hello: "ହାଏ, ମୁଁ Dopify। ଆପଣଙ୍କ ଫୋନର ଯତ୍ନ ନିଏ।",

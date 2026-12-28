@@ -2,7 +2,8 @@ import { useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
-import { Icon, Logo } from "@/ui";
+import { Logo } from "@/cat";
+import { Icon } from "@/ui";
 import type { IconName } from "@/ui";
 
 /** The type scale in the Stitch design. */
