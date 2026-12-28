@@ -297,7 +297,7 @@ function WeekRow() {
       className={`active:opacity-70 ${CARD}`}
     >
       <Row first>
-        <Icon name="chart-no-axes-column" size={22} />
+        <Icon name="chart-no-axes-combined" size={22} />
         <RowText title={t("week.title")} note={t(data?.week === null ? "week.firstCard" : "week.rowNote")} />
         <Icon name="arrow-right" color="ink-soft" />
       </Row>
