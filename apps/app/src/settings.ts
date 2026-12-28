@@ -46,6 +46,7 @@ const QUIET_HOURS = "quiet-hours";
 const TODO_TIMES = "todo-times";
 const LAST_GLASS = "last-glass";
 const BREAK_WARNING = "break-warning";
+const AGENT_ALERT = "agent-alert";
 const WATER_TIMER = "water-timer";
 const GLASS_ML = "glass-ml";
 const GLASS_ASKED = "glass-asked";
@@ -163,6 +164,9 @@ type Settings = {
   /** Tells them when one minute of a break is left. */
   breakWarning: boolean;
   setBreakWarning: (on: boolean) => void;
+  /** Tells them when a long run of the agent is over. */
+  agentAlert: boolean;
+  setAgentAlert: (on: boolean) => void;
   /** When to remind them of a to-do, for the ones they picked a time for. */
   todoTimes: TodoTimes;
   setTodoTime: (id: string, minutes: number) => void;
@@ -230,6 +234,11 @@ export const useSettings = create<Settings>((set, get) => ({
   setBreakWarning: (breakWarning) => {
     storage.set(BREAK_WARNING, breakWarning);
     set({ breakWarning });
+  },
+  agentAlert: storage.getBoolean(AGENT_ALERT) ?? true,
+  setAgentAlert: (agentAlert) => {
+    storage.set(AGENT_ALERT, agentAlert);
+    set({ agentAlert });
   },
   todoTimes: readSaved(TODO_TIMES, todoTimesSchema) ?? {},
   setTodoTime: (id, minutes) => {
@@ -302,6 +311,7 @@ export const useSettings = create<Settings>((set, get) => ({
       reminders: ALL_ON,
       quietHours: NIGHT,
       breakWarning: true,
+      agentAlert: true,
       todoTimes: {},
       lastGlassAt: undefined,
       waterTimer: NO_TIMER,

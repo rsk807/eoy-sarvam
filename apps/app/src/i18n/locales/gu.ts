@@ -316,6 +316,9 @@ export const gu: Dictionary = {
     breakWarning: "1 મિનિટ બાકી",
     breakWarningNote: "ઍપ ફરી લૉક થાય તે પહેલાં",
     breakWarningText: "હવે પૂરું કરવાનો સારો સમય છે.",
+    laptop: "લેપટોપ",
+    agent: "Claude નું કામ પૂરું",
+    agentNote: "તમારા લેપટોપ પર લાંબા રન પછી",
     quietHours: "શાંત સમય",
     quietTitle: "રાત્રે શાંત રહો",
     quietNote: "બ્લોકિંગ ચાલુ જ રહે છે",
@@ -494,6 +497,8 @@ export const gu: Dictionary = {
     runsOnly: "સમય ફક્ત લોક કરેલી એપ્સમાં જ ચાલે છે, પછી એ પોતાની જાતે લોક થઈ જાય છે.",
   },
   recap: {
+    alertTitle: "Claude નું કામ {{minutes}} મિનિટમાં પૂરું થયું",
+    alertText: "મિનિટનો ભાવ ફરી સામાન્ય છે.",
     finished: "Claude નું કામ પૂરું થયું.",
     timing: "સરસ ટાઈમિંગ.",
     empty: "હજી સુધી કોઈ રન પૂરો થયો નથી",

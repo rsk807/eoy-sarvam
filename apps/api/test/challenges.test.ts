@@ -46,6 +46,9 @@ const live: Live = {
   endSoon: (userId) => {
     ending.push(userId);
   },
+  isConnected: () => true,
+  agentFinished: () => undefined,
+  agentStarted: () => undefined,
 };
 const ai: Ai = {
   speak: unused,

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { AppState } from "react-native";
 
 import { useMe } from "@/me";
-import { applyPlan, cancelReminders, reminderIn } from "@/notifications";
+import { applyPlan, cancelReminders, isAgentAlert, reminderIn } from "@/notifications";
 import { planReminders } from "@/reminders";
 import { useSettings } from "@/settings";
 import { useTodos } from "@/todos";
@@ -43,12 +43,18 @@ const usePlan = () => {
   }, [openedAt, me, todos, goal, lastGlassAt, switches, todoTimes, timer, quiet, t]);
 };
 
-/** Opens what the reminder was about, also when the tap started the app. */
+/** Opens what the notification was about, also when the tap started the app. */
 const useTaps = () => {
   const router = useRouter();
   const response = useLastNotificationResponse();
   useEffect(() => {
-    const reminder = response ? reminderIn(response.notification.request) : undefined;
+    const request = response?.notification.request;
+    if (request && isAgentAlert(request)) {
+      clearLastNotificationResponse();
+      router.navigate("/agent-finished");
+      return;
+    }
+    const reminder = request ? reminderIn(request) : undefined;
     if (!reminder) {
       return;
     }

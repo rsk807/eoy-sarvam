@@ -316,6 +316,9 @@ export const pa: Dictionary = {
     breakWarning: "1 ਮਿੰਟ ਬਾਕੀ",
     breakWarningNote: "ਐਪਾਂ ਦੁਬਾਰਾ ਲਾਕ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ",
     breakWarningText: "ਹੁਣ ਸਮੇਟਣ ਦਾ ਚੰਗਾ ਸਮਾਂ ਹੈ।",
+    laptop: "ਲੈਪਟਾਪ",
+    agent: "Claude ਦਾ ਕੰਮ ਪੂਰਾ",
+    agentNote: "ਤੁਹਾਡੇ ਲੈਪਟਾਪ 'ਤੇ ਲੰਬੇ ਰਨ ਤੋਂ ਬਾਅਦ",
     quietHours: "ਸ਼ਾਂਤ ਸਮਾਂ",
     quietTitle: "ਰਾਤ ਨੂੰ ਸ਼ਾਂਤ ਰਹੋ",
     quietNote: "ਬਲੌਕਿੰਗ ਚੱਲਦੀ ਰਹਿੰਦੀ ਹੈ",
@@ -494,6 +497,8 @@ export const pa: Dictionary = {
     runsOnly: "ਸਮਾਂ ਸਿਰਫ਼ ਲਾਕ ਕੀਤੀਆਂ ਐਪਾਂ ਵਿੱਚ ਚੱਲਦਾ ਹੈ, ਫਿਰ ਉਹ ਆਪੇ ਲਾਕ ਹੋ ਜਾਂਦੀਆਂ ਹਨ।",
   },
   recap: {
+    alertTitle: "Claude ਨੇ {{minutes}} ਮਿੰਟ ਵਿੱਚ ਕੰਮ ਪੂਰਾ ਕੀਤਾ",
+    alertText: "ਮਿੰਟਾਂ ਦੀ ਕੀਮਤ ਵਾਪਸ ਆਮ ਹੋ ਗਈ ਹੈ।",
     finished: "Claude ਨੇ ਕੰਮ ਪੂਰਾ ਕਰ ਲਿਆ।",
     timing: "ਵਧੀਆ ਟਾਈਮਿੰਗ।",
     empty: "ਹਾਲੇ ਕੋਈ ਰਨ ਪੂਰਾ ਨਹੀਂ ਹੋਇਆ",

@@ -50,7 +50,7 @@ beforeEach(async () => {
 });
 afterEach(() => server.stop(true));
 
-type Message = { id: number; type: "left" | "challenge" | "end" };
+type Message = { id: number; type: "left" | "challenge" | "end" | "agentFinished" | "agentStarted" };
 /** A phone that answers each message with what `reply` returns, or not at all. */
 const open = async (reply: (message: Message) => object | undefined) => {
   const messages: Array<Message> = [];
@@ -140,4 +140,17 @@ test("the last seconds end on the server's clock", async () => {
   expect(messages).toEqual([]);
   await Bun.sleep(40);
   expect(messages).toMatchObject([{ type: "end" }]);
+});
+
+test("news about the agent reaches a phone that is connected", async () => {
+  expect(live.isConnected(userId)).toBe(false);
+  const { messages } = await open(() => undefined);
+  expect(live.isConnected(userId)).toBe(true);
+  const run = { id: "1", seconds: 840, endedAt: NOW.toISOString() };
+  live.agentFinished(userId, run);
+  live.agentStarted(userId);
+  live.agentStarted("someone else");
+  await Bun.sleep(20);
+  expect(messages).toHaveLength(2);
+  expect(messages).toMatchObject([{ type: "agentFinished", run }, { type: "agentStarted" }]);
 });

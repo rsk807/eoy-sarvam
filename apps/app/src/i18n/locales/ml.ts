@@ -316,6 +316,9 @@ export const ml: Dictionary = {
     breakWarning: "1 മിനിറ്റ് ബാക്കി",
     breakWarningNote: "ആപ്പുകൾ വീണ്ടും ലോക്ക് ആകുന്നതിന് മുമ്പ്",
     breakWarningText: "നിർത്താൻ നല്ല സമയമാണ്.",
+    laptop: "ലാപ്ടോപ്പ്",
+    agent: "Claude ജോലി തീർത്തു",
+    agentNote: "നിങ്ങളുടെ ലാപ്ടോപ്പിലെ നീണ്ട റണ്ണിന് ശേഷം",
     quietHours: "നിശ്ശബ്ദ സമയം",
     quietTitle: "രാത്രി നിശ്ശബ്ദം",
     quietNote: "ബ്ലോക്കിംഗ് തുടർന്നും പ്രവർത്തിക്കും",
@@ -494,6 +497,8 @@ export const ml: Dictionary = {
     runsOnly: "ബ്ലോക്ക് ചെയ്ത ആപ്പുകളിൽ മാത്രമേ സമയം ഓടൂ, പിന്നെ അവ സ്വയം ലോക്ക് ആകും.",
   },
   recap: {
+    alertTitle: "Claude {{minutes}} മിനിറ്റിൽ ജോലി തീർത്തു",
+    alertText: "മിനിറ്റുകൾക്ക് വീണ്ടും സാധാരണ വിലയാണ്.",
     finished: "Claude ജോലി തീർത്തു.",
     timing: "നല്ല ടൈമിങ്.",
     empty: "ഇതുവരെ റൺ പൂർത്തിയായിട്ടില്ല",

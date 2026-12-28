@@ -316,6 +316,9 @@ export const or: Dictionary = {
     breakWarning: "1 ମିନିଟ୍ ବାକି",
     breakWarningNote: "ଆପ୍ ପୁଣି ଲକ୍ ହେବା ଆଗରୁ",
     breakWarningText: "ଏବେ ଶେଷ କରିବାର ଭଲ ସମୟ।",
+    laptop: "ଲାପଟପ୍",
+    agent: "Claude ର କାମ ସରିଲା",
+    agentNote: "ଆପଣଙ୍କ ଲାପଟପ୍‌ରେ ଲମ୍ବା ରନ୍ ପରେ",
     quietHours: "ଶାନ୍ତ ସମୟ",
     quietTitle: "ରାତିରେ ଶାନ୍ତ ରୁହନ୍ତୁ",
     quietNote: "ବ୍ଲକିଂ ଚାଲୁ ରହିବ",
@@ -494,6 +497,8 @@ export const or: Dictionary = {
     runsOnly: "ସମୟ କେବଳ ବ୍ଲକ୍ ହୋଇଥିବା ଆପ୍‌ରେ ଚାଲେ, ପରେ ସେଗୁଡ଼ିକ ଆପେ ଆପେ ଲକ୍ ହୋଇଯାଏ।",
   },
   recap: {
+    alertTitle: "Claude ର କାମ {{minutes}} ମିନିଟ୍‌ରେ ସରିଲା",
+    alertText: "ମିନିଟର ଦାମ ପୁଣି ସାଧାରଣ ହୋଇଗଲା।",
     finished: "Claude ର କାମ ସରିଗଲା।",
     timing: "ବଢ଼ିଆ ଟାଇମିଂ।",
     empty: "ଏବେ ପର୍ଯ୍ୟନ୍ତ କୌଣସି ରନ୍ ସରିନାହିଁ",
