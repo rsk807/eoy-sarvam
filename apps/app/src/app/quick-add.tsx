@@ -35,7 +35,7 @@ const ACTIONS: Array<Array<Action>> = [
   ],
   [
     { title: "quickAdd.gym", icon: "dumbbell", currency: "strength", to: "/gym" },
-    { title: "quickAdd.family", icon: "phone", currency: "charisma" },
+    { title: "quickAdd.family", icon: "phone", currency: "charisma", to: "/call" },
   ],
 ];
 
@@ -108,6 +108,15 @@ function WaterTile({ water: { drink, isPending, isSuccess } }: { water: ReturnTy
   );
 }
 
+function CallPill() {
+  const { data: me } = useMe();
+  return me ? (
+    <CoinPill currency="charisma" points={me.calls.paid < me.calls.limit ? me.calls.reward : 0} capped />
+  ) : (
+    <CoinPill currency="charisma" />
+  );
+}
+
 /** How long the session has been running, or what it pays when there is none. */
 function GymPill({ status }: { status: GymStatus }) {
   const { t } = useTranslation();
@@ -161,7 +170,9 @@ export default function QuickAddScreen() {
                   color={COINS[currency].color}
                   soft={COINS[currency].soft}
                   pill={
-                    title === "quickAdd.gym" && gym ? (
+                    title === "quickAdd.family" ? (
+                      <CallPill />
+                    ) : title === "quickAdd.gym" && gym ? (
                       <GymPill status={gym} />
                     ) : to ? (
                       <CoinPill currency={currency} {...(points !== undefined && { points })} />

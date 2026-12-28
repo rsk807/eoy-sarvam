@@ -87,7 +87,7 @@ export const ledger = pgTable(
     currency: currencyEnum().notNull(),
     amount: integer().notNull(),
     reason: text({
-      enum: ["water", "read", "quiz", "unlock", "todo", "maths", "challenge", "gym"],
+      enum: ["water", "read", "quiz", "unlock", "todo", "maths", "challenge", "gym", "call"],
     }).notNull(),
     /** Made by the phone, so a retried request cannot count twice. */
     key: text().notNull(),

@@ -17,6 +17,8 @@ import { describeError } from "./describe-error";
 import {
   BASE_PRICES,
   BOARDS,
+  CALLS_PAID_DAILY,
+  CALL_REWARD,
   CHALLENGE_REWARD,
   CURRENCIES,
   MATHS_LEVELS,
@@ -56,12 +58,14 @@ import { bearerToken, createPairingCode, createToken, hashToken } from "./tokens
 import {
   buyUnlock,
   countGlasses,
+  countPaidCalls,
   findUnlock,
   getActiveDays,
   getBalances,
   getEarnedBetween,
   getRecentEarnings,
   hasEmergencyPass,
+  logCall,
   logWater,
   takeEmergencyPass,
 } from "./wallet";
@@ -238,10 +242,11 @@ export const createApp = (
       .get("/me", phone, async (c) => {
         const user = c.get("user");
         const now = clock();
-        const [balances, glasses, activeDays, recent, agent, emergencyPass, sharing, paired] =
+        const [balances, glasses, paidCalls, activeDays, recent, agent, emergencyPass, sharing, paired] =
           await Promise.all([
             getBalances(db, user.id),
             countGlasses(db, user.id, dayOf(now)),
+            countPaidCalls(db, user.id, dayOf(now)),
             getActiveDays(db, user.id),
             getRecentEarnings(db, user.id),
             getAgent(db, user.id, now),
@@ -261,6 +266,7 @@ export const createApp = (
           priceMultiplier: current.working ? WORKING_MULTIPLIER : 1,
           sharing,
           water: { glasses, cap: WATER_DAILY_CAP },
+          calls: { reward: CALL_REWARD, paid: paidCalls, limit: CALLS_PAID_DAILY },
           streak: streakOf(activeDays, now),
           activeDays: activeDays.slice(0, 7),
           today: dayOf(now),
@@ -394,6 +400,11 @@ export const createApp = (
 
       .post("/water", phone, zValidator("json", z.object({ key })), async (c) =>
         c.json(await logWater(db, c.get("user").id, c.req.valid("json").key, clock())),
+      )
+
+      // Strict: who they called, when and for how long stays on the phone, so a request with more in it is refused.
+      .post("/calls", phone, zValidator("json", z.strictObject({ key })), async (c) =>
+        c.json(await logCall(db, c.get("user").id, c.req.valid("json").key, clock()), 200),
       )
 
       .post(
