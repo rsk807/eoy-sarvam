@@ -24,7 +24,8 @@ const CARD = { width: 360, height: 640 };
 const COLUMN = CARD.width / 7;
 /** Where the mountains stand. */
 const BASE = 477;
-const HIGHEST = 155;
+/** Its flag stays below three lines of text. */
+const HIGHEST = 122;
 /** The highest one in a flat week. */
 const HILL = 20;
 const CYCLIST = 70;
@@ -74,9 +75,9 @@ function Mountains({
           fill={ink}
         />
       ) : null}
-      {/* The low ones stand in front, or the high ones would hide them. */}
-      {peaks
-        .toSorted((one, other) => other.height - one.height)
+      {/* The low ones stand in front, or the high ones would hide them. The phone has no toSorted. */}
+      {[...peaks]
+        .sort((one, other) => other.height - one.height)
         .map((peak) => (
           <G key={peak.x}>
             <Path d={outlineOf(peak)} fill={color} />
