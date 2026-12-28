@@ -83,6 +83,10 @@
   --color-night: #090b10;
   --color-night-card: #13161f;
   --color-night-text: #f8fafc;
+  --color-night-soft: #a3adbd;
+  --color-night-line: #2b3347;
+  --color-night-good: #7ee787;
+  --color-night-accent: #ffc04a;
   /* The green of the cat, the same in both themes. */
   --color-brand: #6eda1a;
   --color-brand-deep: #3f9a0c;

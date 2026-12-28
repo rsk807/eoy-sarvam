@@ -14,6 +14,7 @@ export type ColorName =
   | "scrim"
   | "night"
   | "night-text"
+  | "night-good"
   | "mind"
   | "health"
   | "strength"

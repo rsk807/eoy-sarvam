@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { BackButton, TYPE } from "@/design";
 import { Fill } from "@/motion";
@@ -50,7 +51,8 @@ export function StepHeader({
 export function SetupPage({ children }: { children: ReactNode }) {
   return (
     <SafeArea className="flex-1 bg-canvas">
-      <ScrollView
+      <KeyboardAwareScrollView
+        bottomOffset={24}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           flexGrow: 1,
@@ -61,7 +63,7 @@ export function SetupPage({ children }: { children: ReactNode }) {
         }}
       >
         {children}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </SafeArea>
   );
 }

@@ -32,7 +32,7 @@ const TABS = [
   { name: "index", icon: "house" },
   { name: "tasks", icon: "list-todo" },
   { name: "friends", icon: "users" },
-  { name: "profile", icon: "user" },
+  { name: "profile", icon: "cat" },
 ] as const;
 
 type TabState = { index: number; routes: ReadonlyArray<{ key: string; name: string }> };

@@ -7,6 +7,8 @@ export const READING_REWARD = 2;
 export const GYM_REWARD = 4;
 export const CALL_REWARD = 1;
 export const TODO_REWARD = 2;
+/** Everything pays this many times as much while the agent works. */
+export const WORKING_MULTIPLIER = 2;
 export const BREAK_EXAMPLE = { minutes: 5, health: 2, mind: 2 };
 /** Right answers out of four. */
 export const QUIZ_PASS = 3;

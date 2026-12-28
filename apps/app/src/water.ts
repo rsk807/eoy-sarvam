@@ -14,9 +14,9 @@ export const useGlassesText = () => {
   return (glasses: number) => t("units.liters", { liters: Number(((glasses * glassMl) / 1000).toFixed(2)) });
 };
 
-/** The daily goal for their weight and their glass, as far as they have filled those in. */
+/** The daily goal they chose or that suits their weight, in glasses of their size. */
 export const useTargetGlasses = () =>
-  useSettings(({ gym, glassMl }) => waterGoal(gym?.weight, glassMl).glasses);
+  useSettings(({ gym, glassMl, waterLiters }) => waterGoal(gym?.weight, glassMl, waterLiters).glasses);
 
 /** Asks once how big their glass is. Skipping it counts as an answer. */
 export const useAskGlassSize = () => {

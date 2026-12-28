@@ -12,6 +12,7 @@ import BookOpenIcon from "lucide-react-native/icons/book-open";
 import BookmarkIcon from "lucide-react-native/icons/bookmark";
 import BookmarkCheckIcon from "lucide-react-native/icons/bookmark-check";
 import CameraIcon from "lucide-react-native/icons/camera";
+import CatIcon from "lucide-react-native/icons/cat";
 import ChartNoAxesCombinedIcon from "lucide-react-native/icons/chart-no-axes-combined";
 import CheckIcon from "lucide-react-native/icons/check";
 import ChevronDownIcon from "lucide-react-native/icons/chevron-down";
@@ -45,6 +46,7 @@ import PhoneIcon from "lucide-react-native/icons/phone";
 import PlayIcon from "lucide-react-native/icons/play";
 import PlusIcon from "lucide-react-native/icons/plus";
 import SearchIcon from "lucide-react-native/icons/search";
+import SendIcon from "lucide-react-native/icons/send";
 import ShieldIcon from "lucide-react-native/icons/shield";
 import ShieldCheckIcon from "lucide-react-native/icons/shield-check";
 import ShieldOffIcon from "lucide-react-native/icons/shield-off";
@@ -73,6 +75,7 @@ export const ICONS = {
   bookmark: BookmarkIcon,
   "bookmark-check": BookmarkCheckIcon,
   camera: CameraIcon,
+  cat: CatIcon,
   "chart-no-axes-combined": ChartNoAxesCombinedIcon,
   check: CheckIcon,
   "chevron-down": ChevronDownIcon,
@@ -106,6 +109,7 @@ export const ICONS = {
   play: PlayIcon,
   plus: PlusIcon,
   search: SearchIcon,
+  send: SendIcon,
   shield: ShieldIcon,
   "shield-check": ShieldCheckIcon,
   "shield-off": ShieldOffIcon,

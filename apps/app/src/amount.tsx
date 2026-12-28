@@ -36,7 +36,7 @@ export function Amount({
   };
   return (
     <View className="gap-3">
-      <View accessibilityRole="radiogroup" accessibilityLabel={label} className="flex-row flex-wrap gap-2">
+      <View accessibilityRole="radiogroup" accessibilityLabel={label} className="flex-row flex-wrap gap-1.5">
         {options.map((option) => {
           const chosen = option.value === value;
           return (
@@ -48,7 +48,7 @@ export function Amount({
                 setTyped(undefined);
                 onChange(option.value);
               }}
-              className={`min-h-12 min-w-12 items-center justify-center rounded-full px-3 active:opacity-70 ${chosen ? "bg-ink" : "bg-sand"}`}
+              className={`min-h-12 min-w-12 items-center justify-center rounded-full px-2.5 active:opacity-70 ${chosen ? "bg-ink" : "bg-sand"}`}
             >
               <Text className={`font-label text-[15px] leading-5 ${chosen ? "text-on-ink" : "text-ink"}`}>
                 {option.label}
