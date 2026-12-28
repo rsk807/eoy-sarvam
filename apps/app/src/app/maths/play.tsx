@@ -3,8 +3,9 @@ import { ImpactFeedbackStyle, NotificationFeedbackType, impactAsync, notificatio
 import { Redirect, useLocalSearchParams, usePreventRemove, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, Alert, ScrollView, Text, View } from "react-native";
+import { AccessibilityInfo, ScrollView, Text, View } from "react-native";
 
+import { ask } from "@/ask";
 import { BackButton, RoundButton, TYPE, useGoBack } from "@/design";
 import { Emoji } from "@/emoji";
 import { isLevel, limitText, spoken, timeText, useFinishRound, useStartRound } from "@/maths";
@@ -187,17 +188,16 @@ function Game({ round, onAgain }: { round: Round; onAgain: () => void }) {
   const problem = problems[answers.length];
 
   usePreventRemove(!finish.data && !leaving, ({ repeat }) =>
-    Alert.alert(t("maths.leaveTitle"), t("maths.leaveText"), [
-      { text: t("maths.stay"), style: "cancel" },
-      {
-        text: t("maths.leave"),
-        style: "destructive",
-        onPress: () => {
-          setLeaving(true);
-          repeat();
-        },
+    ask({
+      title: t("maths.leaveTitle"),
+      text: t("maths.leaveText"),
+      stay: t("maths.stay"),
+      go: t("maths.leave"),
+      onGo: () => {
+        setLeaving(true);
+        repeat();
       },
-    ]),
+    }),
   );
 
   if (finish.data) {

@@ -22,6 +22,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { AppLock } from "@/app-lock";
+import { Ask } from "@/ask";
 import { syncBlocker, syncWords } from "@/blocker";
 import { sendCalls } from "@/claims";
 import { useColor } from "@/colors";
@@ -163,6 +164,7 @@ export default function RootLayout() {
             {signedIn && onboarded ? <Live /> : null}
             <Reminders active={signedIn && onboarded} />
             <Widget active={signedIn} />
+            <Ask />
             {signedIn ? <AppLock /> : null}
             <ThemeFade />
             <Splash />

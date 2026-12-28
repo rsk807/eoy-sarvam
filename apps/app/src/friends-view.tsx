@@ -3,8 +3,9 @@ import type { TFunction } from "i18next";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Keyboard, Pressable, Text, TextInput, View } from "react-native";
+import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
 
+import { ask } from "@/ask";
 import { BreakSharing } from "@/break-sharing";
 import { CARD, TYPE } from "@/design";
 import {
@@ -187,26 +188,28 @@ type FriendRowProps = {
 function FriendMenu({ friend: { username, muted }, busy, onMute, onRemove }: FriendRowProps) {
   const { t } = useTranslation();
   const confirmRemove = () =>
-    Alert.alert(t("friends.removeTitle", { username }), t("friends.removeText"), [
-      { text: t("friends.keep"), style: "cancel" },
-      { text: t("common.remove"), style: "destructive", onPress: onRemove },
-    ]);
+    ask({
+      title: t("friends.removeTitle", { username }),
+      text: t("friends.removeText"),
+      stay: t("friends.keep"),
+      go: t("common.remove"),
+      onGo: onRemove,
+    });
   return (
     <RowAction
       icon="ellipsis"
       label={t("friends.menu", { username })}
       busy={busy}
       onPress={() =>
-        Alert.alert(
-          `@${username}`,
-          t(muted ? "friends.mutedText" : "friends.muteText"),
-          [
-            { text: t("common.remove"), style: "destructive", onPress: confirmRemove },
-            { text: t("common.cancel"), style: "cancel" },
-            { text: t(muted ? "friends.unmute" : "friends.mute"), onPress: () => onMute(!muted) },
-          ],
-          { cancelable: true },
-        )
+        ask({
+          title: `@${username}`,
+          text: t(muted ? "friends.mutedText" : "friends.muteText"),
+          stay: t(muted ? "friends.unmute" : "friends.mute"),
+          onStay: () => onMute(!muted),
+          go: t("common.remove"),
+          onGo: confirmRemove,
+          pose: { arm: "wave" },
+        })
       }
     />
   );

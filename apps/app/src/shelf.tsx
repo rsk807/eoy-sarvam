@@ -29,13 +29,15 @@ const drop = (order: number) =>
     .duration(560)
     .delay(120 + order * 60);
 
-const climb = new Keyframe({
-  0: { transform: [{ translateY: PEEK }] },
-  70: { transform: [{ translateY: -4 }], easing: EASE },
-  100: { transform: [{ translateY: 0 }] },
-})
-  .duration(480)
-  .delay(260);
+/** Comes up from behind the edge of a sheet, of which it covers this height. */
+export const climb = (height: number) =>
+  new Keyframe({
+    0: { transform: [{ translateY: height }] },
+    70: { transform: [{ translateY: -4 }], easing: EASE },
+    100: { transform: [{ translateY: 0 }] },
+  })
+    .duration(480)
+    .delay(260);
 
 /** The cat looks over the top edge of a sheet and waves. */
 export function PeekingCat() {
@@ -45,7 +47,7 @@ export function PeekingCat() {
       className="absolute right-2 overflow-hidden"
       style={{ top: -PEEK, width: CAT + 32, height: PEEK + 1 }}
     >
-      <MotionView entering={climb}>
+      <MotionView entering={climb(PEEK)}>
         <Cat width={CAT} arm="wave" />
       </MotionView>
     </View>

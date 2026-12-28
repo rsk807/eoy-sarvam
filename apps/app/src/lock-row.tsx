@@ -2,9 +2,10 @@ import { ImpactFeedbackStyle, impactAsync } from "expo-haptics";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { AppIcon } from "@/app-logos";
+import { ask } from "@/ask";
 import { TYPE } from "@/design";
 import { freeTomorrow, keepLocked, lockApp, undoLock } from "@/locked-apps";
 import type { PhoneApp } from "@/locked-apps";
@@ -45,10 +46,14 @@ export function LockRow({
       undoLock(id);
       return;
     }
-    Alert.alert(t("apps.offTitle", { app: name }), t("apps.offText"), [
-      { text: t("common.cancel"), style: "cancel" },
-      { text: t("apps.off"), onPress: () => freeTomorrow(id) },
-    ]);
+    ask({
+      title: t("apps.offTitle", { app: name }),
+      text: t("apps.offText"),
+      stay: t("common.cancel"),
+      go: t("apps.off"),
+      onGo: () => freeTomorrow(id),
+      pose: { holds: "phone" },
+    });
   };
 
   return (
