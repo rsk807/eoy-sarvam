@@ -228,6 +228,7 @@ export const ta: Dictionary = {
     addGlass: "ஒரு டம்ளர் தண்ணீர் சேர்",
     glasses_one: "{{count}} டம்ளரில் {{glasses}}",
     glasses_other: "{{count}} டம்ளர்களில் {{glasses}}",
+    litersOf: "{{goal}}-இல் {{amount}}",
     glassesLeft: "{{left}} டம்ளர் மீதம், {{amount}}",
     goalReached: "இலக்கு எட்டியது",
     todos: "டு-டூ",

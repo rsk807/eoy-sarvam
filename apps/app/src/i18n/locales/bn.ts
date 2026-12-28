@@ -227,6 +227,7 @@ export const bn: Dictionary = {
     addGlass: "এক গ্লাস জল যোগ করুন",
     glasses_one: "{{count}} গ্লাসের মধ্যে {{glasses}}টা",
     glasses_other: "{{count}} গ্লাসের মধ্যে {{glasses}}টা",
+    litersOf: "{{goal}}-এর মধ্যে {{amount}}",
     glassesLeft: "{{left}} গ্লাস বাকি, {{amount}}",
     goalReached: "লক্ষ্য পূরণ হয়েছে",
     todos: "টু-ডু",

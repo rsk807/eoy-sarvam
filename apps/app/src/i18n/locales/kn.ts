@@ -227,6 +227,7 @@ export const kn: Dictionary = {
     addGlass: "ಒಂದು ಗ್ಲಾಸ್ ನೀರು ಸೇರಿಸಿ",
     glasses_one: "{{count}} ಗ್ಲಾಸ್‌ನಲ್ಲಿ {{glasses}}",
     glasses_other: "{{count}} ಗ್ಲಾಸ್‌ಗಳಲ್ಲಿ {{glasses}}",
+    litersOf: "{{goal}} ರಲ್ಲಿ {{amount}}",
     glassesLeft: "{{left}} ಗ್ಲಾಸ್ ಉಳಿದಿದೆ, {{amount}}",
     goalReached: "ಗುರಿ ತಲುಪಿದೆ",
     todos: "ಟು-ಡು",

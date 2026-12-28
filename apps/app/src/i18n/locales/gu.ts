@@ -227,6 +227,7 @@ export const gu: Dictionary = {
     addGlass: "પાણીનો એક ગ્લાસ ઉમેરો",
     glasses_one: "{{count}} ગ્લાસમાંથી {{glasses}}",
     glasses_other: "{{count}} ગ્લાસમાંથી {{glasses}}",
+    litersOf: "{{goal}} માંથી {{amount}}",
     glassesLeft: "{{left}} બાકી, {{amount}}",
     goalReached: "લક્ષ્ય પૂરું થયું",
     todos: "ટુ-ડુ",

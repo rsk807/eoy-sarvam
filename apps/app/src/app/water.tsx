@@ -44,7 +44,10 @@ function Today({ me: { water } }: { me: Me }) {
             <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`} style={TABULAR}>
               {t("home.glasses", { glasses, count: target })}
             </Text>
-            <Text className={`text-scene-soft ${TYPE.body}`} style={TABULAR}>
+            <Text className={`text-ink ${TYPE.title}`} style={TABULAR}>
+              {t("home.litersOf", { amount: glassesText(glasses), goal: glassesText(target) })}
+            </Text>
+            <Text className={`text-scene-soft ${TYPE.note}`} style={TABULAR}>
               {left > 0 ? t("home.glassesLeft", { left, amount: glassesText(left) }) : t("home.goalReached")}
             </Text>
           </View>

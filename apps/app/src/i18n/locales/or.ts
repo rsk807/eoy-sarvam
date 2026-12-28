@@ -227,6 +227,7 @@ export const or: Dictionary = {
     addGlass: "ଏକ ଗ୍ଲାସ୍ ପାଣି ଯୋଡ଼ନ୍ତୁ",
     glasses_one: "{{count}} ଗ୍ଲାସ୍ ମଧ୍ୟରୁ {{glasses}}",
     glasses_other: "{{count}} ଗ୍ଲାସ୍ ମଧ୍ୟରୁ {{glasses}}",
+    litersOf: "{{goal}} ମଧ୍ୟରୁ {{amount}}",
     glassesLeft: "{{left}} ବାକି, {{amount}}",
     goalReached: "ଲକ୍ଷ୍ୟ ପୂରା ହେଲା",
     todos: "ଟୁ-ଡୁ",
