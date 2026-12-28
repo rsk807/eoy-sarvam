@@ -9,9 +9,10 @@ import { useUniwind } from "uniwind";
 
 import { AgentDot } from "@/agent-dot";
 import { getSecondsLeft } from "@/blocker";
+import { longestBreak } from "@/break-price";
 import { CARD, RoundButton, TYPE } from "@/design";
 import { weekdayText } from "@/i18n/format";
-import { longestBreak, useMe } from "@/me";
+import { useMe } from "@/me";
 import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
 import { Fill, Pop, Rise, RollingNumber } from "@/motion";

@@ -3,7 +3,7 @@ import { and, count, desc, eq, gt, gte, lte, sql } from "drizzle-orm";
 import { isAgentWorking } from "./agent";
 import type { Database } from "./db";
 import { ledger, unlocks, users } from "./db/schema";
-import type { Balances, Currency } from "./economy";
+import type { Balances, BreakMinutes, Currency } from "./economy";
 import {
   CALLS_PAID_DAILY,
   CALL_REWARD,
@@ -137,13 +137,20 @@ export const logCall = (db: Database, userId: string, key: string, now: Date) =>
 
 export const findUnlock = async (db: Database, userId: string, key: string) => {
   const [unlock] = await db
-    .select({ minutes: unlocks.minutes, currency: unlocks.currency, cost: unlocks.cost })
+    .select({ minutes: unlocks.minutes, cost: unlocks.cost })
     .from(unlocks)
     .where(and(eq(unlocks.userId, userId), eq(unlocks.key, key)));
   return unlock;
 };
 
-type BuyInput = { key: string; currency: Currency; minutes: 5 | 10; expectedCost: number };
+type BuyInput = {
+  key: string;
+  minutes: BreakMinutes;
+  /** The different coins it is paid with. */
+  coins: Array<Currency>;
+  /** All coins together. */
+  expectedCost: number;
+};
 
 export const buyUnlock = (db: Database, userId: string, input: BuyInput, now: Date) =>
   db.transaction(async (tx) => {
@@ -154,27 +161,31 @@ export const buyUnlock = (db: Database, userId: string, input: BuyInput, now: Da
       return { ok: true, unlock: repeated } as const;
     }
 
-    const cost = priceOf(input.currency, input.minutes, await isAgentWorking(tx, userId, now));
+    const working = await isAgentWorking(tx, userId, now);
+    const parts = input.coins.map((currency) => ({ currency, price: priceOf(currency, working) }));
+    const cost = parts.reduce((sum, { price }) => sum + price, 0);
     // The agent may have started since the phone showed the price. Never charge more than the user agreed to.
     if (cost !== input.expectedCost) {
       return { ok: false, error: "price_changed" } as const;
     }
     const balances = await getBalances(tx, userId);
-    if (balances[input.currency] < cost) {
+    if (parts.some(({ currency, price }) => balances[currency] < price)) {
       return { ok: false, error: "not_enough_coins" } as const;
     }
 
-    const unlock = { minutes: input.minutes, currency: input.currency, cost };
+    const unlock = { minutes: input.minutes, cost };
     await tx.insert(unlocks).values({ ...unlock, userId, key: input.key, createdAt: now });
-    await tx.insert(ledger).values({
-      userId,
-      currency: input.currency,
-      amount: -cost,
-      reason: "unlock",
-      key: input.key,
-      day: dayOf(now),
-      createdAt: now,
-    });
+    await tx.insert(ledger).values(
+      parts.map(({ currency, price }) => ({
+        userId,
+        currency,
+        amount: -price,
+        reason: "unlock" as const,
+        key: `${input.key}:${currency}`,
+        day: dayOf(now),
+        createdAt: now,
+      })),
+    );
     return { ok: true, unlock } as const;
   });
 

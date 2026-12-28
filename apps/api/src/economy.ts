@@ -2,8 +2,11 @@ export const CURRENCIES = ["mind", "health", "strength", "charisma"] as const;
 export type Currency = (typeof CURRENCIES)[number];
 export type Balances = Record<Currency, number>;
 
-/** What 5 minutes costs while the agent is idle. */
-export const BASE_PRICES: Balances = { mind: 4, health: 3, strength: 2, charisma: 1 };
+/** What a break takes of each coin it is paid with, while the agent is idle. */
+export const COIN_PRICES: Balances = { mind: 2, health: 2, strength: 1, charisma: 1 };
+/** How many different coins a break of 5 or 10 minutes takes, so that nobody gets by on one kind of task. */
+export const BREAK_KINDS = { 5: 2, 10: 3 } as const;
+export type BreakMinutes = keyof typeof BREAK_KINDS;
 /** Scrolling costs double while the agent works. */
 export const WORKING_MULTIPLIER = 2;
 
@@ -35,7 +38,7 @@ export const DAILY_LIMITS = {
 };
 /** What a to-do pays once AI accepts its photo: by the due day, or after it. */
 export const TODO_REWARDS = { onTime: 2, late: 1 };
-/** No Charisma, because the same coins buy four times as many minutes as Mind, so everyone would ask for it. */
+/** No Charisma, because that is for time with other people. */
 export const TODO_CURRENCIES = ["mind", "health", "strength"] as const;
 /** More can be finished in a day, for no coins. */
 export const TODOS_PAID_DAILY = 4;
@@ -73,7 +76,7 @@ export const LAST_SECONDS = 15;
 export const CHALLENGES_PAID_DAILY = 4;
 /** What a long enough call with family pays. The phone checks its own call log and sends nothing about the call. */
 export const CALL_REWARD = 1;
-/** Nobody can check it, and Charisma buys the most minutes, so only a few each day are paid. */
+/** Nobody can check it, so only a few each day are paid. */
 export const CALLS_PAID_DAILY = 2;
 /** Points of all time, days in a row, and points since Monday. */
 export const BOARDS = ["score", "streak", "week"] as const;
@@ -83,8 +86,12 @@ export const RANKS_SHOWN = 50;
 /** A laptop that has been silent for this long counts as idle, so a crash cannot leave prices doubled. */
 export const AGENT_TIMEOUT_MS = 15 * 60_000;
 
-export const priceOf = (currency: Currency, minutes: number, working: boolean) =>
-  BASE_PRICES[currency] * (minutes / 5) * (working ? WORKING_MULTIPLIER : 1);
+export const priceOf = (currency: Currency, working: boolean) =>
+  COIN_PRICES[currency] * (working ? WORKING_MULTIPLIER : 1);
+
+/** Whether these coins are as many different ones as the break takes. */
+export const isMix = (minutes: BreakMinutes, coins: Array<Currency>) =>
+  coins.length === BREAK_KINDS[minutes] && new Set(coins).size === coins.length;
 
 const indiaDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
 /** The date in India, as YYYY-MM-DD. */

@@ -150,7 +150,7 @@ export default function RootLayout() {
                 <Stack.Screen name="todo/new" options={SHEET} />
                 <Stack.Screen name="todo/[id]" />
                 <Stack.Screen name="blocked" options={{ animation: "fade" }} />
-                <Stack.Screen name="buy" options={SHEET} />
+                <Stack.Screen name="buy" options={{ animation: "fade" }} />
                 <Stack.Screen name="unlocked" options={{ animation: "fade" }} />
                 <Stack.Screen name="agent-finished" options={{ animation: "fade" }} />
                 <Stack.Screen name="notifications" />

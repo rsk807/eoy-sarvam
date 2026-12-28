@@ -10,6 +10,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { AppTile } from "@/app-logos";
+import { mixText } from "@/break-price";
 import { CAT_RATIO, Cat } from "@/cat";
 import type { Pose } from "@/cat";
 import { TYPE } from "@/design";
@@ -141,7 +142,7 @@ function PretendGlass({ onBuy }: { onBuy: () => void }) {
           </Text>
           <Text accessibilityLiveRegion="polite" className={`text-center text-ink ${TYPE.body}`}>
             {added
-              ? t("practice.lend", { points: BREAK_EXAMPLE.health - WATER_REWARD })
+              ? t("practice.lend", { points: BREAK_EXAMPLE.health + BREAK_EXAMPLE.mind - WATER_REWARD })
               : t("practice.pretend")}
           </Text>
         </Rise>
@@ -150,8 +151,10 @@ function PretendGlass({ onBuy }: { onBuy: () => void }) {
             <Button
               title={t("practice.buy", {
                 minutes: BREAK_EXAMPLE.minutes,
-                cost: BREAK_EXAMPLE.health,
-                coin: health,
+                coins: mixText([
+                  { amount: BREAK_EXAMPLE.health, name: health },
+                  { amount: BREAK_EXAMPLE.mind, name: t("coins.mind") },
+                ]),
               })}
               onPress={onBuy}
             />

@@ -42,7 +42,7 @@ const daysAgo = (days: number) => dayInIndia(Date.now() - days * DAY_MS);
 const catsDay = (): Me => ({
   username: "dopify",
   balances: { mind: 6, health: 5, strength: 4, charisma: 2 },
-  prices: { mind: 4, health: 3, strength: 2, charisma: 1 },
+  prices: { mind: 2, health: 2, strength: 1, charisma: 1 },
   priceMultiplier: 1,
   sharing: false,
   water: { glasses: 5, cap: 6 },
