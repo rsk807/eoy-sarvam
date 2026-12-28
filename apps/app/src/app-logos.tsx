@@ -1,8 +1,10 @@
+import { Image } from "expo-image";
 import type { ReactElement } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import Svg, { Defs, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 
-import type { APPS } from "@/settings";
+import type { PhoneApp } from "@/locked-apps";
+import { APPS } from "@/settings";
 
 // Outlines from Simple Icons (CC0). They are vectors with no background, so they stay sharp at any size.
 const INSTAGRAM =
@@ -65,6 +67,24 @@ export function AppTile({ id, size }: { id: AppId; size: number }) {
           {MARKS[id]}
         </Svg>
       </View>
+    </View>
+  );
+}
+
+/** The icon of any app: our own drawing for the three that are always locked, and the one on the phone for the rest. */
+export function AppIcon({ app: { id, name, icon }, size }: { app: PhoneApp; size: number }) {
+  const known = APPS.find((app) => app.id === id);
+  if (known) {
+    return <AppTile id={known.id} size={size} />;
+  }
+  const shape = { width: size, height: size, borderRadius: size / 3.5 };
+  return icon ? (
+    <Image source={`data:image/png;base64,${icon}`} style={shape} cachePolicy="memory" accessible={false} />
+  ) : (
+    <View className="items-center justify-center bg-sand" style={shape}>
+      <Text className="font-headline text-ink" style={{ fontSize: size * 0.42 }}>
+        {name.slice(0, 1).toUpperCase()}
+      </Text>
     </View>
   );
 }

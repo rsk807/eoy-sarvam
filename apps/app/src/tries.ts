@@ -4,7 +4,7 @@ import { createMMKV } from "react-native-mmkv";
 import { z } from "zod";
 import { create } from "zustand";
 
-import { APPS } from "@/settings";
+import { APPS, useSettings } from "@/settings";
 import { DAY_MS, dayInIndia } from "@/time";
 
 /** This week and the two before it. */
@@ -36,7 +36,9 @@ const sortBlocks = (blocks: Array<PendingIntercept>, { breakAt, lockedAt = -Infi
     if (open !== undefined && at >= open) {
       open = undefined;
     } else if (at < lockedAt || at >= lockedAt + AFTER_LOCK_MS) {
-      const known = APPS.find(({ id, name }) => name === appName || id === appName);
+      const known = [...APPS, ...useSettings.getState().addedApps].find(
+        ({ id, name }) => name === appName || id === appName,
+      );
       // Android always gives a name. The type also covers iOS, which may not.
       tries.push({ app: known?.id ?? appName ?? "", at });
     }
