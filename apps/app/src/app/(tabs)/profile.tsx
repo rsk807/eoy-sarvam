@@ -397,7 +397,7 @@ function HowItWorksRow() {
     >
       <Row first>
         <Icon name="circle-question-mark" size={22} />
-        <RowText title={t("practice.title")} note={t("practice.note")} />
+        <RowText title={t("practice.replay")} note={t("practice.note")} />
         <Icon name="arrow-right" color="ink-soft" />
       </Row>
     </Pressable>

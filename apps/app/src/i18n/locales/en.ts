@@ -147,6 +147,7 @@ export const en = {
   },
   practice: {
     title: "See how it works",
+    replay: "Replay tutorial",
     note: "A practice round with the cat",
     open: "Go on. Try to open one.",
     locked: "{{app}} is locked. Earn a few minutes first.",
