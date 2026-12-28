@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Stop Procrastinating",
+    "name": "Dopify",
     "slug": "stop-procrastinating",
     "owner": "playcosi",
     "scheme": "stopprocrastinating",
@@ -8,7 +8,7 @@
     "platforms": ["android"],
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#CFD8FF",
+    "backgroundColor": "#090B10",
     "icon": "./assets/icon.png",
     "runtimeVersion": {
       "policy": "fingerprint"
@@ -22,7 +22,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png",
-        "backgroundColor": "#CFD8FF"
+        "backgroundColor": "#0E141B"
       },
       "permissions": [
         "android.permission.READ_CALL_LOG",
@@ -46,19 +46,19 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
-          "imageWidth": 180,
-          "backgroundColor": "#CFD8FF"
+          "image": "./assets/cat-head.png",
+          "imageWidth": 160,
+          "backgroundColor": "#090B10"
         }
       ],
       [
         "expo-app-blocker",
         {
           "android": {
-            "notificationTitle": "Stop Procrastinating",
+            "notificationTitle": "Dopify",
             "notificationText": "{appName} is blocked. Earn some time first.",
             "overlay": {
-              "icon": "./assets/splash-icon.png"
+              "icon": "./assets/cat-head.png"
             }
           }
         }
@@ -67,7 +67,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#FF5A3C"
+          "color": "#58C211"
         }
       ],
       [
