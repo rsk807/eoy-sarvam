@@ -22,6 +22,7 @@ import CircleQuestionMarkIcon from "lucide-react-native/icons/circle-question-ma
 import CircleXIcon from "lucide-react-native/icons/circle-x";
 import CopyIcon from "lucide-react-native/icons/copy";
 import DeleteIcon from "lucide-react-native/icons/delete";
+import DicesIcon from "lucide-react-native/icons/dices";
 import DropletIcon from "lucide-react-native/icons/droplet";
 import DumbbellIcon from "lucide-react-native/icons/dumbbell";
 import EllipsisIcon from "lucide-react-native/icons/ellipsis";
@@ -88,6 +89,7 @@ export const ICONS = {
   "circle-x": CircleXIcon,
   copy: CopyIcon,
   delete: DeleteIcon,
+  dices: DicesIcon,
   droplet: DropletIcon,
   dumbbell: DumbbellIcon,
   ellipsis: EllipsisIcon,
