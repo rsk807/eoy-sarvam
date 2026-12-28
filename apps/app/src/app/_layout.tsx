@@ -115,7 +115,7 @@ export default function RootLayout() {
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: canvas } }}>
               <Stack.Protected guard={!signedIn} redirectTo={start}>
                 <Stack.Screen name="welcome" />
-                <Stack.Screen name="handle" />
+                <Stack.Screen name="handle" options={{ animation: "fade" }} />
               </Stack.Protected>
               <Stack.Protected guard={signedIn && !onboarded} redirectTo={start}>
                 <Stack.Screen name="setup/permissions" />
