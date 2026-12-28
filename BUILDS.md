@@ -6,7 +6,7 @@ Every APK we have shipped, how updates reach phones, and how to make a new build
 
 | App | For | Link |
 |---|---|---|
-| **Dopify** | Everyone | [stop-procrastinating.apk](https://github.com/yashraj-n/dopify/releases/latest/download/stop-procrastinating.apk) |
+| **Dopify** | Everyone | [dopify.apk](https://github.com/yashraj-n/dopify/releases/latest/download/dopify.apk) |
 | **Dopify Dev** | Our team. It loads the code from your computer | [dopify-dev.apk](https://github.com/yashraj-n/dopify/releases/latest/download/dopify-dev.apk) |
 
 Both can be installed side by side. They run on 64-bit and 32-bit phones, and on 64-bit emulators on Windows, Linux and Mac.
@@ -49,9 +49,8 @@ Each one takes 10 to 15 minutes with 16 cores and 32 GB of memory. Run them one 
 
 1. Open the new APK once on a phone or emulator.
 2. Put its fingerprint in `apps/app/main-apk-fingerprint.txt`, and merge that. Read it with `unzip -p dopify.apk assets/fingerprint`.
-3. Rename `dopify.apk` to `stop-procrastinating.apk`. The website and README link to that name.
-4. Publish both, and add a row to the table above:
+3. Publish both, and add a row to the table above. Keep the file names, because the website and README link to them:
 
 ```sh
-gh release create v0.4.0 stop-procrastinating.apk dopify-dev.apk --latest --title "Dopify 0.4.0"
+gh release create v0.4.0 dopify.apk dopify-dev.apk --latest --title "Dopify 0.4.0"
 ```
