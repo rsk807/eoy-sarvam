@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
+import { ask } from "@/ask";
 import { CoinPill } from "@/coins";
 import { BackButton, RoundButton, TYPE, useGoBack } from "@/design";
 import { useReward } from "@/me";
@@ -47,14 +48,13 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
   const remove = useDeleteTodo();
   const { todoTimes, setTodoTime } = useSettings();
   const confirmDelete = () =>
-    Alert.alert(t("todos.deleteTitle"), todo.title, [
-      { text: t("todos.keep"), style: "cancel" },
-      {
-        text: t("todos.delete"),
-        style: "destructive",
-        onPress: () => remove.mutate(todo.id, { onSuccess: goBack }),
-      },
-    ]);
+    ask({
+      title: t("todos.deleteTitle"),
+      text: todo.title,
+      stay: t("todos.keep"),
+      go: t("todos.delete"),
+      onGo: () => remove.mutate(todo.id, { onSuccess: goBack }),
+    });
 
   if (check.data?.done) {
     return <Finished todo={todo} earned={check.data.earned} />;

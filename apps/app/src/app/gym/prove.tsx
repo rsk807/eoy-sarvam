@@ -2,9 +2,10 @@ import { Image } from "expo-image";
 import { Redirect, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
 
+import { ask } from "@/ask";
 import { Composer } from "@/composer";
 import { BackButton, TYPE, useGoBack } from "@/design";
 import { Emoji } from "@/emoji";
@@ -83,17 +84,16 @@ function Prove({ id }: { id: string }) {
   const { data: result, variables: sent, error, isPending } = check;
 
   usePreventRemove(!result?.done && !leaving && (photo !== undefined || words !== counted), ({ repeat }) =>
-    Alert.alert(t("gym.leaveTitle"), t("gym.leaveText"), [
-      { text: t("maths.stay"), style: "cancel" },
-      {
-        text: t("maths.leave"),
-        style: "destructive",
-        onPress: () => {
-          setLeaving(true);
-          repeat();
-        },
+    ask({
+      title: t("gym.leaveTitle"),
+      text: t("gym.leaveText"),
+      stay: t("maths.stay"),
+      go: t("maths.leave"),
+      onGo: () => {
+        setLeaving(true);
+        repeat();
       },
-    ]),
+    }),
   );
 
   if (result?.done) {

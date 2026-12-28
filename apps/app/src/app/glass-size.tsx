@@ -12,9 +12,9 @@ import { DEFAULT_GLASS_ML, GLASS_LIMITS, GLASS_SIZES, waterGoal } from "@/water-
 export default function GlassSizeScreen() {
   const { t } = useTranslation();
   const close = useGoBack();
-  const { gym, glassMl, setGlassMl, skipGlassSize } = useSettings();
+  const { gym, glassMl, waterLiters, setGlassMl, skipGlassSize } = useSettings();
   const [size, setSize] = useState(glassMl ?? DEFAULT_GLASS_ML);
-  const { liters, glasses } = waterGoal(gym?.weight, size);
+  const { liters, glasses } = waterGoal(gym?.weight, size, waterLiters);
 
   // Closing it in any way counts as skipping, so it is never asked twice.
   useEffect(() => skipGlassSize, [skipGlassSize]);

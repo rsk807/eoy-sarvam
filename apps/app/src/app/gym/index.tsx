@@ -1,8 +1,9 @@
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
+import { ask } from "@/ask";
 import { CoinPill } from "@/coins";
 import { BackButton, CARD, TYPE, useGoBack } from "@/design";
 import { useEndGym, useGym, useGymClock, useStartGym, useTargetMinutes } from "@/gym";
@@ -116,10 +117,14 @@ function Running({
   const target = useTargetMinutes();
   const enough = secondsLeft === 0;
   const confirmEnd = () =>
-    Alert.alert(t("gym.endTitle"), t("gym.endText"), [
-      { text: t("gym.keepGoing"), style: "cancel" },
-      { text: t("gym.endNow"), style: "destructive", onPress: () => end.mutate(id) },
-    ]);
+    ask({
+      title: t("gym.endTitle"),
+      text: t("gym.endText"),
+      stay: t("gym.keepGoing"),
+      go: t("gym.endNow"),
+      onGo: () => end.mutate(id),
+      pose: { holds: "dumbbell" },
+    });
   return (
     <Page
       points={reward}

@@ -5,9 +5,11 @@ import LottieView from "lottie-react-native";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Linking, Pressable, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { LinearTransition } from "react-native-reanimated";
 
-import { AppTile } from "@/app-logos";
+import { AppIcon } from "@/app-logos";
+import { ask } from "@/ask";
 import { getSecondsLeft, readPermissions, requestPermission, stopBlocker } from "@/blocker";
 import { BEDTIME } from "@/breath";
 import { CatHead } from "@/cat";
@@ -15,14 +17,17 @@ import { CARD, TYPE } from "@/design";
 import { hourText, weekdayLetter, weekdayText } from "@/i18n/format";
 import { AppLanguageSheet } from "@/language-sheet";
 import { LANGUAGES } from "@/languages";
+import { LockRow, useFreshLocks } from "@/lock-row";
+import { oftenLocked, useLockedApps, usePhoneApps } from "@/locked-apps";
 import { CURRENCIES, messageOf, useMe, useUnpair } from "@/me";
 import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
+import { MotionView, pop } from "@/motion";
 import { signOut } from "@/passkeys";
 import { useReadingProgress } from "@/reading";
 import { SceneArt } from "@/scene";
 import { Segmented } from "@/segmented";
-import { APPS, BACKGROUNDS, useLanguage, useSettings } from "@/settings";
+import { BACKGROUNDS, useLanguage, useSettings } from "@/settings";
 import type { Appearance } from "@/settings";
 import { SwitchRow } from "@/switch-row";
 import { TabPage } from "@/tab-bar";
@@ -35,6 +40,10 @@ import { useWeek } from "@/week";
 import streakFire from "../../../assets/streak-fire.json";
 
 const FLAME_SIZE = 236;
+/** Wide enough for a name such as Instagram. */
+const APP_WIDTH = 72;
+/** How many apps the card suggests to lock. */
+const OFFERED = 2;
 
 function Row({ first = false, children }: { first?: boolean; children: ReactNode }) {
   return (
@@ -192,9 +201,16 @@ function BlockedApps() {
   });
   const missing = granted && (!granted.usage ? "usage" : !granted.overlay ? "overlay" : undefined);
   const onBreak = secondsLeft > 0;
+  const locked = useLockedApps();
+  const { data: phoneApps = [] } = usePhoneApps();
+  const { fresh, lock } = useFreshLocks();
+  // One that was just locked stays, so a second tap cannot lock the next one.
+  const offered = oftenLocked(phoneApps)
+    .filter(({ id }) => fresh.includes(id) || !locked.some((app) => app.id === id))
+    .slice(0, OFFERED);
   const lockedText = onBreak
     ? t("profile.unlocked", { time: clockText(secondsLeft) })
-    : t("common.appsLocked", { count: APPS.length });
+    : t("common.appsLocked", { count: locked.length });
 
   return (
     <>
@@ -213,39 +229,73 @@ function BlockedApps() {
           </Pressable>
         </View>
       ) : null}
-      <View className="flex-row items-center gap-3 px-1 py-2">
-        {missing ? (
-          <RowText title={t("profile.appsToBlock")} />
-        ) : (
-          <RowText title={lockedText} note={t(onBreak ? "profile.tapToSeeBreak" : "profile.tapToUnlock")} />
-        )}
-        <View className="flex-row gap-2">
-          {APPS.map(({ id, name }) => (
-            <Pressable
-              key={id}
-              accessibilityRole="button"
-              accessibilityLabel={
-                onBreak ? `${name}, ${t("home.showsBreak")}` : t("profile.unlockApp", { app: name })
-              }
-              // Without the permission nothing is blocked, so there is nothing to spend coins on.
-              disabled={missing !== undefined}
-              onPress={() =>
-                router.navigate({
-                  pathname: onBreak ? "/unlocked" : "/buy",
-                  params: { app: name, package: id },
-                })
-              }
-              className="active:opacity-70"
-            >
-              <AppTile id={id} size={48} />
-              {missing || onBreak ? null : (
-                <View className="absolute -bottom-1.5 -right-1.5 h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-canvas bg-ink">
-                  <Icon name="lock" size={10} color="on-ink" />
-                </View>
-              )}
-            </Pressable>
-          ))}
+      <View className={CARD}>
+        <View className="flex-row px-4 pt-3.5">
+          {missing ? (
+            <RowText title={t("profile.appsToBlock")} />
+          ) : (
+            <RowText title={lockedText} note={t(onBreak ? "profile.tapToSeeBreak" : "profile.tapToUnlock")} />
+          )}
         </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 6, paddingHorizontal: 8, paddingTop: 12, paddingBottom: 14 }}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("apps.addLabel")}
+            onPress={() => router.navigate("/apps")}
+            className="items-center gap-2 active:opacity-70"
+            style={{ width: APP_WIDTH }}
+          >
+            <View className="h-[52px] w-[52px] items-center justify-center rounded-[15px] border-2 border-dashed border-line-deep">
+              <Icon name="plus" color="ink-soft" />
+            </View>
+            <Text className={`text-ink-soft ${TYPE.label}`}>{t("apps.add")}</Text>
+          </Pressable>
+          {locked.map((app) => (
+            <MotionView
+              key={app.id}
+              entering={fresh.includes(app.id) ? pop(0) : undefined}
+              layout={LinearTransition.duration(220)}
+            >
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  onBreak ? `${app.name}, ${t("home.showsBreak")}` : t("profile.unlockApp", { app: app.name })
+                }
+                // Without the permission nothing is blocked, so there is nothing to spend coins on.
+                disabled={missing !== undefined}
+                onPress={() =>
+                  router.navigate({
+                    pathname: onBreak ? "/unlocked" : "/buy",
+                    params: { app: app.name, package: app.id },
+                  })
+                }
+                className="items-center gap-2 active:opacity-70"
+                style={{ width: APP_WIDTH }}
+              >
+                <View>
+                  <AppIcon app={app} size={52} />
+                  {missing || onBreak ? null : (
+                    <View className="absolute -bottom-1.5 -right-1.5 h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-card bg-ink">
+                      <Icon name="lock" size={10} color="on-ink" />
+                    </View>
+                  )}
+                </View>
+                <Text numberOfLines={1} className={`text-ink-soft ${TYPE.label}`}>
+                  {app.name}
+                </Text>
+              </Pressable>
+            </MotionView>
+          ))}
+        </ScrollView>
+        {offered.map((app) => (
+          <View key={app.id} className="border-t border-line px-4">
+            <LockRow app={app} fresh={fresh.includes(app.id)} onLock={lock} />
+          </View>
+        ))}
       </View>
     </>
   );
@@ -480,10 +530,13 @@ function Laptops({ me: { laptops, agent } }: { me: Me }) {
   const router = useRouter();
   const unpair = useUnpair();
   const confirmRemove = ({ id, name }: Me["laptops"][number]) =>
-    Alert.alert(t("profile.removeTitle", { name }), t("profile.removeText"), [
-      { text: t("common.cancel"), style: "cancel" },
-      { text: t("common.remove"), style: "destructive", onPress: () => unpair.mutate(id) },
-    ]);
+    ask({
+      title: t("profile.removeTitle", { name }),
+      text: t("profile.removeText"),
+      stay: t("common.cancel"),
+      go: t("common.remove"),
+      onGo: () => unpair.mutate(id),
+    });
   return (
     <View className={`overflow-hidden ${CARD}`}>
       {laptops.map((laptop, index) => {
@@ -535,21 +588,21 @@ export default function ProfileScreen() {
   const reset = useSettings((settings) => settings.reset);
 
   const confirmSignOut = () => {
-    Alert.alert(t("profile.signOutTitle"), t("profile.signOutText"), [
-      { text: t("common.cancel"), style: "cancel" },
-      {
-        text: t("profile.signOut"),
-        style: "destructive",
-        onPress: async () => {
-          stopBlocker();
-          reset();
-          useReadingProgress.getState().reset();
-          useTries.getState().reset();
-          client.clear();
-          await signOut();
-        },
+    ask({
+      title: t("profile.signOutTitle"),
+      text: t("profile.signOutText"),
+      stay: t("common.cancel"),
+      go: t("profile.signOut"),
+      onGo: async () => {
+        stopBlocker();
+        reset();
+        useReadingProgress.getState().reset();
+        useTries.getState().reset();
+        client.clear();
+        await signOut();
       },
-    ]);
+      pose: { arm: "wave", eyes: "wink" },
+    });
   };
 
   return (

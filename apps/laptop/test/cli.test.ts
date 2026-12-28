@@ -145,6 +145,15 @@ test("working is sent at most once a minute, but idle always goes through", asyn
   ]);
 });
 
+test("pairing again reports working right away", async () => {
+  await pairNow();
+  await run(["hook", "working"]);
+  await pairNow();
+  requests = [];
+  await run(["hook", "working"]);
+  expect(requests.map((request) => request.body)).toEqual(['{"status":"working"}']);
+});
+
 test("settings linked to another folder stay linked", async () => {
   const real = path.join(directory, "dotfiles.json");
   await Bun.write(real, "{}");

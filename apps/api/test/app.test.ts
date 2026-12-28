@@ -29,7 +29,7 @@ import {
   dayOf,
   streakOf,
 } from "../src/economy";
-import type { Balances, Board, Currency } from "../src/economy";
+import type { Balances, Board, ClothesId, Currency } from "../src/economy";
 import { LANGUAGES } from "../src/languages";
 import { findChapter } from "../src/reading";
 import { pickFair } from "../src/sarvam";
@@ -495,6 +495,50 @@ describe("calls", () => {
       expect((await api().calls.$post({ json }, phone)).status).toBe(400);
     }
     expect((await me(phone)).calls.paid).toBe(0);
+  });
+});
+
+const dress = (phone: ReturnType<typeof bearer>, ids: Array<ClothesId>, expectedCost: number) =>
+  api().clothes.$post({ json: { ids, expectedCost } }, phone);
+
+describe("clothes for the cat", () => {
+  test("are paid for once and then stay theirs", async () => {
+    const phone = await signUp();
+    await give(phone, { mind: 15, strength: 5 });
+    const taps = await Promise.all([
+      dress(phone, ["turban", "moustache"], 16),
+      dress(phone, ["turban", "moustache"], 16),
+    ]);
+    expect(taps.map((tap) => tap.status)).toEqual([200, 200]);
+    const { balances, clothes, streak, recent } = await me(phone);
+    expect(balances).toMatchObject({ mind: 3, strength: 1 });
+    expect(clothes.owned.toSorted()).toEqual(["moustache", "turban"]);
+    // Spending is not a task.
+    expect({ streak, earned: recent.length }).toEqual({ streak: 1, earned: 2 });
+  });
+
+  test("are refused with too few coins or an old price, and then nothing is taken", async () => {
+    const phone = await signUp();
+    await give(phone, { mind: 12, strength: 3 });
+    const short = await dress(phone, ["turban", "moustache"], 16);
+    expect(await short.json()).toEqual({ error: "not_enough_coins" });
+    const old = await dress(phone, ["turban"], 11);
+    expect(await old.json()).toEqual({ error: "price_changed" });
+    expect([short.status, old.status]).toEqual([409, 409]);
+    expect(await me(phone)).toMatchObject({ balances: { mind: 12, strength: 3 }, clothes: { owned: [] } });
+  });
+
+  test("belong to one person, and unknown ones are refused", async () => {
+    const phone = await signUp();
+    await give(phone, { charisma: 3 });
+    expect((await dress(phone, ["santa"], 3)).status).toBe(200);
+    expect((await me(await signUp("someone_else"))).clothes.owned).toEqual([]);
+    const unknown = await app.request("/clothes", {
+      method: "POST",
+      headers: { ...phone.headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: ["toString"], expectedCost: 0 }),
+    });
+    expect(unknown.status).toBe(400);
   });
 });
 

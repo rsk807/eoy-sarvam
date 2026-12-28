@@ -14,8 +14,8 @@ import type { SharedValue } from "react-native-reanimated";
 import { useUniwind } from "uniwind";
 
 import { AgentDot } from "@/agent-dot";
-import { getSecondsLeft } from "@/blocker";
-import { longestBreak } from "@/break-price";
+import { CatFace } from "@/cat";
+import { ChaiButton } from "@/chai-button";
 import { CARD, RoundButton, TYPE } from "@/design";
 import { weekdayText } from "@/i18n/format";
 import { Marquee } from "@/marquee";
@@ -30,7 +30,6 @@ import { closeness } from "@/sliding-pill";
 import { useSuggestion, useWeekSuggestion } from "@/suggestion";
 import type { Suggestion } from "@/suggestion";
 import { TabPage } from "@/tab-bar";
-import { clockText, useEverySecond } from "@/time";
 import { useTodos } from "@/todos";
 import { useStop } from "@/tour-stops";
 import { COINS, Icon, SmallButton } from "@/ui";
@@ -58,6 +57,15 @@ function Header({ me }: { me: Me }) {
     <View className="flex-row items-center justify-between gap-2">
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={t("cat.dress")}
+        hitSlop={2}
+        onPress={() => router.navigate("/cat")}
+        className="active:opacity-70"
+      >
+        <CatFace size={44} />
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
         accessibilityHint={t("home.agentHint")}
         disabled={me.recap === null}
         onPress={() => router.navigate("/agent-finished")}
@@ -75,6 +83,7 @@ function Header({ me }: { me: Me }) {
           ) : null}
         </View>
       </Pressable>
+      <ChaiButton me={me} />
       <View
         accessible
         accessibilityLabel={t("common.streak", { count: me.streak })}
@@ -174,42 +183,7 @@ const ART = { width: 104, height: 156 };
 const PAGE_PADDING = 16;
 const SHADOW = 40;
 
-/** Ends the lock when there are coins for it. */
-function BreakButton({ me }: { me: Me }) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const secondsLeft = useEverySecond(getSecondsLeft);
-  if (secondsLeft > 0) {
-    return (
-      <SmallButton
-        outline
-        title={t("common.timeLeft", { time: clockText(secondsLeft) })}
-        label={t("home.showsBreak")}
-        onPress={() => router.navigate("/unlocked")}
-      />
-    );
-  }
-  if (longestBreak(me) === undefined) {
-    return (
-      <SmallButton
-        outline
-        title={t("home.earnMore")}
-        label={t("home.earnMoreLabel")}
-        onPress={() => router.navigate("/quick-add")}
-      />
-    );
-  }
-  return (
-    <SmallButton
-      outline
-      title={t("common.unlock")}
-      label={t("home.buyBreak")}
-      onPress={() => router.navigate("/buy")}
-    />
-  );
-}
-
-function SuggestionRow({ suggestion, me }: { suggestion: Suggestion; me: Me }) {
+function SuggestionRow({ suggestion }: { suggestion: Suggestion }) {
   const { art, artSize = ART, note, title, action, onPress } = suggestion;
   return (
     <View className="flex-row items-center gap-5">
@@ -231,7 +205,6 @@ function SuggestionRow({ suggestion, me }: { suggestion: Suggestion; me: Me }) {
         <Marquee className={`mt-0.5 text-ink ${TYPE.headline}`}>{title}</Marquee>
         <View className="mt-3 flex-row flex-wrap gap-2">
           <SmallButton title={action} label={`${action}, ${title}`} onPress={onPress} />
-          <BreakButton me={me} />
         </View>
       </View>
     </View>
@@ -248,7 +221,7 @@ function Dot({ position, slot }: { position: SharedValue<number>; slot: number }
 }
 
 /** Two suggestions side by side. A screen reader reaches both without a swipe. */
-function Pager({ suggestions, start, me }: { suggestions: Array<Suggestion>; start: number; me: Me }) {
+function Pager({ suggestions, start }: { suggestions: Array<Suggestion>; start: number }) {
   const { width } = useWindowDimensions();
   // Only where it opens. Later changes would pull the page away from under their finger.
   const [offset] = useState({ x: start * width, y: 0 });
@@ -274,7 +247,7 @@ function Pager({ suggestions, start, me }: { suggestions: Array<Suggestion>; sta
             className="justify-center"
             style={{ width, paddingHorizontal: PAGE_PADDING, paddingVertical: SHADOW }}
           >
-            <SuggestionRow suggestion={suggestion} me={me} />
+            <SuggestionRow suggestion={suggestion} />
           </View>
         ))}
       </Animated.ScrollView>
@@ -292,7 +265,7 @@ function Pager({ suggestions, start, me }: { suggestions: Array<Suggestion>; sta
 }
 
 /** What to read next and, once there is one, the weekly card. A new card comes first. */
-function NextUp({ me }: { me: Me }) {
+function NextUp() {
   const { suggestion: week, isWaiting } = useWeekSuggestion();
   const book = useSuggestion();
   const stop = useStop("next");
@@ -303,9 +276,9 @@ function NextUp({ me }: { me: Me }) {
     <Rise order={3}>
       <View ref={stop}>
         {week ? (
-          <Pager suggestions={[book, week]} start={week.isNew ? 1 : 0} me={me} />
+          <Pager suggestions={[book, week]} start={week.isNew ? 1 : 0} />
         ) : (
-          <SuggestionRow suggestion={book} me={me} />
+          <SuggestionRow suggestion={book} />
         )}
       </View>
     </Rise>
@@ -458,7 +431,7 @@ function Dashboard({ me, onTooSmall }: { me: Me; onTooSmall: () => void }) {
           <WaterCard glasses={me.water.glasses} />
           <TodosCard />
         </Rise>
-        <NextUp me={me} />
+        <NextUp />
       </View>
     </View>
   );

@@ -111,7 +111,7 @@ type ButtonProps = {
   onPress: () => void;
   icon?: IconName;
   trailingIcon?: IconName;
-  kind?: "primary" | "secondary" | "quiet";
+  kind?: "primary" | "secondary" | "quiet" | "danger";
   disabled?: boolean;
   busy?: boolean;
 };
@@ -125,6 +125,7 @@ const BUTTON_KINDS = {
     spinner: "accent-ink",
   },
   quiet: { box: "", text: "text-ink", color: "ink", spinner: "accent-ink" },
+  danger: { box: "", text: "text-bad", color: "bad", spinner: "accent-bad" },
 } as const;
 
 export function Button({

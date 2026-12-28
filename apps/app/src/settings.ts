@@ -3,6 +3,7 @@ import { createMMKV } from "react-native-mmkv";
 import { z } from "zod";
 import { create } from "zustand";
 
+import type { Outfit } from "@/cat-clothes";
 import { isLanguage, pickLanguage } from "@/languages";
 import type { Language } from "@/languages";
 import { progressSchema } from "@/progress";
@@ -35,6 +36,8 @@ const PENDING_UNLOCK = "pending-unlock";
 const GYM = "gym";
 const GYM_STATUS = "gym-status";
 const WORKOUT = "workout";
+const OUTFIT = "outfit";
+const ADDED_APPS = "added-apps";
 const FAMILY = "family";
 const APPEARANCE = "appearance";
 const BACKGROUND = "background";
@@ -51,6 +54,7 @@ const BREAK_WARNING = "break-warning";
 const AGENT_ALERT = "agent-alert";
 const WATER_TIMER = "water-timer";
 const GLASS_ML = "glass-ml";
+const WATER_LITERS = "water-liters";
 const GLASS_ASKED = "glass-asked";
 const CHAI_MADE = "chai-made";
 const PROGRESS = "progress";
@@ -114,6 +118,25 @@ const gymStatusSchema = z.object({
 });
 /** The gym session as the server last described it. */
 export type GymStatus = z.infer<typeof gymStatusSchema>;
+
+const addedAppsSchema = z.array(
+  z.object({
+    /** The package name. */
+    id: z.string(),
+    name: z.string(),
+    /** A small PNG in base64, so it shows without asking Android for every icon. */
+    icon: z.string().optional(),
+    /** The day in India from which it is no longer locked, once they took it off. */
+    freeFrom: z.string().optional(),
+  }),
+);
+export type AddedApp = z.infer<typeof addedAppsSchema>[number];
+
+const outfitSchema = z.object({
+  hat: z.string().optional(),
+  face: z.string().optional(),
+  neck: z.string().optional(),
+});
 
 const workoutSchema = z.object({
   /** The exercises that were suggested when it started. */
@@ -187,6 +210,9 @@ type Settings = {
   glassAsked: boolean;
   setGlassMl: (glassMl: number) => void;
   skipGlassSize: () => void;
+  /** The daily goal they chose. Undefined while it follows their weight. */
+  waterLiters: number | undefined;
+  setWaterLiters: (liters: number | undefined) => void;
   /** Whether their name is on the weekly card. */
   showUsername: boolean;
   setShowUsername: (on: boolean) => void;
@@ -203,6 +229,12 @@ type Settings = {
   heldBreak: HeldBreak | undefined;
   setHeldBreak: (held: HeldBreak | undefined) => void;
   /** The suggestions for the running session. Undefined before the first one. */
+  /** What the cat wears. */
+  outfit: Outfit;
+  setOutfit: (outfit: Outfit) => void;
+  /** What they locked on top of the three in APPS, newest first. Kept on this phone. */
+  addedApps: Array<AddedApp>;
+  setAddedApps: (apps: Array<AddedApp>) => void;
   workout: Workout | undefined;
   saveWorkout: (workout: Workout) => void;
   finishOnboarding: () => void;
@@ -279,6 +311,15 @@ export const useSettings = create<Settings>((set, get) => ({
     storage.set(GLASS_ASKED, true);
     set({ glassAsked: true });
   },
+  waterLiters: storage.getNumber(WATER_LITERS),
+  setWaterLiters: (waterLiters) => {
+    if (waterLiters === undefined) {
+      storage.remove(WATER_LITERS);
+    } else {
+      storage.set(WATER_LITERS, waterLiters);
+    }
+    set({ waterLiters });
+  },
   showUsername: storage.getBoolean(SHOW_USERNAME) ?? false,
   setShowUsername: (showUsername) => {
     storage.set(SHOW_USERNAME, showUsername);
@@ -309,6 +350,16 @@ export const useSettings = create<Settings>((set, get) => ({
     }
     set({ heldBreak });
   },
+  outfit: readSaved(OUTFIT, outfitSchema) ?? {},
+  setOutfit: (outfit) => {
+    storage.set(OUTFIT, JSON.stringify(outfit));
+    set({ outfit });
+  },
+  addedApps: readSaved(ADDED_APPS, addedAppsSchema) ?? [],
+  setAddedApps: (addedApps) => {
+    storage.set(ADDED_APPS, JSON.stringify(addedApps));
+    set({ addedApps });
+  },
   workout: readSaved(WORKOUT, workoutSchema),
   saveWorkout: (workout) => {
     storage.set(WORKOUT, JSON.stringify(workout));
@@ -338,6 +389,7 @@ export const useSettings = create<Settings>((set, get) => ({
       waterTimer: NO_TIMER,
       glassMl: undefined,
       glassAsked: false,
+      waterLiters: undefined,
       showUsername: false,
       openedWeek: undefined,
       onboarded: false,
@@ -345,6 +397,8 @@ export const useSettings = create<Settings>((set, get) => ({
       family: [],
       heldBreak: undefined,
       workout: undefined,
+      outfit: {},
+      addedApps: [],
     });
   },
 }));

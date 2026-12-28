@@ -1,8 +1,9 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
+import { ask } from "@/ask";
 import { BookCover } from "@/book-cover";
 import { TYPE } from "@/design";
 import { messageOf } from "@/me";
@@ -48,15 +49,13 @@ function MenuButton({
       disabled={busy}
       hitSlop={6}
       onPress={() =>
-        Alert.alert(
-          t("library.stopTitle", { title }),
-          t("library.stopNote"),
-          [
-            { text: t("common.cancel"), style: "cancel" },
-            { text: t("common.remove"), style: "destructive", onPress: onRemove },
-          ],
-          { cancelable: true },
-        )
+        ask({
+          title: t("library.stopTitle", { title }),
+          text: t("library.stopNote"),
+          stay: t("common.cancel"),
+          go: t("common.remove"),
+          onGo: onRemove,
+        })
       }
       className="h-9 w-9 items-center justify-center rounded-full active:opacity-60"
     >

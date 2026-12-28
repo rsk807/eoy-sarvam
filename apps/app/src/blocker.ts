@@ -24,7 +24,8 @@ import type { TFunction } from "i18next";
 import { getI18n } from "react-i18next";
 
 import { watchBreak } from "@/break-warning";
-import { APP_NAME, APPS } from "@/settings";
+import { syncApps } from "@/locked-apps";
+import { APP_NAME } from "@/settings";
 import { useTries } from "@/tries";
 
 /**
@@ -47,7 +48,7 @@ export const syncWords = (t: TFunction) => setWords(t, getSecondsLeft() > 0);
 
 export const syncBlocker = (t: TFunction) => {
   syncWords(t);
-  setBlockedApps(APPS.map(({ id }) => id));
+  syncApps();
   startMonitoring();
   // A break can still be running from before the app was closed.
   watchBreak(getSecondsLeft, getSecondsLeft());

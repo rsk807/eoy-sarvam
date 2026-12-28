@@ -26,7 +26,7 @@ export const rise = (order: number) =>
   })
     .duration(420)
     .delay(order * STAGGER_MS);
-const pop = (order: number) =>
+export const pop = (order: number) =>
   new Keyframe({
     0: { opacity: 0, transform: [{ scale: 0.9 }] },
     100: { opacity: 1, transform: [{ scale: 1 }], easing: EASE },

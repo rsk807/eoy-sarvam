@@ -22,10 +22,12 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { AppLock } from "@/app-lock";
+import { Ask } from "@/ask";
 import { syncBlocker, syncWords } from "@/blocker";
 import { sendCalls } from "@/claims";
 import { useColor } from "@/colors";
 import { Live } from "@/live";
+import { syncApps } from "@/locked-apps";
 import { recoverUnlock } from "@/me";
 import { Reminders } from "@/reminder-planner";
 import { useSession } from "@/session";
@@ -88,6 +90,7 @@ export default function RootLayout() {
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") {
         syncWords(t);
+        syncApps();
       }
     });
     return () => subscription.remove();
@@ -151,6 +154,8 @@ export default function RootLayout() {
                 <Stack.Screen name="how-it-works" options={{ animation: "fade" }} />
                 <Stack.Screen name="about" />
                 <Stack.Screen name="week" />
+                <Stack.Screen name="apps" />
+                <Stack.Screen name="cat" options={{ animation: "fade" }} />
                 <Stack.Screen name="glass-size" options={SHEET} />
               </Stack.Protected>
               <Stack.Protected guard={signedIn} redirectTo={start}>
@@ -160,6 +165,7 @@ export default function RootLayout() {
             {signedIn && onboarded ? <Live /> : null}
             <Reminders active={signedIn && onboarded} />
             <Widget active={signedIn} />
+            <Ask />
             {signedIn ? <AppLock /> : null}
             <ThemeFade />
             <Splash />
