@@ -137,7 +137,6 @@ export default function RootLayout() {
                 <Stack.Screen name="read/book/[bookId]" />
                 <Stack.Screen name="read/[id]/index" />
                 <Stack.Screen name="read/[id]/quiz" />
-                <Stack.Screen name="friends/index" />
                 <Stack.Screen name="call" />
                 <Stack.Screen name="family" />
                 <Stack.Screen name="challenge/new" />
