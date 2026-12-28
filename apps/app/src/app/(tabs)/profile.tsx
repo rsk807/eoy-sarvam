@@ -5,10 +5,11 @@ import LottieView from "lottie-react-native";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { LinearTransition } from "react-native-reanimated";
 
 import { AppIcon } from "@/app-logos";
+import { ask } from "@/ask";
 import { getSecondsLeft, readPermissions, requestPermission, stopBlocker } from "@/blocker";
 import { BEDTIME } from "@/breath";
 import { CARD, TYPE } from "@/design";
@@ -510,10 +511,13 @@ function Laptops({ me: { laptops, agent } }: { me: Me }) {
   const router = useRouter();
   const unpair = useUnpair();
   const confirmRemove = ({ id, name }: Me["laptops"][number]) =>
-    Alert.alert(t("profile.removeTitle", { name }), t("profile.removeText"), [
-      { text: t("common.cancel"), style: "cancel" },
-      { text: t("common.remove"), style: "destructive", onPress: () => unpair.mutate(id) },
-    ]);
+    ask({
+      title: t("profile.removeTitle", { name }),
+      text: t("profile.removeText"),
+      stay: t("common.cancel"),
+      go: t("common.remove"),
+      onGo: () => unpair.mutate(id),
+    });
   return (
     <View className={`overflow-hidden ${CARD}`}>
       {laptops.map((laptop, index) => {
@@ -565,21 +569,21 @@ export default function ProfileScreen() {
   const reset = useSettings((settings) => settings.reset);
 
   const confirmSignOut = () => {
-    Alert.alert(t("profile.signOutTitle"), t("profile.signOutText"), [
-      { text: t("common.cancel"), style: "cancel" },
-      {
-        text: t("profile.signOut"),
-        style: "destructive",
-        onPress: async () => {
-          stopBlocker();
-          reset();
-          useReadingProgress.getState().reset();
-          useTries.getState().reset();
-          client.clear();
-          await signOut();
-        },
+    ask({
+      title: t("profile.signOutTitle"),
+      text: t("profile.signOutText"),
+      stay: t("common.cancel"),
+      go: t("profile.signOut"),
+      onGo: async () => {
+        stopBlocker();
+        reset();
+        useReadingProgress.getState().reset();
+        useTries.getState().reset();
+        client.clear();
+        await signOut();
       },
-    ]);
+      pose: { arm: "wave", eyes: "wink" },
+    });
   };
 
   return (

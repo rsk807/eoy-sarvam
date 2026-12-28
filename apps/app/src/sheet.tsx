@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, Pressable, View, useWindowDimensions } from "react-native";
-import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
+import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,22 +16,16 @@ const CLOSE_DISTANCE = 100;
 const CLOSE_SPEED = 800;
 
 type SheetProps = {
+  /** Only for a sheet without a list, because the swipe would stop the list from scrolling. */
+  swipeToClose?: boolean;
+  /** Stands behind the top edge and moves with the sheet. */
+  peek?: ReactNode;
   onClose: () => void;
   children: ReactNode;
 };
 
 /** For a route shown as a transparent modal, so that it can open other screens on top of itself. */
-export function SheetScreen({
-  swipeToClose = false,
-  peek,
-  onClose,
-  children,
-}: SheetProps & {
-  /** Only for a sheet without a list, because the swipe would stop the list from scrolling. */
-  swipeToClose?: boolean;
-  /** Stands behind the top edge and moves with the sheet. */
-  peek?: ReactNode;
-}) {
+export function SheetScreen({ swipeToClose = false, peek, onClose, children }: SheetProps) {
   const { t } = useTranslation();
   const { bottom } = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -92,7 +86,10 @@ export function Sheet(props: SheetProps) {
       animationType="fade"
       onRequestClose={props.onClose}
     >
-      <SheetScreen {...props} />
+      {/* A modal is a window of its own, which does not hear the gestures of the app below it. */}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <SheetScreen {...props} />
+      </GestureHandlerRootView>
     </Modal>
   );
 }
