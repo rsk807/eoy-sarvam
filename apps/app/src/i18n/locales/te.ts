@@ -227,6 +227,7 @@ export const te: Dictionary = {
     addGlass: "ఒక గ్లాసు నీళ్లు జోడించండి",
     glasses_one: "{{count}} గ్లాసులో {{glasses}} గ్లాసు",
     glasses_other: "{{count}} గ్లాసుల్లో {{glasses}} గ్లాసులు",
+    litersOf: "{{goal}}లో {{amount}}",
     glassesLeft: "{{left}} మిగిలాయి, {{amount}}",
     goalReached: "లక్ష్యం పూర్తయింది",
     todos: "టు-డులు",

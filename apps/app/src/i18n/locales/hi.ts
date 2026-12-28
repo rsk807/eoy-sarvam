@@ -227,6 +227,7 @@ export const hi: Dictionary = {
     addGlass: "एक गिलास पानी जोड़ें",
     glasses_one: "{{count}} गिलास में से {{glasses}}",
     glasses_other: "{{count}} गिलास में से {{glasses}}",
+    litersOf: "{{goal}} में से {{amount}}",
     glassesLeft: "{{left}} गिलास बाकी, {{amount}}",
     goalReached: "टारगेट पूरा",
     todos: "टू-डू",

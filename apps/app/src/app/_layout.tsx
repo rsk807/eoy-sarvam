@@ -39,7 +39,7 @@ void preventAutoHideAsync();
 
 const queryClient = new QueryClient();
 
-/** Leaves the screen underneath visible. The sheet slides in by itself. */
+/** Leaves the screen underneath visible. The sheet slides in by itself, and the water grows out of its card. */
 const SHEET = {
   presentation: "transparentModal",
   animation: "fade",
@@ -132,6 +132,7 @@ export default function RootLayout() {
               <Stack.Protected guard={signedIn && onboarded} redirectTo={start}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="body" />
+                <Stack.Screen name="water" options={{ ...SHEET, animation: "none" }} />
                 <Stack.Screen name="quick-add" options={SHEET} />
                 <Stack.Screen name="read/index" />
                 <Stack.Screen name="read/book/[bookId]" />

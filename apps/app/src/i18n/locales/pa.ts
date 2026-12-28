@@ -227,6 +227,7 @@ export const pa: Dictionary = {
     addGlass: "ਪਾਣੀ ਦਾ ਗਲਾਸ ਸ਼ਾਮਲ ਕਰੋ",
     glasses_one: "{{count}} ਗਲਾਸ ਵਿੱਚੋਂ {{glasses}}",
     glasses_other: "{{count}} ਗਲਾਸਾਂ ਵਿੱਚੋਂ {{glasses}}",
+    litersOf: "{{goal}} ਵਿੱਚੋਂ {{amount}}",
     glassesLeft: "{{left}} ਬਾਕੀ, {{amount}}",
     goalReached: "ਟੀਚਾ ਪੂਰਾ",
     todos: "ਟੂ-ਡੂ",

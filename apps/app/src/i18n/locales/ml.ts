@@ -227,6 +227,7 @@ export const ml: Dictionary = {
     addGlass: "ഒരു ഗ്ലാസ് വെള്ളം ചേർക്കുക",
     glasses_one: "{{count}} ഗ്ലാസിൽ {{glasses}}",
     glasses_other: "{{count}} ഗ്ലാസുകളിൽ {{glasses}}",
+    litersOf: "{{goal}}-ൽ {{amount}}",
     glassesLeft: "{{left}} ഗ്ലാസ് ബാക്കി, {{amount}}",
     goalReached: "ലക്ഷ്യം എത്തി",
     todos: "ടു-ഡു",

@@ -220,6 +220,7 @@ export const en = {
     addGlass: "Add a glass of water",
     glasses_one: "{{glasses}} of {{count}} glass",
     glasses_other: "{{glasses}} of {{count}} glasses",
+    litersOf: "{{amount}} of {{goal}}",
     glassesLeft: "{{left}} left, {{amount}}",
     goalReached: "Goal reached",
     todos: "To-dos",
