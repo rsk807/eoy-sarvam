@@ -13,7 +13,6 @@ import { SectionTitle } from "@/section-title";
 import { useTodos } from "@/todos";
 import { COINS, Card, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
-import { useDrink } from "@/water";
 
 const LOOKS: Record<DailyTask["id"], { icon: IconName; currency: Currency }> = {
   read: { icon: "book-open", currency: "mind" },
@@ -48,14 +47,14 @@ const useNote = ({ rewards, maths }: Daily) => {
   };
 };
 
-/** Goes straight to the task. A glass of water is logged right here. */
-const useStart = (drink: () => void) => {
+/** Goes straight to the task. */
+const useStart = () => {
   const router = useRouter();
   const { data } = useTodos();
   return (id: DailyTask["id"]) => {
     switch (id) {
       case "water":
-        return drink();
+        return router.navigate("/water");
       case "read":
       case "quiz":
         return router.navigate("/read");
@@ -78,13 +77,11 @@ function Row({
   task,
   note,
   first,
-  busy,
   onPress,
 }: {
   task: DailyTask;
   note: string;
   first: boolean;
-  busy: boolean;
   onPress: () => void;
 }) {
   const { t } = useTranslation();
@@ -96,10 +93,10 @@ function Row({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${note}`}
-      accessibilityState={{ disabled: done || busy, busy }}
-      disabled={done || busy}
+      accessibilityState={{ disabled: done }}
+      disabled={done}
       onPress={onPress}
-      className={`min-h-[60px] flex-row items-center gap-3 py-2.5 active:opacity-70 ${first ? "" : "border-t border-line"} ${busy ? "opacity-50" : ""}`}
+      className={`min-h-[60px] flex-row items-center gap-3 py-2.5 active:opacity-70 ${first ? "" : "border-t border-line"}`}
     >
       <View className={`h-10 w-10 items-center justify-center rounded-2xl ${soft}`}>
         <Icon name={icon} color={color} />
@@ -145,9 +142,8 @@ function Tasks({ daily }: { daily: Daily }) {
   const { t } = useTranslation();
   const { tasks, bonus } = daily;
   const { failed } = useDailyBonus(daily);
-  const { drink, isPending, error } = useDrink();
   const noteOf = useNote(daily);
-  const start = useStart(drink);
+  const start = useStart();
   const finished = tasks.filter(isDone).length;
   return (
     <>
@@ -173,12 +169,10 @@ function Tasks({ daily }: { daily: Daily }) {
             task={task}
             note={noteOf(task)}
             first={index === 0}
-            busy={task.id === "water" && isPending}
             onPress={() => start(task.id)}
           />
         ))}
       </View>
-      {error ? <ErrorText>{messageOf(error, t)}</ErrorText> : null}
       {failed ? <ErrorText>{t("daily.bonusFailed")}</ErrorText> : null}
       {finished === tasks.length ? (
         <Text className={`pt-2 text-center text-ink-soft ${TYPE.note}`}>
