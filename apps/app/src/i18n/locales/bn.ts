@@ -252,6 +252,7 @@ export const bn: Dictionary = {
     agentIdle: "আপনার এজেন্ট এখন কাজ করছে না",
     noLaptop: "কোনো ল্যাপটপ কানেক্ট করা নেই",
     agentHint: "আপনার এজেন্টের শেষ রান দেখায়",
+    breaksCostMore: "এখন ব্রেকের দাম {{times}}×",
     minutesSaved: "{{target}} মিনিটের মধ্যে বাঁচানো হয়েছে",
     keepReading: "পড়া চালিয়ে যান",
     nextUp: "এরপর",

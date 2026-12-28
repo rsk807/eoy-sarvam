@@ -252,6 +252,7 @@ export const mr: Dictionary = {
     agentIdle: "तुमचा एजंट आत्ता काम करत नाही",
     noLaptop: "लॅपटॉप जोडलेला नाही",
     agentHint: "तुमच्या एजंटचा शेवटचा रन दाखवते",
+    breaksCostMore: "आत्ता ब्रेकची किंमत {{times}}× आहे",
     minutesSaved: "{{target}} पैकी मिनिटे वाचवली",
     keepReading: "वाचत राहा",
     nextUp: "पुढे काय",

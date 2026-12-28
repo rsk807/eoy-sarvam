@@ -252,6 +252,7 @@ export const hi: Dictionary = {
     agentIdle: "आपका एजेंट अभी फ़्री है",
     noLaptop: "कोई लैपटॉप कनेक्ट नहीं है",
     agentHint: "आपके एजेंट का आख़िरी रन दिखाता है",
+    breaksCostMore: "अभी ब्रेक की कीमत {{times}}× है",
     minutesSaved: "{{target}} मिनट में से बचाए",
     keepReading: "पढ़ते रहें",
     nextUp: "अगला",

@@ -252,6 +252,7 @@ export const kn: Dictionary = {
     agentIdle: "ನಿಮ್ಮ ಏಜೆಂಟ್ ಈಗ ಸುಮ್ಮನಿದೆ",
     noLaptop: "ಲ್ಯಾಪ್‌ಟಾಪ್ ಕನೆಕ್ಟ್ ಆಗಿಲ್ಲ",
     agentHint: "ನಿಮ್ಮ ಏಜೆಂಟ್‌ನ ಕೊನೆಯ ರನ್ ತೋರಿಸುತ್ತದೆ",
+    breaksCostMore: "ಈಗ ಬ್ರೇಕ್ ಬೆಲೆ {{times}}×",
     minutesSaved: "{{target}} ರಲ್ಲಿ ಉಳಿಸಿದ ನಿಮಿಷಗಳು",
     keepReading: "ಓದುವುದನ್ನು ಮುಂದುವರಿಸಿ",
     nextUp: "ಮುಂದೆ",

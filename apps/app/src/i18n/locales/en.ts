@@ -243,6 +243,7 @@ export const en = {
     agentIdle: "Your agent is idle",
     noLaptop: "No laptop paired",
     agentHint: "Shows your agent's last run",
+    breaksCostMore: "Breaks cost {{times}}× right now",
     minutesSaved: "of {{target}} minutes saved",
     keepReading: "Keep reading",
     nextUp: "Next up",

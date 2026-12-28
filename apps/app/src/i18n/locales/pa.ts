@@ -252,6 +252,7 @@ export const pa: Dictionary = {
     agentIdle: "ਤੁਹਾਡਾ ਏਜੰਟ ਵਿਹਲਾ ਹੈ",
     noLaptop: "ਕੋਈ ਲੈਪਟਾਪ ਜੁੜਿਆ ਨਹੀਂ",
     agentHint: "ਤੁਹਾਡੇ ਏਜੰਟ ਦਾ ਆਖਰੀ ਰਨ ਦਿਖਾਉਂਦਾ ਹੈ",
+    breaksCostMore: "ਹੁਣ ਬ੍ਰੇਕ ਦੀ ਕੀਮਤ {{times}}× ਹੈ",
     minutesSaved: "{{target}} ਵਿੱਚੋਂ ਮਿੰਟ ਬਚਾਏ",
     keepReading: "ਪੜ੍ਹਦੇ ਰਹੋ",
     nextUp: "ਅੱਗੇ",

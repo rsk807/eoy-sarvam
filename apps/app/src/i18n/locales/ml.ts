@@ -252,6 +252,7 @@ export const ml: Dictionary = {
     agentIdle: "നിങ്ങളുടെ ഏജന്റ് ഇപ്പോൾ വെറുതെയിരിക്കുന്നു",
     noLaptop: "ലാപ്ടോപ്പ് കണക്ട് ചെയ്തിട്ടില്ല",
     agentHint: "ഏജന്റിന്റെ അവസാന റൺ കാണിക്കും",
+    breaksCostMore: "ഇപ്പോൾ ബ്രേക്കിന് വില {{times}}×",
     minutesSaved: "{{target}}-ൽ ലാഭിച്ച മിനിറ്റ്",
     keepReading: "വായന തുടരുക",
     nextUp: "അടുത്തത്",

@@ -252,6 +252,7 @@ export const ta: Dictionary = {
     agentIdle: "உங்கள் ஏஜென்ட் இப்போது ஓய்வில் உள்ளது",
     noLaptop: "லேப்டாப் இணைக்கப்படவில்லை",
     agentHint: "உங்கள் ஏஜென்ட்டின் கடைசி ரன்னைக் காட்டும்",
+    breaksCostMore: "இப்போது பிரேக் விலை {{times}}×",
     minutesSaved: "{{target}} இல் சேமித்த நிமிடங்கள்",
     keepReading: "தொடர்ந்து படியுங்கள்",
     nextUp: "அடுத்து",

@@ -252,6 +252,7 @@ export const or: Dictionary = {
     agentIdle: "ଆପଣଙ୍କ ଏଜେଣ୍ଟ ଏବେ ଫାଙ୍କା ଅଛି",
     noLaptop: "ଲାପଟପ୍ ଯୋଡ଼ା ନାହିଁ",
     agentHint: "ଆପଣଙ୍କ ଏଜେଣ୍ଟର ଶେଷ ରନ୍ ଦେଖାଏ",
+    breaksCostMore: "ଏବେ ବ୍ରେକ୍‌ର ଦାମ {{times}}×",
     minutesSaved: "{{target}} ମଧ୍ୟରୁ ମିନିଟ୍ ବଞ୍ଚିଲା",
     keepReading: "ପଢ଼ିବା ଜାରି ରଖନ୍ତୁ",
     nextUp: "ଏହାପରେ",

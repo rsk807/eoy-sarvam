@@ -252,6 +252,7 @@ export const te: Dictionary = {
     agentIdle: "మీ ఏజెంట్ ఇప్పుడు పని చేయడం లేదు",
     noLaptop: "ల్యాప్‌టాప్ కనెక్ట్ కాలేదు",
     agentHint: "మీ ఏజెంట్ చివరి రన్ చూపుతుంది",
+    breaksCostMore: "ఇప్పుడు బ్రేక్ ధర {{times}}×",
     minutesSaved: "{{target}} లో నిమిషాలు ఆదా అయ్యాయి",
     keepReading: "చదువుతూ ఉండండి",
     nextUp: "తర్వాత",

@@ -252,6 +252,7 @@ export const gu: Dictionary = {
     agentIdle: "તમારો એજન્ટ હાલ ફ્રી છે",
     noLaptop: "કોઈ લેપટોપ જોડાયેલ નથી",
     agentHint: "તમારા એજન્ટનો છેલ્લો રન બતાવે છે",
+    breaksCostMore: "હાલ બ્રેકનો ભાવ {{times}}× છે",
     minutesSaved: "{{target}} માંથી મિનિટ બચાવી",
     keepReading: "વાંચતા રહો",
     nextUp: "આગળ",
