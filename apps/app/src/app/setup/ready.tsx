@@ -47,6 +47,7 @@ export default function ReadyScreen() {
   const { data: me } = useMe();
   const router = useRouter();
   const gym = useSettings((settings) => settings.gym);
+  const waterLiters = useSettings((settings) => settings.waterLiters);
   const laptop = me?.laptops.at(-1);
   return (
     <ScenePage
@@ -70,7 +71,7 @@ export default function ReadyScreen() {
               soft="bg-health-soft"
               text={
                 gym
-                  ? t("setup.waterADay", { liters: waterGoal(gym.weight).liters })
+                  ? t("setup.waterADay", { liters: waterGoal(gym.weight, undefined, waterLiters).liters })
                   : t("setup.drinkWater", { coin: t("coins.health") })
               }
               done={gym !== undefined}

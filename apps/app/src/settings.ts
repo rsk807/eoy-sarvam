@@ -51,6 +51,7 @@ const BREAK_WARNING = "break-warning";
 const AGENT_ALERT = "agent-alert";
 const WATER_TIMER = "water-timer";
 const GLASS_ML = "glass-ml";
+const WATER_LITERS = "water-liters";
 const GLASS_ASKED = "glass-asked";
 const CHAI_MADE = "chai-made";
 const PROGRESS = "progress";
@@ -187,6 +188,9 @@ type Settings = {
   glassAsked: boolean;
   setGlassMl: (glassMl: number) => void;
   skipGlassSize: () => void;
+  /** The daily goal they chose. Undefined while it follows their weight. */
+  waterLiters: number | undefined;
+  setWaterLiters: (liters: number | undefined) => void;
   /** Whether their name is on the weekly card. */
   showUsername: boolean;
   setShowUsername: (on: boolean) => void;
@@ -279,6 +283,15 @@ export const useSettings = create<Settings>((set, get) => ({
     storage.set(GLASS_ASKED, true);
     set({ glassAsked: true });
   },
+  waterLiters: storage.getNumber(WATER_LITERS),
+  setWaterLiters: (waterLiters) => {
+    if (waterLiters === undefined) {
+      storage.remove(WATER_LITERS);
+    } else {
+      storage.set(WATER_LITERS, waterLiters);
+    }
+    set({ waterLiters });
+  },
   showUsername: storage.getBoolean(SHOW_USERNAME) ?? false,
   setShowUsername: (showUsername) => {
     storage.set(SHOW_USERNAME, showUsername);
@@ -338,6 +351,7 @@ export const useSettings = create<Settings>((set, get) => ({
       waterTimer: NO_TIMER,
       glassMl: undefined,
       glassAsked: false,
+      waterLiters: undefined,
       showUsername: false,
       openedWeek: undefined,
       onboarded: false,

@@ -12,6 +12,7 @@ import BookOpenIcon from "lucide-react-native/icons/book-open";
 import BookmarkIcon from "lucide-react-native/icons/bookmark";
 import BookmarkCheckIcon from "lucide-react-native/icons/bookmark-check";
 import CameraIcon from "lucide-react-native/icons/camera";
+import CatIcon from "lucide-react-native/icons/cat";
 import ChartNoAxesCombinedIcon from "lucide-react-native/icons/chart-no-axes-combined";
 import CheckIcon from "lucide-react-native/icons/check";
 import ChevronDownIcon from "lucide-react-native/icons/chevron-down";
@@ -74,6 +75,7 @@ export const ICONS = {
   bookmark: BookmarkIcon,
   "bookmark-check": BookmarkCheckIcon,
   camera: CameraIcon,
+  cat: CatIcon,
   "chart-no-axes-combined": ChartNoAxesCombinedIcon,
   check: CheckIcon,
   "chevron-down": ChevronDownIcon,
