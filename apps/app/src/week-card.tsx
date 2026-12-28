@@ -56,7 +56,7 @@ const LAYOUTS = {
     big: { top: 36, fontSize: 84, lineHeight: 92 },
     bigLong: { top: 40, fontSize: 64, lineHeight: 84 },
     text: { top: 128, fontSize: 22, lineHeight: 25 },
-    textWide: { top: 126, fontSize: 17, lineHeight: 22 },
+    textWide: { top: 122, fontSize: 16, lineHeight: 21 },
     flat: { top: 46, fontSize: 40, lineHeight: 44 },
     flatWide: { top: 44, fontSize: 28, lineHeight: 38 },
     orb: 58,

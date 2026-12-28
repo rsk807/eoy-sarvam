@@ -425,7 +425,7 @@ function TodosCard() {
 
 function Dashboard({ me }: { me: Me }) {
   return (
-    <View className="flex-1 justify-between gap-6">
+    <View className="flex-1 justify-between gap-3">
       <View className="gap-1">
         <Header me={me} />
         <Clock me={me} />
