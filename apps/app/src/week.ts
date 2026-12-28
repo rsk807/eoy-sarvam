@@ -29,7 +29,9 @@ export const useWeek = () =>
   });
 
 /** The size of a story. */
-const PICTURE = { format: "png", width: 1080, height: 1920 } as const;
+const SIZE = { width: 1080, height: 1920 };
+/** A JPEG, because sharing a PNG to Instagram's messages failed on a phone. */
+const PICTURE = { ...SIZE, format: "jpg", quality: 0.95 } as const;
 /** The last Android version that asks before an app may save a picture. */
 const ANDROID_10 = 29;
 
@@ -46,7 +48,7 @@ const capture = async (card: RefObject<HostInstance | null>, isLoaded: boolean) 
 
 const share = async (uri: string) => {
   try {
-    await shareAsync(uri, { mimeType: "image/png" });
+    await shareAsync(uri, { mimeType: "image/jpeg" });
   } catch (error) {
     throw new FriendlyError((t) => t("week.shareFailed"), { cause: error });
   }
