@@ -78,6 +78,11 @@ export const CHALLENGES_PAID_DAILY = 4;
 export const CALL_REWARD = 1;
 /** Nobody can check it, so only a few each day are paid. */
 export const CALLS_PAID_DAILY = 2;
+/** How many daily tasks everyone gets, and what finishing all of them pays on top, once a day. */
+export const DAILY_TASKS = 3;
+export const DAILY_BONUS = { currency: "mind", coins: 2 } as const;
+/** Glasses for the daily task about water. */
+export const DAILY_GLASSES = 4;
 /** Points of all time, days in a row, and points since Monday. */
 export const BOARDS = ["score", "streak", "week"] as const;
 export type Board = (typeof BOARDS)[number];

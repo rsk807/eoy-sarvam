@@ -17,6 +17,7 @@ import ChartNoAxesCombinedIcon from "lucide-react-native/icons/chart-no-axes-com
 import CheckIcon from "lucide-react-native/icons/check";
 import ChevronDownIcon from "lucide-react-native/icons/chevron-down";
 import ChevronLeftIcon from "lucide-react-native/icons/chevron-left";
+import ChevronRightIcon from "lucide-react-native/icons/chevron-right";
 import CircleCheckIcon from "lucide-react-native/icons/circle-check";
 import CircleQuestionMarkIcon from "lucide-react-native/icons/circle-question-mark";
 import CircleXIcon from "lucide-react-native/icons/circle-x";
@@ -84,6 +85,7 @@ export const ICONS = {
   check: CheckIcon,
   "chevron-down": ChevronDownIcon,
   "chevron-left": ChevronLeftIcon,
+  "chevron-right": ChevronRightIcon,
   "circle-check": CircleCheckIcon,
   "circle-question-mark": CircleQuestionMarkIcon,
   "circle-x": CircleXIcon,

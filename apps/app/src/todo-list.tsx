@@ -11,6 +11,7 @@ import { CARD, TYPE } from "@/design";
 import { Emoji } from "@/emoji";
 import { messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
+import { SectionTitle } from "@/section-title";
 import { Segmented } from "@/segmented";
 import { useLanguage, useSettings } from "@/settings";
 import { dueText } from "@/todos";
@@ -77,13 +78,15 @@ function Board({ data: { today, paid, todos } }: { data: Todos }) {
   const shown = inView(view);
   return (
     <>
-      <View className="gap-1">
-        <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
-          {t("todos.title")}
-        </Text>
-        <Text className={`text-ink-soft ${TYPE.note}`} style={{ fontVariant: ["tabular-nums"] }}>
-          {t("todos.paidToday", paid)}
-        </Text>
+      <View className="pt-3">
+        <SectionTitle title={t("todos.title")}>
+          <Text
+            className={`shrink text-right text-ink-soft ${TYPE.note}`}
+            style={{ fontVariant: ["tabular-nums"] }}
+          >
+            {t("todos.paidToday", paid)}
+          </Text>
+        </SectionTitle>
       </View>
       <Segmented options={options} value={view} onChange={setView} />
       {shown.length === 0 ? (
