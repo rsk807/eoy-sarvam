@@ -306,6 +306,9 @@ export const en = {
     breakWarning: "1 minute left",
     breakWarningNote: "Before your apps lock again",
     breakWarningText: "Good time to wrap up.",
+    laptop: "Laptop",
+    agent: "Claude finished",
+    agentNote: "After a longer run on your laptop",
     quietHours: "Quiet hours",
     quietTitle: "Stay quiet at night",
     quietNote: "Blocking still works",
@@ -484,6 +487,8 @@ export const en = {
     runsOnly: "Time runs only in blocked apps, then they lock by themselves.",
   },
   recap: {
+    alertTitle: "Claude finished after {{minutes}} min",
+    alertText: "Minutes are back to the normal price.",
     finished: "Claude finished.",
     timing: "Nice timing.",
     empty: "No finished run yet",

@@ -20,6 +20,9 @@ export type LiveChallenge = {
   lastSeconds: number;
 };
 
+/** A finished run of the agent. It leaves out the laptop's name, because the lock screen shows the alert. */
+export type FinishedRun = { id: string; seconds: number; endedAt: string };
+
 export type Live = {
   /** The people whose break is running right now. */
   findOnBreak: (userIds: Array<string>) => Promise<Set<string>>;
@@ -27,6 +30,10 @@ export type Live = {
   challenge: (userId: string, challenge: LiveChallenge) => Promise<boolean>;
   /** Ends a break after the last few seconds. */
   endSoon: (userId: string) => void;
+  isConnected: (userId: string) => boolean;
+  agentFinished: (userId: string, run: FinishedRun) => void;
+  /** Takes back what `agentFinished` said, because minutes cost double again. */
+  agentStarted: (userId: string) => void;
 };
 
 const TIMES = {
@@ -54,7 +61,10 @@ const readAnswer = (message: string | Buffer) => {
   }
 };
 
-/** Keeps the phones of people who share their breaks connected. In memory, so the API has to run as one instance. */
+/**
+ * Keeps phones connected, of people who share their breaks or paired a laptop. Being connected does not mean sharing,
+ * so check that before a friend hears anything. In memory, so the API has to run as one instance.
+ */
 export const createLive = (
   db: Database,
   clock: () => Date = () => new Date(),
@@ -66,6 +76,11 @@ export const createLive = (
   let lastId = 0;
 
   const phonesOf = (userId: string) => [...(phones.get(userId) ?? [])];
+  const tell = (userId: string, message: object) => {
+    for (const phone of phonesOf(userId)) {
+      phone.send(JSON.stringify(message));
+    }
+  };
 
   const connectionFor = (userId: string): Connection => {
     let connected: Phone | undefined;
@@ -158,11 +173,11 @@ export const createLive = (
     },
 
     endSoon: (userId: string) => {
-      setTimeout(() => {
-        for (const phone of phonesOf(userId)) {
-          phone.send(JSON.stringify({ type: "end" }));
-        }
-      }, lastMs);
+      setTimeout(() => tell(userId, { type: "end" }), lastMs);
     },
+
+    isConnected: (userId: string) => phones.has(userId),
+    agentFinished: (userId: string, run: FinishedRun) => tell(userId, { type: "agentFinished", run }),
+    agentStarted: (userId: string) => tell(userId, { type: "agentStarted" }),
   } satisfies Live & { connect: unknown };
 };

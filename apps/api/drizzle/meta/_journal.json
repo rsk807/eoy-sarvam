@@ -64,6 +64,13 @@
       "when": 1798341592871,
       "tag": "0008_next_leopardon",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798436231583,
+      "tag": "0009_kind_dazzler",
+      "breakpoints": true
     }
   ]
 }

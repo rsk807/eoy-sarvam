@@ -1,16 +1,18 @@
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { BackHandler, Text, View } from "react-native";
+import { useAnimatedStyle } from "react-native-reanimated";
 
 import { CARD, LogoTile, TYPE } from "@/design";
 import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
-import { Rise, RollingNumber } from "@/motion";
+import { MotionView, RollingNumber, useGrow } from "@/motion";
 import { FOCUS_TARGET } from "@/rewards";
 import { ScenePage } from "@/scene";
 import { countTriesBetween, useTries } from "@/tries";
 import { Button, SafeArea } from "@/ui";
 
+/** Rise can stay invisible here, because a notification opens this screen while the app is still coming to the front. */
 function SummaryRow({
   order,
   label,
@@ -27,8 +29,13 @@ function SummaryRow({
   prefix?: string;
   suffix?: string;
 }) {
+  const shown = useGrow(1, { duration: 420, delay: order * 70 });
+  const style = useAnimatedStyle(() => ({
+    opacity: shown.get(),
+    transform: [{ translateY: 12 * (1 - shown.get()) }],
+  }));
   return (
-    <Rise order={order}>
+    <MotionView style={style}>
       <View
         className={`min-h-[60px] flex-row items-center justify-between gap-3 ${order > 0 ? "border-t border-line" : ""}`}
       >
@@ -42,7 +49,7 @@ function SummaryRow({
           suffix={suffix}
         />
       </View>
-    </Rise>
+    </MotionView>
   );
 }
 

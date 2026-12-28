@@ -5,7 +5,7 @@ import { bodyLimit } from "hono/body-limit";
 import { createMiddleware } from "hono/factory";
 import { z } from "zod";
 
-import { getAgent, recordStatus } from "./agent";
+import { announceFinish, getAgent, recordStatus } from "./agent";
 import { ASSET_LINKS } from "./android-apps";
 import { createAuth, endSession, findSession, signInResponse, signUpResponse } from "./auth";
 import type { createBookshelf } from "./bookshelf";
@@ -16,6 +16,7 @@ import type { Database } from "./db";
 import { laptops, pairingCodes } from "./db/schema";
 import { describeError } from "./describe-error";
 import {
+  AGENT_GAP_MS,
   COIN_PRICES,
   BOARDS,
   CALLS_PAID_DAILY,
@@ -132,6 +133,17 @@ const NOBODY_LIVE: Live = {
   findOnBreak: async () => new Set(),
   challenge: async () => false,
   endSoon: () => undefined,
+  isConnected: () => false,
+  agentFinished: () => undefined,
+  agentStarted: () => undefined,
+};
+
+type Later = (ms: number, task: () => Promise<void>) => void;
+/** A restart of the API forgets the task. */
+const runLater: Later = (ms, task) => {
+  setTimeout(() => {
+    task().catch((error: unknown) => console.error("A delayed task failed:", describeError(error)));
+  }, ms);
 };
 
 const reportBookError = (error: unknown) => {
@@ -151,11 +163,12 @@ type Options = {
   /** The phones that are connected right now. */
   live?: Live;
   clock?: () => Date;
+  later?: Later;
 };
 
 export const createApp = (
   db: Database,
-  { passkeyDomain, bookshelf, ai, live = NOBODY_LIVE, clock = () => new Date() }: Options,
+  { passkeyDomain, bookshelf, ai, live = NOBODY_LIVE, clock = () => new Date(), later = runLater }: Options,
 ) => {
   const auth = createAuth(db, passkeyDomain);
   const library = createLibrary(db, ai);
@@ -829,7 +842,15 @@ export const createApp = (
         // Strict: a laptop that sends anything more, such as prompt text, is refused.
         zValidator("json", z.strictObject({ status: z.enum(["working", "idle"]) })),
         async (c) => {
-          await recordStatus(db, c.get("laptop"), c.req.valid("json").status, clock());
+          const { userId } = c.get("laptop");
+          const change = await recordStatus(db, c.get("laptop"), c.req.valid("json").status, clock());
+          if (change?.type === "started") {
+            live.agentStarted(userId);
+          }
+          if (change?.type === "finished") {
+            // The laptop gives up after a few seconds, so it gets its answer now.
+            later(AGENT_GAP_MS, () => announceFinish(db, live, userId, change, clock()));
+          }
           return c.json({ ok: true });
         },
       )

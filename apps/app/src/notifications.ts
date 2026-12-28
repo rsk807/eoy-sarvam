@@ -37,6 +37,12 @@ const dataSchema = z.object({
   todoId: z.string().optional(),
 });
 
+const AGENT_CHANNEL = "agent";
+/** Always the same, so a new alert replaces the old one. */
+const AGENT_FINISHED = "agent-finished";
+
+export const isAgentAlert = ({ identifier }: NotificationRequest) => identifier === AGENT_FINISHED;
+
 const isReminder = ({ identifier }: NotificationRequest) => identifier.startsWith(PREFIX);
 
 /** What a reminder is about. Undefined for any other notification. */
@@ -46,7 +52,7 @@ export const reminderIn = (request: NotificationRequest) =>
 // Someone who has the app open does not need to be told to open it.
 setNotificationHandler({
   handleNotification: ({ request }) => {
-    const show = !isReminder(request);
+    const show = !isReminder(request) && !isAgentAlert(request);
     return Promise.resolve({
       shouldShowBanner: show,
       shouldShowList: show,
@@ -153,7 +159,7 @@ export const applyPlan = ({ reminders, unknown }: ReminderPlan, quiet: QuietHour
     applied = plan;
   });
 
-/** Also takes away the ones that are showing, so the next account does not see them. */
+/** Also takes away what is showing, so the next account does not see it. */
 export const cancelReminders = () =>
   inTurn(async () => {
     applied = undefined;
@@ -163,10 +169,29 @@ export const cancelReminders = () =>
     await Promise.all([
       ...planned.filter(isReminder).map(({ identifier }) => cancelScheduledNotificationAsync(identifier)),
       ...showing
-        .filter(({ request }) => isReminder(request))
+        .filter(({ request }) => isReminder(request) || isAgentAlert(request))
         .map(({ request }) => dismissNotificationAsync(request.identifier)),
     ]);
   });
+
+export const alertAgentFinished = async (seconds: number, t: TFunction) => {
+  await setNotificationChannelAsync(AGENT_CHANNEL, {
+    name: t("reminders.agent"),
+    // It has to show on top of the app they are in, and Android never lets us raise this later.
+    importance: AndroidImportance.HIGH,
+  });
+  await scheduleNotificationAsync({
+    identifier: AGENT_FINISHED,
+    content: {
+      title: t("recap.alertTitle", { minutes: Math.round(seconds / 60) }),
+      body: t("recap.alertText"),
+      threadIdentifier: AGENT_FINISHED,
+    },
+    trigger: { channelId: AGENT_CHANNEL },
+  });
+};
+
+export const clearAgentAlert = () => dismissNotificationAsync(AGENT_FINISHED);
 
 /** What the blocker posts when it covers an app. Our screen says the same, so it can go. */
 const BLOCKER_NOTIFICATION = "expo-notifications://foreign_notifications?id=9002";

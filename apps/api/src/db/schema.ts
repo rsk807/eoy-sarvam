@@ -139,6 +139,8 @@ export const agentSessions = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull(),
     endedAt: timestamp("ended_at", { withTimezone: true }),
+    /** When the phone was told that it finished. Null when it was not. */
+    alertedAt: timestamp("alerted_at", { withTimezone: true }),
   },
   (table) => [index().on(table.userId, table.startedAt)],
 );

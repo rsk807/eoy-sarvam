@@ -315,6 +315,9 @@ export const kn: Dictionary = {
     breakWarning: "1 ನಿಮಿಷ ಉಳಿದಿದೆ",
     breakWarningNote: "ಆ್ಯಪ್‌ಗಳು ಮತ್ತೆ ಲಾಕ್ ಆಗುವ ಮೊದಲು",
     breakWarningText: "ಮುಗಿಸಲು ಇದು ಒಳ್ಳೆಯ ಸಮಯ.",
+    laptop: "ಲ್ಯಾಪ್‌ಟಾಪ್",
+    agent: "Claude ಕೆಲಸ ಮುಗಿಸಿತು",
+    agentNote: "ನಿಮ್ಮ ಲ್ಯಾಪ್‌ಟಾಪ್‌ನಲ್ಲಿ ದೀರ್ಘ ರನ್ ಆದ ಮೇಲೆ",
     quietHours: "ಶಾಂತ ಸಮಯ",
     quietTitle: "ರಾತ್ರಿ ಶಾಂತವಾಗಿರಲಿ",
     quietNote: "ಬ್ಲಾಕಿಂಗ್ ಕೆಲಸ ಮಾಡುತ್ತಲೇ ಇರುತ್ತದೆ",
@@ -493,6 +496,8 @@ export const kn: Dictionary = {
     runsOnly: "ಸಮಯ ಬ್ಲಾಕ್ ಆದ ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಮಾತ್ರ ಓಡುತ್ತದೆ, ಆಮೇಲೆ ಅವು ತಾವಾಗಿಯೇ ಲಾಕ್ ಆಗುತ್ತವೆ.",
   },
   recap: {
+    alertTitle: "Claude {{minutes}} ನಿಮಿಷಗಳಲ್ಲಿ ಕೆಲಸ ಮುಗಿಸಿತು",
+    alertText: "ನಿಮಿಷಗಳ ಬೆಲೆ ಸಾಮಾನ್ಯಕ್ಕೆ ಹಿಂತಿರುಗಿದೆ.",
     finished: "Claude ಕೆಲಸ ಮುಗಿಸಿತು.",
     timing: "ಒಳ್ಳೆಯ ಟೈಮಿಂಗ್.",
     empty: "ಇನ್ನೂ ಮುಗಿದ ರನ್ ಇಲ್ಲ",

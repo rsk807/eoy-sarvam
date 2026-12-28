@@ -315,6 +315,9 @@ export const mr: Dictionary = {
     breakWarning: "1 मिनिट बाकी",
     breakWarningNote: "ॲप्स पुन्हा लॉक होण्याआधी",
     breakWarningText: "आता आवरायची चांगली वेळ आहे.",
+    laptop: "लॅपटॉप",
+    agent: "Claude चं काम पूर्ण",
+    agentNote: "तुमच्या लॅपटॉपवरच्या मोठ्या रननंतर",
     quietHours: "शांत वेळ",
     quietTitle: "रात्री शांत राहा",
     quietNote: "ब्लॉकिंग सुरूच राहतं",
@@ -493,6 +496,8 @@ export const mr: Dictionary = {
     runsOnly: "वेळ फक्त ब्लॉक केलेल्या ॲप्समध्ये मोजला जातो, मग ती आपोआप लॉक होतात.",
   },
   recap: {
+    alertTitle: "Claude ने {{minutes}} मिनिटांत काम पूर्ण केले",
+    alertText: "मिनिटांची किंमत पुन्हा नेहमीसारखी आहे.",
     finished: "Claude ने काम पूर्ण केले.",
     timing: "छान टायमिंग.",
     empty: "अजून एकही रन पूर्ण नाही",

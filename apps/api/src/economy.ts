@@ -90,6 +90,11 @@ export type Board = (typeof BOARDS)[number];
 export const RANKS_SHOWN = 50;
 /** A laptop that has been silent for this long counts as idle, so a crash cannot leave prices doubled. */
 export const AGENT_TIMEOUT_MS = 15 * 60_000;
+/** Shorter runs end too often to tell anyone about. */
+export const AGENT_ALERT_MIN_MS = 5 * 60_000;
+/** How long the agent has to stay idle before a run is over. Work that starts again sooner continues the same run. */
+export const AGENT_GAP_MS = 60_000;
+export const AGENT_ALERTS_DAILY = 8;
 
 export const priceOf = (currency: Currency, working: boolean) =>
   COIN_PRICES[currency] * (working ? WORKING_MULTIPLIER : 1);
@@ -101,6 +106,9 @@ export const isMix = (minutes: BreakMinutes, coins: Array<Currency>) =>
 const indiaDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
 /** The date in India, as YYYY-MM-DD. */
 export const dayOf = (date: Date) => indiaDay.format(date);
+
+/** Midnight in India, at the start of that day. */
+export const dayStartOf = (date: Date) => new Date(`${dayOf(date)}T00:00:00+05:30`);
 
 const DAY_MS = 24 * 60 * 60_000;
 

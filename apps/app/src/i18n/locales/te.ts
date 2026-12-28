@@ -315,6 +315,9 @@ export const te: Dictionary = {
     breakWarning: "1 నిమిషం మిగిలింది",
     breakWarningNote: "యాప్‌లు మళ్లీ లాక్ అయ్యే ముందు",
     breakWarningText: "ముగించడానికి ఇది మంచి సమయం.",
+    laptop: "ల్యాప్‌టాప్",
+    agent: "Claude పని పూర్తి చేసింది",
+    agentNote: "మీ ల్యాప్‌టాప్‌లో ఎక్కువసేపు నడిచిన రన్ తర్వాత",
     quietHours: "నిశ్శబ్ద సమయం",
     quietTitle: "రాత్రి నిశ్శబ్దంగా ఉండాలి",
     quietNote: "బ్లాకింగ్ పనిచేస్తూనే ఉంటుంది",
@@ -493,6 +496,8 @@ export const te: Dictionary = {
     runsOnly: "టైమ్ బ్లాక్ చేసిన యాప్స్‌లో మాత్రమే నడుస్తుంది, తర్వాత అవి తమంతట తామే లాక్ అవుతాయి.",
   },
   recap: {
+    alertTitle: "Claude {{minutes}} నిమిషాల్లో పని పూర్తి చేసింది",
+    alertText: "నిమిషాల ధర మళ్లీ మామూలుగా ఉంది.",
     finished: "Claude పని పూర్తి చేసింది.",
     timing: "మంచి టైమింగ్.",
     empty: "ఇంకా పూర్తయిన రన్ లేదు",
