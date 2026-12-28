@@ -6,7 +6,7 @@ import { Pressable, Text, View } from "react-native";
 import { isDone, useDailyBonus } from "@/daily";
 import type { Daily, DailyTask } from "@/daily";
 import { TYPE } from "@/design";
-import { messageOf } from "@/me";
+import { messageOf, useReward } from "@/me";
 import type { Currency } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { SectionTitle } from "@/section-title";
@@ -27,6 +27,7 @@ const LOOKS: Record<DailyTask["id"], { icon: IconName; currency: Currency }> = {
 /** What is left to do, or what it pays. */
 const useNote = ({ rewards, maths }: Daily) => {
   const { t } = useTranslation();
+  const reward = useReward();
   return (task: DailyTask) => {
     if (isDone(task)) {
       return t("common.done");
@@ -40,7 +41,7 @@ const useNote = ({ rewards, maths }: Daily) => {
         return t("daily.anyTodo");
       default:
         return t("daily.earns", {
-          points: rewards[task.id],
+          points: reward(rewards[task.id]),
           coin: t(`coins.${LOOKS[task.id].currency}`),
         });
     }
@@ -120,8 +121,9 @@ function Row({
 
 function BonusPill({ bonus: { coins, currency, paid }, total }: { bonus: Daily["bonus"]; total: number }) {
   const { t } = useTranslation();
+  const reward = useReward();
   const { soft, text } = COINS[currency];
-  const values = { points: coins, coin: t(`coins.${currency}`) };
+  const values = { points: paid ? coins : reward(coins), coin: t(`coins.${currency}`) };
   return paid ? (
     <View
       accessible

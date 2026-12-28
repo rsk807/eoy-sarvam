@@ -6,6 +6,7 @@ import { CoinPill } from "@/coins";
 import { BackButton, CARD, TYPE, useGoBack } from "@/design";
 import { LEVELS, limitText, spoken, timeWithUnit, useMaths } from "@/maths";
 import type { LevelInfo } from "@/maths";
+import { useReward } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { Rise } from "@/motion";
 import { RoundsPill } from "@/rounds-pill";
@@ -23,6 +24,7 @@ function LevelCard({
   onPress: () => void;
 }) {
   const { t } = useTranslation();
+  const reward = useReward();
   const label = t(`maths.${level}`);
   const example = LEVELS[level];
   const bestText = best === null ? t("maths.noTime") : t("maths.best", { time: timeWithUnit(best, t) });
@@ -33,9 +35,9 @@ function LevelCard({
         accessibilityLabel={t("maths.levelLabel", {
           level: label,
           example: spoken(example, t),
-          points: coins,
+          points: reward(coins),
           coin: t("coins.mind"),
-          fastPoints: fastCoins,
+          fastPoints: reward(fastCoins),
           seconds: fastSeconds,
           best: bestText,
         })}
@@ -50,9 +52,9 @@ function LevelCard({
           <Text className={`pt-1 text-ink-soft ${TYPE.note}`}>{bestText}</Text>
         </View>
         <View className="max-w-[50%] items-end gap-2">
-          <CoinPill currency="mind" points={coins} />
+          <CoinPill currency="mind" points={reward(coins)} />
           <Text className={`text-right text-ink-soft ${TYPE.note}`}>
-            {t("maths.under", { points: fastCoins, limit: limitText(fastSeconds, t) })}
+            {t("maths.under", { points: reward(fastCoins), limit: limitText(fastSeconds, t) })}
           </Text>
         </View>
       </Pressable>

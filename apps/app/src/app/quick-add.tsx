@@ -5,7 +5,7 @@ import { Text, View } from "react-native";
 import { CoinText, QuietText } from "@/coins";
 import { TYPE, useGoBack } from "@/design";
 import { useGym, useGymClock } from "@/gym";
-import { useMe } from "@/me";
+import { useMe, useReward } from "@/me";
 import { READING_REWARD, WATER_REWARD } from "@/rewards";
 import type { GymStatus } from "@/settings";
 import { SheetScreen } from "@/sheet";
@@ -14,19 +14,21 @@ import { useGlassWait } from "@/water";
 
 function WaterPay() {
   const { data: me } = useMe();
+  const reward = useReward();
   const wait = useGlassWait();
   const earns = me === undefined || me.water.glasses < me.water.cap;
   return wait ? (
     <QuietText>{wait.minutes}</QuietText>
   ) : (
-    <CoinText currency="health" points={earns ? WATER_REWARD : 0} />
+    <CoinText currency="health" points={earns ? reward(WATER_REWARD) : 0} />
   );
 }
 
 function CallPay() {
   const calls = useMe().data?.calls;
+  const reward = useReward();
   return calls ? (
-    <CoinText currency="charisma" points={calls.paid < calls.limit ? calls.reward : 0} capped />
+    <CoinText currency="charisma" points={calls.paid < calls.limit ? reward(calls.reward) : 0} capped />
   ) : (
     <CoinText currency="charisma" />
   );
@@ -35,13 +37,14 @@ function CallPay() {
 /** How long the session has been running, or what it pays when there is none. */
 function GymTime({ status }: { status: GymStatus }) {
   const { t } = useTranslation();
+  const reward = useReward();
   const { seconds, paidToday, running } = useGymClock(status);
   return running ? (
     <Text className={`text-strength ${TYPE.label}`} style={{ fontVariant: ["tabular-nums"] }}>
       {Math.floor(seconds / 60)} {t("units.min")}
     </Text>
   ) : (
-    <CoinText currency="strength" points={paidToday ? 0 : status.reward} capped />
+    <CoinText currency="strength" points={paidToday ? 0 : reward(status.reward)} capped />
   );
 }
 
@@ -52,6 +55,7 @@ function GymPay() {
 
 export default function QuickAddScreen() {
   const { t } = useTranslation();
+  const reward = useReward();
   const router = useRouter();
   const close = useGoBack();
   return (
@@ -78,7 +82,7 @@ export default function QuickAddScreen() {
             order={2}
             name="book"
             title={t("quickAdd.read")}
-            pay={<CoinText currency="mind" points={READING_REWARD} />}
+            pay={<CoinText currency="mind" points={reward(READING_REWARD)} />}
             onPress={() => router.replace("/read")}
           />
         </Shelf>

@@ -7,6 +7,7 @@ import {
   AGENT_ALERT_MIN_MS,
   AGENT_GAP_MS,
   AGENT_TIMEOUT_MS,
+  WORKING_MULTIPLIER,
   dayOf,
   dayStartOf,
 } from "./economy";
@@ -34,6 +35,10 @@ export const isAgentWorking = async (db: Database, userId: string, now: Date) =>
     .limit(1);
   return running.length > 0;
 };
+
+/** What a reward is multiplied by when it is paid now. */
+export const getRewardMultiplier = async (db: Database, userId: string, now: Date) =>
+  (await isAgentWorking(db, userId, now)) ? WORKING_MULTIPLIER : 1;
 
 export const getAgent = async (db: Database, userId: string, now: Date) => {
   const sessions = await db

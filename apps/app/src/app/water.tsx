@@ -12,7 +12,6 @@ import { messageOf } from "@/me";
 import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
 import { MotionView, Pop } from "@/motion";
-import { WATER_REWARD } from "@/rewards";
 import { SlideButton } from "@/slide-button";
 import { ErrorText, SafeArea } from "@/ui";
 import { useDrink, useGlassWait, useGlassesText, useTargetGlasses } from "@/water";
@@ -55,8 +54,8 @@ function Today({ me: { water } }: { me: Me }) {
   const door = useCardDoor(useGoBack());
   const target = useTargetGlasses();
   const glassesText = useGlassesText();
-  const { drink, isPending, isSuccess, error } = useDrink();
-  const { glasses, cap } = water;
+  const { drink, isPending, earned, error } = useDrink();
+  const { glasses } = water;
   const left = Math.max(0, target - glasses);
   const dark = useUniwind().theme === "dark";
   const screen = useWindowDimensions();
@@ -98,9 +97,9 @@ function Today({ me: { water } }: { me: Me }) {
             </View>
           </View>
           <View pointerEvents="box-none" className="gap-3">
-            {isSuccess && glasses <= cap ? (
+            {earned ? (
               <Pop key={glasses} className="self-center">
-                <CoinPill currency="health" points={WATER_REWARD} />
+                <CoinPill currency="health" points={earned} />
               </Pop>
             ) : null}
             {error ? <ErrorText>{messageOf(error, t)}</ErrorText> : null}

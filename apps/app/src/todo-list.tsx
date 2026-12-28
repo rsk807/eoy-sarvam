@@ -9,7 +9,7 @@ import { CoinPill } from "@/coins";
 import { useColor } from "@/colors";
 import { CARD, TYPE } from "@/design";
 import { Emoji } from "@/emoji";
-import { messageOf } from "@/me";
+import { messageOf, useReward } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { SectionTitle } from "@/section-title";
 import { Segmented } from "@/segmented";
@@ -32,6 +32,7 @@ function TodoCard({ todo, today }: { todo: Todo; today: string }) {
   const { t } = useTranslation();
   const language = useLanguage();
   const router = useRouter();
+  const payNow = useReward();
   const { id, title, proof, currency, due, doneOn, reward } = todo;
   const ring = useColor(COINS[currency].color);
   const late = !doneOn && due < today;
@@ -54,7 +55,7 @@ function TodoCard({ todo, today }: { todo: Todo; today: string }) {
       <View className="flex-1 gap-1">
         <View className="flex-row items-start justify-between gap-2">
           <Text className={`flex-1 ${doneOn ? "text-ink-soft" : "text-ink"} ${TYPE.title}`}>{title}</Text>
-          <CoinPill currency={currency} points={reward} capped={!doneOn} />
+          <CoinPill currency={currency} points={doneOn ? reward : payNow(reward)} capped={!doneOn} />
         </View>
         {doneOn ? null : <Text className={`text-ink-soft ${TYPE.note}`}>{proof}</Text>}
         <Text className={`${late ? "text-strength" : "text-ink-soft"} ${TYPE.label}`}>

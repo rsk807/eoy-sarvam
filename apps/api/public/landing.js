@@ -765,7 +765,7 @@ if (calm.matches) {
   }, 1300);
 }
 
-/* Prices while Claude works */
+/* Coins while Claude works */
 const roll = async (element, text) => {
   element.classList.add("is-out");
   await wait(200);
@@ -775,7 +775,7 @@ const roll = async (element, text) => {
   element.classList.remove("is-in");
 };
 const agent = $(".agent-show");
-const PRICE = 4;
+const REWARD = 2;
 const WORK = ["Reading 14 files", "Editing login.ts", "Running the tests", "Fixing one more thing"];
 let working = true;
 let work = 0;
@@ -790,7 +790,7 @@ const setAgent = (next) => {
   for (const button of $$("[data-agent]")) {
     button.setAttribute("aria-pressed", String((button.dataset.agent === "working") === working));
   }
-  void roll($("[data-roll]"), working ? PRICE / 2 : PRICE);
+  void roll($("[data-roll]"), working ? REWARD * 2 : REWARD);
 };
 for (const button of $$("[data-agent]")) {
   button.addEventListener("click", () => setAgent(button.dataset.agent === "working"));

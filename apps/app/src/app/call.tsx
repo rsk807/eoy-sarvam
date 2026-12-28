@@ -21,7 +21,7 @@ import { Emoji } from "@/emoji";
 import { lastDigits } from "@/family";
 import { dialLink, isLongEnough } from "@/family-calls";
 import type { FamilyCall } from "@/family-calls";
-import { messageOf, useMe } from "@/me";
+import { messageOf, useMe, useReward } from "@/me";
 import { Fill, Pop } from "@/motion";
 import { AcceptedPill } from "@/photo-check";
 import { CALL_MINUTES } from "@/rewards";
@@ -160,10 +160,11 @@ function People({
   const router = useRouter();
   const { family } = useSettings();
   const { data: me } = useMe();
+  const reward = useReward();
   const coin = t("coins.charisma");
   const note = me?.calls
     ? me.calls.paid < me.calls.limit
-      ? t("calls.note", { count: CALL_MINUTES, points: me.calls.reward, coin })
+      ? t("calls.note", { count: CALL_MINUTES, points: reward(me.calls.reward), coin })
       : t("calls.capped")
     : t("setup.familyNote", { count: CALL_MINUTES, coin });
   const change = () => router.push("/family");

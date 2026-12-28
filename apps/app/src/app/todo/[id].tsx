@@ -4,6 +4,7 @@ import { Alert, Text, View } from "react-native";
 
 import { CoinPill } from "@/coins";
 import { BackButton, RoundButton, TYPE, useGoBack } from "@/design";
+import { useReward } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { AcceptedPill, PhotoCheck } from "@/photo-check";
 import { ScenePage } from "@/scene";
@@ -39,6 +40,7 @@ function Finished({ todo, earned }: { todo: Todo; earned: number }) {
 
 function Prove({ todo, today }: { todo: Todo; today: string }) {
   const { t } = useTranslation();
+  const reward = useReward();
   const goBack = useGoBack();
   const language = useLanguage();
   const check = useCheckPhoto(todo.id);
@@ -73,7 +75,7 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
       <View className="gap-1 px-5 pb-4">
         <View className="flex-row items-start justify-between gap-2">
           <Text className={`flex-1 text-ink ${TYPE.headline}`}>{todo.title}</Text>
-          <CoinPill currency={todo.currency} points={todo.reward} capped />
+          <CoinPill currency={todo.currency} points={reward(todo.reward)} capped />
         </View>
         <Text className={`text-ink ${TYPE.body}`}>{todo.proof}</Text>
         <Text className={`${late ? "text-strength" : "text-ink-soft"} ${TYPE.note}`}>

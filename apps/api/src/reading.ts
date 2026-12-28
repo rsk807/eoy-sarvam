@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
 
+import { getRewardMultiplier } from "./agent";
 import { BilledError } from "./billed-error";
 import type { Database } from "./db";
 import {
@@ -135,9 +136,10 @@ const reward = async (
   day: string,
   now: Date,
 ) => {
+  const amount = READING_REWARD * (await getRewardMultiplier(db, userId, now));
   const [added] = await db
     .insert(ledger)
-    .values({ userId, currency: "mind", amount: READING_REWARD, reason, key, day, createdAt: now })
+    .values({ userId, currency: "mind", amount, reason, key, day, createdAt: now })
     .onConflictDoNothing()
     .returning({ amount: ledger.amount });
   return added?.amount ?? 0;

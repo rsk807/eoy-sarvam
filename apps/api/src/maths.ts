@@ -1,5 +1,6 @@
 import { and, count, eq, gte, isNotNull, min } from "drizzle-orm";
 
+import { getRewardMultiplier } from "./agent";
 import type { Database } from "./db";
 import { ledger, mathsRounds } from "./db/schema";
 import type { MathsLevel } from "./economy";
@@ -123,6 +124,7 @@ export const finishMaths = (
       problems: problems.length,
       pass: MATHS_PASS,
       fast: { coins: fastCoins, seconds: fastSeconds },
+      wasFast: result.earned > 0 && result.timeMs < fastSeconds * 1000,
       rounds: { left: await countLeft(tx, userId, dayOf(now)), limit: MATHS_ROUNDS_DAILY },
     });
     if (round.finishedAt) {
@@ -138,7 +140,8 @@ export const finishMaths = (
     const playedMs = now.getTime() - round.startedAt.getTime() - MATHS_COUNTDOWN_SECONDS * 1000;
     const timeMs = Math.max(0, playedMs) + (problems.length - solved) * MATHS_SKIP_SECONDS * 1000;
     const passed = solved >= MATHS_PASS;
-    const earned = passed ? (timeMs < fastSeconds * 1000 ? fastCoins : coins) : 0;
+    const reward = timeMs < fastSeconds * 1000 ? fastCoins : coins;
+    const earned = passed ? reward * (await getRewardMultiplier(tx, userId, now)) : 0;
     const best = (await findBests(tx, userId))[level];
     const newBest = passed && (best === null || timeMs < best);
     await tx

@@ -8,7 +8,7 @@ import { Pressable, Text, View } from "react-native";
 import { CoinPill } from "@/coins";
 import { Composer } from "@/composer";
 import { TYPE, useGoBack } from "@/design";
-import { messageOf } from "@/me";
+import { messageOf, useReward } from "@/me";
 import { useLanguage, useSettings } from "@/settings";
 import { SheetScreen } from "@/sheet";
 import { TodoReminder } from "@/todo-reminder";
@@ -43,18 +43,19 @@ function DraftCard({
 }) {
   const { t } = useTranslation();
   const language = useLanguage();
+  const reward = useReward();
   const { rewards, paid, today } = todos;
   const capped = paid.used >= paid.limit;
   return (
     <View accessibilityLiveRegion="polite" className="gap-3 rounded-[20px] border border-line bg-canvas p-4">
       <View className="flex-row items-start justify-between gap-2">
         <Text className={`flex-1 text-ink ${TYPE.title}`}>{title}</Text>
-        <CoinPill currency={currency} points={rewards.onTime} />
+        <CoinPill currency={currency} points={reward(rewards.onTime)} />
       </View>
       <Text className={`text-ink-soft ${TYPE.body}`}>{proof}</Text>
       <View className="flex-row items-center justify-between gap-3 border-t border-line pt-3">
         <Text className={`flex-1 text-ink-soft ${TYPE.note}`}>
-          {t("todos.latePays", { due: dueText(due, today, t, language), points: rewards.late })}
+          {t("todos.latePays", { due: dueText(due, today, t, language), points: reward(rewards.late) })}
         </Text>
         <Pressable
           accessibilityRole="button"

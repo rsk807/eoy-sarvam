@@ -1,5 +1,6 @@
-import { and, count, eq, gte, lt } from "drizzle-orm";
+import { and, count, eq, gte, lt, sql } from "drizzle-orm";
 
+import { getRewardMultiplier } from "./agent";
 import type { Database } from "./db";
 import { ledger, todos } from "./db/schema";
 import {
@@ -40,7 +41,7 @@ const startOf = (day: string) => new Date(`${day}T00:00:00+05:30`);
 /** How often each task was done that day. A to-do counts even when it paid nothing, so it is not read from the ledger. */
 const countDone = async (db: Database, userId: string, day: string) => {
   const rows = await db
-    .select({ reason: ledger.reason, times: count() })
+    .select({ reason: ledger.reason, times: count(), coins: sql<number>`sum(${ledger.amount})::int` })
     .from(ledger)
     .where(and(eq(ledger.userId, userId), eq(ledger.day, day)))
     .groupBy(ledger.reason);
@@ -57,7 +58,8 @@ const countDone = async (db: Database, userId: string, day: string) => {
   const timesOf = (reason: string) => rows.find((row) => row.reason === reason)?.times ?? 0;
   return {
     of: (id: DailyTaskId) => (id === "todo" ? (finished?.times ?? 0) : timesOf(id)),
-    paid: timesOf("daily") > 0,
+    /** What the bonus paid. Undefined until then. */
+    bonus: rows.find((row) => row.reason === "daily")?.coins,
   };
 };
 
@@ -70,30 +72,37 @@ export const getDaily = async (db: Database, userId: string, now: Date) => {
       const target = id === "water" ? DAILY_GLASSES : 1;
       return { id, target, done: Math.min(done.of(id), target) };
     }),
-    bonus: { ...DAILY_BONUS, paid: done.paid },
+    /** What it paid, or its normal reward. */
+    bonus: {
+      currency: DAILY_BONUS.currency,
+      coins: done.bonus ?? DAILY_BONUS.coins,
+      paid: done.bonus !== undefined,
+    },
     rewards: { read: READING_REWARD, quiz: READING_REWARD, gym: GYM_REWARD, call: CALL_REWARD },
     maths: { pass: MATHS_PASS, problems: MATHS_PROBLEMS },
   };
 };
 
-/** Pays once a day, and gives the same answer when it is asked again. False while a task is still open. */
+/** Pays once a day, and gives the same answer when it is asked again. Undefined while a task is still open. */
 export const payDailyBonus = (db: Database, userId: string, now: Date) =>
   db.transaction(async (tx) => {
     await lockUser(tx, userId);
     const { day, tasks, bonus } = await getDaily(tx, userId, now);
-    if (!bonus.paid) {
-      if (tasks.some(({ done, target }) => done < target)) {
-        return false;
-      }
-      await tx.insert(ledger).values({
-        userId,
-        currency: DAILY_BONUS.currency,
-        amount: DAILY_BONUS.coins,
-        reason: "daily",
-        key: bonusKey(day),
-        day,
-        createdAt: now,
-      });
+    if (bonus.paid) {
+      return { currency: bonus.currency, coins: bonus.coins };
     }
-    return true;
+    if (tasks.some(({ done, target }) => done < target)) {
+      return undefined;
+    }
+    const coins = DAILY_BONUS.coins * (await getRewardMultiplier(tx, userId, now));
+    await tx.insert(ledger).values({
+      userId,
+      currency: DAILY_BONUS.currency,
+      amount: coins,
+      reason: "daily",
+      key: bonusKey(day),
+      day,
+      createdAt: now,
+    });
+    return { currency: DAILY_BONUS.currency, coins };
   });

@@ -30,11 +30,12 @@ export const useAskGlassSize = () => {
 
 /** Logs one glass. The key is made once per tap, so a retry cannot count it twice. */
 export const useDrink = () => {
-  const { mutate, isPending, isSuccess, error } = useLogWater();
+  const { mutate, isPending, data, error } = useLogWater();
   const askGlassSize = useAskGlassSize();
   return {
     isPending,
-    isSuccess,
+    /** What the last glass paid. */
+    earned: data?.earned,
     error,
     drink: () => mutate(randomUUID(), { onSuccess: askGlassSize }),
   };

@@ -699,17 +699,21 @@ describe("laptop and agent", () => {
     expect((await api().laptops.$post({ json: { code: late, name: "Late" } })).status).toBe(404);
   });
 
-  test("prices halve while the agent works", async () => {
+  test("everything pays double while the agent works, and breaks cost the same", async () => {
     const phone = await signUp();
     const { laptop } = await pair(phone);
-    await give(phone, { health: 6, mind: 6 });
     await report(laptop, "working");
-    expect((await me(phone)).priceMultiplier).toBe(0.5);
-    const oldPrice = await buy(phone, 4);
-    expect(await oldPrice.json()).toEqual({ error: "price_changed" });
-    expect((await buy(phone, 2)).status).toBe(200);
+    expect(await me(phone)).toMatchObject({ rewardMultiplier: 2, priceMultiplier: 1 });
+    await call(phone);
+    await drink(phone, 1);
+    expect((await me(phone)).balances).toMatchObject({ charisma: 2, health: 2 });
+    await give(phone, { health: 6, mind: 6 });
+    expect(await (await buy(phone, 2)).json()).toEqual({ error: "price_changed" });
+    expect((await buy(phone, 4)).status).toBe(200);
     await report(laptop, "idle");
-    expect((await me(phone)).priceMultiplier).toBe(1);
+    expect((await me(phone)).rewardMultiplier).toBe(1);
+    await call(phone);
+    expect((await me(phone)).balances.charisma).toBe(3);
   });
 
   test("a silent laptop counts as idle, and its session ends when it was last heard from", async () => {
@@ -735,7 +739,7 @@ describe("laptop and agent", () => {
     await call(phone);
     advance(MINUTE);
     await report(laptop, "idle");
-    expect((await me(phone)).recap).toMatchObject({ laptop: "MacBook", seconds: 120, earned: 2 });
+    expect((await me(phone)).recap).toMatchObject({ laptop: "MacBook", seconds: 120, earned: 4 });
   });
 
   test("status refuses anything beyond working or idle", async () => {

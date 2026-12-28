@@ -6,7 +6,7 @@ import { Alert, Text, View } from "react-native";
 import { CoinPill } from "@/coins";
 import { BackButton, CARD, TYPE, useGoBack } from "@/design";
 import { useEndGym, useGym, useGymClock, useStartGym, useTargetMinutes } from "@/gym";
-import { FriendlyError, messageOf } from "@/me";
+import { FriendlyError, messageOf, useReward } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { ScenePage } from "@/scene";
 import { useSettings } from "@/settings";
@@ -18,13 +18,14 @@ import { WorkoutGuide, WorkoutIdeas, useIdeas } from "@/workout-ideas";
 const COIN = COINS.strength;
 
 function Page({ points, children, footer }: { points: number; children: ReactNode; footer: ReactNode }) {
+  const reward = useReward();
   const goBack = useGoBack();
   return (
     <ScenePage
       header={
         <View className="flex-row items-center justify-between">
           <BackButton onPress={goBack} />
-          <CoinPill currency="strength" points={points} capped />
+          <CoinPill currency="strength" points={reward(points)} capped />
         </View>
       }
       footer={footer}

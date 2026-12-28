@@ -2,16 +2,17 @@ export const CURRENCIES = ["mind", "health", "strength", "charisma"] as const;
 export type Currency = (typeof CURRENCIES)[number];
 export type Balances = Record<Currency, number>;
 
-/** What a break takes of each coin it is paid with, while the agent is idle. */
+/** What a break takes of each coin it is paid with. */
 export const COIN_PRICES: Balances = { mind: 2, health: 2, strength: 1, charisma: 1 };
 /** How many different coins a break of 5 or 10 minutes takes, so that nobody gets by on one kind of task. */
 export const BREAK_KINDS = { 5: 2, 10: 3 } as const;
 export type BreakMinutes = keyof typeof BREAK_KINDS;
-/** Scrolling costs half while the agent works, rounded up to a whole coin. */
-export const WORKING_MULTIPLIER = 0.5;
+/** Everything pays double while the agent works. */
+export const WORKING_MULTIPLIER = 2;
 
 /** Nobody can check that a glass was really drunk, so only the first few each day earn Health. */
 export const WATER_DAILY_CAP = 6;
+export const WATER_REWARD = 1;
 /** Between two glasses, so nobody can add a whole day of them at once. */
 export const WATER_WAIT_SECONDS = 10 * 60;
 export const EMERGENCY_MINUTES = 2;
@@ -88,16 +89,13 @@ export const BOARDS = ["score", "streak", "week"] as const;
 export type Board = (typeof BOARDS)[number];
 /** How many people each board lists. */
 export const RANKS_SHOWN = 50;
-/** A laptop that has been silent for this long counts as idle, so a crash cannot leave prices halved. */
+/** A laptop that has been silent for this long counts as idle, so a crash cannot leave rewards doubled. */
 export const AGENT_TIMEOUT_MS = 15 * 60_000;
 /** Shorter runs end too often to tell anyone about. */
 export const AGENT_ALERT_MIN_MS = 5 * 60_000;
 /** How long the agent has to stay idle before a run is over. Work that starts again sooner continues the same run. */
 export const AGENT_GAP_MS = 60_000;
 export const AGENT_ALERTS_DAILY = 8;
-
-export const priceOf = (currency: Currency, working: boolean) =>
-  Math.ceil(COIN_PRICES[currency] * (working ? WORKING_MULTIPLIER : 1));
 
 /** Whether these coins are as many different ones as the break takes. */
 export const isMix = (minutes: BreakMinutes, coins: Array<Currency>) =>
