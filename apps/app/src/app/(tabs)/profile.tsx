@@ -29,6 +29,7 @@ import { DAY_MS, clockText, useEverySecond } from "@/time";
 import { useTries } from "@/tries";
 import { Button, COINS, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
+import { useWeek } from "@/week";
 
 import streakFire from "../../../assets/streak-fire.json";
 
@@ -285,6 +286,25 @@ function NotificationsRow() {
   );
 }
 
+function WeekRow() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { data } = useWeek();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.navigate("/week")}
+      className={`active:opacity-70 ${CARD}`}
+    >
+      <Row first>
+        <Icon name="chart-no-axes-combined" size={22} />
+        <RowText title={t("week.title")} note={t(data?.week === null ? "week.firstCard" : "week.rowNote")} />
+        <Icon name="arrow-right" color="ink-soft" />
+      </Row>
+    </Pressable>
+  );
+}
+
 const LOOKS: Array<{ id: Appearance; icon: IconName }> = [
   { id: "system", icon: "smartphone" },
   { id: "light", icon: "sun" },
@@ -520,6 +540,7 @@ export default function ProfileScreen() {
           <>
             <Streak me={me} />
             <Coins balances={me.balances} />
+            <WeekRow />
             <BlockedApps />
             <BodyRow />
             <Bedtime />

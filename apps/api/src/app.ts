@@ -75,6 +75,7 @@ import {
   logWater,
   takeEmergencyPass,
 } from "./wallet";
+import { getWeek } from "./week";
 
 /** A photo is the only large thing a phone sends. */
 const PHOTO_PATH = /^\/(todos|challenges|gym)\/[^/]+\/photo$/;
@@ -325,6 +326,8 @@ export const createApp = (
       .get("/ranks", phone, zValidator("query", z.object({ by: z.enum(BOARDS) })), async (c) =>
         c.json(await getRanks(db, c.get("user").id, c.req.valid("query").by, clock())),
       )
+
+      .get("/week", phone, async (c) => c.json(await getWeek(db, c.get("user").id, clock()), 200))
 
       .get("/friends", phone, async (c) => c.json(await getFriends(db, c.get("user").id, clock()), 200))
 

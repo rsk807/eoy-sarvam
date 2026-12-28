@@ -124,6 +124,17 @@ export const weekStartOf = (now: Date) => {
   return dayOf(new Date(now.getTime() - daysSinceMonday * DAY_MS));
 };
 
+/** The hour on Sunday in India from which the week that is ending has its card. */
+const CARD_HOUR = 18;
+
+/** The week that the card shows, and whether it is new, which lasts until the end of Monday. */
+export const cardWeekOf = (now: Date) => {
+  const monday = weekStartOf(now);
+  const sunday = addDays(monday, 6);
+  const isReady = now >= new Date(`${sunday}T${CARD_HOUR}:00:00+05:30`);
+  return { from: isReady ? monday : addDays(monday, -7), isNew: isReady || dayOf(now) === monday };
+};
+
 /** Days in a row with a finished task. Today does not break the streak until it is over. */
 export const streakOf = (activeDays: Iterable<string>, now: Date) => {
   const days = new Set(activeDays);

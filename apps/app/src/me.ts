@@ -81,7 +81,8 @@ export const useLogWater = () => {
       useSettings.getState().setLastGlassAt(Date.now());
       return notificationAsync(NotificationFeedbackType.Success);
     },
-    onSettled: () => Promise.all(["me", "ranks"].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+    onSettled: () =>
+      Promise.all(["me", "ranks", "week"].map((key) => client.invalidateQueries({ queryKey: [key] }))),
   });
 };
 

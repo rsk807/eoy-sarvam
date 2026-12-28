@@ -54,6 +54,8 @@ const GLASS_ML = "glass-ml";
 const GLASS_ASKED = "glass-asked";
 const CHAI_MADE = "chai-made";
 const PROGRESS = "progress";
+const SHOW_USERNAME = "show-username";
+const OPENED_WEEK = "opened-week";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -185,6 +187,12 @@ type Settings = {
   glassAsked: boolean;
   setGlassMl: (glassMl: number) => void;
   skipGlassSize: () => void;
+  /** Whether their name is on the weekly card. */
+  showUsername: boolean;
+  setShowUsername: (on: boolean) => void;
+  /** The Monday of the last weekly card they opened. */
+  openedWeek: string | undefined;
+  setOpenedWeek: (monday: string) => void;
   onboarded: boolean;
   /** Undefined until the user fills it in. Body details and contacts never leave this phone. */
   gym: Gym | undefined;
@@ -271,6 +279,16 @@ export const useSettings = create<Settings>((set, get) => ({
     storage.set(GLASS_ASKED, true);
     set({ glassAsked: true });
   },
+  showUsername: storage.getBoolean(SHOW_USERNAME) ?? false,
+  setShowUsername: (showUsername) => {
+    storage.set(SHOW_USERNAME, showUsername);
+    set({ showUsername });
+  },
+  openedWeek: storage.getString(OPENED_WEEK),
+  setOpenedWeek: (openedWeek) => {
+    storage.set(OPENED_WEEK, openedWeek);
+    set({ openedWeek });
+  },
   onboarded: storage.getBoolean(ONBOARDED) ?? false,
   gym: readSaved(GYM, gymSchema),
   family: readSaved(FAMILY, familySchema) ?? [],
@@ -320,6 +338,8 @@ export const useSettings = create<Settings>((set, get) => ({
       waterTimer: NO_TIMER,
       glassMl: undefined,
       glassAsked: false,
+      showUsername: false,
+      openedWeek: undefined,
       onboarded: false,
       gym: undefined,
       family: [],

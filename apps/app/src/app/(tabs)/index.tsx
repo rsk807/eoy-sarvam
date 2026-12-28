@@ -5,6 +5,12 @@ import { useRef, useState } from "react";
 import type { ComponentRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import Animated, {
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from "react-native-reanimated";
+import type { SharedValue } from "react-native-reanimated";
 import { useUniwind } from "uniwind";
 
 import { AgentDot } from "@/agent-dot";
@@ -15,11 +21,13 @@ import { weekdayText } from "@/i18n/format";
 import { useMe } from "@/me";
 import type { Me } from "@/me";
 import { MeGate } from "@/me-gate";
-import { Fill, Pop, Rise, RollingNumber } from "@/motion";
+import { Fill, MotionView, Pop, Rise, RollingNumber } from "@/motion";
 import { FOCUS_TARGET } from "@/rewards";
 import { Scene } from "@/scene";
 import { useLanguage } from "@/settings";
-import { useSuggestion } from "@/suggestion";
+import { closeness } from "@/sliding-pill";
+import { useSuggestion, useWeekSuggestion } from "@/suggestion";
+import type { Suggestion } from "@/suggestion";
 import { TabPage } from "@/tab-bar";
 import { clockText, useEverySecond } from "@/time";
 import { useTodos } from "@/todos";
@@ -140,6 +148,9 @@ function Week({ today, activeDays }: Pick<Me, "today" | "activeDays">) {
 
 /** The size of a book cover. */
 const ART = { width: 104, height: 156 };
+/** The space beside a tab page. */
+const PAGE_PADDING = 16;
+const SHADOW = 40;
 
 /** Ends the lock when there are coins for it. */
 function BreakButton({ me }: { me: Me }) {
@@ -176,36 +187,106 @@ function BreakButton({ me }: { me: Me }) {
   );
 }
 
+function SuggestionRow({ suggestion, me }: { suggestion: Suggestion; me: Me }) {
+  const { art, artSize = ART, note, title, action, onPress } = suggestion;
+  return (
+    <View className="flex-row items-center gap-5">
+      <Pressable accessible={false} onPress={onPress} className="active:opacity-80">
+        <View
+          className="overflow-hidden rounded-lg bg-sand"
+          style={[
+            artSize,
+            { transform: [{ rotate: "-3deg" }], boxShadow: "0 12px 28px rgba(0, 0, 0, 0.35)" },
+          ]}
+        >
+          {art}
+        </View>
+      </Pressable>
+      <View className="flex-1">
+        <Text className="font-note text-[14px] leading-5 text-scene-soft" style={TABULAR}>
+          {note}
+        </Text>
+        <Text numberOfLines={3} className={`mt-0.5 text-ink ${TYPE.headline}`}>
+          {title}
+        </Text>
+        <View className="mt-3 flex-row flex-wrap gap-2">
+          <SmallButton title={action} label={`${action}, ${title}`} onPress={onPress} />
+          <BreakButton me={me} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function Dot({ position, slot }: { position: SharedValue<number>; slot: number }) {
+  const style = useAnimatedStyle(() => ({ opacity: closeness(position, slot) }));
+  return (
+    <View className="h-1.5 w-1.5 overflow-hidden rounded-full bg-ink/25">
+      <MotionView style={style} className="flex-1 bg-ink" />
+    </View>
+  );
+}
+
+/** Two suggestions side by side. A screen reader reaches both without a swipe. */
+function Pager({ suggestions, start, me }: { suggestions: Array<Suggestion>; start: number; me: Me }) {
+  const { width } = useWindowDimensions();
+  // Only where it opens. Later changes would pull the page away from under their finger.
+  const [offset] = useState({ x: start * width, y: 0 });
+  const position = useSharedValue(start);
+  const onScroll = useAnimatedScrollHandler(({ contentOffset }) => {
+    position.set(contentOffset.x / width);
+  });
+  return (
+    <View>
+      {/* As wide as the screen, and with room above and below, so that the shadows are not cut off. */}
+      <Animated.ScrollView
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        contentOffset={offset}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        style={{ marginHorizontal: -PAGE_PADDING, marginTop: -SHADOW - 8, marginBottom: -SHADOW + 8 }}
+      >
+        {suggestions.map((suggestion, index) => (
+          <View
+            key={index}
+            className="justify-center"
+            style={{ width, paddingHorizontal: PAGE_PADDING, paddingVertical: SHADOW }}
+          >
+            <SuggestionRow suggestion={suggestion} me={me} />
+          </View>
+        ))}
+      </Animated.ScrollView>
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        className="-mb-2.5 mt-2.5 flex-row justify-center gap-1.5"
+      >
+        {suggestions.map((_, slot) => (
+          <Dot key={slot} position={position} slot={slot} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** What to read next and, once there is one, the weekly card. A new card comes first. */
 function NextUp({ me }: { me: Me }) {
-  const suggestion = useSuggestion();
+  const { suggestion: week, isWaiting } = useWeekSuggestion();
+  const book = useSuggestion();
   const stop = useStop("next");
-  if (!suggestion) {
+  if (!book || isWaiting) {
     return <View style={{ height: ART.height }} />;
   }
-  const { art, note, title, action, onPress } = suggestion;
   return (
     <Rise order={3}>
-      <View ref={stop} className="flex-row items-center gap-5">
-        <Pressable accessible={false} onPress={onPress} className="active:opacity-80">
-          <View
-            className="overflow-hidden rounded-lg bg-sand"
-            style={[ART, { transform: [{ rotate: "-3deg" }], boxShadow: "0 12px 28px rgba(0, 0, 0, 0.35)" }]}
-          >
-            {art}
-          </View>
-        </Pressable>
-        <View className="flex-1">
-          <Text className="font-note text-[14px] leading-5 text-scene-soft" style={TABULAR}>
-            {note}
-          </Text>
-          <Text numberOfLines={3} className={`mt-0.5 text-ink ${TYPE.headline}`}>
-            {title}
-          </Text>
-          <View className="mt-3 flex-row flex-wrap gap-2">
-            <SmallButton title={action} label={`${action}, ${title}`} onPress={onPress} />
-            <BreakButton me={me} />
-          </View>
-        </View>
+      <View ref={stop}>
+        {week ? (
+          <Pager suggestions={[book, week]} start={week.isNew ? 1 : 0} me={me} />
+        ) : (
+          <SuggestionRow suggestion={book} me={me} />
+        )}
       </View>
     </Rise>
   );
@@ -344,7 +425,7 @@ function TodosCard() {
 
 function Dashboard({ me }: { me: Me }) {
   return (
-    <View className="flex-1 justify-between gap-6">
+    <View className="flex-1 justify-between gap-3">
       <View className="gap-1">
         <Header me={me} />
         <Clock me={me} />
