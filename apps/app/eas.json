@@ -19,7 +19,7 @@
       },
       "android": {
         "buildType": "apk",
-        "gradleCommand": ":app:assembleDebug --no-parallel --max-workers=2"
+        "gradleCommand": ":app:assembleDebug --max-workers=8"
       }
     },
     "main": {
@@ -31,7 +31,7 @@
       },
       "android": {
         "buildType": "apk",
-        "gradleCommand": ":app:assembleRelease --no-parallel --max-workers=2"
+        "gradleCommand": ":app:assembleRelease --max-workers=8"
       }
     }
   }
