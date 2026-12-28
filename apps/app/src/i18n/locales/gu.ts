@@ -53,7 +53,6 @@ export const gu: Dictionary = {
     charisma: "કરિશ્મા",
     none: "0 પોઈન્ટ",
     capped: "0 પોઈન્ટ · લિમિટ પૂરી",
-    soon: "જલદી",
   },
   tabs: {
     index: "હોમ",

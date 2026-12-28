@@ -92,7 +92,7 @@ export default function NewTodoScreen() {
     <SheetScreen swipeToClose onClose={close}>
       <View className="flex-row items-center gap-2">
         <View className="h-9 w-9 items-center justify-center rounded-2xl bg-mind-soft">
-          <Icon name="sparkles" color="mind" />
+          <Icon name="todo" />
         </View>
         <Text accessibilityRole="header" className={`text-ink ${TYPE.headline}`}>
           {t("todos.new")}

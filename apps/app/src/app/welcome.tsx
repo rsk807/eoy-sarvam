@@ -29,10 +29,10 @@ type Task = {
   points: number;
 };
 const TASKS: Array<Task> = [
-  { id: "glass", title: "quickAdd.water", icon: "droplet", currency: "health", points: WATER_REWARD },
-  { id: "book", title: "quickAdd.read", icon: "book-open", currency: "mind", points: READING_REWARD },
-  { id: "dumbbell", title: "quickAdd.gym", icon: "dumbbell", currency: "strength", points: GYM_REWARD },
-  { id: "phone", title: "quickAdd.family", icon: "phone", currency: "charisma", points: CALL_REWARD },
+  { id: "glass", title: "quickAdd.water", icon: "water", currency: "health", points: WATER_REWARD },
+  { id: "book", title: "quickAdd.read", icon: "book", currency: "mind", points: READING_REWARD },
+  { id: "dumbbell", title: "quickAdd.gym", icon: "gym", currency: "strength", points: GYM_REWARD },
+  { id: "phone", title: "quickAdd.family", icon: "call", currency: "charisma", points: CALL_REWARD },
 ];
 
 const STEPS = ["hello", "which", "locked", "earn", "paid", "double", "deal", "shield"] as const;

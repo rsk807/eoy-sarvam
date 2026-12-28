@@ -53,7 +53,6 @@ export const pa: Dictionary = {
     charisma: "ਕਰਿਸ਼ਮਾ",
     none: "0 ਅੰਕ",
     capped: "0 ਅੰਕ · ਲਿਮਿਟ ਪੂਰੀ",
-    soon: "ਜਲਦੀ",
   },
   tabs: {
     index: "ਹੋਮ",

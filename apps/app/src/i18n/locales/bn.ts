@@ -53,7 +53,6 @@ export const bn: Dictionary = {
     charisma: "ক্যারিশমা",
     none: "0 পয়েন্ট",
     capped: "0 পয়েন্ট · লিমিট শেষ",
-    soon: "শীঘ্রই আসছে",
   },
   tabs: {
     index: "হোম",

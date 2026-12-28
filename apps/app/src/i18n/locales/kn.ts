@@ -53,7 +53,6 @@ export const kn: Dictionary = {
     charisma: "ವರ್ಚಸ್ಸು",
     none: "0 ಅಂಕ",
     capped: "0 ಅಂಕ · ಮಿತಿ ಮುಗಿದಿದೆ",
-    soon: "ಶೀಘ್ರದಲ್ಲೇ",
   },
   tabs: {
     index: "ಹೋಮ್",

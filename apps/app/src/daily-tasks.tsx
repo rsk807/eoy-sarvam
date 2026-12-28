@@ -15,13 +15,13 @@ import { COINS, Card, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
 
 const LOOKS: Record<DailyTask["id"], { icon: IconName; currency: Currency }> = {
-  read: { icon: "book-open", currency: "mind" },
-  water: { icon: "droplet", currency: "health" },
-  gym: { icon: "dumbbell", currency: "strength" },
-  quiz: { icon: "circle-question-mark", currency: "mind" },
-  todo: { icon: "list-todo", currency: "mind" },
-  call: { icon: "phone", currency: "charisma" },
-  maths: { icon: "graduation-cap", currency: "mind" },
+  read: { icon: "book", currency: "mind" },
+  water: { icon: "water", currency: "health" },
+  gym: { icon: "gym", currency: "strength" },
+  quiz: { icon: "quiz", currency: "mind" },
+  todo: { icon: "todo", currency: "mind" },
+  call: { icon: "call", currency: "charisma" },
+  maths: { icon: "maths", currency: "mind" },
 };
 
 /** What is left to do, or what it pays. */

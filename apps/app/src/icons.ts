@@ -1,12 +1,9 @@
 // One import per icon, because Metro would bundle all of Lucide from its main entry.
 import AlarmClockIcon from "lucide-react-native/icons/alarm-clock";
-import AlarmClockPlusIcon from "lucide-react-native/icons/alarm-clock-plus";
 import ArrowDownIcon from "lucide-react-native/icons/arrow-down";
 import ArrowLeftIcon from "lucide-react-native/icons/arrow-left";
 import ArrowRightIcon from "lucide-react-native/icons/arrow-right";
 import ArrowUpIcon from "lucide-react-native/icons/arrow-up";
-import AtSignIcon from "lucide-react-native/icons/at-sign";
-import AwardIcon from "lucide-react-native/icons/award";
 import BadgeCheckIcon from "lucide-react-native/icons/badge-check";
 import BatteryPlusIcon from "lucide-react-native/icons/battery-plus";
 import BellOffIcon from "lucide-react-native/icons/bell-off";
@@ -26,14 +23,11 @@ import CircleXIcon from "lucide-react-native/icons/circle-x";
 import CopyIcon from "lucide-react-native/icons/copy";
 import DeleteIcon from "lucide-react-native/icons/delete";
 import DicesIcon from "lucide-react-native/icons/dices";
-import DropletIcon from "lucide-react-native/icons/droplet";
 import DumbbellIcon from "lucide-react-native/icons/dumbbell";
 import EllipsisIcon from "lucide-react-native/icons/ellipsis";
 import FingerprintPatternIcon from "lucide-react-native/icons/fingerprint-pattern";
 import FlameIcon from "lucide-react-native/icons/flame";
-import FootprintsIcon from "lucide-react-native/icons/footprints";
 import GlassWaterIcon from "lucide-react-native/icons/glass-water";
-import GraduationCapIcon from "lucide-react-native/icons/graduation-cap";
 import HourglassIcon from "lucide-react-native/icons/hourglass";
 import HouseIcon from "lucide-react-native/icons/house";
 import LanguagesIcon from "lucide-react-native/icons/languages";
@@ -41,7 +35,6 @@ import LaptopIcon from "lucide-react-native/icons/laptop";
 import LayersIcon from "lucide-react-native/icons/layers";
 import ListTodoIcon from "lucide-react-native/icons/list-todo";
 import LockIcon from "lucide-react-native/icons/lock";
-import LockOpenIcon from "lucide-react-native/icons/lock-open";
 import MicIcon from "lucide-react-native/icons/mic";
 import MinusIcon from "lucide-react-native/icons/minus";
 import MoonIcon from "lucide-react-native/icons/moon";
@@ -55,7 +48,6 @@ import SearchIcon from "lucide-react-native/icons/search";
 import ShieldIcon from "lucide-react-native/icons/shield";
 import ShieldCheckIcon from "lucide-react-native/icons/shield-check";
 import ShieldOffIcon from "lucide-react-native/icons/shield-off";
-import ShieldUserIcon from "lucide-react-native/icons/shield-user";
 import ShuffleIcon from "lucide-react-native/icons/shuffle";
 import SmartphoneIcon from "lucide-react-native/icons/smartphone";
 import SparklesIcon from "lucide-react-native/icons/sparkles";
@@ -64,20 +56,15 @@ import SunIcon from "lucide-react-native/icons/sun";
 import Trash2Icon from "lucide-react-native/icons/trash-2";
 import UserIcon from "lucide-react-native/icons/user";
 import UserPlusIcon from "lucide-react-native/icons/user-plus";
-import UserRoundKeyIcon from "lucide-react-native/icons/user-round-key";
 import UsersIcon from "lucide-react-native/icons/users";
 import XIcon from "lucide-react-native/icons/x";
-import ZapIcon from "lucide-react-native/icons/zap";
 
 export const ICONS = {
   "alarm-clock": AlarmClockIcon,
-  "alarm-clock-plus": AlarmClockPlusIcon,
   "arrow-down": ArrowDownIcon,
   "arrow-left": ArrowLeftIcon,
   "arrow-right": ArrowRightIcon,
   "arrow-up": ArrowUpIcon,
-  "at-sign": AtSignIcon,
-  award: AwardIcon,
   "badge-check": BadgeCheckIcon,
   "battery-plus": BatteryPlusIcon,
   "bell-off": BellOffIcon,
@@ -97,14 +84,11 @@ export const ICONS = {
   copy: CopyIcon,
   delete: DeleteIcon,
   dices: DicesIcon,
-  droplet: DropletIcon,
   dumbbell: DumbbellIcon,
   ellipsis: EllipsisIcon,
   "fingerprint-pattern": FingerprintPatternIcon,
   flame: FlameIcon,
-  footprints: FootprintsIcon,
   "glass-water": GlassWaterIcon,
-  "graduation-cap": GraduationCapIcon,
   hourglass: HourglassIcon,
   house: HouseIcon,
   languages: LanguagesIcon,
@@ -112,7 +96,6 @@ export const ICONS = {
   layers: LayersIcon,
   "list-todo": ListTodoIcon,
   lock: LockIcon,
-  "lock-open": LockOpenIcon,
   mic: MicIcon,
   minus: MinusIcon,
   moon: MoonIcon,
@@ -126,7 +109,6 @@ export const ICONS = {
   shield: ShieldIcon,
   "shield-check": ShieldCheckIcon,
   "shield-off": ShieldOffIcon,
-  "shield-user": ShieldUserIcon,
   shuffle: ShuffleIcon,
   smartphone: SmartphoneIcon,
   sparkles: SparklesIcon,
@@ -135,10 +117,6 @@ export const ICONS = {
   "trash-2": Trash2Icon,
   user: UserIcon,
   "user-plus": UserPlusIcon,
-  "user-round-key": UserRoundKeyIcon,
   users: UsersIcon,
   x: XIcon,
-  zap: ZapIcon,
 };
-
-export type IconName = keyof typeof ICONS;
