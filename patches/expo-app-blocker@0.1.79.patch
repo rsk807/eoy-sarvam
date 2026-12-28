@@ -1,0 +1,19 @@
+diff --git a/android/src/main/java/expo/modules/appblocker/AppBlockerService.kt b/android/src/main/java/expo/modules/appblocker/AppBlockerService.kt
+index f89506b7ddac2b14fa6cff6bb8e8f2bc650e9070..aff8125e2a08c9370f768407bedea2ea7c3ba3a0 100644
+--- a/android/src/main/java/expo/modules/appblocker/AppBlockerService.kt
++++ b/android/src/main/java/expo/modules/appblocker/AppBlockerService.kt
+@@ -272,7 +272,13 @@ class AppBlockerService : Service() {
+     private const val EXTRA_DURATION_MINUTES = "duration_minutes"
+ 
+     fun start(context: Context) {
+-      startCommand(context, Intent(context, AppBlockerService::class.java))
++      try {
++        startCommand(context, Intent(context, AppBlockerService::class.java))
++      } catch (error: IllegalStateException) {
++        // Android refuses this while it runs the app in the background, such as for the widget.
++        // It starts when the app is opened, and must not take the whole app down until then.
++        Log.w(TAG, "The blocker cannot start in the background", error)
++      }
+     }
+ 
+     fun stop(context: Context) {

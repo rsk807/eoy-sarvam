@@ -3,6 +3,7 @@ FROM oven/bun:1-slim
 WORKDIR /repo
 
 COPY package.json bun.lock bunfig.toml ./
+COPY patches patches
 COPY apps/api/package.json apps/api/
 COPY apps/app/package.json apps/app/
 COPY apps/laptop/package.json apps/laptop/
