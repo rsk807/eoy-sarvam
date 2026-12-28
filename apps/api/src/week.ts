@@ -1,4 +1,4 @@
-import { and, eq, gt, gte, isNotNull, lt, lte, sql } from "drizzle-orm";
+import { and, eq, gt, gte, lt, lte, sql } from "drizzle-orm";
 
 import type { Database } from "./db";
 import { ledger, unlocks, users } from "./db/schema";
@@ -20,7 +20,7 @@ const getEarned = (db: Database, userId: string, from: string, to: string) =>
     .where(and(eq(ledger.userId, userId), gt(ledger.amount, 0), gte(ledger.day, from), lte(ledger.day, to)))
     .groupBy(ledger.day, ledger.currency);
 
-/** The emergency pass has no currency, because nobody earned it. */
+/** The emergency pass costs nothing, and nobody earned it. */
 const getMinutes = async (db: Database, userId: string, from: Date, before: Date) => {
   const [row] = await db
     .select({ total: sql<number>`coalesce(sum(${unlocks.minutes}), 0)::int` })
@@ -28,7 +28,7 @@ const getMinutes = async (db: Database, userId: string, from: Date, before: Date
     .where(
       and(
         eq(unlocks.userId, userId),
-        isNotNull(unlocks.currency),
+        gt(unlocks.cost, 0),
         gte(unlocks.createdAt, from),
         lt(unlocks.createdAt, before),
       ),

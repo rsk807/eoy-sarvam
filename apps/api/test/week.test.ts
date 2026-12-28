@@ -62,13 +62,12 @@ const earn = (phone: Phone, day: string, amount = 1, currency: Currency = "healt
     day,
     createdAt: india(day, "12:00:00"),
   });
-const unlock = (phone: Phone, createdAt: Date, minutes: number, currency: Currency | null = "health") =>
+const unlock = (phone: Phone, createdAt: Date, minutes: number, cost = 4) =>
   db.insert(unlocks).values({
     userId: phone.id,
     key: crypto.randomUUID(),
     minutes,
-    currency,
-    cost: currency ? 3 : 0,
+    cost,
     createdAt,
   });
 const read = async (phone: Phone) => {
@@ -123,7 +122,7 @@ test("counts minutes from midnight to midnight in India, without the emergency p
   const phone = await signUp();
   await unlock(phone, india("2026-12-20", "23:59:59"), 100);
   await unlock(phone, india("2026-12-21", "00:00:00"), 5);
-  await unlock(phone, india("2026-12-24", "12:00:00"), 2, null);
+  await unlock(phone, india("2026-12-24", "12:00:00"), 2, 0);
   await unlock(phone, india("2026-12-27", "23:59:59"), 10);
   await unlock(phone, india("2026-12-28", "00:00:00"), 100);
   expect((await readWeek(phone)).minutes).toBe(15);
