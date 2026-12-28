@@ -66,7 +66,7 @@ export default function UnlockedScreen() {
         </Ring>
         <View className="items-center gap-1">
           <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headlineLarge}`}>
-            {t(over ? "common.timesUp" : "blocking.enjoy")}
+            {t(over ? "blocking.breakOver" : "blocking.enjoy")}
           </Text>
           <Text className={`max-w-[300px] text-center text-scene-soft ${TYPE.body}`}>
             {over

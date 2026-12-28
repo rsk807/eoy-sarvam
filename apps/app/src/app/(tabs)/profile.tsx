@@ -267,6 +267,24 @@ function Bedtime() {
   );
 }
 
+function NotificationsRow() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.navigate("/notifications")}
+      className={`active:opacity-70 ${CARD}`}
+    >
+      <Row first>
+        <Icon name="bell-ring" size={22} />
+        <RowText title={t("reminders.title")} note={t("reminders.rowNote")} />
+        <Icon name="arrow-right" color="ink-soft" />
+      </Row>
+    </Pressable>
+  );
+}
+
 const LOOKS: Array<{ id: Appearance; icon: IconName }> = [
   { id: "system", icon: "smartphone" },
   { id: "light", icon: "sun" },
@@ -473,6 +491,7 @@ export default function ProfileScreen() {
             <BlockedApps />
             <BodyRow />
             <Bedtime />
+            <NotificationsRow />
             <Laptops me={me} />
             <LanguageRow />
             <Look />

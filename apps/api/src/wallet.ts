@@ -4,7 +4,7 @@ import { isAgentWorking } from "./agent";
 import type { Database } from "./db";
 import { ledger, unlocks, users } from "./db/schema";
 import type { Balances, Currency } from "./economy";
-import { EMERGENCY_MINUTES, WATER_DAILY_CAP, dayOf, priceOf } from "./economy";
+import { CALLS_PAID_DAILY, CALL_REWARD, EMERGENCY_MINUTES, WATER_DAILY_CAP, dayOf, priceOf } from "./economy";
 
 export const lockUser = (tx: Database, userId: string) =>
   tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update");
@@ -82,6 +82,36 @@ export const logWater = (db: Database, userId: string, key: string, now: Date) =
       .onConflictDoNothing()
       .returning({ amount: ledger.amount });
     return { earned: added?.amount ?? 0, glasses: glasses + (added ? 1 : 0) };
+  });
+
+export const countPaidCalls = async (db: Database, userId: string, day: string) => {
+  const [row] = await db
+    .select({ paid: count() })
+    .from(ledger)
+    .where(
+      and(eq(ledger.userId, userId), eq(ledger.day, day), eq(ledger.reason, "call"), gt(ledger.amount, 0)),
+    );
+  return row?.paid ?? 0;
+};
+
+/** The same key always gets the same coins back, so the phone can ask again after a lost answer. */
+export const logCall = (db: Database, userId: string, key: string, now: Date) =>
+  db.transaction(async (tx) => {
+    await lockUser(tx, userId);
+    const day = dayOf(now);
+    const paid = await countPaidCalls(tx, userId, day);
+    const [known] = await tx
+      .select({ amount: ledger.amount })
+      .from(ledger)
+      .where(and(eq(ledger.userId, userId), eq(ledger.key, key), eq(ledger.reason, "call")));
+    if (known) {
+      return { earned: known.amount, paid, limit: CALLS_PAID_DAILY };
+    }
+    const earned = paid < CALLS_PAID_DAILY ? CALL_REWARD : 0;
+    await tx
+      .insert(ledger)
+      .values({ userId, currency: "charisma", amount: earned, reason: "call", key, day, createdAt: now });
+    return { earned, paid: paid + (earned > 0 ? 1 : 0), limit: CALLS_PAID_DAILY };
   });
 
 export const findUnlock = async (db: Database, userId: string, key: string) => {

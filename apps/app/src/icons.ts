@@ -31,6 +31,7 @@ import FlameIcon from "lucide-react-native/icons/flame";
 import FootprintsIcon from "lucide-react-native/icons/footprints";
 import GlassWaterIcon from "lucide-react-native/icons/glass-water";
 import GraduationCapIcon from "lucide-react-native/icons/graduation-cap";
+import HourglassIcon from "lucide-react-native/icons/hourglass";
 import HouseIcon from "lucide-react-native/icons/house";
 import LanguagesIcon from "lucide-react-native/icons/languages";
 import LaptopIcon from "lucide-react-native/icons/laptop";
@@ -97,6 +98,7 @@ export const ICONS = {
   footprints: FootprintsIcon,
   "glass-water": GlassWaterIcon,
   "graduation-cap": GraduationCapIcon,
+  hourglass: HourglassIcon,
   house: HouseIcon,
   languages: LanguagesIcon,
   laptop: LaptopIcon,

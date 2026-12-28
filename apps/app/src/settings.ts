@@ -5,6 +5,8 @@ import { create } from "zustand";
 
 import { isLanguage, pickLanguage } from "@/languages";
 import type { Language } from "@/languages";
+import { ALL_ON, NIGHT, NO_TIMER } from "@/reminders";
+import type { QuietHours, ReminderKind, ReminderSwitches, TodoTimes, WaterTimer } from "@/reminders";
 
 /** The same in every language. */
 export const APP_NAME = "Stop Procrastinating";
@@ -36,8 +38,17 @@ const APPEARANCE = "appearance";
 const BACKGROUND = "background";
 const LANGUAGE = "language";
 const HELD_BREAK = "held-break";
+const CLAIMED_CALLS = "claimed-calls";
 const LAST_BLOCKED = "last-blocked";
 const BEDTIME_MODE = "bedtime-mode";
+const REMINDERS = "reminders";
+const QUIET_HOURS = "quiet-hours";
+const TODO_TIMES = "todo-times";
+const LAST_GLASS = "last-glass";
+const BREAK_WARNING = "break-warning";
+const WATER_TIMER = "water-timer";
+const GLASS_ML = "glass-ml";
+const GLASS_ASKED = "glass-asked";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -58,6 +69,11 @@ const familySchema = z.array(
   }),
 );
 export type FamilyMember = z.infer<typeof familySchema>[number];
+
+const remindersSchema = z.object({ streak: z.boolean(), water: z.boolean(), todos: z.boolean() });
+const todoTimesSchema = z.record(z.string(), z.number());
+const quietHoursSchema = z.object({ on: z.boolean(), from: z.number(), to: z.number() });
+const waterTimerSchema = z.object({ on: z.boolean(), minutes: z.number(), since: z.number() });
 
 /** A challenge from a friend, as the server sends it. */
 export const challengeSchema = z.object({
@@ -138,6 +154,29 @@ type Settings = {
   /** A longer breath on the blocked screen at night. */
   bedtimeMode: boolean;
   setBedtimeMode: (on: boolean) => void;
+  reminders: ReminderSwitches;
+  setReminder: (kind: ReminderKind, on: boolean) => void;
+  /** No reminder comes between these times. */
+  quietHours: QuietHours;
+  setQuietHours: (quietHours: QuietHours) => void;
+  /** Tells them when one minute of a break is left. */
+  breakWarning: boolean;
+  setBreakWarning: (on: boolean) => void;
+  /** When to remind them of a to-do, for the ones they picked a time for. */
+  todoTimes: TodoTimes;
+  setTodoTime: (id: string, minutes: number) => void;
+  /** When they last logged a glass of water on this phone. */
+  lastGlassAt: number | undefined;
+  setLastGlassAt: (at: number) => void;
+  /** Reminds them of water some time after each glass, instead of at set times. */
+  waterTimer: WaterTimer;
+  setWaterTimer: (timer: { on: boolean; minutes: number }) => void;
+  /** How much their glass holds. Undefined until they say. */
+  glassMl: number | undefined;
+  /** Also true after they skipped the question. */
+  glassAsked: boolean;
+  setGlassMl: (glassMl: number) => void;
+  skipGlassSize: () => void;
   onboarded: boolean;
   /** Undefined until the user fills it in. Body details and contacts never leave this phone. */
   gym: Gym | undefined;
@@ -174,6 +213,50 @@ export const useSettings = create<Settings>((set, get) => ({
   setBedtimeMode: (bedtimeMode) => {
     storage.set(BEDTIME_MODE, bedtimeMode);
     set({ bedtimeMode });
+  },
+  reminders: readSaved(REMINDERS, remindersSchema) ?? ALL_ON,
+  setReminder: (kind, on) => {
+    const reminders = { ...get().reminders, [kind]: on };
+    storage.set(REMINDERS, JSON.stringify(reminders));
+    set({ reminders });
+  },
+  quietHours: readSaved(QUIET_HOURS, quietHoursSchema) ?? NIGHT,
+  setQuietHours: (quietHours) => {
+    storage.set(QUIET_HOURS, JSON.stringify(quietHours));
+    set({ quietHours });
+  },
+  breakWarning: storage.getBoolean(BREAK_WARNING) ?? true,
+  setBreakWarning: (breakWarning) => {
+    storage.set(BREAK_WARNING, breakWarning);
+    set({ breakWarning });
+  },
+  todoTimes: readSaved(TODO_TIMES, todoTimesSchema) ?? {},
+  setTodoTime: (id, minutes) => {
+    const todoTimes = { ...get().todoTimes, [id]: minutes };
+    storage.set(TODO_TIMES, JSON.stringify(todoTimes));
+    set({ todoTimes });
+  },
+  lastGlassAt: storage.getNumber(LAST_GLASS),
+  setLastGlassAt: (lastGlassAt) => {
+    storage.set(LAST_GLASS, lastGlassAt);
+    set({ lastGlassAt });
+  },
+  waterTimer: readSaved(WATER_TIMER, waterTimerSchema) ?? NO_TIMER,
+  setWaterTimer: (timer) => {
+    const waterTimer = { ...timer, since: Date.now() };
+    storage.set(WATER_TIMER, JSON.stringify(waterTimer));
+    set({ waterTimer });
+  },
+  glassMl: storage.getNumber(GLASS_ML),
+  glassAsked: storage.getBoolean(GLASS_ASKED) ?? false,
+  setGlassMl: (glassMl) => {
+    storage.set(GLASS_ML, glassMl);
+    storage.set(GLASS_ASKED, true);
+    set({ glassMl, glassAsked: true });
+  },
+  skipGlassSize: () => {
+    storage.set(GLASS_ASKED, true);
+    set({ glassAsked: true });
   },
   onboarded: storage.getBoolean(ONBOARDED) ?? false,
   gym: readSaved(GYM, gymSchema),
@@ -215,6 +298,14 @@ export const useSettings = create<Settings>((set, get) => ({
     }
     set({
       bedtimeMode: true,
+      reminders: ALL_ON,
+      quietHours: NIGHT,
+      breakWarning: true,
+      todoTimes: {},
+      lastGlassAt: undefined,
+      waterTimer: NO_TIMER,
+      glassMl: undefined,
+      glassAsked: false,
       onboarded: false,
       gym: undefined,
       family: [],
@@ -232,6 +323,26 @@ export const pendingUnlock = {
   },
   clear: () => {
     storage.remove(PENDING_UNLOCK);
+  },
+};
+
+const claimedCallsSchema = z.array(
+  z.object({
+    /** From the call log. It never leaves the phone. */
+    id: z.string(),
+    /** Random, and all that the server gets. */
+    key: z.string(),
+    /** The day in India on which the call ended. */
+    day: z.string(),
+    /** Missing until the server has answered. */
+    earned: z.number().optional(),
+  }),
+);
+/** The family calls that were long enough, so each one is only paid once. */
+export const claimedCalls = {
+  get: () => readSaved(CLAIMED_CALLS, claimedCallsSchema) ?? [],
+  set: (calls: z.infer<typeof claimedCallsSchema>) => {
+    storage.set(CLAIMED_CALLS, JSON.stringify(calls));
   },
 };
 
