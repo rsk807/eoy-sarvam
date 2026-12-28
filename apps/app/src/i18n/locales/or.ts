@@ -381,6 +381,7 @@ export const or: Dictionary = {
     bodyNote: "ଏହା ପାଣି ଲକ୍ଷ୍ୟ ଓ ଜିମ୍ ପ୍ଲାନ୍ ଠିକ୍ କରେ। ଏହା ଏହି ଫୋନରେ ହିଁ ରହେ।",
     saveBody: "ସେଭ୍ କରନ୍ତୁ",
     signOut: "ସାଇନ୍ ଆଉଟ୍",
+    emojiCredit: "ଆନିମେଟେଡ୍ ଇମୋଜି: Noto, Google, CC BY 4.0",
     signOutTitle: "ସାଇନ୍ ଆଉଟ୍ କରିବେ?",
     signOutText: "ଆପଣଙ୍କ କଏନ ଓ ଷ୍ଟ୍ରିକ ରହିବ। ପୁଣି ସାଇନ୍ ଇନ୍ କରିବା ପାଇଁ ଆପଣଙ୍କ ପାସକି ବ୍ୟବହାର କରନ୍ତୁ।",
   },

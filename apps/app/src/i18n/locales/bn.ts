@@ -381,6 +381,7 @@ export const bn: Dictionary = {
     bodyNote: "এগুলো দিয়ে জলের লক্ষ্য আর জিম প্ল্যান ঠিক হয়। এগুলো এই ফোনেই থাকে।",
     saveBody: "সেভ করুন",
     signOut: "সাইন আউট",
+    emojiCredit: "অ্যানিমেটেড ইমোজি: Noto, Google, CC BY 4.0",
     signOutTitle: "সাইন আউট করবেন?",
     signOutText: "আপনার কয়েন আর স্ট্রিক থাকবে। আবার সাইন ইন করতে পাসকি ব্যবহার করুন।",
   },

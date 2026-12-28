@@ -5,6 +5,8 @@ import { Text, View } from "react-native";
 import { useAnimatedStyle } from "react-native-reanimated";
 
 import { TYPE } from "@/design";
+import { Emoji } from "@/emoji";
+import type { EmojiName } from "@/emoji";
 import { numberText } from "@/i18n/format";
 import { messageOf } from "@/me";
 import type { Currency } from "@/me";
@@ -20,10 +22,10 @@ import { COINS, ErrorText } from "@/ui";
 const BOARD_ORDER: Array<Board> = ["score", "streak", "week"];
 
 /** The podium from left to right, with third place stepping up first. */
-const PLACES: Array<{ rank: number; currency: Currency; height: number; order: number }> = [
-  { rank: 2, currency: "mind", height: 72, order: 1 },
-  { rank: 1, currency: "strength", height: 104, order: 2 },
-  { rank: 3, currency: "health", height: 56, order: 0 },
+const PLACES: Array<{ rank: number; medal: EmojiName; currency: Currency; height: number; order: number }> = [
+  { rank: 2, medal: "silver", currency: "mind", height: 96, order: 1 },
+  { rank: 1, medal: "gold", currency: "strength", height: 124, order: 2 },
+  { rank: 3, medal: "bronze", currency: "health", height: 80, order: 0 },
 ];
 
 const scoreText = ({ points, streak }: Pick<Player, "points" | "streak">, board: Board, t: TFunction) =>
@@ -35,7 +37,7 @@ const streakText = ({ streak }: Pick<Player, "streak">, t: TFunction) =>
   t("common.streak", { count: streak });
 
 function PodiumPlace({
-  place: { rank, currency, height, order },
+  place: { rank, medal, currency, height, order },
   player,
   board,
 }: {
@@ -82,12 +84,13 @@ function PodiumPlace({
           style={style}
           className={`flex-1 items-center gap-1 rounded-t-2xl pt-2 ${player ? soft : "bg-sand"}`}
         >
-          <Text
-            maxFontSizeMultiplier={1.2}
-            className={`font-headline text-[22px] leading-6 ${player ? text : "text-ink-soft"}`}
-          >
-            {rank}
-          </Text>
+          {player ? (
+            <Emoji name={medal} size={44} />
+          ) : (
+            <Text maxFontSizeMultiplier={1.2} className="font-headline text-[22px] leading-6 text-ink-soft">
+              {rank}
+            </Text>
+          )}
           {player ? <Flame streak={player.streak} /> : null}
         </MotionView>
       </View>

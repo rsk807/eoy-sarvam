@@ -8,6 +8,7 @@ import { minutesText } from "@/clock-time";
 import { CoinPill } from "@/coins";
 import { useColor } from "@/colors";
 import { CARD, TYPE } from "@/design";
+import { Emoji } from "@/emoji";
 import { messageOf } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { Segmented } from "@/segmented";
@@ -86,7 +87,10 @@ function Board({ data: { today, paid, todos } }: { data: Todos }) {
       </View>
       <Segmented options={options} value={view} onChange={setView} />
       {shown.length === 0 ? (
-        <Text className={`px-6 pt-8 text-center text-ink-soft ${TYPE.body}`}>{t(`todos.${view}Empty`)}</Text>
+        <View className="items-center gap-3 px-6 pt-10">
+          <Emoji name="sprout" size={120} />
+          <Text className={`text-center text-ink-soft ${TYPE.body}`}>{t(`todos.${view}Empty`)}</Text>
+        </View>
       ) : (
         shown.map((todo) => <TodoCard key={todo.id} todo={todo} today={today} />)
       )}

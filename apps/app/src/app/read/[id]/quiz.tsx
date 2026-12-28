@@ -7,10 +7,11 @@ import { SlideInRight } from "react-native-reanimated";
 import { CARD, TYPE, useGoBack } from "@/design";
 import { messageOf } from "@/me";
 import { EASE, MotionView } from "@/motion";
-import { Answers, Question, QuizLoading, QuizPage } from "@/quiz";
+import { Answers, Question, QuizPage } from "@/quiz";
 import { useAnswerQuiz, useQuiz, useReadingLanguage } from "@/reading";
 import { QUIZ_PASS } from "@/rewards";
 import { Button, ErrorText, Icon } from "@/ui";
+import { Waiting } from "@/waiting";
 
 export default function QuizScreen() {
   const { t } = useTranslation();
@@ -104,7 +105,7 @@ export default function QuizScreen() {
             />
           </View>
         ) : (
-          <QuizLoading text={t(hand.isIdle ? "quiz.writing" : "quiz.marking")} />
+          <Waiting text={t(hand.isIdle ? "quiz.writing" : "quiz.marking")} />
         )}
       </QuizPage>
     );

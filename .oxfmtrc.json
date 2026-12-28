@@ -11,6 +11,7 @@
     "**/target/**",
     "**/*.md",
     "**/targets/**",
+    "**/assets/emoji/**",
     "**/uniwind-types.d.ts",
     "**/expo-env.d.ts"
   ]
