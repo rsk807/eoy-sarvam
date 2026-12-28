@@ -23,7 +23,8 @@ export const progressOf = ({
   balances,
 }: Pick<Me, "streak" | "activeDays" | "balances">): Progress => ({
   streak,
-  activeOn: activeDays.toSorted().at(-1) ?? null,
+  // The phone has no toSorted.
+  activeOn: [...activeDays].sort().at(-1) ?? null,
   coins: balances,
 });
 
