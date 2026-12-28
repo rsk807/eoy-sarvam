@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { BookCover } from "@/book-cover";
-import { useBooks, useShelf } from "@/reading";
+import { mergeRecentEntries, useBooks, useReadingProgress, useShelf } from "@/reading";
 import { READING_REWARD } from "@/rewards";
 import { Icon } from "@/ui";
 
@@ -41,18 +41,19 @@ export const useSuggestion = (): Suggestion | undefined => {
   const router = useRouter();
   const anyChapter = useAnyChapter();
   const shelf = useShelf();
-  const [resume] = shelf.data?.reading ?? [];
+  const recents = useReadingProgress((state) => state.recents);
+  const [resume] = mergeRecentEntries(recents, shelf.data?.reading ?? []);
   const books = useBooks(undefined, "");
   const pick = books.data?.pages[0]?.books[0];
 
   // Otherwise a second suggestion would replace the first one while they are reaching for it.
-  if (shelf.isLoading || (!resume && books.isLoading)) {
+  if (!resume && (shelf.isLoading || books.isLoading)) {
     return undefined;
   }
   if (resume) {
     return {
       art: <BookCover {...resume} />,
-      note: t("home.keepReading"),
+      note: resume.chapter ? `${t("home.keepReading")} · ${resume.chapter}` : t("home.keepReading"),
       title: resume.title,
       reward: READING_REWARD,
       action: t("home.read"),

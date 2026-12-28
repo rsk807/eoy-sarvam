@@ -1,3 +1,4 @@
+import { selectionAsync } from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -10,7 +11,7 @@ import { BackButton, TYPE, useGoBack } from "@/design";
 import { genreText } from "@/genres";
 import { messageOf } from "@/me";
 import { MotionView, useGrow } from "@/motion";
-import { useBook } from "@/reading";
+import { useBook, useBookPreview, useReadingProgress } from "@/reading";
 import { READING_REWARD } from "@/rewards";
 import { Tag } from "@/tag";
 import { Button, ErrorText, Icon, SafeArea } from "@/ui";
@@ -131,13 +132,49 @@ export default function BookIntroScreen() {
   const router = useRouter();
   const goBack = useGoBack();
   const { bookId } = useLocalSearchParams<{ bookId: string }>();
+  const numericId = Number(bookId);
   const { data: book, isError, error, refetch, isFetching } = useBook(bookId);
+  const preview = useBookPreview(bookId);
+  const { savedBooks, toggleSavedBook } = useReadingProgress();
+  const shown = book ?? preview;
+  const isBookmarked = savedBooks.some((item) => item.bookId === numericId);
   const open = (id: string) => router.navigate({ pathname: "/read/[id]", params: { id } });
+
+  const toggleBookmark = () => {
+    if (!shown) {
+      return;
+    }
+    void selectionAsync();
+    toggleSavedBook({
+      bookId: shown.id,
+      title: shown.title,
+      author: shown.author,
+      genre: shown.genre,
+      ...(book?.started ? { chapterId: book.nextChapterId } : null),
+    });
+  };
 
   return (
     <SafeArea className="flex-1 bg-canvas">
-      <View className="flex-row px-5 pb-2 pt-4">
+      <View className="flex-row items-center justify-between px-5 pb-2 pt-4">
         <BackButton onPress={goBack} />
+        {shown ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t(isBookmarked ? "library.bookmarkRemove" : "library.bookmarkAdd", {
+              title: shown.title,
+            })}
+            accessibilityState={{ selected: isBookmarked }}
+            onPress={toggleBookmark}
+            className="h-12 w-12 items-center justify-center rounded-full active:opacity-60"
+          >
+            <Icon
+              name={isBookmarked ? "bookmark-check" : "bookmark"}
+              size={22}
+              color={isBookmarked ? "mind" : "ink-soft"}
+            />
+          </Pressable>
+        ) : null}
       </View>
       {book ? (
         <>
@@ -174,6 +211,26 @@ export default function BookIntroScreen() {
                 onPress={() => void refetch()}
               />
             </>
+          ) : preview ? (
+            <View className="flex-1 items-center gap-4 pt-4">
+              <Cover>
+                <BookCover {...preview} />
+              </Cover>
+              <View className="gap-1">
+                <Text accessibilityRole="header" className={`text-center text-ink ${TYPE.headlineLarge}`}>
+                  {preview.title}
+                </Text>
+                <Text className={`text-center text-ink-soft ${TYPE.body}`}>{preview.author}</Text>
+              </View>
+              <View className="flex-row flex-wrap justify-center gap-1">
+                <Tag label={genreText(preview.genre, t)} tone="plain" />
+                <Tag label={`+${READING_REWARD} ${t("coins.mind")}`} tone="mind" />
+              </View>
+              <View className="mt-8 items-center gap-3">
+                <ActivityIndicator colorClassName="accent-ink" size="large" />
+                <Text className={`text-center text-ink-soft ${TYPE.body}`}>{t("library.opening")}</Text>
+              </View>
+            </View>
           ) : (
             <>
               <ActivityIndicator colorClassName="accent-ink" size="large" />

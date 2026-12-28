@@ -508,6 +508,12 @@ export const en = {
     stopTitle: "Stop reading {{title}}?",
     stopNote:
       "It leaves Keep reading. Your coins and finished chapters stay, and you can open it again any time.",
+    recent: "Recent",
+    bookmarked: "Bookmarked",
+    noRecent: "Books you open show up here.",
+    noBookmarked: "Tap the bookmark icon on a book or chapter to save it here.",
+    bookmarkAdd: "Bookmark {{title}}",
+    bookmarkRemove: "Remove bookmark for {{title}}",
   },
   genres: {
     book: "Book",
@@ -541,6 +547,9 @@ export const en = {
     speed: "Speed {{speed}}",
     languageLabel: "Reading in {{language}}. Change language",
     chapterDone: "Chapter done",
+    jumpToAudio: "Jump to current audio",
+    bookmark: "Bookmark this place",
+    bookmarked: "Remove bookmark",
   },
   quiz: {
     label: "AI Quiz",

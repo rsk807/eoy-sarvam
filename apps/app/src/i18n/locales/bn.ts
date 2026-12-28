@@ -514,6 +514,12 @@ export const bn: Dictionary = {
     seeAll: "সব দেখুন",
     stopTitle: "{{title}} পড়া বন্ধ করবেন?",
     stopNote: "বইটি এই তালিকা থেকে সরে যাবে। আপনার কয়েন আর শেষ করা চ্যাপ্টার থেকে যাবে, আর যেকোনো সময় আবার খুলতে পারবেন।",
+    recent: "সাম্প্রতিক",
+    bookmarked: "বুকমার্ক করা",
+    noRecent: "আপনি যে বইগুলো খুলবেন তা এখানে দেখা যাবে।",
+    noBookmarked: "এখানে সংরক্ষণ করতে বই বা চ্যাপ্টারে বুকমার্ক আইকনে ট্যাপ করুন।",
+    bookmarkAdd: "{{title}} বুকমার্ক করুন",
+    bookmarkRemove: "{{title}}-এর বুকমার্ক সরান",
   },
   genres: {
     book: "বই",
@@ -547,6 +553,9 @@ export const bn: Dictionary = {
     speed: "স্পিড {{speed}}",
     languageLabel: "{{language}} ভাষায় পড়ছেন। ভাষা বদলান",
     chapterDone: "চ্যাপ্টার শেষ হয়েছে",
+    jumpToAudio: "চলমান অডিওতে যান",
+    bookmark: "এই জায়গাটি বুকমার্ক করুন",
+    bookmarked: "বুকমার্ক সরান",
   },
   quiz: {
     label: "AI কুইজ",

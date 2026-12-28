@@ -1,5 +1,6 @@
 // One import per icon, because Metro would bundle all of Lucide from its main entry.
 import AlarmClockPlusIcon from "lucide-react-native/icons/alarm-clock-plus";
+import ArrowDownIcon from "lucide-react-native/icons/arrow-down";
 import ArrowRightIcon from "lucide-react-native/icons/arrow-right";
 import ArrowUpIcon from "lucide-react-native/icons/arrow-up";
 import AtSignIcon from "lucide-react-native/icons/at-sign";
@@ -9,6 +10,8 @@ import BatteryPlusIcon from "lucide-react-native/icons/battery-plus";
 import BellOffIcon from "lucide-react-native/icons/bell-off";
 import BellRingIcon from "lucide-react-native/icons/bell-ring";
 import BookOpenIcon from "lucide-react-native/icons/book-open";
+import BookmarkIcon from "lucide-react-native/icons/bookmark";
+import BookmarkCheckIcon from "lucide-react-native/icons/bookmark-check";
 import CameraIcon from "lucide-react-native/icons/camera";
 import ChartNoAxesColumnIcon from "lucide-react-native/icons/chart-no-axes-column";
 import ChartNoAxesCombinedIcon from "lucide-react-native/icons/chart-no-axes-combined";
@@ -64,6 +67,7 @@ import ZapIcon from "lucide-react-native/icons/zap";
 
 export const ICONS = {
   "alarm-clock-plus": AlarmClockPlusIcon,
+  "arrow-down": ArrowDownIcon,
   "arrow-right": ArrowRightIcon,
   "arrow-up": ArrowUpIcon,
   "at-sign": AtSignIcon,
@@ -73,6 +77,8 @@ export const ICONS = {
   "bell-off": BellOffIcon,
   "bell-ring": BellRingIcon,
   "book-open": BookOpenIcon,
+  bookmark: BookmarkIcon,
+  "bookmark-check": BookmarkCheckIcon,
   camera: CameraIcon,
   "chart-no-axes-column": ChartNoAxesColumnIcon,
   "chart-no-axes-combined": ChartNoAxesCombinedIcon,

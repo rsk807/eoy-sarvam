@@ -14,11 +14,56 @@ import { API_URL, api } from "@/api";
 import { LANGUAGES, isLanguage } from "@/languages";
 import type { Language } from "@/languages";
 import { FriendlyError } from "@/me";
+import {
+  MAX_CHAPTER_PROGRESS,
+  mergeRecentEntries,
+  putCapped,
+  toggleBookmarkEntry,
+  upsertRecent,
+} from "@/reader-follow";
+import type { RecentBookEntry, SavedBookmarkEntry } from "@/reader-follow";
 import { useSession } from "@/session";
 import { useLanguage } from "@/settings";
 
 const storage = createMMKV({ id: "reading" });
 const scrolledSchema = z.record(z.string(), z.number());
+const bookmarksSchema = z.record(z.string(), z.number().int().min(0));
+const recentBookSchema = z.object({
+  id: z.number().int().positive(),
+  title: z.string(),
+  author: z.string(),
+  genre: z.string(),
+  chapterId: z.string(),
+  chapter: z.string(),
+  chapters: z.number().int().positive().nullable(),
+  chapterMinutes: z.number().int().positive(),
+  done: z.number().int().min(0),
+  minutes: z.number().int().positive().nullable(),
+});
+const recentsSchema = z.array(recentBookSchema);
+const savedBookmarkSchema = z.object({
+  bookId: z.number().int().positive(),
+  title: z.string(),
+  author: z.string(),
+  genre: z.string(),
+  chapterId: z.string().optional(),
+  chapter: z.string().optional(),
+  line: z.number().int().min(0).optional(),
+});
+const savedBooksSchema = z.array(savedBookmarkSchema);
+
+const readStored = <Value>(key: string, schema: z.ZodType<Value>, fallback: Value): Value => {
+  const raw = storage.getString(key);
+  if (!raw) {
+    return fallback;
+  }
+  try {
+    const parsed = schema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : fallback;
+  } catch {
+    return fallback;
+  }
+};
 
 const readLanguage = (): Language | undefined => {
   const saved = storage.getString("language");
@@ -28,7 +73,18 @@ const readLanguage = (): Language | undefined => {
 type ReadingProgress = {
   /** How far each unfinished chapter was scrolled, from 0 to 1. Kept on this phone. */
   scrolled: z.infer<typeof scrolledSchema>;
+  /** Last active reading line index per unfinished chapter, for exact resume. */
+  bookmarks: z.infer<typeof bookmarksSchema>;
+  /** Most recently opened books, capped so local storage stays tiny. */
+  recents: Array<RecentBookEntry>;
+  /** Books or exact chapter spots manually bookmarked by the user. */
+  savedBooks: Array<SavedBookmarkEntry>;
   save: (chapterId: string, scrolled: number) => void;
+  saveBookmark: (chapterId: string, line: number) => void;
+  recordRecent: (book: RecentBookEntry) => void;
+  removeRecent: (bookId: number) => void;
+  toggleSavedBook: (entry: SavedBookmarkEntry) => boolean;
+  removeSavedBook: (bookId: number) => void;
   forget: (chapterId: string) => void;
   /** Chosen just for books. Undefined while they follow the language of the app. */
   language: Language | undefined;
@@ -41,12 +97,45 @@ export const useReadingProgress = create<ReadingProgress>((set, get) => {
     storage.set("scrolled", JSON.stringify(scrolled));
     set({ scrolled });
   };
+  const keepBookmarks = (bookmarks: ReadingProgress["bookmarks"]) => {
+    storage.set("bookmarks", JSON.stringify(bookmarks));
+    set({ bookmarks });
+  };
+  const keepRecents = (recents: Array<RecentBookEntry>) => {
+    storage.set("recents", JSON.stringify(recents));
+    set({ recents });
+  };
+  const keepSavedBooks = (savedBooks: Array<SavedBookmarkEntry>) => {
+    storage.set("savedBooks", JSON.stringify(savedBooks));
+    set({ savedBooks });
+  };
   return {
-    scrolled: scrolledSchema.parse(JSON.parse(storage.getString("scrolled") ?? "{}")),
-    save: (chapterId, scrolled) => keep({ ...get().scrolled, [chapterId]: scrolled }),
+    scrolled: readStored("scrolled", scrolledSchema, {}),
+    bookmarks: readStored("bookmarks", bookmarksSchema, {}),
+    recents: readStored("recents", recentsSchema, []),
+    savedBooks: readStored("savedBooks", savedBooksSchema, []),
+    save: (chapterId, scrolled) => keep(putCapped(get().scrolled, chapterId, scrolled, MAX_CHAPTER_PROGRESS)),
+    saveBookmark: (chapterId, line) => {
+      if (get().bookmarks[chapterId] !== line) {
+        keepBookmarks(putCapped(get().bookmarks, chapterId, line, MAX_CHAPTER_PROGRESS));
+      }
+    },
+    recordRecent: (book) => keepRecents(upsertRecent(get().recents, book)),
+    removeRecent: (bookId) => keepRecents(get().recents.filter((item) => item.id !== bookId)),
+    toggleSavedBook: (entry) => {
+      const { next, saved } = toggleBookmarkEntry(get().savedBooks, entry);
+      keepSavedBooks(next);
+      if (saved && entry.chapterId !== undefined && entry.line !== undefined) {
+        keepBookmarks(putCapped(get().bookmarks, entry.chapterId, entry.line, MAX_CHAPTER_PROGRESS));
+      }
+      return saved;
+    },
+    removeSavedBook: (bookId) => keepSavedBooks(get().savedBooks.filter((item) => item.bookId !== bookId)),
     forget: (chapterId) => {
       const { [chapterId]: _, ...others } = get().scrolled;
       keep(others);
+      const { [chapterId]: _b, ...otherBookmarks } = get().bookmarks;
+      keepBookmarks(otherBookmarks);
     },
     language: readLanguage(),
     setLanguage: (language) => {
@@ -55,11 +144,17 @@ export const useReadingProgress = create<ReadingProgress>((set, get) => {
     },
     reset: () => {
       keep({});
+      keepBookmarks({});
+      keepRecents([]);
+      keepSavedBooks([]);
       storage.remove("language");
       set({ language: undefined });
     },
   };
 });
+
+export { mergeRecentEntries };
+export type { RecentBookEntry, SavedBookmarkEntry };
 
 /** What books are read, heard and quizzed in. */
 export const useReadingLanguage = () => {
@@ -92,6 +187,7 @@ export const useLeaveBook = () => {
       if (response.status !== 200) {
         throw new Error("/shelf/:id failed");
       }
+      useReadingProgress.getState().removeRecent(bookId);
     },
     onSettled: () =>
       Promise.all(["shelf", "book"].map((key) => client.invalidateQueries({ queryKey: [key] }))),
@@ -121,24 +217,63 @@ export const useBooks = (genre: Genre | undefined, search: string) =>
   });
 export type BookCard = NonNullable<ReturnType<typeof useBooks>["data"]>["pages"][number]["books"][number];
 
+const fetchBook = async (id: string) => {
+  const response = await api.books[":id"].$get({ param: { id } }, SLOW);
+  if (response.status === 429) {
+    throw new FriendlyError((t) => t("errors.bookLimit"));
+  }
+  if (response.status === 503 || response.status === 404) {
+    throw new FriendlyError((t) => t("errors.bookUnavailable"));
+  }
+  if (response.status !== 200) {
+    throw new Error("/books/:id failed");
+  }
+  return response.json();
+};
+
 export const useBook = (id: string) =>
   useQuery({
     queryKey: ["book", id],
-    queryFn: async () => {
-      const response = await api.books[":id"].$get({ param: { id } }, SLOW);
-      if (response.status === 429) {
-        throw new FriendlyError((t) => t("errors.bookLimit"));
-      }
-      if (response.status === 503 || response.status === 404) {
-        throw new FriendlyError((t) => t("errors.bookUnavailable"));
-      }
-      if (response.status !== 200) {
-        throw new Error("/books/:id failed");
-      }
-      return response.json();
-    },
+    queryFn: () => fetchBook(id),
+    staleTime: 60_000,
     retry: false,
   });
+
+/** Starts downloading a book as soon as the finger touches its cover. */
+export const usePrefetchBook = () => {
+  const client = useQueryClient();
+  return (id: number) => {
+    const key = String(id);
+    void client.prefetchQuery({
+      queryKey: ["book", key],
+      queryFn: () => fetchBook(key),
+      staleTime: 60_000,
+    });
+  };
+};
+
+/** Finds already-listed metadata for a book so its cover and title appear immediately while chapters load. */
+export const useBookPreview = (id: string): BookCard | undefined => {
+  const client = useQueryClient();
+  const numeric = Number(id);
+  const shelf = client.getQueryData<Shelf>(["shelf"]);
+  const fromShelf = shelf?.reading.find((book) => book.id === numeric);
+  if (fromShelf) {
+    return fromShelf;
+  }
+  const lists = client.getQueriesData<{ pages: Array<{ books: Array<BookCard> }> }>({
+    queryKey: ["books"],
+  });
+  for (const [, data] of lists) {
+    for (const page of data?.pages ?? []) {
+      const match = page.books.find((book) => book.id === numeric);
+      if (match) {
+        return match;
+      }
+    }
+  }
+  return undefined;
+};
 
 export const useChapter = (id: string, language: Language) =>
   useQuery({
