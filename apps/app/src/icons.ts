@@ -45,6 +45,7 @@ import PhoneIcon from "lucide-react-native/icons/phone";
 import PlayIcon from "lucide-react-native/icons/play";
 import PlusIcon from "lucide-react-native/icons/plus";
 import SearchIcon from "lucide-react-native/icons/search";
+import SendIcon from "lucide-react-native/icons/send";
 import ShieldIcon from "lucide-react-native/icons/shield";
 import ShieldCheckIcon from "lucide-react-native/icons/shield-check";
 import ShieldOffIcon from "lucide-react-native/icons/shield-off";
@@ -106,6 +107,7 @@ export const ICONS = {
   play: PlayIcon,
   plus: PlusIcon,
   search: SearchIcon,
+  send: SendIcon,
   shield: ShieldIcon,
   "shield-check": ShieldCheckIcon,
   "shield-off": ShieldOffIcon,
