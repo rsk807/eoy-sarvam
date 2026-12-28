@@ -109,9 +109,9 @@ function WaterTile({ water: { drink, isPending, isSuccess } }: { water: ReturnTy
 }
 
 function CallPill() {
-  const { data: me } = useMe();
-  return me ? (
-    <CoinPill currency="charisma" points={me.calls.paid < me.calls.limit ? me.calls.reward : 0} capped />
+  const calls = useMe().data?.calls;
+  return calls ? (
+    <CoinPill currency="charisma" points={calls.paid < calls.limit ? calls.reward : 0} capped />
   ) : (
     <CoinPill currency="charisma" />
   );

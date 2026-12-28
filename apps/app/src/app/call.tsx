@@ -47,7 +47,7 @@ function Page({ onBack, children, footer }: { onBack: () => void; children: Reac
     <SafeArea className="flex-1 bg-canvas">
       <View className="flex-row items-center justify-between px-5 pt-6">
         <BackButton onPress={onBack} />
-        {me ? <RoundsPill left={me.calls.limit - me.calls.paid} limit={me.calls.limit} /> : null}
+        {me?.calls ? <RoundsPill left={me.calls.limit - me.calls.paid} limit={me.calls.limit} /> : null}
       </View>
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -160,7 +160,7 @@ function People({
   const { family } = useSettings();
   const { data: me } = useMe();
   const coin = t("coins.charisma");
-  const note = me
+  const note = me?.calls
     ? me.calls.paid < me.calls.limit
       ? t("calls.note", { count: CALL_MINUTES, points: me.calls.reward, coin })
       : t("calls.capped")
@@ -369,7 +369,7 @@ function Counted({
                 <Text className={`text-ink ${TYPE.title}`}>
                   {earned > 0 ? `+${earned} ${t("coins.charisma")}` : t("coins.capped")}
                 </Text>
-                {me ? (
+                {me?.calls ? (
                   <Text className={`text-ink-soft ${TYPE.note}`}>
                     {t("calls.paidToday", { paid: me.calls.paid, limit: me.calls.limit })}
                   </Text>
@@ -540,7 +540,7 @@ export default function CallScreen() {
   };
 
   const call = (person: FamilyMember) => {
-    const earns = me === undefined || me.calls.paid < me.calls.limit;
+    const earns = !me?.calls || me.calls.paid < me.calls.limit;
     if (granted || !earns) {
       void dial(person);
     } else {

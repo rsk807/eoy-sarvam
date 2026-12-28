@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { NotificationFeedbackType, notificationAsync } from "expo-haptics";
+import type { InferResponseType } from "hono/client";
 import type { TFunction } from "i18next";
 
 import { api } from "@/api";
@@ -28,7 +29,11 @@ export class FriendlyError extends Error {
 export const messageOf = (error: unknown, t: TFunction) =>
   error instanceof FriendlyError ? error.text(t) : t("errors.offline");
 
-const fetchMe = async () => {
+type MeResponse = InferResponseType<typeof api.me.$get, 200>;
+/** An app update can arrive before the API it needs, and then `calls` is missing. */
+export type Me = Omit<MeResponse, "calls"> & Partial<Pick<MeResponse, "calls">>;
+
+const fetchMe = async (): Promise<Me> => {
   const response = await api.me.$get();
   if (response.status === 401) {
     await useSession.getState().signOut();
@@ -39,7 +44,6 @@ const fetchMe = async () => {
   }
   return response.json();
 };
-export type Me = Awaited<ReturnType<typeof fetchMe>>;
 
 export const useMe = (refetchInterval = 15_000) =>
   useQuery({ queryKey: ["me"], queryFn: fetchMe, refetchInterval });
