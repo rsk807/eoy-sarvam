@@ -312,6 +312,8 @@ export function FriendsView({ title }: { title: ReactNode }) {
   const { t } = useTranslation();
   const query = useFriends();
   const [adding, setAdding] = useState(false);
+  // An empty page has a big button for it already.
+  const canAdd = query.data !== undefined && (adding || !hasNobody(query.data));
   return (
     <TabPage
       onRefresh={async () => {
@@ -320,11 +322,13 @@ export function FriendsView({ title }: { title: ReactNode }) {
     >
       <View className="flex-row items-center justify-between gap-3">
         {title}
-        <RoundButton
-          icon={adding ? "x" : "user-plus"}
-          label={t(adding ? "friends.stopAdding" : "friends.add")}
-          onPress={() => setAdding(!adding)}
-        />
+        {canAdd ? (
+          <RoundButton
+            icon={adding ? "x" : "user-plus"}
+            label={t(adding ? "friends.stopAdding" : "friends.add")}
+            onPress={() => setAdding(!adding)}
+          />
+        ) : null}
       </View>
       <QueryGate query={query}>
         {(data) => {
