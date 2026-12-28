@@ -9,7 +9,7 @@ import { useColor } from "@/colors";
 import { LogoTile } from "@/design";
 import { numberText, rangeText, weekdayLetter, weekdayText } from "@/i18n/format";
 import { ENGLISH } from "@/languages";
-import { useLanguage } from "@/settings";
+import { APP_NAME, useLanguage } from "@/settings";
 import { DAY_MS, dayInIndia } from "@/time";
 import { countTriesBetween, useTries } from "@/tries";
 import { COINS, Icon } from "@/ui";
@@ -70,8 +70,6 @@ export const heightOf = (shape: Shape, width: number) => (width * LAYOUTS[shape]
 /** The highest one in a flat week. */
 const HILL = 20;
 const CYCLIST = 70;
-/** People share the picture, so it has the new name already. APP_NAME changes with the next APK. */
-const BRAND = "Dopify";
 
 type Peak = { x: number; height: number };
 
@@ -292,7 +290,7 @@ function FullCard({ week, username, shape = "story", ref, onLoad }: CardProps) {
         <CardText
           className={`font-strong text-[15px] leading-5 ${shape === "post" ? "text-ink" : "text-on-ink"}`}
         >
-          {BRAND}
+          {APP_NAME}
         </CardText>
       </View>
     </View>

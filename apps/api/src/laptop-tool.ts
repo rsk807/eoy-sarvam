@@ -20,7 +20,7 @@ export const packLaptopTool = async (code: string, api: string) => {
   const archive = new Bun.Archive(
     {
       "package/package.json": JSON.stringify({
-        name: "stop-procrastinating",
+        name: "dopify",
         version: "1.0.0",
         type: "module",
         bin: "./run.js",
