@@ -27,7 +27,7 @@ If `gh` is not logged in, use the git identity (`git config user.name` and `user
 ### What counts as a screenshot
 
 - It comes from the installed app on a **real phone or an Android emulator**. A browser preview, mockup or design export does not count.
-- It says which one it is. Our APKs are built for ARM, so they run on phones and on emulators on Apple Silicon Macs, but not on most Windows and Linux emulators.
+- It says which one it is. Our APKs from 28 December 2026 on run on phones and on 64-bit emulators on Windows, Linux and Mac. Older ones only run on phones and on Apple Silicon Macs.
 - It shows the main thing you changed. Take a new one only if that looks clearly different later.
 - For a change with no UI, such as an API route, any screen that uses it still working is fine.
 - It shows no private information. This repo is public, so hide contacts, phone numbers, notifications and pairing codes.

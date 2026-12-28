@@ -20,7 +20,7 @@
 </p>
 
 > [!NOTE]
-> **Dopify is a work in progress.** We are building it for the Sarvam Year-End Hackathon, 25–30 December 2026, and it changes every day. It used to be called Stop Procrastinating. The app you install still has that name and the old icon until our next APK.
+> **Dopify is a work in progress.** We are building it for the Sarvam Year-End Hackathon, 25–30 December 2026, and it changes every day. It used to be called Stop Procrastinating. Apps installed before 28 December 2026 still have that name and the old icon until you install the new APK.
 
 ## How it works
 
