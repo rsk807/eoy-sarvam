@@ -15,7 +15,7 @@
 <p align="center">
   <a href="#how-it-works">How it works</a> ·
   <a href="#in-your-language">Languages</a> ·
-  <a href="#double-price-while-claude-works">With Claude</a> ·
+  <a href="#cheaper-breaks-while-claude-works">With Claude</a> ·
   <a href="#run-it-yourself">Run it yourself</a>
 </p>
 
@@ -86,9 +86,9 @@ There are about 61,000 books, all from [Project Gutenberg](https://www.gutenberg
 | Saaras | Turns speech into to-dos, in any mix of languages |
 | GLM and Gemma, on Sarvam's API | Write the to-dos and check the photos, which we don't keep |
 
-## Double price while Claude works
+## Cheaper breaks while Claude works
 
-Waiting for an agent is when most of us pick up the phone. Pair your laptop, and scrolling costs double until Claude Code is done. If the laptop goes quiet for 15 minutes, prices go back to normal.
+Waiting for an agent is a good time for a break. Pair your laptop, and scrolling costs about half until Claude Code is done. If the laptop goes quiet for 15 minutes, prices go back to normal.
 
 The app shows an `npx` command with a six-digit code. Run it on your laptop, which needs Node 20.11 or newer. It asks before it adds hooks to your Claude Code settings, and tells you how to undo it.
 

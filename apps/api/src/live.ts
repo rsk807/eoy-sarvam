@@ -32,7 +32,7 @@ export type Live = {
   endSoon: (userId: string) => void;
   isConnected: (userId: string) => boolean;
   agentFinished: (userId: string, run: FinishedRun) => void;
-  /** Takes back what `agentFinished` said, because minutes cost double again. */
+  /** Takes back what `agentFinished` said, because minutes cost less again. */
   agentStarted: (userId: string) => void;
 };
 

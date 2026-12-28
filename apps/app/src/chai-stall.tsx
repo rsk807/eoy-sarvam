@@ -541,19 +541,14 @@ export function ChaiStall({ closed, onLeave }: { closed?: Closed; onLeave: () =>
       const names = order.coins.map((coin) => t(`coins.${coin}`)).join(" + ");
       return { title: t(step === "pouring" ? "blocking.pouring" : "blocking.goesIn", { coins: names }) };
     }
-    const costsMore = me !== undefined && me.priceMultiplier > 1;
     if (short) {
-      return {
-        title: t("blocking.notEnough"),
-        note: costsMore ? t("blocking.doublePrice") : t("blocking.notEnoughNote", { amount: KINDS[5] }),
-      };
+      return { title: t("blocking.notEnough"), note: t("blocking.notEnoughNote", { amount: KINDS[5] }) };
     }
-    return {
-      title: t("blocking.whichChai"),
-      note: costsMore
-        ? t("blocking.doublePrice")
-        : t("blocking.whichChaiNote", { few: KINDS[5], many: KINDS[10] }),
-    };
+    const note =
+      me && me.priceMultiplier < 1
+        ? t("blocking.cheaper")
+        : t("blocking.whichChaiNote", { few: KINDS[5], many: KINDS[10] });
+    return { title: t("blocking.whichChai"), note };
   };
   const { title, note } = words();
 

@@ -53,7 +53,7 @@ function Header({ me }: { me: Me }) {
     : me.laptops.length > 0
       ? "home.agentIdle"
       : "home.noLaptop";
-  const costsMore = me.priceMultiplier > 1;
+  const costsLess = me.priceMultiplier < 1;
   return (
     <View className="flex-row items-center justify-between gap-2">
       <Pressable
@@ -65,12 +65,12 @@ function Header({ me }: { me: Me }) {
       >
         <AgentDot working={me.agent.working} size={8} />
         <View className="flex-1">
-          <Text numberOfLines={costsMore ? 1 : 2} className="font-note text-[14px] leading-5 text-ink">
+          <Text numberOfLines={costsLess ? 1 : 2} className="font-note text-[14px] leading-5 text-ink">
             {t(status)}
           </Text>
-          {costsMore ? (
+          {costsLess ? (
             <Text numberOfLines={1} className="font-note text-[14px] leading-5 text-ink-soft">
-              {t("home.breaksCostMore", { times: me.priceMultiplier })}
+              {t("home.appsCostLess")}
             </Text>
           ) : null}
         </View>

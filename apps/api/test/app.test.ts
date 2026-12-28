@@ -699,15 +699,15 @@ describe("laptop and agent", () => {
     expect((await api().laptops.$post({ json: { code: late, name: "Late" } })).status).toBe(404);
   });
 
-  test("prices double while the agent works", async () => {
+  test("prices halve while the agent works", async () => {
     const phone = await signUp();
     const { laptop } = await pair(phone);
     await give(phone, { health: 6, mind: 6 });
     await report(laptop, "working");
-    expect((await me(phone)).priceMultiplier).toBe(2);
+    expect((await me(phone)).priceMultiplier).toBe(0.5);
     const oldPrice = await buy(phone, 4);
     expect(await oldPrice.json()).toEqual({ error: "price_changed" });
-    expect((await buy(phone, 8)).status).toBe(200);
+    expect((await buy(phone, 2)).status).toBe(200);
     await report(laptop, "idle");
     expect((await me(phone)).priceMultiplier).toBe(1);
   });

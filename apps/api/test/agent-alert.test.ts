@@ -152,7 +152,7 @@ test("work that starts again within a minute continues the run", async () => {
   expect((await getMe(phone)).priceMultiplier).toBe(1);
   await advance(30 * SECOND);
   await report(laptop, "working");
-  expect((await getMe(phone)).priceMultiplier).toBe(2);
+  expect((await getMe(phone)).priceMultiplier).toBe(0.5);
   // It stops again before the first wait is over, and that wait must not announce it.
   await advance(10 * SECOND);
   await report(laptop, "idle");

@@ -790,7 +790,7 @@ const setAgent = (next) => {
   for (const button of $$("[data-agent]")) {
     button.setAttribute("aria-pressed", String((button.dataset.agent === "working") === working));
   }
-  void roll($("[data-roll]"), working ? PRICE * 2 : PRICE);
+  void roll($("[data-roll]"), working ? PRICE / 2 : PRICE);
 };
 for (const button of $$("[data-agent]")) {
   button.addEventListener("click", () => setAgent(button.dataset.agent === "working"));
