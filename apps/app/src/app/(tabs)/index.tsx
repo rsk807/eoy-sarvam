@@ -261,7 +261,7 @@ function Pager({ suggestions, start, me }: { suggestions: Array<Suggestion>; sta
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        className="flex-row justify-center gap-1.5"
+        className="-mb-2.5 mt-2.5 flex-row justify-center gap-1.5"
       >
         {suggestions.map((_, slot) => (
           <Dot key={slot} position={position} slot={slot} />
