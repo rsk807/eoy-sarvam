@@ -5,22 +5,25 @@ import { bodyLimit } from "hono/body-limit";
 import { createMiddleware } from "hono/factory";
 import { z } from "zod";
 
-import { getAgent, recordStatus } from "./agent";
+import { announceFinish, getAgent, recordStatus } from "./agent";
 import { ASSET_LINKS } from "./android-apps";
 import { createAuth, endSession, findSession, signInResponse, signUpResponse } from "./auth";
 import type { createBookshelf } from "./bookshelf";
 import { GENRES } from "./catalogue";
 import { IDEAS, IDEA_IDS, createChallenges } from "./challenges";
+import { getDaily, payDailyBonus } from "./daily";
 import type { Database } from "./db";
 import { laptops, pairingCodes } from "./db/schema";
 import { describeError } from "./describe-error";
 import {
+  AGENT_GAP_MS,
   COIN_PRICES,
   BOARDS,
   CALLS_PAID_DAILY,
   CALL_REWARD,
   CHALLENGE_REWARD,
   CURRENCIES,
+  DAILY_BONUS,
   MATHS_LEVELS,
   MATHS_PROBLEMS,
   WATER_DAILY_CAP,
@@ -72,6 +75,7 @@ import {
   logWater,
   takeEmergencyPass,
 } from "./wallet";
+import { getWeek } from "./week";
 
 /** A photo is the only large thing a phone sends. */
 const PHOTO_PATH = /^\/(todos|challenges|gym)\/[^/]+\/photo$/;
@@ -130,6 +134,17 @@ const NOBODY_LIVE: Live = {
   findOnBreak: async () => new Set(),
   challenge: async () => false,
   endSoon: () => undefined,
+  isConnected: () => false,
+  agentFinished: () => undefined,
+  agentStarted: () => undefined,
+};
+
+type Later = (ms: number, task: () => Promise<void>) => void;
+/** A restart of the API forgets the task. */
+const runLater: Later = (ms, task) => {
+  setTimeout(() => {
+    task().catch((error: unknown) => console.error("A delayed task failed:", describeError(error)));
+  }, ms);
 };
 
 const reportBookError = (error: unknown) => {
@@ -149,11 +164,12 @@ type Options = {
   /** The phones that are connected right now. */
   live?: Live;
   clock?: () => Date;
+  later?: Later;
 };
 
 export const createApp = (
   db: Database,
-  { passkeyDomain, bookshelf, ai, live = NOBODY_LIVE, clock = () => new Date() }: Options,
+  { passkeyDomain, bookshelf, ai, live = NOBODY_LIVE, clock = () => new Date(), later = runLater }: Options,
 ) => {
   const auth = createAuth(db, passkeyDomain);
   const library = createLibrary(db, ai);
@@ -299,9 +315,19 @@ export const createApp = (
         });
       })
 
+      .get("/daily", phone, async (c) => c.json(await getDaily(db, c.get("user").id, clock()), 200))
+
+      .post("/daily/bonus", phone, async (c) =>
+        (await payDailyBonus(db, c.get("user").id, clock()))
+          ? c.json(DAILY_BONUS, 200)
+          : c.json({ error: "not_done" } as const, 409),
+      )
+
       .get("/ranks", phone, zValidator("query", z.object({ by: z.enum(BOARDS) })), async (c) =>
         c.json(await getRanks(db, c.get("user").id, c.req.valid("query").by, clock())),
       )
+
+      .get("/week", phone, async (c) => c.json(await getWeek(db, c.get("user").id, clock()), 200))
 
       .get("/friends", phone, async (c) => c.json(await getFriends(db, c.get("user").id, clock()), 200))
 
@@ -819,7 +845,15 @@ export const createApp = (
         // Strict: a laptop that sends anything more, such as prompt text, is refused.
         zValidator("json", z.strictObject({ status: z.enum(["working", "idle"]) })),
         async (c) => {
-          await recordStatus(db, c.get("laptop"), c.req.valid("json").status, clock());
+          const { userId } = c.get("laptop");
+          const change = await recordStatus(db, c.get("laptop"), c.req.valid("json").status, clock());
+          if (change?.type === "started") {
+            live.agentStarted(userId);
+          }
+          if (change?.type === "finished") {
+            // The laptop gives up after a few seconds, so it gets its answer now.
+            later(AGENT_GAP_MS, () => announceFinish(db, live, userId, change, clock()));
+          }
           return c.json({ ok: true });
         },
       )

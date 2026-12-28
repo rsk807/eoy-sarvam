@@ -143,6 +143,24 @@ function BreakWarning() {
   );
 }
 
+function AgentAlert() {
+  const { t } = useTranslation();
+  const { agentAlert, setAgentAlert } = useSettings();
+  return (
+    <Card>
+      <SwitchRow
+        inCard
+        icon="laptop"
+        tile={{ color: "ink", soft: "bg-sand" }}
+        title={t("reminders.agent")}
+        note={t("reminders.agentNote")}
+        on={agentAlert}
+        onChange={setAgentAlert}
+      />
+    </Card>
+  );
+}
+
 function QuietHours() {
   const { t } = useTranslation();
   const { quietHours, setQuietHours } = useSettings();
@@ -213,6 +231,10 @@ export default function NotificationsScreen() {
           <SectionTitle title={t("reminders.breaks")} />
         </View>
         <BreakWarning />
+        <View className="pt-3">
+          <SectionTitle title={t("reminders.laptop")} />
+        </View>
+        <AgentAlert />
         <View className="pt-3">
           <SectionTitle title={t("reminders.quietHours")} />
         </View>

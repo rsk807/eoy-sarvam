@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+
 import { ENGLISH, LANGUAGES } from "@/languages";
 import type { Language } from "@/languages";
 
@@ -19,6 +21,21 @@ export const weekdayLetter = (day: string, language: Language) =>
 /** Sat, 26 Dec. */
 export const shortDate = (day: string, language: Language) =>
   dateText(day, language, { weekday: "short", day: "numeric", month: "short" });
+
+const dayOnly = (day: string) => String(Number(day.slice(8)));
+
+/** 21 to 27 December, or 28 December to 3 January. */
+export const rangeText = (from: string, to: string, language: Language, t: TFunction) => {
+  const write = (day: string) => dateText(day, language, { day: "numeric", month: "long" });
+  const [first, last] = [write(from), write(to)];
+  const sameMonth = from.slice(0, 7) === to.slice(0, 7);
+  // Malayalam writes the month first, so there it is the second one that goes.
+  const monthFirst = !/^\d/.test(first);
+  return t("week.range", {
+    from: sameMonth && !monthFirst ? dayOnly(from) : first,
+    to: sameMonth && monthFirst ? dayOnly(to) : last,
+  });
+};
 
 /** Some phones write PM and others pm. */
 const clockTime = (time: Date, language: Language, options: Intl.DateTimeFormatOptions) =>

@@ -2,6 +2,7 @@
 import AlarmClockIcon from "lucide-react-native/icons/alarm-clock";
 import AlarmClockPlusIcon from "lucide-react-native/icons/alarm-clock-plus";
 import ArrowDownIcon from "lucide-react-native/icons/arrow-down";
+import ArrowLeftIcon from "lucide-react-native/icons/arrow-left";
 import ArrowRightIcon from "lucide-react-native/icons/arrow-right";
 import ArrowUpIcon from "lucide-react-native/icons/arrow-up";
 import AtSignIcon from "lucide-react-native/icons/at-sign";
@@ -18,6 +19,7 @@ import ChartNoAxesCombinedIcon from "lucide-react-native/icons/chart-no-axes-com
 import CheckIcon from "lucide-react-native/icons/check";
 import ChevronDownIcon from "lucide-react-native/icons/chevron-down";
 import ChevronLeftIcon from "lucide-react-native/icons/chevron-left";
+import ChevronRightIcon from "lucide-react-native/icons/chevron-right";
 import CircleCheckIcon from "lucide-react-native/icons/circle-check";
 import CircleQuestionMarkIcon from "lucide-react-native/icons/circle-question-mark";
 import CircleXIcon from "lucide-react-native/icons/circle-x";
@@ -45,6 +47,7 @@ import MinusIcon from "lucide-react-native/icons/minus";
 import MoonIcon from "lucide-react-native/icons/moon";
 import PauseIcon from "lucide-react-native/icons/pause";
 import PencilIcon from "lucide-react-native/icons/pencil";
+import PersonCyclingIcon from "lucide-react-native/icons/person-cycling";
 import PhoneIcon from "lucide-react-native/icons/phone";
 import PlayIcon from "lucide-react-native/icons/play";
 import PlusIcon from "lucide-react-native/icons/plus";
@@ -70,6 +73,7 @@ export const ICONS = {
   "alarm-clock": AlarmClockIcon,
   "alarm-clock-plus": AlarmClockPlusIcon,
   "arrow-down": ArrowDownIcon,
+  "arrow-left": ArrowLeftIcon,
   "arrow-right": ArrowRightIcon,
   "arrow-up": ArrowUpIcon,
   "at-sign": AtSignIcon,
@@ -86,6 +90,7 @@ export const ICONS = {
   check: CheckIcon,
   "chevron-down": ChevronDownIcon,
   "chevron-left": ChevronLeftIcon,
+  "chevron-right": ChevronRightIcon,
   "circle-check": CircleCheckIcon,
   "circle-question-mark": CircleQuestionMarkIcon,
   "circle-x": CircleXIcon,
@@ -113,6 +118,7 @@ export const ICONS = {
   moon: MoonIcon,
   pause: PauseIcon,
   pencil: PencilIcon,
+  "person-cycling": PersonCyclingIcon,
   phone: PhoneIcon,
   play: PlayIcon,
   plus: PlusIcon,

@@ -4,12 +4,18 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { BookCover } from "@/book-cover";
+import { rangeText } from "@/i18n/format";
 import { mergeRecentEntries, useBooks, useReadingProgress, useShelf } from "@/reading";
 import { READING_REWARD } from "@/rewards";
+import { useLanguage, useSettings } from "@/settings";
 import { Icon } from "@/ui";
+import { useWeek } from "@/week";
+import { WeekCard, heightOf } from "@/week-card";
 
 export type Suggestion = {
   art: ReactNode;
+  /** When the art does not have the shape of a book. */
+  artSize?: { width: number; height: number };
   note: string;
   title: string;
   /** What it pays in Mind, when the title does not say so. */
@@ -32,6 +38,40 @@ export const useAnyChapter = (): Suggestion => {
     title: t("common.readFor", { points: READING_REWARD, coin: t("coins.mind") }),
     action: t("home.read"),
     onPress: () => router.navigate("/read"),
+  };
+};
+
+/** As high as a book cover, so that the dots below stay above the tab bar. */
+const SMALL_CARD = { width: 88, height: heightOf("story", 88) };
+
+/** The last weekly card. It is new until they open it, or until Monday ends. */
+export const useWeekSuggestion = (): { suggestion?: Suggestion & { isNew: boolean }; isWaiting: boolean } => {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const language = useLanguage();
+  const openedWeek = useSettings((settings) => settings.openedWeek);
+  const { data, isLoading, failureCount } = useWeek();
+  if (!data?.week) {
+    // After a first failure the book does not wait any longer.
+    return { isWaiting: isLoading && failureCount === 0 };
+  }
+  const { from, to } = data.week;
+  const isNew = data.isNew && from !== openedWeek;
+  return {
+    isWaiting: false,
+    suggestion: {
+      isNew,
+      art: (
+        <View importantForAccessibility="no-hide-descendants">
+          <WeekCard week={data.week} width={SMALL_CARD.width} />
+        </View>
+      ),
+      artSize: SMALL_CARD,
+      note: isNew ? t("week.sundayEvening") : rangeText(from, to, language, t),
+      title: t(isNew ? "week.ready" : "week.title"),
+      action: t("week.seeIt"),
+      onPress: () => router.navigate("/week"),
+    },
   };
 };
 

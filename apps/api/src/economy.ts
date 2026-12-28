@@ -78,6 +78,11 @@ export const CHALLENGES_PAID_DAILY = 4;
 export const CALL_REWARD = 1;
 /** Nobody can check it, so only a few each day are paid. */
 export const CALLS_PAID_DAILY = 2;
+/** How many daily tasks everyone gets, and what finishing all of them pays on top, once a day. */
+export const DAILY_TASKS = 3;
+export const DAILY_BONUS = { currency: "mind", coins: 2 } as const;
+/** Glasses for the daily task about water. */
+export const DAILY_GLASSES = 4;
 /** Points of all time, days in a row, and points since Monday. */
 export const BOARDS = ["score", "streak", "week"] as const;
 export type Board = (typeof BOARDS)[number];
@@ -85,6 +90,11 @@ export type Board = (typeof BOARDS)[number];
 export const RANKS_SHOWN = 50;
 /** A laptop that has been silent for this long counts as idle, so a crash cannot leave prices doubled. */
 export const AGENT_TIMEOUT_MS = 15 * 60_000;
+/** Shorter runs end too often to tell anyone about. */
+export const AGENT_ALERT_MIN_MS = 5 * 60_000;
+/** How long the agent has to stay idle before a run is over. Work that starts again sooner continues the same run. */
+export const AGENT_GAP_MS = 60_000;
+export const AGENT_ALERTS_DAILY = 8;
 
 export const priceOf = (currency: Currency, working: boolean) =>
   COIN_PRICES[currency] * (working ? WORKING_MULTIPLIER : 1);
@@ -96,6 +106,9 @@ export const isMix = (minutes: BreakMinutes, coins: Array<Currency>) =>
 const indiaDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
 /** The date in India, as YYYY-MM-DD. */
 export const dayOf = (date: Date) => indiaDay.format(date);
+
+/** Midnight in India, at the start of that day. */
+export const dayStartOf = (date: Date) => new Date(`${dayOf(date)}T00:00:00+05:30`);
 
 const DAY_MS = 24 * 60 * 60_000;
 
@@ -109,6 +122,17 @@ export const yesterdayOf = (now: Date) => dayOf(new Date(now.getTime() - DAY_MS)
 export const weekStartOf = (now: Date) => {
   const daysSinceMonday = (new Date(dayOf(now)).getUTCDay() + 6) % 7;
   return dayOf(new Date(now.getTime() - daysSinceMonday * DAY_MS));
+};
+
+/** The hour on Sunday in India from which the week that is ending has its card. */
+const CARD_HOUR = 18;
+
+/** The week that the card shows, and whether it is new, which lasts until the end of Monday. */
+export const cardWeekOf = (now: Date) => {
+  const monday = weekStartOf(now);
+  const sunday = addDays(monday, 6);
+  const isReady = now >= new Date(`${sunday}T${CARD_HOUR}:00:00+05:30`);
+  return { from: isReady ? monday : addDays(monday, -7), isNew: isReady || dayOf(now) === monday };
 };
 
 /** Days in a row with a finished task. Today does not break the streak until it is over. */

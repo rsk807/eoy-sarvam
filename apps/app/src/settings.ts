@@ -48,11 +48,14 @@ const QUIET_HOURS = "quiet-hours";
 const TODO_TIMES = "todo-times";
 const LAST_GLASS = "last-glass";
 const BREAK_WARNING = "break-warning";
+const AGENT_ALERT = "agent-alert";
 const WATER_TIMER = "water-timer";
 const GLASS_ML = "glass-ml";
 const GLASS_ASKED = "glass-asked";
 const CHAI_MADE = "chai-made";
 const PROGRESS = "progress";
+const SHOW_USERNAME = "show-username";
+const OPENED_WEEK = "opened-week";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -166,6 +169,9 @@ type Settings = {
   /** Tells them when one minute of a break is left. */
   breakWarning: boolean;
   setBreakWarning: (on: boolean) => void;
+  /** Tells them when a long run of the agent is over. */
+  agentAlert: boolean;
+  setAgentAlert: (on: boolean) => void;
   /** When to remind them of a to-do, for the ones they picked a time for. */
   todoTimes: TodoTimes;
   setTodoTime: (id: string, minutes: number) => void;
@@ -181,6 +187,12 @@ type Settings = {
   glassAsked: boolean;
   setGlassMl: (glassMl: number) => void;
   skipGlassSize: () => void;
+  /** Whether their name is on the weekly card. */
+  showUsername: boolean;
+  setShowUsername: (on: boolean) => void;
+  /** The Monday of the last weekly card they opened. */
+  openedWeek: string | undefined;
+  setOpenedWeek: (monday: string) => void;
   onboarded: boolean;
   /** Undefined until the user fills it in. Body details and contacts never leave this phone. */
   gym: Gym | undefined;
@@ -234,6 +246,11 @@ export const useSettings = create<Settings>((set, get) => ({
     storage.set(BREAK_WARNING, breakWarning);
     set({ breakWarning });
   },
+  agentAlert: storage.getBoolean(AGENT_ALERT) ?? true,
+  setAgentAlert: (agentAlert) => {
+    storage.set(AGENT_ALERT, agentAlert);
+    set({ agentAlert });
+  },
   todoTimes: readSaved(TODO_TIMES, todoTimesSchema) ?? {},
   setTodoTime: (id, minutes) => {
     const todoTimes = { ...get().todoTimes, [id]: minutes };
@@ -261,6 +278,16 @@ export const useSettings = create<Settings>((set, get) => ({
   skipGlassSize: () => {
     storage.set(GLASS_ASKED, true);
     set({ glassAsked: true });
+  },
+  showUsername: storage.getBoolean(SHOW_USERNAME) ?? false,
+  setShowUsername: (showUsername) => {
+    storage.set(SHOW_USERNAME, showUsername);
+    set({ showUsername });
+  },
+  openedWeek: storage.getString(OPENED_WEEK),
+  setOpenedWeek: (openedWeek) => {
+    storage.set(OPENED_WEEK, openedWeek);
+    set({ openedWeek });
   },
   onboarded: storage.getBoolean(ONBOARDED) ?? false,
   gym: readSaved(GYM, gymSchema),
@@ -305,11 +332,14 @@ export const useSettings = create<Settings>((set, get) => ({
       reminders: ALL_ON,
       quietHours: NIGHT,
       breakWarning: true,
+      agentAlert: true,
       todoTimes: {},
       lastGlassAt: undefined,
       waterTimer: NO_TIMER,
       glassMl: undefined,
       glassAsked: false,
+      showUsername: false,
+      openedWeek: undefined,
       onboarded: false,
       gym: undefined,
       family: [],

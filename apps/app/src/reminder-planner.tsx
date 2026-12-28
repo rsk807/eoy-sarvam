@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { AppState } from "react-native";
 
 import { useMe } from "@/me";
-import { applyPlan, cancelReminders, reminderIn } from "@/notifications";
+import { applyPlan, cancelReminders, isAgentAlert, reminderIn } from "@/notifications";
 import { planReminders } from "@/reminders";
 import { useSettings } from "@/settings";
 import { useTodos } from "@/todos";
@@ -43,14 +43,36 @@ const usePlan = () => {
   }, [openedAt, me, todos, goal, lastGlassAt, switches, todoTimes, timer, quiet, t]);
 };
 
-/** Opens what the reminder was about, also when the tap started the app. */
+/** The tap arrives before the app is in front, and what fades in on a screen opened then can stay invisible. */
+const whenActive = (task: () => void) => {
+  if (AppState.currentState === "active") {
+    task();
+    return undefined;
+  }
+  const subscription = AppState.addEventListener("change", (state) => {
+    if (state === "active") {
+      subscription.remove();
+      task();
+    }
+  });
+  return () => subscription.remove();
+};
+
+/** Opens what the notification was about, also when the tap started the app. */
 const useTaps = () => {
   const router = useRouter();
   const response = useLastNotificationResponse();
   useEffect(() => {
-    const reminder = response ? reminderIn(response.notification.request) : undefined;
+    const request = response?.notification.request;
+    if (request && isAgentAlert(request)) {
+      return whenActive(() => {
+        clearLastNotificationResponse();
+        router.navigate("/agent-finished");
+      });
+    }
+    const reminder = request ? reminderIn(request) : undefined;
     if (!reminder) {
-      return;
+      return undefined;
     }
     // Otherwise a second tap on the same reminder does nothing.
     clearLastNotificationResponse();
@@ -68,6 +90,7 @@ const useTaps = () => {
           router.navigate("/tasks");
         }
     }
+    return undefined;
   }, [response, router]);
 };
 

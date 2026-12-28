@@ -10,6 +10,18 @@ import type { IconName } from "@/ui";
 /** How far the knob slides. */
 const TRAVEL = 20;
 
+export function SwitchTrack({ on }: { on: boolean }) {
+  const slid = useGrow(on ? 1 : 0, { from: on ? 1 : 0, duration: 220 });
+  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: slid.get() * TRAVEL }] }));
+  return (
+    <View
+      className={`h-[30px] w-[50px] justify-center rounded-full px-[3px] ${on ? "bg-ink" : "bg-line-deep"}`}
+    >
+      <MotionView style={knob} className={`h-6 w-6 rounded-full ${on ? "bg-on-ink" : "bg-card"}`} />
+    </View>
+  );
+}
+
 export function SwitchRow({
   icon,
   tile,
@@ -31,8 +43,6 @@ export function SwitchRow({
   busy?: boolean;
   onChange: (on: boolean) => void;
 }) {
-  const slid = useGrow(on ? 1 : 0, { from: on ? 1 : 0, duration: 220 });
-  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: slid.get() * TRAVEL }] }));
   return (
     <Pressable
       accessibilityRole="switch"
@@ -53,11 +63,7 @@ export function SwitchRow({
         <Text className="font-strong text-[15px] leading-[22px] text-ink">{title}</Text>
         <Text className={`text-ink-soft ${TYPE.note}`}>{note}</Text>
       </View>
-      <View
-        className={`h-[30px] w-[50px] justify-center rounded-full px-[3px] ${on ? "bg-ink" : "bg-line-deep"}`}
-      >
-        <MotionView style={knob} className={`h-6 w-6 rounded-full ${on ? "bg-on-ink" : "bg-card"}`} />
-      </View>
+      <SwitchTrack on={on} />
     </Pressable>
   );
 }
