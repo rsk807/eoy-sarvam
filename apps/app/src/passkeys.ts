@@ -31,12 +31,15 @@ const explain = (cause: unknown): never => {
   throw new FriendlyError((t) => t(reason?.[1] ?? "passkeys.failed"), { cause });
 };
 
+/** The only problem that another name solves. */
+export class UsernameTakenError extends FriendlyError {}
+
 const refusal = (status: number) => {
   switch (status) {
     case 401:
       return new FriendlyError((t) => t("passkeys.refused"));
     case 409:
-      return new FriendlyError((t) => t("passkeys.usernameTaken"));
+      return new UsernameTakenError((t) => t("passkeys.usernameTaken"));
     case 429:
       return new FriendlyError((t) => t("passkeys.slowDown"));
     default:
@@ -53,7 +56,7 @@ const createAccount = async (username: string) => {
   const { challengeId, options } = await started.json();
   const response = await passkeys.create(options).catch(explain);
   if (!response) {
-    throw new FriendlyError((t) => t("passkeys.notCreated"));
+    throw new FriendlyError((t) => t("passkeys.failed"));
   }
   const finished = await api["sign-up"].finish.$post({ json: { challengeId, response } });
   if (finished.status !== 201) {
@@ -71,7 +74,7 @@ const openAccount = async () => {
   const { challengeId, options } = await started.json();
   const response = await passkeys.get(options).catch(explain);
   if (!response) {
-    throw new FriendlyError((t) => t("passkeys.notReturned"));
+    throw new FriendlyError((t) => t("passkeys.failed"));
   }
   const finished = await api["sign-in"].finish.$post({ json: { challengeId, response } });
   if (finished.status !== 200) {
