@@ -1,6 +1,5 @@
 import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
-import LottieView from "lottie-react-native";
 import { useRef, useState } from "react";
 import type { ComponentRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,6 +26,7 @@ import { FOCUS_TARGET } from "@/rewards";
 import { Scene } from "@/scene";
 import { useLanguage } from "@/settings";
 import { closeness } from "@/sliding-pill";
+import { StreakFire } from "@/streak-fire";
 import { useSuggestion, useWeekSuggestion } from "@/suggestion";
 import type { Suggestion } from "@/suggestion";
 import { TabPage } from "@/tab-bar";
@@ -36,8 +36,6 @@ import { COINS, Icon, SmallButton } from "@/ui";
 import { useGlassWait, useGlassesText, useTargetGlasses } from "@/water";
 import { cardPlace } from "@/water-float";
 import { WaterTank, useWater } from "@/water-scene";
-
-import streakFire from "../../../assets/streak-fire.json";
 
 const DAY_MS = 24 * 60 * 60_000;
 const TABULAR = { fontVariant: ["tabular-nums" as const] };
@@ -91,7 +89,7 @@ function Header({ me }: { me: Me }) {
         className="flex-row items-center gap-1"
       >
         {/* The drawing has wide empty edges, which the margin takes back. */}
-        <LottieView source={streakFire} autoPlay loop style={{ width: 38, height: 38, margin: -9 }} />
+        <StreakFire style={{ width: 38, height: 38, margin: -9 }} />
         <Text className="font-code text-[15px] leading-5 text-ink">{me.streak}</Text>
       </View>
     </View>
