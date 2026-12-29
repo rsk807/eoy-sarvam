@@ -27,6 +27,11 @@ import twilight from "../assets/alpine-twilight.jpg";
 
 export const heightOf = (shape: Shape, width: number) => (width * LAYOUTS[shape].height) / WIDTH;
 const CYCLIST = 70;
+/** The small numbers at the bottom. */
+const VALUE: Record<Shape, { normal: string; wide: string }> = {
+  story: { normal: "text-[25px] leading-[32px]", wide: "text-[19px] leading-[32px]" },
+  post: { normal: "text-[21px] leading-[26px]", wide: "text-[17px] leading-[26px]" },
+};
 
 /** All of it is paths, so it is as sharp in the shared picture as on the phone, and there is nothing to load. */
 function Drawing({ marks, height }: { marks: Array<Mark>; height: number }) {
@@ -203,13 +208,13 @@ function FullCard({ week, username, shape = "story", ref, onLoad }: CardProps) {
             <CardText
               numberOfLines={1}
               adjustsFontSizeToFit
-              className={`font-headline ${onGround} ${wide ? "text-[19px] leading-[32px]" : "text-[25px] leading-[32px]"}`}
+              className={`font-headline ${onGround} ${VALUE[shape][wide ? "wide" : "normal"]}`}
             >
               {value}
             </CardText>
             <CardText
               numberOfLines={1}
-              className={`font-strong text-[13px] leading-[18px] opacity-80 ${onGround}`}
+              className={`font-strong opacity-80 ${onGround} ${shape === "post" ? "text-[12px] leading-4" : "text-[13px] leading-[18px]"}`}
             >
               {label}
             </CardText>
