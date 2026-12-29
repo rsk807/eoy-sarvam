@@ -50,7 +50,7 @@ export function SwitchRow({
       accessibilityState={{ checked: on, disabled: busy, busy }}
       disabled={busy}
       onPress={() => onChange(!on)}
-      className={`flex-row items-center gap-4 px-4 py-3.5 active:opacity-80 ${inCard ? "" : CARD}`}
+      className={`min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:opacity-80 ${inCard ? "" : CARD}`}
     >
       {icon && tile ? (
         <View className={`h-10 w-10 items-center justify-center rounded-2xl ${tile.soft}`}>

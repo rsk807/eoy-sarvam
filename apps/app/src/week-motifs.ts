@@ -104,10 +104,26 @@ const ridge = (base: number, scale: number) =>
   `M${RIDGE.map(([x, height]) => path`${x} ${base - height * scale}`).join("L")}V${base}H0Z`;
 
 /** The first card: mountains in one colour in front of the photo. */
-export const firstAlpine = ({ days, best, flat, base, highest, ink, accent }: Drawing): Array<Mark> => [
+export const firstAlpine = ({
+  days,
+  best,
+  flat,
+  base,
+  highest,
+  scale,
+  ink,
+  accent,
+}: Drawing): Array<Mark> => [
   ...(flat ? [] : [{ d: ridge(base, highest / TALLEST), fill: accent, opacity: 0.45 }]),
   ...(best
-    ? [{ d: `M${best.x} ${base - best.height + 2}v-32l20 8l-20 8`, stroke: ink, strokeWidth: 2.5, fill: ink }]
+    ? [
+        {
+          d: path`M${best.x} ${base - best.height + 2}v${-32 * scale}l${20 * scale} ${8 * scale}l${-20 * scale} ${8 * scale}`,
+          stroke: ink,
+          strokeWidth: 2.5 * scale,
+          fill: ink,
+        },
+      ]
     : []),
   ...backToFront(days).flatMap((day) => [
     { d: peakOf(base, day), fill: accent },

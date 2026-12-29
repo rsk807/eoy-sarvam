@@ -14,7 +14,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-import { CURRENCIES, MATHS_LEVELS } from "../economy";
+import { CURRENCIES, MATHS_LEVELS, STUCK_REASONS } from "../economy";
 import { ENGLISH, LANGUAGES } from "../languages";
 import type { Problem } from "../problems";
 
@@ -246,6 +246,22 @@ export const todos = pgTable(
     createdAt: createdAt(),
   },
   (table) => [index().on(table.userId)],
+);
+
+/** What AI said to someone who could not start, kept so that each answer is only paid for once. */
+export const todoHints = pgTable(
+  "todo_hints",
+  {
+    todoId: uuid("todo_id")
+      .notNull()
+      .references(() => todos.id, { onDelete: "cascade" }),
+    reason: text({ enum: STUCK_REASONS }).notNull(),
+    language: text({ enum: LANGUAGES }).notNull(),
+    step: text().notNull(),
+    note: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [primaryKey({ columns: [table.todoId, table.reason, table.language] })],
 );
 
 /** A workout. Each person has at most one that is not done. The photo itself is never saved. */

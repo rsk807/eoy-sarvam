@@ -10,6 +10,9 @@ export const SHAPES = ["story", "post"] as const;
 /** A post is square, because Instagram's feed cuts everything else to a square at first. */
 export type Shape = (typeof SHAPES)[number];
 
+/** How large the landscape of a post is next to the one of a story. */
+const POST_SCALE = 0.75;
+
 /** Where things are, from the top. The shared picture is three times as large. */
 export const LAYOUTS = {
   story: {
@@ -34,19 +37,20 @@ export const LAYOUTS = {
   },
   post: {
     height: 360,
-    base: 266,
-    highest: 48,
+    base: 279,
+    /** Three quarters of a story, like everything else in the landscape, so nothing looks squashed. */
+    highest: TALLEST * POST_SCALE,
     heading: 18,
-    big: { top: 36, fontSize: 84, lineHeight: 92 },
-    bigLong: { top: 40, fontSize: 64, lineHeight: 84 },
-    text: { top: 128, fontSize: 22, lineHeight: 25 },
-    textWide: { top: 122, fontSize: 16, lineHeight: 21 },
+    big: { top: 34, fontSize: 76, lineHeight: 84 },
+    bigLong: { top: 38, fontSize: 58, lineHeight: 76 },
+    text: { top: 114, fontSize: 20, lineHeight: 23 },
+    textWide: { top: 112, fontSize: 16, lineHeight: 20 },
     flat: { top: 46, fontSize: 40, lineHeight: 44 },
     flatWide: { top: 44, fontSize: 28, lineHeight: 38 },
     orb: 58,
     flatOrb: 120,
-    lowSun: { x: 306, y: 206, radius: 26 },
-    small: 292,
+    lowSun: { x: 304, y: 204, radius: 32 },
+    small: 304,
     logo: { top: 16, right: 28 },
   },
 };
@@ -314,7 +318,7 @@ export const artOf = (
     dark,
     base,
     highest,
-    scale: shape === "post" ? 0.62 : 1,
+    scale: shape === "post" ? POST_SCALE : 1,
     palette,
     haze,
     accent,
