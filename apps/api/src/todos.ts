@@ -2,10 +2,11 @@ import { and, count, desc, eq, gte, inArray, isNotNull, isNull, lte, or } from "
 
 import { getRewardMultiplier } from "./agent";
 import type { Database } from "./db";
-import { ledger, todos } from "./db/schema";
+import { ledger, todoHints, todos } from "./db/schema";
 import { prepareDocument } from "./documents";
 import {
   DOCUMENT_PAGES,
+  STUCK_MINUTES,
   TODOS_PAID_DAILY,
   TODO_MAX_DAYS,
   TODO_REWARDS,
@@ -13,11 +14,12 @@ import {
   dayOf,
   timeOf,
 } from "./economy";
+import type { StuckReason } from "./economy";
 import type { Language } from "./languages";
 import { withinLimit } from "./reading";
 import type { Ai } from "./sarvam";
 import { shareWork } from "./share-work";
-import type { DocumentTodo } from "./todo-ai";
+import type { DocumentTodo, Hint } from "./todo-ai";
 import { lockUser } from "./wallet";
 
 /** How long a finished to-do stays on the list. */
@@ -56,9 +58,42 @@ const countPaid = async (db: Database, userId: string, day: string) => {
 /** What they said, and the language to answer in. */
 type Said = { words: string; language: Language };
 
+/** Why they cannot start, and the language to answer in. */
+type Stuck = { reason: StuckReason; language: Language };
+
 type Proof =
   | { ok: true; result: { done: true; earned: number } | { done: false; reason: string } }
   | { ok: false; error: "not_found" | "daily_limit" };
+
+/** The to-do while it is on the list and not done, or why there is nothing to help with. */
+const findOpen = async (tx: Database, userId: string, id: string) => {
+  const todo = await find(tx, userId, id);
+  if (!todo) {
+    return { error: "not_found" } as const;
+  }
+  if (!todo.savedAt) {
+    return { error: "not_saved" } as const;
+  }
+  return todo.doneAt ? ({ error: "already_done" } as const) : { todo };
+};
+
+const findHint = async (tx: Database, id: string, { reason, language }: Stuck) => {
+  const [found] = await tx
+    .select({ step: todoHints.step, note: todoHints.note })
+    .from(todoHints)
+    .where(and(eq(todoHints.todoId, id), eq(todoHints.reason, reason), eq(todoHints.language, language)));
+  return found;
+};
+
+/** A to-do gets smaller only once, or it could shrink to nothing in one language after another. */
+const isShrunk = async (tx: Database, { id, proof }: { id: string; proof: string }) => {
+  const [step] = await tx
+    .select({ step: todoHints.step })
+    .from(todoHints)
+    .where(and(eq(todoHints.todoId, id), eq(todoHints.reason, "too_big"), eq(todoHints.step, proof)))
+    .limit(1);
+  return step !== undefined;
+};
 
 /** The day they mentioned, or the nearest one that a to-do can have. */
 const clampDue = (heard: string | null, today: string) => {
@@ -71,6 +106,7 @@ const failed = <Problem>(problem: Problem) => ({ ok: false, problem }) as const;
 
 export const createTodos = (db: Database, ai: Ai | undefined) => {
   const shareCheck = shareWork<Proof>();
+  const shareHint = shareWork<Hint | "limit" | "gone">();
 
   const requireAi = () => {
     if (!ai) {
@@ -297,6 +333,63 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
         return undefined;
       });
     },
+
+    /** One small step, or one example. It only reads the to-do. */
+    unstick: async (userId: string, id: string, stuck: Stuck, now: Date) => {
+      const open = await findOpen(db, userId, id);
+      if (open.error) {
+        return failed({ error: open.error } as const);
+      }
+      const { title, proof } = open.todo;
+      const hint = await shareHint(`${id}:${stuck.reason}:${stuck.language}`, async () => {
+        const saved = await findHint(db, id, stuck);
+        if (saved) {
+          return saved;
+        }
+        const written = await withinLimit(db, userId, "todo", now, () =>
+          requireAi().unstick({ title, proof, ...stuck }),
+        );
+        if (written === "limit") {
+          return written;
+        }
+        // It may have been deleted while the AI was writing.
+        if (!(await find(db, userId, id))) {
+          return "gone";
+        }
+        await db
+          .insert(todoHints)
+          .values({ todoId: id, ...stuck, ...written, createdAt: now })
+          .onConflictDoNothing();
+        return (await findHint(db, id, stuck)) ?? written;
+      });
+      if (hint === "limit") {
+        return failed({ error: "daily_limit" } as const);
+      }
+      if (hint === "gone") {
+        return failed({ error: "not_found" } as const);
+      }
+      const canShrink = stuck.reason === "too_big" && !(await isShrunk(db, open.todo));
+      return { ok: true, hint: { ...hint, minutes: STUCK_MINUTES[stuck.reason], canShrink } } as const;
+    },
+
+    /** Asks for only the small step that AI wrote before. The coin and the day stay, and so does the photo. */
+    shrink: (userId: string, id: string, language: Language) =>
+      db.transaction(async (tx) => {
+        await lockUser(tx, userId);
+        const open = await findOpen(tx, userId, id);
+        if (open.error) {
+          return failed({ error: open.error } as const);
+        }
+        if (await isShrunk(tx, open.todo)) {
+          return { ok: true, proof: open.todo.proof } as const;
+        }
+        const hint = await findHint(tx, id, { reason: "too_big", language });
+        if (!hint) {
+          return failed({ error: "no_step" } as const);
+        }
+        await tx.update(todos).set({ proof: hint.step }).where(eq(todos.id, id));
+        return { ok: true, proof: hint.step } as const;
+      }),
 
     remove: async (userId: string, id: string) => {
       const [removed] = await db

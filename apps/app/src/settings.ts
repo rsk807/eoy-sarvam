@@ -4,10 +4,14 @@ import { z } from "zod";
 import { create } from "zustand";
 
 import type { Outfit } from "@/cat-clothes";
+import { addCatch } from "@/check-in";
+import type { Caught } from "@/check-in";
 import { isLanguage, pickLanguage } from "@/languages";
 import type { Language } from "@/languages";
 import { progressSchema } from "@/progress";
 import type { Progress } from "@/progress";
+import { addPutOff, keepOpen } from "@/put-off";
+import type { PutOffs } from "@/put-off";
 import { ALL_ON, NIGHT, NO_TIMER } from "@/reminders";
 import type { QuietHours, ReminderKind, ReminderSwitches, TodoTimes, WaterTimer } from "@/reminders";
 
@@ -60,6 +64,10 @@ const CHAI_MADE = "chai-made";
 const PROGRESS = "progress";
 const SHOW_USERNAME = "show-username";
 const OPENED_WEEK = "opened-week";
+const LAST_CHECK_IN = "last-check-in";
+const CAUGHT = "caught";
+const TODO_DEFERRALS = "todo-deferrals";
+const TODO_NUDGES = "todo-nudges";
 
 export const GOALS = ["Build Muscle", "Lose Fat", "Stay Active"] as const;
 export const EXPERIENCES = ["Beginner", "Intermediate", "Pro"] as const;
@@ -83,6 +91,9 @@ export type FamilyMember = z.infer<typeof familySchema>[number];
 
 const remindersSchema = z.object({ streak: z.boolean(), water: z.boolean(), todos: z.boolean() });
 const todoTimesSchema = z.record(z.string(), z.number());
+const caughtSchema = z.object({ day: z.string(), count: z.number(), tryAt: z.number() });
+const todoDeferralsSchema = z.record(z.string(), z.number());
+const todoNudgesSchema = z.record(z.string(), z.number());
 const quietHoursSchema = z.object({ on: z.boolean(), from: z.number(), to: z.number() });
 const waterTimerSchema = z.object({ on: z.boolean(), minutes: z.number(), since: z.number() });
 
@@ -161,6 +172,17 @@ const readSaved = <Value>(key: string, schema: z.ZodType<Value>) => {
   return saved === undefined ? undefined : schema.parse(JSON.parse(saved));
 };
 
+/** For what the app can do without, so a damaged copy does not keep it from opening. */
+const readOptional = <Value>(key: string, schema: z.ZodType<Value>) => {
+  try {
+    return readSaved(key, schema);
+  } catch (error) {
+    console.error(`${key} was damaged:`, error);
+    storage.remove(key);
+    return undefined;
+  }
+};
+
 const readAppearance = () =>
   APPEARANCES.find((appearance) => appearance === storage.getString(APPEARANCE)) ?? "system";
 
@@ -198,6 +220,21 @@ type Settings = {
   /** When to remind them of a to-do, for the ones they picked a time for. */
   todoTimes: TodoTimes;
   setTodoTime: (id: string, minutes: number) => void;
+  /** How often they said "not now" to a to-do. */
+  todoDeferrals: PutOffs;
+  putOffTodo: (id: string) => void;
+  /** When to remind them once more of a to-do, in milliseconds. */
+  todoNudges: Record<string, number>;
+  setTodoNudge: (id: string, at: number) => void;
+  /** Forgets what was saved for every other to-do. */
+  keepTodos: (openIds: Array<string>) => void;
+  /** When they last answered or skipped the question on the blocked screen. */
+  lastCheckInAt: number | undefined;
+  setLastCheckInAt: (at: number) => void;
+  /** Kept on this phone and never sent anywhere. */
+  caught: Caught | undefined;
+  /** They noticed that this try was only a habit. */
+  catchTry: (tryAt: number) => void;
   /** When they last logged a glass of water on this phone. */
   lastGlassAt: number | undefined;
   setLastGlassAt: (at: number) => void;
@@ -288,6 +325,39 @@ export const useSettings = create<Settings>((set, get) => ({
     const todoTimes = { ...get().todoTimes, [id]: minutes };
     storage.set(TODO_TIMES, JSON.stringify(todoTimes));
     set({ todoTimes });
+  },
+  todoDeferrals: readOptional(TODO_DEFERRALS, todoDeferralsSchema) ?? {},
+  putOffTodo: (id) => {
+    const todoDeferrals = addPutOff(get().todoDeferrals, id);
+    storage.set(TODO_DEFERRALS, JSON.stringify(todoDeferrals));
+    set({ todoDeferrals });
+  },
+  todoNudges: readOptional(TODO_NUDGES, todoNudgesSchema) ?? {},
+  setTodoNudge: (id, at) => {
+    const todoNudges = { ...get().todoNudges, [id]: at };
+    storage.set(TODO_NUDGES, JSON.stringify(todoNudges));
+    set({ todoNudges });
+  },
+  keepTodos: (openIds) => {
+    const saved = get();
+    const todoDeferrals = keepOpen(saved.todoDeferrals, openIds);
+    const todoNudges = keepOpen(saved.todoNudges, openIds);
+    if (todoDeferrals !== saved.todoDeferrals || todoNudges !== saved.todoNudges) {
+      storage.set(TODO_DEFERRALS, JSON.stringify(todoDeferrals));
+      storage.set(TODO_NUDGES, JSON.stringify(todoNudges));
+      set({ todoDeferrals, todoNudges });
+    }
+  },
+  lastCheckInAt: storage.getNumber(LAST_CHECK_IN),
+  setLastCheckInAt: (lastCheckInAt) => {
+    storage.set(LAST_CHECK_IN, lastCheckInAt);
+    set({ lastCheckInAt });
+  },
+  caught: readOptional(CAUGHT, caughtSchema),
+  catchTry: (tryAt) => {
+    const caught = addCatch(get().caught, tryAt);
+    storage.set(CAUGHT, JSON.stringify(caught));
+    set({ caught });
   },
   lastGlassAt: storage.getNumber(LAST_GLASS),
   setLastGlassAt: (lastGlassAt) => {
@@ -385,6 +455,10 @@ export const useSettings = create<Settings>((set, get) => ({
       breakWarning: true,
       agentAlert: true,
       todoTimes: {},
+      todoDeferrals: {},
+      todoNudges: {},
+      lastCheckInAt: undefined,
+      caught: undefined,
       lastGlassAt: undefined,
       waterTimer: NO_TIMER,
       glassMl: undefined,

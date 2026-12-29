@@ -26,6 +26,7 @@ import CircleCheckIcon from "lucide-react-native/icons/circle-check";
 import CircleQuestionMarkIcon from "lucide-react-native/icons/circle-question-mark";
 import CircleXIcon from "lucide-react-native/icons/circle-x";
 import CoinsIcon from "lucide-react-native/icons/coins";
+import CompassIcon from "lucide-react-native/icons/compass";
 import CopyIcon from "lucide-react-native/icons/copy";
 import DeleteIcon from "lucide-react-native/icons/delete";
 import DicesIcon from "lucide-react-native/icons/dices";
@@ -67,7 +68,9 @@ import UserIcon from "lucide-react-native/icons/user";
 import UserPlusIcon from "lucide-react-native/icons/user-plus";
 import UsersIcon from "lucide-react-native/icons/users";
 import WifiOffIcon from "lucide-react-native/icons/wifi-off";
+import WindIcon from "lucide-react-native/icons/wind";
 import XIcon from "lucide-react-native/icons/x";
+import ZapIcon from "lucide-react-native/icons/zap";
 
 export const ICONS = {
   "alarm-clock": AlarmClockIcon,
@@ -97,6 +100,7 @@ export const ICONS = {
   "circle-question-mark": CircleQuestionMarkIcon,
   "circle-x": CircleXIcon,
   coins: CoinsIcon,
+  compass: CompassIcon,
   copy: CopyIcon,
   delete: DeleteIcon,
   dices: DicesIcon,
@@ -138,5 +142,7 @@ export const ICONS = {
   "user-plus": UserPlusIcon,
   users: UsersIcon,
   "wifi-off": WifiOffIcon,
+  wind: WindIcon,
   x: XIcon,
+  zap: ZapIcon,
 };

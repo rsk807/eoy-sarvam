@@ -114,7 +114,7 @@ export const useBreath = (counts: boolean) => {
   const over = !unseen && !waiting && phase === undefined;
   // A screen reader has nothing to say for seconds on end, so it gets the options at once.
   const breathing = screenReader !== true && !(over && screenReader === false);
-  return { breathing, phase, hidden: away && !breathing, breathed };
+  return { breathing, phase, hidden: away && !breathing, breathed, screenReader };
 };
 
 export function BreathCircle({ phase = 0 }: { phase: number | undefined }) {
