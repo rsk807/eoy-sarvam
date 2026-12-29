@@ -39,13 +39,13 @@ function Page({
   );
 }
 
-/** Friends and ranks share a tab, and its title switches between them. The tour decides itself which one is open. */
-export default function FriendsTab({ openPage }: { openPage?: 0 | 1 }) {
+/** Friends and ranks share a tab, and its title switches between them. */
+export default function FriendsTab() {
   const { t } = useTranslation();
   const { data } = useFriends();
   // Ranks come first until there is somebody to show. Only on opening, so a new request never swaps the page.
   const [ranksFirst] = useState(data !== undefined && hasNobody(data));
-  const [slot, setSlot] = useState<number>(openPage ?? (ranksFirst ? 1 : 0));
+  const [slot, setSlot] = useState(ranksFirst ? 1 : 0);
   // The other page loads when it is first opened, and then stays, so going back shows it as it was.
   const [bothOpened, setBothOpened] = useState(false);
   const position = useSlide(slot);
