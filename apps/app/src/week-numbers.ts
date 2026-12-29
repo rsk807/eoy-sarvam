@@ -3,8 +3,9 @@ import type { InferResponseType } from "hono/client";
 import type { api } from "@/api";
 import { DAY_MS } from "@/time";
 
-/** The week that the card shows. */
-export type Week = NonNullable<InferResponseType<typeof api.week.$get, 200>["week"]>;
+type WeekResponse = NonNullable<InferResponseType<typeof api.week.$get, 200>["week"]>;
+/** The week that the card shows. An app update can arrive before the API it needs, and then the user is missing. */
+export type Week = Omit<WeekResponse, "userId"> & Partial<Pick<WeekResponse, "userId">>;
 
 /** Enough tries to joke about, even in a week with nothing else in it. */
 const MANY_TRIES = 5;

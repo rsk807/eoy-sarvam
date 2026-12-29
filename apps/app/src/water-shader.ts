@@ -13,7 +13,7 @@ export const WATER_SHADER = `
 uniform shader scene; uniform shader cat; uniform shader numbers;
 uniform float2 sky; uniform float lift; uniform float scale; uniform float time; uniform float level; uniform float tilt; uniform float swell; uniform float murk;
 uniform float3 ripples[${MAX_RIPPLES}]; uniform float4 drops[${MAX_DROPS}]; uniform float3 bubbles[${MAX_BUBBLES}];
-uniform float4 catAt; uniform float smile;
+uniform float4 catAt; uniform float catFace; uniform float smile; uniform float4 straw;
 uniform float4 tens; uniform float4 ones;
 uniform float3 light; uniform float3 middle; uniform float3 deep;
 uniform float3 digitTop; uniform float3 digitFoot; uniform float3 digitSide;
@@ -52,10 +52,22 @@ float3 behind(float2 p) {
   float3 c = scene.eval(clamp((p + float2(0.0, lift)) * scale, float2(0.5), sky - 0.5)).rgb; float4 d = digits(p);
   return c * (1.0 - d.a) + d.rgb;
 }
+/* A striped straw from the mouth of the cat to the air. straw: x and y of the top, y of the mouth, how much shows. */
+float4 theStraw(float2 p) {
+  if (straw.w <= 0.0 || p.x > straw.x + 6.0 || p.x < straw.x - 26.0 || p.y < straw.y - 6.0 || p.y > straw.z + 6.0) { return float4(0.0); }
+  float2 way = float2(20.0, straw.y - straw.z); float2 e = p - float2(straw.x - 20.0, straw.z);
+  float along = clamp(dot(e, way) / dot(way, way), 0.0, 1.0);
+  float a = smoothstep(3.9, 2.7, length(e - way * along)) * straw.w;
+  float3 color = mix(float3(0.85, 0.33, 0.42), float3(1.0), smoothstep(6.0, 7.0, mod(along * length(way), 14.0)));
+  return float4(color * a, a);
+}
 float4 theCat(float2 p) {
-  float2 q = turned(p - catAt.xy, catAt.z) / catAt.w + 0.5;
-  if (q.x < 0.01 || q.y < 0.01 || q.x > 0.99 || q.y > 0.99) { return float4(0.0); }
-  return cat.eval((q + float2(smile, 0.0)) * ${float(CAT_PIXELS)});
+  float4 front = theStraw(p);
+  float2 away = abs(p - catAt.xy);
+  if (away.x > catAt.w * 0.72 || away.y > catAt.w * 0.72) { return front; }
+  float2 q = turned(p - catAt.xy, catAt.z) / catAt.w; q.x /= catFace; q += 0.5;
+  if (q.x < 0.01 || q.y < 0.01 || q.x > 0.99 || q.y > 0.99) { return front; }
+  return front + cat.eval((q + float2(smile, 0.0)) * ${float(CAT_PIXELS)}) * (1.0 - front.a);
 }
 /* The net of light on the bottom of a pool. */
 float net(float2 uv, float t) {

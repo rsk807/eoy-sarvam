@@ -12,13 +12,14 @@ import {
   TODO_REWARDS,
   addDays,
   dayOf,
+  timeOf,
 } from "./economy";
 import type { StuckReason } from "./economy";
 import type { Language } from "./languages";
 import { withinLimit } from "./reading";
 import type { Ai } from "./sarvam";
 import { shareWork } from "./share-work";
-import type { Hint, TodoText } from "./todo-ai";
+import type { DocumentTodo, Hint } from "./todo-ai";
 import { lockUser } from "./wallet";
 
 /** How long a finished to-do stays on the list. */
@@ -130,7 +131,7 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
   };
 
   /** Replaces the drafts from before this moment that were never saved. */
-  const addDrafts = async (userId: string, written: ReadonlyArray<TodoText>, now: Date) => {
+  const addDrafts = async (userId: string, written: ReadonlyArray<DocumentTodo>, now: Date) => {
     const today = dayOf(now);
     const rows = written.map(({ title, proof, currency, due }) => ({
       userId,
@@ -213,7 +214,7 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
       const today = dayOf(now);
       const others = await listOthers(userId, today);
       const written = await withinLimit(db, userId, "todo", now, () =>
-        requireAi().writeTodo({ ...said, today, others }),
+        requireAi().writeTodo({ ...said, today, clock: timeOf(now), others }),
       );
       if (written === "limit") {
         return failed({ error: "daily_limit" } as const);
@@ -221,11 +222,15 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
       if ("refusal" in written) {
         return failed({ error: "refused", reason: written.refusal } as const);
       }
-      const [draft] = await addDrafts(userId, [written], now);
+      const { time } = written;
+      // Without a date, a time that has passed means tomorrow.
+      const due = written.due ?? (time && time <= timeOf(now) ? addDays(today, 1) : today);
+      const [draft] = await addDrafts(userId, [{ ...written, due }], now);
       if (!draft) {
         throw new Error("The draft was not saved");
       }
-      return { ok: true, draft } as const;
+      // The phone keeps the time and sends the reminder.
+      return { ok: true, draft: { ...draft, time } } as const;
     },
 
     /** The file is only read. It is never saved or logged. */
@@ -261,7 +266,12 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
     },
 
     /** The coin stays the same, or people would ask for the one that buys the most time. */
-    change: async (userId: string, id: string, said: Said, now: Date) => {
+    change: async (
+      userId: string,
+      id: string,
+      { time: picked, ...said }: Said & { time?: string | undefined },
+      now: Date,
+    ) => {
       const todo = await find(db, userId, id);
       if (!todo) {
         return failed({ error: "not_found" } as const);
@@ -271,9 +281,9 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
       }
       const today = dayOf(now);
       const others = await listOthers(userId, today);
-      const previous = { title: todo.title, proof: todo.proof, due: todo.due };
+      const previous = { title: todo.title, proof: todo.proof, due: todo.due, time: picked ?? null };
       const written = await withinLimit(db, userId, "todo", now, () =>
-        requireAi().writeTodo({ ...said, today, others, previous }),
+        requireAi().writeTodo({ ...said, today, clock: timeOf(now), others, previous }),
       );
       if (written === "limit") {
         return failed({ error: "daily_limit" } as const);
@@ -281,7 +291,7 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
       if ("refusal" in written) {
         return failed({ error: "refused", reason: written.refusal } as const);
       }
-      const { title, proof } = written;
+      const { title, proof, time } = written;
       const due =
         written.due && written.due >= today && written.due <= addDays(today, TODO_MAX_DAYS)
           ? written.due
@@ -292,7 +302,9 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
         .set({ title, proof, due })
         .where(and(mine(userId, id), isNull(todos.savedAt)))
         .returning(draftFields);
-      return draft ? ({ ok: true, draft } as const) : failed({ error: "already_saved" } as const);
+      return draft
+        ? ({ ok: true, draft: { ...draft, time } } as const)
+        : failed({ error: "already_saved" } as const);
     },
 
     /** Saves all of them or none, and returns what went wrong, if anything. Saving again changes nothing. */

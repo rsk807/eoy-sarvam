@@ -87,6 +87,7 @@ beforeEach(async () => {
     proof: "Clear the desk and photograph it.",
     currency: "health",
     due: null,
+    time: null,
   };
   app = createApp(db, {
     passkeyDomain: "localhost",

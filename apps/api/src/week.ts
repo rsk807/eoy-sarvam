@@ -61,6 +61,8 @@ export const getWeek = async (db: Database, userId: string, now: Date) => {
   const isOver = dayOf(now) > to;
   return {
     week: {
+      /** Picks the design of the card. A username can change, and this cannot. */
+      userId,
       from,
       to,
       /** Coins earned on each day, from Monday to Sunday. */

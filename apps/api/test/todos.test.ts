@@ -14,7 +14,14 @@ import { dailyUsage, ledger, sessions, todoHints, todos, users } from "../src/db
 import type { Document } from "../src/documents";
 import { DAILY_LIMITS, DOCUMENT_BYTES, DOCUMENT_PAGES, TODOS_PAID_DAILY, addDays } from "../src/economy";
 import type { Ai } from "../src/sarvam";
-import type { DocumentRequest, Hint, StuckRequest, TodoRequest, TodoText } from "../src/todo-ai";
+import type {
+  DocumentRequest,
+  DocumentTodo,
+  Hint,
+  StuckRequest,
+  TodoRequest,
+  TodoText,
+} from "../src/todo-ai";
 import { readTodos } from "../src/todo-ai";
 import { hashToken } from "../src/tokens";
 import { createBookSource } from "./book-source";
@@ -31,7 +38,7 @@ let answer: TodoText | { refusal: string } | Error;
 let sent: Array<Document>;
 let text: string | undefined;
 let read: Array<DocumentRequest>;
-let found: { todos: Array<TodoText> } | { refusal: string } | Error;
+let found: { todos: Array<DocumentTodo> } | { refusal: string } | Error;
 let verdict: { done: boolean; reason: string } | Error;
 let photosChecked: number;
 let reasonIn: string | undefined;
@@ -89,6 +96,7 @@ beforeEach(async () => {
     proof: "Clean the room and take a photo of the tidy space.",
     currency: "health",
     due: null,
+    time: null,
   };
   sent = [];
   text = "1. Read chapter 4. 2. Draw a plant cell.";
@@ -202,9 +210,40 @@ describe("writing", () => {
       ["2026-12-01", TODAY],
       ["2027-12-01", "2027-01-24"],
     ] as const) {
-      answer = { ...text, due: heard };
+      answer = { ...text, due: heard, time: null };
       expect((await draft(phone)).due).toBe(due);
     }
+  });
+
+  test("the time the AI heard goes to the phone, and one that has passed means tomorrow", async () => {
+    const phone = await signIn();
+    const text = { title: "Read", proof: "Photograph the book.", currency: "mind" } as const;
+    now = new Date(`${TODAY}T13:30:00Z`);
+    for (const [due, time, expected] of [
+      [null, "21:15", TODAY],
+      [null, "19:00", "2026-12-26"],
+      [null, "07:30", "2026-12-26"],
+      [TODAY, "07:30", TODAY],
+      ["2026-12-28", "07:30", "2026-12-28"],
+      [null, null, TODAY],
+    ] as const) {
+      answer = { ...text, due, time };
+      expect(await draft(phone)).toMatchObject({ due: expected, time });
+    }
+    expect(asked.at(-1)).toMatchObject({ today: TODAY, clock: "19:00" });
+  });
+
+  test("a change tells the AI the time so far, and keeps the day when it only moves the time", async () => {
+    const phone = await signIn();
+    const { id } = await draft(phone);
+    const change = (time: string) =>
+      api()[":id"].change.$post({ param: { id }, json: { words: "an hour later", time } }, phone);
+    answer = { title: "Read", proof: "Photograph the book.", currency: "mind", due: null, time: "19:30" };
+    const response = await change("18:30");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ due: TODAY, time: "19:30" });
+    expect(asked.at(-1)?.previous?.time).toBe("18:30");
+    expect((await change("7 baje")).status).toBe(400);
   });
 
   test("a change goes through the AI, and never changes the coin", async () => {
@@ -215,6 +254,7 @@ describe("writing", () => {
       proof: "Photograph the clean desk.",
       currency: "strength",
       due: null,
+      time: null,
     };
     const response = await api()[":id"].change.$post(
       { param: { id }, json: { words: "only the desk" } },
@@ -227,6 +267,7 @@ describe("writing", () => {
       proof: "Photograph the clean desk.",
       currency: "health",
       due: TODAY,
+      time: null,
     });
     expect(asked.at(-1)).toMatchObject({
       words: "only the desk",
@@ -255,7 +296,7 @@ describe("writing", () => {
   test("the AI hears about open to-dos and today's finished ones, to spot repeats", async () => {
     const phone = await signIn();
     await prove(phone, await add(phone));
-    answer = { title: "Buy milk", proof: "Photograph the milk.", currency: "health", due: null };
+    answer = { title: "Buy milk", proof: "Photograph the milk.", currency: "health", due: null, time: null };
     await add(phone);
     await draft(phone);
     expect(asked.at(-1)?.others.toSorted()).toEqual(["Buy milk", "Clean the room"]);
