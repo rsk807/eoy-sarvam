@@ -31,6 +31,7 @@ import DeleteIcon from "lucide-react-native/icons/delete";
 import DicesIcon from "lucide-react-native/icons/dices";
 import DumbbellIcon from "lucide-react-native/icons/dumbbell";
 import EllipsisIcon from "lucide-react-native/icons/ellipsis";
+import FileTextIcon from "lucide-react-native/icons/file-text";
 import FingerprintPatternIcon from "lucide-react-native/icons/fingerprint-pattern";
 import FlameIcon from "lucide-react-native/icons/flame";
 import GlassWaterIcon from "lucide-react-native/icons/glass-water";
@@ -101,6 +102,7 @@ export const ICONS = {
   dices: DicesIcon,
   dumbbell: DumbbellIcon,
   ellipsis: EllipsisIcon,
+  "file-text": FileTextIcon,
   "fingerprint-pattern": FingerprintPatternIcon,
   flame: FlameIcon,
   "glass-water": GlassWaterIcon,

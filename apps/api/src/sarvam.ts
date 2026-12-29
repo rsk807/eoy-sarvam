@@ -2,6 +2,8 @@ import { SarvamAIClient } from "sarvamai";
 import type { SarvamAI } from "sarvamai";
 import { z } from "zod";
 
+import { createReader } from "./documents";
+import type { ReadDocument } from "./documents";
 import { ENGLISH } from "./languages";
 import type { Language } from "./languages";
 import { createTodoAi } from "./todo-ai";
@@ -47,6 +49,7 @@ export type Ai = {
   translate: (text: string, language: Language) => Promise<string>;
   writeQuiz: (title: string, text: string) => Promise<Quiz>;
   listen: Listen;
+  readDocument: ReadDocument;
 } & TodoAi;
 
 /** A storytelling voice for each language. Bulbul has none of its own for Malayalam and Odia, but any voice can speak them. */
@@ -155,6 +158,7 @@ export const createSarvam = (apiKey: string): Ai => {
   return {
     ...createTodoAi(client),
     listen: createVoice(client, apiKey),
+    readDocument: createReader(client),
 
     speak: async (text, language) => {
       const { audios } = await client.textToSpeech.convert(

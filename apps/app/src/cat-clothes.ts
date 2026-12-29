@@ -58,6 +58,13 @@ const ART = {
     <path d="M340 482l40-10M532 482l40-10" stroke="#8EA6FF" stroke-width="12" stroke-linecap="round"/>
     </g>
   `,
+  /** Not in the shop. The cat puts them on to read. */
+  glasses: `
+    <path d="M314 538l-70-8M664 470l30-14M456 510q28-24 62-12" fill="none" stroke="#0E141B" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="385" cy="525" r="74" fill="#8EA6FF" fill-opacity="0.2" stroke="#0E141B" stroke-width="15"/>
+    <circle cx="592" cy="482" r="74" fill="#8EA6FF" fill-opacity="0.2" stroke="#0E141B" stroke-width="15"/>
+    <path d="M344 494q12-18 30-22M552 450q12-18 30-22" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+  `,
   moustache: `
     <path d="M512 552C480 536 440 546 414 574 400 590 380 586 376 566 368 606 420 626 458 606 486 592 500 578 512 572 528 576 548 578 578 576 616 572 654 562 656 518 646 536 626 538 610 530 578 514 540 526 512 552z" fill="#0E141B"/>
   `,

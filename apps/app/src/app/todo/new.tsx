@@ -1,5 +1,4 @@
-import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
-import { format, parseISO } from "date-fns";
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,22 +7,14 @@ import { Pressable, Text, View } from "react-native";
 import { CoinPill } from "@/coins";
 import { Composer } from "@/composer";
 import { TYPE, useGoBack } from "@/design";
+import { DocumentButton, FoundTodos, ReadingCat, pickDocument } from "@/document-todos";
 import { messageOf, useReward } from "@/me";
 import { useLanguage, useSettings } from "@/settings";
 import { SheetScreen } from "@/sheet";
 import { TodoReminder } from "@/todo-reminder";
-import { dueText, useSaveTodo, useTodos, useWriteTodo } from "@/todos";
+import { dueText, pickDue, useReadDocument, useSaveTodos, useTodos, useWriteTodo } from "@/todos";
 import type { Draft, Todos } from "@/todos";
 import { Button, ErrorText, Icon } from "@/ui";
-
-const pickDue = (due: string, { today, lastDue }: Todos, onPick: (due: string) => void) =>
-  DateTimePickerAndroid.open({
-    mode: "date",
-    value: parseISO(due),
-    minimumDate: parseISO(today),
-    maximumDate: parseISO(lastDue),
-    onValueChange: (_event, date) => onPick(format(date, "yyyy-MM-dd")),
-  });
 
 function DraftCard({
   draft: { title, proof, currency },
@@ -81,14 +72,30 @@ export default function NewTodoScreen() {
   const close = useGoBack();
   const { data: todos, isFetching, refetch } = useTodos();
   const write = useWriteTodo();
-  const save = useSaveTodo();
+  const save = useSaveTodos();
+  const read = useReadDocument();
+  const pick = useMutation({ mutationFn: pickDocument });
   const [draft, setDraft] = useState<Draft>();
   const [due, setDue] = useState("");
   const [remindAt, setRemindAt] = useState<number>();
   const setTodoTime = useSettings((settings) => settings.setTodoTime);
   const [text, setText] = useState("");
-  const problem = write.error ?? save.error;
+  const problem = write.error ?? save.error ?? pick.error ?? read.error;
   const changing = !write.isPending && text.trim() !== "";
+  if (read.isPending) {
+    return (
+      <SheetScreen swipeToClose onClose={close}>
+        <ReadingCat />
+      </SheetScreen>
+    );
+  }
+  if (read.data && todos) {
+    return (
+      <SheetScreen onClose={close}>
+        <FoundTodos found={read.data} todos={todos} onSaved={() => router.dismissTo("/tasks")} />
+      </SheetScreen>
+    );
+  }
   return (
     <SheetScreen swipeToClose onClose={close}>
       <View className="flex-row items-center gap-2">
@@ -116,6 +123,7 @@ export default function NewTodoScreen() {
         busy={write.isPending}
         onSend={(words) => {
           save.reset();
+          read.reset();
           write.mutate(
             { words, draftId: draft?.id },
             {
@@ -137,21 +145,18 @@ export default function NewTodoScreen() {
           disabled={write.isPending || changing}
           onPress={() => {
             write.reset();
-            save.mutate(
-              { id: draft.id, due },
-              {
-                onSuccess: () => {
-                  if (remindAt !== undefined) {
-                    setTodoTime(draft.id, remindAt);
-                  }
-                  router.dismissTo("/tasks");
-                },
+            save.mutate([{ id: draft.id, due }], {
+              onSuccess: () => {
+                if (remindAt !== undefined) {
+                  setTodoTime(draft.id, remindAt);
+                }
+                router.dismissTo("/tasks");
               },
-            );
+            });
           }}
         />
       ) : null}
-      {draft && !todos ? (
+      {(draft ?? read.data) && !todos ? (
         <>
           <ErrorText>{t("todos.notLoaded")}</ErrorText>
           <Button
@@ -162,6 +167,16 @@ export default function NewTodoScreen() {
           />
         </>
       ) : null}
+      {draft ? null : (
+        <DocumentButton
+          disabled={write.isPending || pick.isPending}
+          onPress={() => {
+            write.reset();
+            read.reset();
+            pick.mutate(undefined, { onSuccess: (file) => (file ? read.mutate(file) : undefined) });
+          }}
+        />
+      )}
       {draft ? null : (
         <Text className={`text-center text-ink-soft ${TYPE.note}`}>{t("todos.anyLanguage")}</Text>
       )}

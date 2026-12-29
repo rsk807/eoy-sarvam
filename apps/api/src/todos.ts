@@ -1,13 +1,15 @@
-import { and, count, desc, eq, gte, isNotNull, isNull, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, isNull, lte, or } from "drizzle-orm";
 
 import { getRewardMultiplier } from "./agent";
 import type { Database } from "./db";
 import { ledger, todos } from "./db/schema";
-import { TODOS_PAID_DAILY, TODO_MAX_DAYS, TODO_REWARDS, addDays, dayOf } from "./economy";
+import { prepareDocument } from "./documents";
+import { DOCUMENT_PAGES, TODOS_PAID_DAILY, TODO_MAX_DAYS, TODO_REWARDS, addDays, dayOf } from "./economy";
 import type { Language } from "./languages";
 import { withinLimit } from "./reading";
 import type { Ai } from "./sarvam";
 import { shareWork } from "./share-work";
+import type { TodoText } from "./todo-ai";
 import { lockUser } from "./wallet";
 
 /** How long a finished to-do stays on the list. */
@@ -50,6 +52,13 @@ type Proof =
   | { ok: true; result: { done: true; earned: number } | { done: false; reason: string } }
   | { ok: false; error: "not_found" | "daily_limit" };
 
+/** The day they mentioned, or the nearest one that a to-do can have. */
+const clampDue = (heard: string | null, today: string) => {
+  const last = addDays(today, TODO_MAX_DAYS);
+  const due = heard ?? today;
+  return due < today ? today : due > last ? last : due;
+};
+
 const failed = <Problem>(problem: Problem) => ({ ok: false, problem }) as const;
 
 export const createTodos = (db: Database, ai: Ai | undefined) => {
@@ -75,6 +84,26 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
         ),
       );
     return rows.map(({ title }) => title);
+  };
+
+  /** Replaces the drafts from before this moment that were never saved. */
+  const addDrafts = async (userId: string, written: ReadonlyArray<TodoText>, now: Date) => {
+    const today = dayOf(now);
+    const rows = written.map(({ title, proof, currency, due }) => ({
+      userId,
+      title,
+      proof,
+      currency,
+      due: clampDue(due, today),
+      createdAt: now,
+    }));
+    return db.transaction(async (tx) => {
+      await lockUser(tx, userId);
+      await tx
+        .delete(todos)
+        .where(and(eq(todos.userId, userId), isNull(todos.savedAt), lte(todos.createdAt, now)));
+      return tx.insert(todos).values(rows).returning(draftFields);
+    });
   };
 
   /** Pays at most once for each to-do, and for a few of them each day. */
@@ -149,23 +178,43 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
       if ("refusal" in written) {
         return failed({ error: "refused", reason: written.refusal } as const);
       }
-      const { title, proof, currency } = written;
-      const last = addDays(today, TODO_MAX_DAYS);
-      const heard = written.due ?? today;
-      const due = heard < today ? today : heard > last ? last : heard;
-      const draft = await db.transaction(async (tx) => {
-        await lockUser(tx, userId);
-        await tx.delete(todos).where(and(eq(todos.userId, userId), isNull(todos.savedAt)));
-        const [added] = await tx
-          .insert(todos)
-          .values({ userId, title, proof, currency, due, createdAt: now })
-          .returning(draftFields);
-        return added;
-      });
+      const [draft] = await addDrafts(userId, [written], now);
       if (!draft) {
         throw new Error("The draft was not saved");
       }
       return { ok: true, draft } as const;
+    },
+
+    /** The file is only read. It is never saved or logged. */
+    readDocument: async (userId: string, file: Buffer, language: Language, now: Date) => {
+      const prepared = await prepareDocument(file);
+      if (!prepared.ok) {
+        return failed({ error: prepared.error });
+      }
+      const { document, cut, locked } = prepared;
+      const today = dayOf(now);
+      const others = await listOthers(userId, today);
+      const written = await withinLimit(db, userId, "document", now, async () => {
+        const text = await requireAi().readDocument(document);
+        return text ? requireAi().writeTodos({ text, language, today, others }) : undefined;
+      });
+      if (written === "limit") {
+        return failed({ error: "daily_limit" } as const);
+      }
+      if (!written) {
+        return failed({ error: locked ? "locked" : "unreadable" } as const);
+      }
+      if ("refusal" in written) {
+        return failed({ error: "refused", reason: written.refusal } as const);
+      }
+      return {
+        ok: true,
+        found: {
+          drafts: await addDrafts(userId, written.todos, now),
+          /** Set when the document was longer than what was read. */
+          pagesRead: cut ? DOCUMENT_PAGES : null,
+        },
+      } as const;
     },
 
     /** The coin stays the same, or people would ask for the one that buys the most time. */
@@ -203,22 +252,31 @@ export const createTodos = (db: Database, ai: Ai | undefined) => {
       return draft ? ({ ok: true, draft } as const) : failed({ error: "already_saved" } as const);
     },
 
-    /** Returns what went wrong, if anything. Saving again changes nothing. */
-    save: async (userId: string, id: string, due: string, now: Date) => {
+    /** Saves all of them or none, and returns what went wrong, if anything. Saving again changes nothing. */
+    save: async (userId: string, picked: ReadonlyArray<{ id: string; due: string }>, now: Date) => {
       const today = dayOf(now);
-      // A retry can arrive after midnight, when the date it asks for has passed.
-      if ((await find(db, userId, id))?.savedAt) {
+      const last = addDays(today, TODO_MAX_DAYS);
+      return db.transaction(async (tx) => {
+        await lockUser(tx, userId);
+        const ids = picked.map(({ id }) => id);
+        const found = await tx
+          .select({ id: todos.id, savedAt: todos.savedAt })
+          .from(todos)
+          .where(and(eq(todos.userId, userId), inArray(todos.id, ids)));
+        const known = new Map(found.map(({ id, savedAt }) => [id, savedAt]));
+        if (ids.some((id) => !known.has(id))) {
+          return "not_found" as const;
+        }
+        // A retry can arrive after midnight, when the date it asks for has passed.
+        const unsaved = picked.filter(({ id }) => !known.get(id));
+        if (unsaved.some(({ due }) => due < today || due > last)) {
+          return "bad_due" as const;
+        }
+        for (const { id, due } of unsaved) {
+          await tx.update(todos).set({ due, savedAt: now }).where(mine(userId, id));
+        }
         return undefined;
-      }
-      if (due < today || due > addDays(today, TODO_MAX_DAYS)) {
-        return "bad_due" as const;
-      }
-      const [saved] = await db
-        .update(todos)
-        .set({ due, savedAt: now })
-        .where(and(mine(userId, id), isNull(todos.savedAt)))
-        .returning({ id: todos.id });
-      return saved || (await find(db, userId, id)) ? undefined : ("not_found" as const);
+      });
     },
 
     remove: async (userId: string, id: string) => {
