@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import type { ComponentRef, RefObject } from "react";
 import type { View } from "react-native";
 
-export type Stop = "water" | "next" | "plus" | "friends";
+export type Stop = "plus" | "chai" | "agent" | "friends";
 export type Stops = Record<Stop, RefObject<ComponentRef<typeof View> | null>>;
 
 export const StopsContext = createContext<Stops | null>(null);

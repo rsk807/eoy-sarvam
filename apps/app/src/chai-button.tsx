@@ -20,6 +20,7 @@ import { EASE, MotionView, useGrow } from "@/motion";
 import { TABULAR } from "@/player";
 import { useSettings } from "@/settings";
 import { clockText, useEverySecond } from "@/time";
+import { useStop } from "@/tour-stops";
 import { Button, ErrorText, Icon } from "@/ui";
 
 const LONGEST_SECONDS = BREAKS[1] * 60;
@@ -165,6 +166,7 @@ export function ChaiButton({ me }: { me: Me }) {
   return (
     <>
       <Pressable
+        ref={useStop("chai")}
         accessibilityRole="button"
         accessibilityLabel={onBreak ? `${time}. ${t("blocking.buyMore")}` : t("home.buyBreak")}
         hitSlop={2}

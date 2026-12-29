@@ -15,24 +15,24 @@ import HomeScreen from "@/app/(tabs)/index";
 import { CAT_RATIO, Cat } from "@/cat";
 import type { Pose } from "@/cat";
 import { useColor } from "@/colors";
-import { TYPE } from "@/design";
 import type { Me } from "@/me";
 import { EASE, Rise } from "@/motion";
-import { TODO_REWARD, WATER_REWARD } from "@/rewards";
+import { TODO_REWARD } from "@/rewards";
 import { SpeechBubble } from "@/speech-bubble";
 import { HOME_TAB, TabBar } from "@/tab-bar";
 import { DAY_MS, dayInIndia } from "@/time";
 import type { Todos } from "@/todos";
 import { StopsContext } from "@/tour-stops";
 import type { Stop, Stops } from "@/tour-stops";
-import { Button } from "@/ui";
 
 /** Larger than any screen, so that the dimmed part around the hole covers all of it. */
 const DIM = 1600;
-const CAT_WIDTH = 124;
+const CAT_WIDTH = 104;
 const CAT_HEIGHT = CAT_WIDTH * CAT_RATIO;
-const BUBBLE_WIDTH = 270;
+const BUBBLE_WIDTH = 252;
 const EDGE = 16;
+/** Light around what the cat points at. */
+const HALO = 4;
 const MOVE = { duration: 520, easing: EASE };
 const JUMP_MS = 270;
 
@@ -44,13 +44,14 @@ const catsDay = (): Me => ({
   balances: { mind: 6, health: 5, strength: 4, charisma: 2 },
   prices: { mind: 2, health: 2, strength: 1, charisma: 1 },
   priceMultiplier: 1,
+  rewardMultiplier: 2,
   sharing: false,
   water: { glasses: 5, cap: 6 },
   streak: 12,
   activeDays: [0, 1, 2, 3, 4, 5].map(daysAgo),
   today: daysAgo(0),
   recent: [],
-  agent: { working: false, laptop: null, since: null, secondsToday: 42 * 60 },
+  agent: { working: true, laptop: null, since: null, secondsToday: 42 * 60 },
   recap: null,
   emergencyPass: true,
   laptops: [{ id: "cat", name: "MacBook" }],
@@ -75,14 +76,18 @@ const createCatsData = (todo: string) => {
   return client;
 };
 
+/** What to know on the first day, in this order: earn, spend, earn double, and friends. */
+const FIRST: Stop = "plus";
+const ROUTE: Array<Stop> = [FIRST, "chai", "agent", "friends"];
 const POSES: Record<Stop, Pose> = {
-  water: { holds: "glass", eyes: "happy" },
-  next: { holds: "book" },
   plus: { holds: "dumbbell" },
+  chai: { arm: "wave", eyes: "happy" },
+  agent: { arm: "up", eyes: "wink" },
   friends: { holds: "phone", eyes: "wink" },
 };
-const ROUTE: Array<Stop | undefined> = [undefined, "water", "next", "plus", "friends", undefined];
 
+/** Where the cat sits: on the upper edge of a part or, under a part at the top of the screen, on its own words. */
+type Spot = { x: number; y: number; under: boolean };
 type Place = { x: number; y: number; width: number; height: number };
 
 const measure = (view: ComponentRef<typeof View>) =>
@@ -90,21 +95,56 @@ const measure = (view: ComponentRef<typeof View>) =>
     view.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
   });
 
-/** The cat jumps from one part of Home to the next and says what it is for. Home shows the numbers of the cat. */
+function BubbleButton({ title, quiet, onPress }: { title: string; quiet?: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      hitSlop={{ top: 10, bottom: 14 }}
+      onPress={onPress}
+      className="h-7 min-w-12 items-center justify-center px-2 active:opacity-60"
+    >
+      <Text
+        maxFontSizeMultiplier={1.2}
+        className={`font-label text-[13px] leading-[18px] ${quiet ? "text-on-ink/60" : "text-on-ink"}`}
+      >
+        {title}
+      </Text>
+    </Pressable>
+  );
+}
+
+function Dots({ step }: { step: number }) {
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      className="flex-1 flex-row items-center gap-1"
+    >
+      {ROUTE.map((stop, index) => (
+        <View
+          key={stop}
+          className={`h-1.5 rounded-full ${index === step ? "w-4 bg-on-ink" : "w-1.5 bg-on-ink/30"}`}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** The cat jumps to the few parts of Home that matter most. Home shows the numbers of the cat. */
 export function HomeTour({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
   const [client] = useState(() => createCatsData(t("tour.todo")));
   // Not inside the object: the React Compiler keeps the object, and would skip the hooks in it.
-  const water = useRef<ComponentRef<typeof View>>(null);
-  const nextUp = useRef<ComponentRef<typeof View>>(null);
   const plus = useRef<ComponentRef<typeof View>>(null);
+  const chai = useRef<ComponentRef<typeof View>>(null);
+  const agent = useRef<ComponentRef<typeof View>>(null);
   const friends = useRef<ComponentRef<typeof View>>(null);
-  const stops: Stops = { water, next: nextUp, plus, friends };
+  const stops: Stops = { plus, chai, agent, friends };
   const root = useRef<ComponentRef<typeof View>>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const [step, setStep] = useState(0);
-  const [cat, setCat] = useState({ x: 0, y: 0 });
-  const stop = ROUTE[step];
+  const [stop, setStop] = useState(FIRST);
+  const [cat, setCat] = useState<Spot>();
+  const step = ROUTE.indexOf(stop);
   const last = step === ROUTE.length - 1;
 
   const holeX = useSharedValue(0);
@@ -114,13 +154,8 @@ export function HomeTour({ onDone }: { onDone: () => void }) {
   const catX = useSharedValue(0);
   const catY = useSharedValue(0);
 
-  const middle = ({ width, height }: typeof size) => ({
-    x: (width - CAT_WIDTH) / 2,
-    y: height * 0.62 - CAT_HEIGHT,
-  });
-
-  const jumpTo = (to: { x: number; y: number }) => {
-    const peak = Math.min(cat.y, to.y) - 60;
+  const jumpTo = (from: number, to: Spot) => {
+    const peak = Math.min(from, to.y) - 60;
     catX.set(withTiming(to.x, { duration: JUMP_MS * 2, easing: Easing.linear }));
     catY.set(
       withSequence(
@@ -131,32 +166,39 @@ export function HomeTour({ onDone }: { onDone: () => void }) {
     setCat(to);
   };
 
+  const goTo = async (target: Stop, from: number, screen: typeof size) => {
+    const view = stops[target].current;
+    if (!view || !root.current) {
+      return;
+    }
+    const [origin, found] = await Promise.all([measure(root.current), measure(view)]);
+    const place = {
+      x: found.x - origin.x - HALO,
+      y: found.y - origin.y - HALO,
+      width: found.width + HALO * 2,
+      height: found.height + HALO * 2,
+    };
+    holeX.set(withTiming(place.x, MOVE));
+    holeY.set(withTiming(place.y, MOVE));
+    holeWidth.set(withTiming(place.width, MOVE));
+    holeHeight.set(withTiming(place.height, MOVE));
+    const x = place.x + (place.width - CAT_WIDTH) / 2;
+    const under = place.y < screen.height / 2;
+    jumpTo(from, {
+      under,
+      x: Math.min(screen.width - CAT_WIDTH - 8, Math.max(8, x)),
+      y: under ? place.y + place.height + 6 : place.y - CAT_HEIGHT + 2,
+    });
+  };
+
   const next = async () => {
-    if (last) {
+    const target = ROUTE[step + 1];
+    if (!target) {
       onDone();
       return;
     }
-    const target = ROUTE[step + 1];
-    const view = target && stops[target].current;
-    if (view && root.current) {
-      const [origin, found] = await Promise.all([measure(root.current), measure(view)]);
-      const place = { ...found, x: found.x - origin.x, y: found.y - origin.y };
-      holeX.set(withTiming(place.x, MOVE));
-      holeY.set(withTiming(place.y, MOVE));
-      holeWidth.set(withTiming(place.width, MOVE));
-      holeHeight.set(withTiming(place.height, MOVE));
-      const x = place.x + (place.width - CAT_WIDTH) / 2;
-      // It sits on the upper edge.
-      jumpTo({ x: Math.min(size.width - CAT_WIDTH - 8, Math.max(8, x)), y: place.y - CAT_HEIGHT + 2 });
-    } else {
-      const to = middle(size);
-      holeX.set(withTiming(size.width / 2, MOVE));
-      holeY.set(withTiming(to.y, MOVE));
-      holeWidth.set(withTiming(0, MOVE));
-      holeHeight.set(withTiming(0, MOVE));
-      jumpTo(to);
-    }
-    setStep(step + 1);
+    await goTo(target, cat?.y ?? 0, size);
+    setStop(target);
   };
 
   const scrim = useColor("scrim");
@@ -170,17 +212,9 @@ export function HomeTour({ onDone }: { onDone: () => void }) {
     transform: [{ translateX: catX.get() }, { translateY: catY.get() }],
   }));
 
-  const words = {
-    water: t("tour.water", { points: WATER_REWARD, coin: t("coins.health") }),
-    next: t("tour.next"),
-    plus: t("tour.plus"),
-    friends: t("tour.friends"),
-  };
-  const text = stop ? words[stop] : t(last ? "tour.done" : "tour.home");
-  // Above the head, which is a little left of the middle of the cat because of the raised paw.
-  const head = cat.x + CAT_WIDTH * 0.42;
+  // Its head is a little left of its middle because of the raised paw.
+  const head = (cat?.x ?? 0) + CAT_WIDTH * 0.42;
   const bubbleX = Math.min(size.width - BUBBLE_WIDTH - EDGE, Math.max(EDGE, head - BUBBLE_WIDTH / 2));
-  const above = size.height - cat.y + (stop === "water" || stop === "friends" ? 22 : 12);
 
   return (
     <View
@@ -188,13 +222,13 @@ export function HomeTour({ onDone }: { onDone: () => void }) {
       className="flex-1 overflow-hidden bg-canvas"
       onLayout={({ nativeEvent: { layout } }) => {
         if (size.height === 0) {
-          const start = middle(layout);
+          const start = { x: (layout.width - CAT_WIDTH) / 2, y: layout.height / 2 };
           setSize({ width: layout.width, height: layout.height });
-          setCat(start);
           catX.set(start.x);
           catY.set(start.y);
           holeX.set(layout.width / 2);
-          holeY.set(start.y);
+          holeY.set(layout.height);
+          void goTo(FIRST, start.y, layout);
         }
       }}
     >
@@ -216,39 +250,39 @@ export function HomeTour({ onDone }: { onDone: () => void }) {
         pointerEvents="none"
         style={[{ position: "absolute", borderWidth: DIM, borderRadius: DIM + 18, borderColor: scrim }, dim]}
       />
-      {size.height > 0 ? (
-        <>
+      {/* A tap anywhere goes on. */}
+      {cat ? (
+        <Pressable accessible={false} onPress={() => void next()} className="absolute inset-0">
           <Animated.View pointerEvents="none" style={[{ position: "absolute" }, catStyle]}>
-            <Cat
-              width={CAT_WIDTH}
-              hops={step}
-              {...(stop ? POSES[stop] : { arm: "wave", ...(last && { eyes: "happy" }) })}
-            />
+            <Cat width={CAT_WIDTH} hops={step} {...POSES[stop]} />
           </Animated.View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t(last ? "setup.openDashboard" : "common.continue")}
-            onPress={() => void next()}
-            className="absolute inset-0"
-          />
           <View
-            pointerEvents="none"
-            style={{ position: "absolute", left: bubbleX, bottom: above, width: BUBBLE_WIDTH }}
+            style={{
+              position: "absolute",
+              left: bubbleX,
+              width: BUBBLE_WIDTH,
+              ...(cat.under
+                ? { top: cat.y + CAT_HEIGHT - 3 }
+                : { bottom: size.height - cat.y + (stop === "friends" ? 20 : 12) }),
+            }}
           >
             <Rise key={step} order={4}>
-              <SpeechBubble look="ink" tail={head - bubbleX}>
-                {text}
+              <SpeechBubble
+                look="ink"
+                tail={cat.under ? "none" : head - bubbleX}
+                footer={
+                  <View className="mt-2 flex-row items-center">
+                    <Dots step={step} />
+                    {last ? null : <BubbleButton title={t("common.skip")} quiet onPress={onDone} />}
+                    <BubbleButton title={t(last ? "common.done" : "tour.next")} onPress={() => void next()} />
+                  </View>
+                }
+              >
+                {t(`tour.${stop}`)}
               </SpeechBubble>
             </Rise>
           </View>
-          <View pointerEvents="box-none" className="absolute inset-x-5 bottom-0 top-0 justify-end pb-32">
-            {last ? (
-              <Button title={t("setup.openDashboard")} trailingIcon="arrow-right" onPress={onDone} />
-            ) : stop ? null : (
-              <Text className={`-mb-11 text-center text-white ${TYPE.labelLarge}`}>{t("tour.hint")}</Text>
-            )}
-          </View>
-        </>
+        </Pressable>
       ) : null}
     </View>
   );

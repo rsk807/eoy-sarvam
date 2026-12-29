@@ -102,10 +102,10 @@ function Stopped({
       <Scene />
       <SafeArea className="flex-1 justify-between px-6 pb-6 pt-16">
         <Rise className="gap-2">
-          <Text accessibilityRole="header" className="font-headline text-[44px] leading-[56px] text-ink">
+          <Text accessibilityRole="header" className="font-headline text-[34px] leading-[44px] text-ink">
             {title}
           </Text>
-          <Text className="font-body text-[17px] leading-[25px] text-ink">{note}</Text>
+          <Text className={`text-ink ${TYPE.body}`}>{note}</Text>
         </Rise>
         <View>
           <MotionView entering={SLIDE_IN} className="items-center">

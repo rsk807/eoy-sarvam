@@ -1,11 +1,12 @@
+import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
 import { Rise } from "@/motion";
 
 const LOOKS = {
-  card: { box: "bg-card", text: "text-ink" },
-  /** Stands out on a dimmed screen. */
-  ink: { box: "bg-ink", text: "text-on-ink" },
+  card: { box: "bg-card px-5 py-4", tail: "bg-card", text: "text-ink text-[17px] leading-[25px]" },
+  /** Smaller, and stands out on a dimmed screen. */
+  ink: { box: "bg-ink pl-4 pr-2 pt-3 pb-2", tail: "bg-ink", text: "text-on-ink text-[15px] leading-[21px]" },
 };
 const TAIL = 20;
 
@@ -14,33 +15,39 @@ export function SpeechBubble({
   children: text,
   look = "card",
   tail = "50%",
+  footer,
 }: {
   children: string;
   look?: keyof typeof LOOKS;
   /** Where the point is, from the left. */
-  tail?: number | "50%";
+  tail?: number | "50%" | "none";
+  footer?: ReactNode;
 }) {
-  const { box, text: color } = LOOKS[look];
+  const { box, tail: tailColor, text: words } = LOOKS[look];
   return (
-    <View
-      accessible
-      accessibilityLabel={text}
-      accessibilityLiveRegion="polite"
-      className={`rounded-[22px] px-5 py-4 ${box}`}
-    >
+    <View className={`rounded-[20px] ${box}`}>
+      {tail === "none" ? null : (
+        <View
+          className={`absolute -bottom-2 rotate-45 rounded-br-[5px] ${tailColor}`}
+          style={{ left: tail, width: TAIL, height: TAIL, marginLeft: -TAIL / 2 }}
+        />
+      )}
       <View
-        className={`absolute -bottom-2 rotate-45 rounded-br-[5px] ${box}`}
-        style={{ left: tail, width: TAIL, height: TAIL, marginLeft: -TAIL / 2 }}
-      />
-      <View key={text} className="flex-row flex-wrap">
+        key={text}
+        accessible
+        accessibilityLabel={text}
+        accessibilityLiveRegion="polite"
+        className="flex-row flex-wrap"
+      >
         {text.split(" ").map((word, index) => (
           <Rise key={`${index} ${word}`} order={index * 0.6}>
-            <Text maxFontSizeMultiplier={1.3} className={`font-headline text-[19px] leading-[28px] ${color}`}>
+            <Text maxFontSizeMultiplier={1.3} className={`font-headline ${words}`}>
               {`${word} `}
             </Text>
           </Rise>
         ))}
       </View>
+      {footer}
     </View>
   );
 }
