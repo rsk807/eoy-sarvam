@@ -31,6 +31,7 @@ export const DAILY_LIMITS = {
   translation: 20,
   todo: 30,
   photo: 20,
+  document: 5,
   /** Times that AI reads what someone did in a gym session. */
   workout: 10,
   speech: 40,
@@ -44,6 +45,11 @@ export const TODO_CURRENCIES = ["mind", "health", "strength"] as const;
 /** More can be finished in a day, for no coins. */
 export const TODOS_PAID_DAILY = 4;
 export const TODO_MAX_DAYS = 30;
+/** How much of a document is read, and how many to-dos it can become. */
+export const DOCUMENT_PAGES = 10;
+export const DOCUMENT_TODOS = 8;
+export const DOCUMENT_BYTES = 10 * 1024 * 1024;
+
 /** Why someone does not start a to-do, when AI can help, and how many minutes it asks them to try. */
 export const STUCK_MINUTES = { too_big: 5, confusing: 3 } as const;
 export const STUCK_REASONS = ["too_big", "confusing"] as const satisfies Array<keyof typeof STUCK_MINUTES>;

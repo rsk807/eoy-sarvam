@@ -60,6 +60,8 @@ const unused = () => Promise.reject(new Error("not used here"));
 const ai: Ai = {
   listen: unused,
   writeTodo: unused,
+  writeTodos: unused,
+  readDocument: unused,
   checkPhoto: unused,
   nameWorkout: unused,
   unstick: unused,

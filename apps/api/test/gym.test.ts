@@ -43,6 +43,8 @@ const ai: Ai = {
   listen: unused,
   writeTodo: unused,
   unstick: unused,
+  writeTodos: unused,
+  readDocument: unused,
   nameWorkout: async (request) => {
     asked.push(request);
     return orThrow(written);
