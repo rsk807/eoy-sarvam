@@ -37,8 +37,8 @@ function ContactRow({
       onPress={onToggle}
       className="min-h-[64px] flex-row items-center gap-3 border-t border-line active:opacity-70"
     >
-      <View className="h-11 w-11 items-center justify-center rounded-full bg-charisma-soft">
-        <Text className={`text-charisma ${TYPE.title}`}>{initialOf(person.name)}</Text>
+      <View className="h-11 w-11 items-center justify-center rounded-full bg-sand">
+        <Text className={`text-ink ${TYPE.title}`}>{initialOf(person.name)}</Text>
       </View>
       <View className="flex-1">
         <Text numberOfLines={1} className={`text-ink ${TYPE.title}`}>
@@ -47,9 +47,9 @@ function ContactRow({
         <Text className={`text-ink-soft ${TYPE.note}`}>{maskPhone(person.phone)}</Text>
       </View>
       <View
-        className={`h-8 w-8 items-center justify-center rounded-full border ${added ? "border-charisma bg-charisma" : "border-line-deep"}`}
+        className={`h-8 w-8 items-center justify-center rounded-full border ${added ? "border-ink bg-ink" : "border-line-deep"}`}
       >
-        <Icon name={added ? "check" : "plus"} size={16} color={added ? "card" : "ink"} />
+        <Icon name={added ? "check" : "plus"} size={16} color={added ? "on-ink" : "ink"} />
       </View>
     </Pressable>
   );
