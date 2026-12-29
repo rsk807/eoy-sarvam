@@ -177,7 +177,9 @@ test("somebody who signs up on Monday in India does not get a card for the week 
 });
 
 test("a week with nothing in it has no top coin", async () => {
-  expect(await readWeek(await signUp())).toEqual({
+  const phone = await signUp();
+  expect(await readWeek(phone)).toEqual({
+    userId: phone.id,
     from: "2026-12-21",
     to: "2026-12-27",
     days: [0, 0, 0, 0, 0, 0, 0],

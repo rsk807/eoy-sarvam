@@ -15,8 +15,10 @@ import { SwitchTrack } from "@/switch-row";
 import { useEverySecond } from "@/time";
 import { Button, ErrorText, Icon, SafeArea } from "@/ui";
 import { usePicture, useWeek } from "@/week";
-import { SHAPES, WeekCard, widthIn } from "@/week-card";
-import type { Shape } from "@/week-card";
+import { SHAPES } from "@/week-art";
+import type { Shape } from "@/week-art";
+import { WeekCard, widthIn } from "@/week-card";
+import { designOf } from "@/week-designs";
 import type { Week } from "@/week-numbers";
 
 const WIDEST = 285;
@@ -70,9 +72,10 @@ function Loaded({ week }: { week: Week }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [space, setSpace] = useState<{ width: number; height: number }>();
   const [shape, setShape] = useState<Shape>("story");
-  const picture = usePicture(card, shape, isLoaded);
+  const { from, userId } = week;
+  // Only a photo takes time to load. A drawing is there as soon as the card is.
+  const picture = usePicture(card, shape, isLoaded || !designOf(userId, from).photo);
   const width = space && Math.min(WIDEST, widthIn(space, shape));
-  const { from } = week;
   useEffect(() => setOpenedWeek(from), [setOpenedWeek, from]);
 
   return (
