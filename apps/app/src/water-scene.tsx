@@ -21,24 +21,10 @@ import type { SharedValue, Value3D } from "react-native-reanimated";
 import { scheduleOnUI } from "react-native-worklets";
 import { useUniwind } from "uniwind";
 
-import {
-  CAT_LIFT,
-  CAT_SIZE,
-  MAX_BUBBLES,
-  MAX_DROPS,
-  MAX_RIPPLES,
-  NO_DIGIT,
-  SKY,
-  SWELL,
-  WIDTH,
-  createWater,
-  digitsOf,
-  poke,
-  pour,
-  ripple,
-  step,
-} from "@/water-float";
+import { SKY, WIDTH, createWater, drag, grab, poke, pour, release, ripple, step } from "@/water-float";
 import type { Place, Water } from "@/water-float";
+import { paint, pictureOf } from "@/water-picture";
+import type { Picture } from "@/water-picture";
 import { WATER_SHADER } from "@/water-shader";
 
 import cats from "../assets/water-cat.png";
@@ -57,6 +43,8 @@ const LONGEST_STEP = 0.033;
 const TILT = 9;
 const MOST_TILT = 44;
 const STIR_SECONDS = 0.09;
+/** How far a finger moves before it is a drag, in points. */
+const DRAG_FROM = 8;
 /** Starts over before the seconds get too large for the shader to tell small steps apart. */
 const LOOP_MS = 60 * 60_000;
 
@@ -98,45 +86,9 @@ const waterEffect = () => {
   return compiled;
 };
 
-/** A list of a fixed length for the shader, with zeros for what is not there. */
-const flat = <Item,>(
-  items: Array<Item>,
-  most: number,
-  parts: number,
-  read: (item: Item) => Array<number>,
-) => {
-  "worklet";
-  const numbersOf = items.slice(0, most).flatMap((item) => read(item));
-  return [...numbersOf, ...Array.from({ length: most * parts - numbersOf.length }, () => 0)];
-};
-
-const HIDDEN = [0, 0, 0, NO_DIGIT];
-
-const pictureOf = (water: Water) => {
-  "worklet";
-  const { cat, digits } = water;
-  const shown = digitsOf(water.shown);
-  const [tens, ones] = digits.map(({ x, y, turn }, index) => [x, y, turn, shown[index] ?? NO_DIGIT]);
-  return {
-    time: water.seconds,
-    level: water.level,
-    tilt: water.tilt,
-    swell: SWELL,
-    lift: water.lift,
-    murk: water.murk,
-    ripples: flat(water.ripples, MAX_RIPPLES, 3, ({ x, age, power }) => [x, age, power]),
-    drops: flat(water.drops, MAX_DROPS, 4, ({ x, y, r, vy }) => [x, y, r, Math.min(1, Math.abs(vy) / 975)]),
-    bubbles: flat(water.bubbles, MAX_BUBBLES, 3, ({ x, y, r }) => [x, y, r]),
-    catAt: [cat.x, cat.y - CAT_LIFT, cat.turn, CAT_SIZE],
-    smile: cat.smile > 0 || cat.blink < 0 ? 1 : 0,
-    tens: tens ?? HIDDEN,
-    ones: ones ?? HIDDEN,
-  };
-};
-
 export type WaterWorld = {
   water: SharedValue<Water>;
-  picture: SharedValue<ReturnType<typeof pictureOf>>;
+  picture: SharedValue<Picture>;
   /** Lets a drop fall. The water rises when it lands, or once the glass is counted if that takes longer. */
   drop: () => void;
 };
@@ -203,7 +155,11 @@ const useFlow = ({ water, picture }: WaterWorld, frameSeconds: number, gravity?:
       now.tiltTo = Math.min(MOST_TILT, Math.max(-MOST_TILT, -gravity.get().x * TILT));
     }
     step(now, Math.min(LONGEST_STEP, passed));
-    picture.set(pictureOf(now));
+    picture.modify((last) => {
+      "worklet";
+      paint(last, now);
+      return last;
+    });
   }, false);
   useEffect(() => {
     frames.setActive(moving);
@@ -227,13 +183,8 @@ function WaterArt({
   const dark = useUniwind().theme === "dark";
   const size = { width: Math.ceil(width * detail), height: Math.ceil(height * detail) };
   const sky = Math.max(size.height, (size.width * SKY) / WIDTH);
-  const palette = dark ? NIGHT : DAY;
-  const uniforms = useDerivedValue(() => ({
-    ...picture.get(),
-    ...palette,
-    sky: [size.width, sky],
-    scale: size.width / WIDTH,
-  }));
+  const fixed = { ...(dark ? NIGHT : DAY), sky: [size.width, sky], scale: size.width / WIDTH };
+  const uniforms = useDerivedValue(() => ({ ...picture.get(), ...fixed }));
   const scene = useImage(dark ? night : day);
   const cat = useImage(cats);
   const digits = useImage(numbers);
@@ -261,7 +212,7 @@ function WaterArt({
   );
 }
 
-/** Fills the screen with the water. A finger stirs it, and a tap pushes the cat or a digit. */
+/** Fills the screen with the water. A finger stirs it or takes the cat along, and a tap pushes the cat or a digit. */
 export function WaterScene({ world, onReady }: { world: WaterWorld; onReady: () => void }) {
   const { water, picture } = world;
   const { width, height } = useWindowDimensions();
@@ -272,17 +223,25 @@ export function WaterScene({ world, onReady }: { world: WaterWorld; onReady: () 
   const unit = width / WIDTH;
   const tap = useTapGesture({
     enabled: moving,
+    // A short flick is a throw, and not a tap as well.
+    maxDistance: DRAG_FROM,
     onActivate: ({ x, y }) => poke(water.get(), x / unit, y / unit),
   });
   const stir = usePanGesture({
     enabled: moving,
-    onUpdate: ({ x, velocityX, velocityY }) => {
+    minDistance: DRAG_FROM,
+    maxPointers: 1,
+    onActivate: ({ x, y }) => {
+      grab(water.get(), x / unit, y / unit);
+    },
+    onUpdate: ({ x, y, velocityX, velocityY }) => {
       const now = water.get();
-      if (now.seconds - stirred.get() > STIR_SECONDS) {
+      if (!drag(now, x / unit, y / unit) && now.seconds - stirred.get() > STIR_SECONDS) {
         stirred.set(now.seconds);
         ripple(now, x / unit, Math.min(7, Math.hypot(velocityX, velocityY) / 140));
       }
     },
+    onFinalize: ({ canceled }) => release(water.get(), canceled),
   });
   const gestures = useSimultaneousGestures(tap, stir);
   return (
