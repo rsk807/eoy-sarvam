@@ -16,6 +16,8 @@ import { Segmented } from "@/segmented";
 import { useLanguage, useSettings } from "@/settings";
 import { dueText } from "@/todos";
 import type { Todo, Todos } from "@/todos";
+import type { Stop } from "@/tour-steps";
+import { TourStop, useStop } from "@/tour-stops";
 import { COINS, ErrorText, Icon } from "@/ui";
 
 const VIEWS = ["today", "upcoming", "done"] as const;
@@ -28,7 +30,7 @@ const viewOf = ({ doneOn, due }: Todo, today: string): ViewId => {
   return due > today ? "upcoming" : "today";
 };
 
-function TodoCard({ todo, today }: { todo: Todo; today: string }) {
+function TodoCard({ todo, today, stop }: { todo: Todo; today: string; stop: Stop | undefined }) {
   const { t } = useTranslation();
   const language = useLanguage();
   const router = useRouter();
@@ -42,6 +44,7 @@ function TodoCard({ todo, today }: { todo: Todo; today: string }) {
     : dueText(due, today, t, language);
   return (
     <Pressable
+      ref={useStop(stop)}
       accessibilityRole="button"
       disabled={doneOn !== null}
       onPress={() => router.navigate({ pathname: "/todo/[id]", params: { id } })}
@@ -89,14 +92,18 @@ function Board({ data: { today, paid, todos } }: { data: Todos }) {
           </Text>
         </SectionTitle>
       </View>
-      <Segmented options={options} value={view} onChange={setView} />
+      <TourStop stop="board">
+        <Segmented options={options} value={view} onChange={setView} />
+      </TourStop>
       {shown.length === 0 ? (
         <View className="items-center gap-3 px-6 pt-10">
           <Emoji name="sprout" size={120} />
           <Text className={`text-center text-ink-soft ${TYPE.body}`}>{t(`todos.${view}Empty`)}</Text>
         </View>
       ) : (
-        shown.map((todo) => <TodoCard key={todo.id} todo={todo} today={today} />)
+        shown.map((todo, index) => (
+          <TodoCard key={todo.id} todo={todo} today={today} stop={index === 0 ? "proof" : undefined} />
+        ))
       )}
     </>
   );

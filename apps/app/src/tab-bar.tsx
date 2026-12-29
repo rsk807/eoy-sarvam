@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColor } from "@/colors";
 import { useFriends } from "@/friends";
 import { SlotFade, useSlide } from "@/sliding-pill";
-import { useStop } from "@/tour-stops";
+import { useStop, useTourPage } from "@/tour-stops";
 import { Icon, SafeArea } from "@/ui";
 
 /** Space to leave at the end of a tab's content, so the floating bar covers nothing. */
@@ -77,6 +77,7 @@ export function TabPage({
     <SafeArea edges={titled ? [] : ["top"]} className={`flex-1 ${statusBar ?? "bg-canvas"}`}>
       {scene}
       <ScrollView
+        ref={useTourPage()}
         className={statusBar ? "bg-canvas" : ""}
         keyboardShouldPersistTaps="handled"
         scrollEnabled={scrolls}
@@ -160,7 +161,6 @@ export function TabBar({ state, navigateToTab }: { state: TabState; navigateToTa
   const { bottom } = useSafeAreaInsets();
   const { t } = useTranslation();
   const position = useSlide(slotOf(state.index));
-  const friends = useStop("friends");
   const requests = useFriends(REQUESTS_EVERY_MS).data?.requests.length ?? 0;
   return (
     <View
@@ -187,7 +187,7 @@ export function TabBar({ state, navigateToTab }: { state: TabState; navigateToTa
               onPress={() => navigateToTab(key)}
               className="h-11 flex-1 items-center justify-center active:opacity-60"
             >
-              <View ref={tab.name === "friends" ? friends : null} className="p-2">
+              <View className="p-2">
                 <View>
                   <Icon name={tab.icon} size={22} strokeWidth={1.75} color="ink-soft" />
                   <SlotFade position={position} slot={slot}>
