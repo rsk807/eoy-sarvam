@@ -12,7 +12,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import FriendsTab from "@/app/(tabs)/friends";
 import HomeScreen from "@/app/(tabs)/index";
@@ -58,7 +58,7 @@ import {
 } from "@/tour-steps";
 import type { ChapterId, Place, Stop } from "@/tour-steps";
 import { TourContext, createTour } from "@/tour-stops";
-import { Button, SafeArea } from "@/ui";
+import { Icon } from "@/ui";
 
 /** Larger than any screen, so that the dimmed part around the hole covers all of it. */
 const DIM = 1600;
@@ -67,6 +67,10 @@ const BUBBLE_WIDTH = 330;
 const EDGE = 16;
 /** Light around what the cat points at. */
 const HALO = 4;
+/** The buttons are 44 high like those of the tab bar, and this makes them 48 to touch. */
+const TOUCH_SLOP = { top: 4, bottom: 4 };
+/** What the buttons take at the end of the screen, with the space around them. */
+const CONTROLS = 84;
 const MOVE = { duration: 520, easing: EASE };
 const JUMP_MS = 270;
 /** Between two looks at where something is. */
@@ -187,7 +191,9 @@ function Screen({ chapter, stop }: { chapter: ChapterId; stop: Stop }) {
 /** The screen with the cat on it. A tap anywhere goes on. */
 function Stage({ step, onNext }: { step: number; onNext: () => void }) {
   const { t } = useTranslation();
-  const { top } = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
+  const { top } = insets;
+  const covered = insets.bottom + CONTROLS;
   const { chapter, stop } = stepAt(step);
   const [tour] = useState(createTour);
   const [client] = useState(() => createCatsData(t("tour.todo"), t("tour.todoProof")));
@@ -219,7 +225,7 @@ function Stage({ step, onNext }: { step: number; onNext: () => void }) {
     // After a quick second tap, what the first one found is out of date.
     let current = true;
     spoken.set(0);
-    const room = { ...size, top };
+    const room = { width: size.width, height: size.height - covered, top };
 
     const find = async (): Promise<Place | undefined> => {
       const view = tour.stops.get(stop)?.current;
@@ -284,7 +290,23 @@ function Stage({ step, onNext }: { step: number; onNext: () => void }) {
     return () => {
       current = false;
     };
-  }, [step, chapter, stop, size, top, bubble, tour, holeX, holeY, holeWidth, holeHeight, catX, catY, spoken]);
+  }, [
+    step,
+    chapter,
+    stop,
+    size,
+    top,
+    covered,
+    bubble,
+    tour,
+    holeX,
+    holeY,
+    holeWidth,
+    holeHeight,
+    catX,
+    catY,
+    spoken,
+  ]);
 
   const scrim = useColor("scrim");
   const dim = useAnimatedStyle(() => ({
@@ -310,7 +332,7 @@ function Stage({ step, onNext }: { step: number; onNext: () => void }) {
       className="flex-1 overflow-hidden bg-canvas"
       onLayout={({ nativeEvent: { layout } }) => {
         if (size.height === 0) {
-          const start = placeCat(undefined, { ...layout, top }, CAT, 0);
+          const start = placeCat(undefined, { ...layout, height: layout.height - covered, top }, CAT, 0);
           catX.set(start.x);
           catY.set(start.y);
           catWasAt.current = start.y;
@@ -330,7 +352,10 @@ function Stage({ step, onNext }: { step: number; onNext: () => void }) {
       >
         <TourContext value={tour}>
           <QueryClientProvider client={client}>
-            <Screen chapter={chapter} stop={stop} />
+            {/* Lifts the tab bar and the end of each page above the buttons. */}
+            <SafeAreaInsetsContext value={{ ...insets, bottom: covered }}>
+              <Screen chapter={chapter} stop={stop} />
+            </SafeAreaInsetsContext>
           </QueryClientProvider>
         </TourContext>
       </View>
@@ -362,7 +387,7 @@ function Stage({ step, onNext }: { step: number; onNext: () => void }) {
               </SpeechBubble>
             </Animated.View>
           </View>
-          {/* Only a shortcut, because the button below does the same. */}
+          {/* Only a shortcut, because the round button does the same. */}
           <Pressable
             accessible={false}
             importantForAccessibility="no"
@@ -379,10 +404,15 @@ function SkipLink({ title, onPress }: { title: string; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
+      hitSlop={TOUCH_SLOP}
       onPress={onPress}
-      className="min-h-12 min-w-12 shrink items-center justify-center px-2 active:opacity-60"
+      className="h-11 min-w-12 shrink items-center justify-center px-2.5 active:opacity-60"
     >
-      <Text maxFontSizeMultiplier={1.15} className={`text-center text-ink-soft ${TYPE.label}`}>
+      <Text
+        numberOfLines={2}
+        maxFontSizeMultiplier={1.15}
+        className={`text-center text-ink-soft ${TYPE.label}`}
+      >
         {title}
       </Text>
     </Pressable>
@@ -412,6 +442,7 @@ export function CatTour({
   onDone: () => void;
 }) {
   const { t } = useTranslation();
+  const { bottom } = useSafeAreaInsets();
   const names = useChapterNames();
   const start = firstStepOf(from);
   const [step, setStep] = useState(start);
@@ -434,53 +465,61 @@ export function CatTour({
   }, [step, start, onBack]);
 
   return (
-    <View className="flex-1 bg-card">
-      {/* Its own insets, because the buttons below already keep away from the bottom of the phone. */}
-      <SafeAreaProvider>
-        <Stage step={step} onNext={next} />
-      </SafeAreaProvider>
-      <SafeArea edges={["bottom"]} className="border-t border-line bg-card px-4 pt-3">
+    <View className="flex-1 bg-canvas">
+      <Stage step={step} onNext={next} />
+      <View
+        pointerEvents="box-none"
+        className="absolute inset-x-4 bottom-0 gap-2.5"
+        style={{ paddingBottom: bottom + 10 }}
+      >
         <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
+          accessible
+          accessibilityLabel={`${names[chapter]}, ${t("common.stepOf", { step: place, total: of })}`}
+          pointerEvents="none"
           className="flex-row gap-1.5"
         >
           {CHAPTERS.map(({ id }, index) => (
-            <View key={id} className="h-1.5 flex-1 overflow-hidden rounded-full bg-sand">
+            <View key={id} className="h-1 flex-1 overflow-hidden rounded-full bg-ink/25">
               <Fill value={index < open ? 1 : index === open ? place / of : 0} color="bg-ink" />
             </View>
           ))}
         </View>
-        <View className="min-h-12 flex-row items-center">
-          <View accessible className="min-w-24 flex-1 py-1">
-            <Text numberOfLines={1} maxFontSizeMultiplier={1.3} className={`text-ink ${TYPE.label}`}>
-              {names[chapter]}
-            </Text>
-            <Text
-              numberOfLines={1}
-              maxFontSizeMultiplier={1.3}
-              className={`text-ink-soft ${TYPE.note}`}
-              style={{ fontVariant: ["tabular-nums"] }}
-            >
-              {t("common.stepOf", { step: place, total: of })}
-            </Text>
-          </View>
+        <View
+          className="flex-row items-center rounded-[21px] border border-line bg-bar p-1"
+          style={{ boxShadow: "0 8px 24px rgba(17, 19, 24, 0.08)" }}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("common.back")}
+            hitSlop={TOUCH_SLOP}
+            onPress={back}
+            className="h-11 w-[52px] items-center justify-center rounded-[16px] bg-bar-on active:opacity-60"
+          >
+            <Icon name="chevron-left" size={22} />
+          </Pressable>
           {last ? null : (
-            <>
+            <View className="flex-1 flex-row items-center justify-center">
               <SkipLink title={t("tour.skipChapter")} onPress={() => setStep(afterChapter(step))} />
               <SkipLink title={t("tour.skipAll")} onPress={onDone} />
-            </>
+            </View>
           )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t(last ? "setup.openDashboard" : "tour.forward")}
+            hitSlop={TOUCH_SLOP}
+            onPress={next}
+            className={`h-11 items-center justify-center rounded-[16px] bg-ink active:opacity-80 ${last ? "ml-1 flex-1 px-3" : "w-[52px]"}`}
+          >
+            {last ? (
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.3} className={`text-on-ink ${TYPE.label}`}>
+                {t("setup.openDashboard")}
+              </Text>
+            ) : (
+              <Icon name="chevron-right" size={22} color="on-ink" />
+            )}
+          </Pressable>
         </View>
-        <View className="flex-row gap-3 pb-3">
-          <View className="flex-[2]">
-            <Button title={t("common.back")} kind="secondary" onPress={back} />
-          </View>
-          <View className="flex-[3]">
-            <Button title={t(last ? "setup.openDashboard" : "tour.forward")} onPress={next} />
-          </View>
-        </View>
-      </SafeArea>
+      </View>
     </View>
   );
 }
