@@ -59,10 +59,9 @@ const WRITE_PROMPT = `You turn what someone said into one to-do that a photo can
 - If the result cannot be seen, choose something close that can be photographed, such as notes from a call. Never ask for a screenshot, because only the camera works. A photo of a screen is fine for work on a computer.
 - Keep to what they said. Add nothing they did not ask for.
 - "currency": "mind" for work, study and planning, "health" for home, food, rest and care, "strength" for exercise and physical effort.
-- "due": the date they mention as YYYY-MM-DD, or "" if they mention none.
+- "due": the date they mention as YYYY-MM-DD, or "" if they mention none. A time alone is not a date, so "due" is "" even when that time has passed today.
 - "time": when they want to do it or be reminded, as HH:MM on the 24 hour clock, or "" if they mention none. Never make one up.
-- People say times in many ways and languages. "at 7", "7 baje" and "saat baje" are the next 7 o'clock that fits the task, "shaam 7 baje" is 19:00, "subah 7 baje" is 07:00, "saadhe 6" is half past 6 and "in 2 hours" counts from the time now. For a part of the day without an hour, use 08:00 for the morning, 13:00 for the afternoon, 18:00 for the evening and 21:00 for the night.
-- When the time they mean has passed today and they mention no date, "due" is tomorrow. When a time counted from now is after midnight, "due" is the day it falls on.
+- People say times in many ways and languages. "at 7", "7 baje" and "saat baje" are the next 7 o'clock that fits the task, "shaam 7 baje" is 19:00, "subah 7 baje" is 07:00, "saadhe 6" is half past 6 and "in 2 hours" counts from the time now. For a part of the day without an hour, use 08:00 for the morning, 13:00 for the afternoon, 18:00 for the evening and 21:00 for the night or "tonight".
 - A length, such as "for 20 minutes", is not a time.
 - "refusal": "" normally. Fill it with one short, friendly sentence, and leave the rest empty, when it is not a real task, is harmful, or means the same as one of their other to-dos. For drinking water, say that they should log it with the water button instead. For going to the gym or doing a workout, there or at home, say that they should start a gym session from the plus button instead. One small exercise, such as a run, a walk or ten push-ups, is still a to-do.
 - When there is a to-do so far, change only what they ask for and keep it the same task. Then "due" and "time" are "" unless they ask for another one. Refuse a change that would let any photo pass.
