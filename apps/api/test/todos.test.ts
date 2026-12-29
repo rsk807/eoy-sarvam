@@ -4,15 +4,18 @@ import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { testClient } from "hono/testing";
+import { PDFDocument } from "pdf-lib";
 
 import type { AppType } from "../src/app";
 import { createApp } from "../src/app";
 import { BilledError } from "../src/billed-error";
 import { createBookshelf } from "../src/bookshelf";
 import { dailyUsage, ledger, sessions, todos, users } from "../src/db/schema";
-import { DAILY_LIMITS, TODOS_PAID_DAILY, addDays } from "../src/economy";
+import type { Document } from "../src/documents";
+import { DAILY_LIMITS, DOCUMENT_BYTES, DOCUMENT_PAGES, TODOS_PAID_DAILY, addDays } from "../src/economy";
 import type { Ai } from "../src/sarvam";
-import type { TodoRequest, TodoText } from "../src/todo-ai";
+import type { DocumentRequest, TodoRequest, TodoText } from "../src/todo-ai";
+import { readTodos } from "../src/todo-ai";
 import { hashToken } from "../src/tokens";
 import { createBookSource } from "./book-source";
 
@@ -25,6 +28,10 @@ let app: AppType;
 let now: Date;
 let asked: Array<TodoRequest>;
 let answer: TodoText | { refusal: string } | Error;
+let sent: Array<Document>;
+let text: string | undefined;
+let read: Array<DocumentRequest>;
+let found: { todos: Array<TodoText> } | { refusal: string } | Error;
 let verdict: { done: boolean; reason: string } | Error;
 let photosChecked: number;
 let reasonIn: string | undefined;
@@ -41,6 +48,14 @@ const ai: Ai = {
   writeQuiz: unused,
   listen: unused,
   nameWorkout: unused,
+  readDocument: async (document) => {
+    sent.push(document);
+    return text;
+  },
+  writeTodos: async (request) => {
+    read.push(request);
+    return orThrow(found);
+  },
   writeTodo: async (request) => {
     asked.push(request);
     return orThrow(answer);
@@ -67,6 +82,15 @@ beforeEach(async () => {
     proof: "Clean the room and take a photo of the tidy space.",
     currency: "health",
     due: null,
+  };
+  sent = [];
+  text = "1. Read chapter 4. 2. Draw a plant cell.";
+  read = [];
+  found = {
+    todos: [
+      { title: "Read chapter 4", proof: "Read it and photograph your notes.", currency: "mind", due: null },
+      { title: "Draw a plant cell", proof: "Photograph the drawing.", currency: "mind", due: "2026-12-30" },
+    ],
   };
   verdict = { done: true, reason: "The room looks tidy." };
   photosChecked = 0;
@@ -418,4 +442,129 @@ test("the AI answers in the language of the app, and in English to apps that sen
     body: JSON.stringify({ words: "clean the room", language: "fr-FR" }),
   });
   expect(unknown.status).toBe(400);
+});
+
+const pdfOf = async (pages: number) => {
+  const pdf = await PDFDocument.create();
+  for (let page = 0; page < pages; page += 1) {
+    pdf.addPage();
+  }
+  return new Uint8Array(await pdf.save());
+};
+const upload = (phone: Phone, body: Uint8Array<ArrayBuffer>) =>
+  api().document.$post({ query: { language: "hi-IN" } }, { headers: phone.headers, init: { body } });
+const saveAll = (phone: Phone, picked: Array<{ id: string; due: string }>) =>
+  api().save.$post({ json: { todos: picked } }, phone);
+const readIt = async (phone: Phone, file: Uint8Array<ArrayBuffer> = JPEG) => {
+  const response = await upload(phone, file);
+  if (response.status !== 200) {
+    throw new Error(`not read: ${response.status}`);
+  }
+  return response.json();
+};
+
+describe("a document", () => {
+  test("becomes drafts, and only the picked ones are saved", async () => {
+    const phone = await signIn();
+    await add(phone);
+    const { drafts, pagesRead } = await readIt(phone);
+    expect(pagesRead).toBeNull();
+    expect(read).toEqual([
+      {
+        text: "1. Read chapter 4. 2. Draw a plant cell.",
+        language: "hi-IN",
+        today: TODAY,
+        others: ["Clean the room"],
+      },
+    ]);
+    expect(drafts).toMatchObject([
+      { title: "Read chapter 4", due: TODAY },
+      { title: "Draw a plant cell", due: "2026-12-30" },
+    ]);
+    expect((await list(phone)).todos).toHaveLength(1);
+
+    const picked = drafts.slice(1).map(({ id }) => ({ id, due: "2026-12-29" }));
+    expect((await saveAll(phone, picked)).status).toBe(200);
+    // A second tap, even after the day has passed.
+    now = new Date("2026-12-30T06:00:00Z");
+    expect((await saveAll(phone, picked)).status).toBe(200);
+    const saved = (await list(phone)).todos.map(({ title, due }) => `${title} ${due}`);
+    expect(saved).toEqual([`Clean the room ${TODAY}`, "Draw a plant cell 2026-12-29"]);
+    expect(await coins(phone)).toEqual([]);
+  });
+
+  test("days outside the allowed ones move to the nearest", async () => {
+    const phone = await signIn();
+    const todo = { title: "A", proof: "Photograph it.", currency: "mind" } as const;
+    found = {
+      todos: [
+        { ...todo, due: "2026-11-01" },
+        { ...todo, due: "2027-06-01" },
+      ],
+    };
+    const { drafts } = await readIt(phone);
+    expect(drafts.map(({ due }) => due)).toEqual([TODAY, "2027-01-24"]);
+  });
+
+  test("saves all or none, and nothing of someone else", async () => {
+    const phone = await signIn();
+    const stranger = await signIn("stranger");
+    const { drafts } = await readIt(phone);
+    const [first, second] = drafts;
+    if (!first || !second) {
+      throw new Error("no drafts");
+    }
+    expect((await saveAll(stranger, [{ id: first.id, due: TODAY }])).status).toBe(404);
+    const late = [
+      { id: first.id, due: TODAY },
+      { id: second.id, due: "2026-12-24" },
+    ];
+    expect((await saveAll(phone, late)).status).toBe(422);
+    expect((await list(phone)).todos).toEqual([]);
+  });
+
+  test("only the first pages of a long PDF are read", async () => {
+    const phone = await signIn();
+    expect((await readIt(phone, await pdfOf(DOCUMENT_PAGES))).pagesRead).toBeNull();
+    expect((await readIt(phone, await pdfOf(DOCUMENT_PAGES + 5))).pagesRead).toBe(DOCUMENT_PAGES);
+    const pages = await Promise.all(
+      sent.map(async ({ file }) => (await PDFDocument.load(file)).getPageCount()),
+    );
+    expect(pages).toEqual([DOCUMENT_PAGES, DOCUMENT_PAGES]);
+  });
+
+  test("a file that is no document costs nothing", async () => {
+    const phone = await signIn();
+    const fake = new TextEncoder().encode("%PDF-1.7 but nothing else");
+    const word = new Uint8Array([0x50, 0x4b, 3, 4]);
+    expect(await (await upload(phone, fake)).json()).toEqual({ error: "unreadable" });
+    expect(await (await upload(phone, word)).json()).toEqual({ error: "not_a_document" });
+    const large = { method: "POST", headers: phone.headers, body: new Uint8Array(DOCUMENT_BYTES + 1) };
+    expect((await app.request("/todos/document", large)).status).toBe(413);
+    expect(sent).toEqual([]);
+    expect(await db.select().from(dailyUsage)).toEqual([]);
+  });
+
+  test("an empty page, no tasks, a broken AI and the daily limit are all told apart", async () => {
+    const phone = await signIn();
+    text = "";
+    expect(await (await upload(phone, JPEG)).json()).toEqual({ error: "unreadable" });
+    text = "A poem.";
+    found = { refusal: "There is nothing to do in this." };
+    const refused = await upload(phone, JPEG);
+    expect(refused.status).toBe(422);
+    expect(await refused.json()).toEqual({ error: "refused", reason: "There is nothing to do in this." });
+    found = new Error("down");
+    expect((await upload(phone, JPEG)).status).toBe(503);
+    await db.update(dailyUsage).set({ used: DAILY_LIMITS.document });
+    expect((await upload(phone, JPEG)).status).toBe(429);
+  });
+
+  test("one bad to-do from the AI does not lose the others", () => {
+    const good = { title: "Read", proof: "Photograph your notes.", currency: "mind", due: "" };
+    expect(readTodos({ refusal: "", todos: [{ ...good, currency: "charisma" }, good] })).toEqual({
+      todos: [{ title: "Read", proof: "Photograph your notes.", currency: "mind", due: null }],
+    });
+    expect(() => readTodos({ refusal: "", todos: [] })).toThrow();
+  });
 });

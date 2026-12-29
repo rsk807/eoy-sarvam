@@ -31,6 +31,7 @@ export const DAILY_LIMITS = {
   translation: 20,
   todo: 30,
   photo: 20,
+  document: 5,
   /** Times that AI reads what someone did in a gym session. */
   workout: 10,
   speech: 40,
@@ -44,6 +45,10 @@ export const TODO_CURRENCIES = ["mind", "health", "strength"] as const;
 /** More can be finished in a day, for no coins. */
 export const TODOS_PAID_DAILY = 4;
 export const TODO_MAX_DAYS = 30;
+/** How much of a document is read, and how many to-dos it can become. */
+export const DOCUMENT_PAGES = 10;
+export const DOCUMENT_TODOS = 8;
+export const DOCUMENT_BYTES = 10 * 1024 * 1024;
 /** What a gym session pays, once a day. */
 export const GYM_REWARD = 4;
 /** From the start until the photo arrives. */
