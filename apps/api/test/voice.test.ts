@@ -50,7 +50,13 @@ test("a refused connection never carries the key", async () => {
   expect(Bun.inspect(problem)).not.toContain(KEY);
 });
 
-const request = { words: "clean the room", language: "en-IN" as const, today: "2026-12-25", others: [] };
+const request = {
+  words: "clean the room",
+  language: "en-IN" as const,
+  today: "2026-12-25",
+  clock: "11:30",
+  others: [],
+};
 const reply = (content: string) =>
   Response.json({
     id: "1",

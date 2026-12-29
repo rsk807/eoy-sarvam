@@ -98,6 +98,23 @@ export const todoTime = (due: string, minutes: number) => {
   return new Date(year, month - 1, day, 0, minutes).getTime();
 };
 
+/** When to remind of a new to-do. Later in the evening when it is due today and the usual time has passed. */
+export const newTodoTime = (due: string, now: number, quiet: QuietHours) => {
+  const later = Math.ceil((minutesOf(new Date(now)) + HOUR) / 30) * 30;
+  const fits = later < DAY && !isQuiet(later, quiet) && todoTime(due, later) > now;
+  return todoTime(due, TODOS_AT) <= now && fits ? later : TODOS_AT;
+};
+
+/** From HH:MM, as the API writes a time of day. */
+export const minutesFrom = (time: string) => {
+  const [hours = 0, minutes = 0] = time.split(":").map(Number);
+  return hours * HOUR + minutes;
+};
+
+/** As HH:MM, for the API. */
+export const clockOf = (minutes: number) =>
+  [Math.floor(minutes / HOUR), minutes % HOUR].map((part) => String(part).padStart(2, "0")).join(":");
+
 /** The time of day they picked for a to-do, by its id. */
 export type TodoTimes = Record<string, number>;
 

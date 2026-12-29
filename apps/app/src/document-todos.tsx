@@ -18,7 +18,7 @@ import { messageOf, useReward } from "@/me";
 import { MotionView, Pop, Rise } from "@/motion";
 import { useLanguage, useSettings } from "@/settings";
 import { dueText, pickDue, useSaveTodos } from "@/todos";
-import type { Draft, Found, Todos } from "@/todos";
+import type { Found, Todos } from "@/todos";
 import { Button, ErrorText, Icon } from "@/ui";
 
 const CAT_WIDTH = 150;
@@ -110,7 +110,7 @@ function FoundRow({
   onToggle,
   onDue,
 }: {
-  draft: Draft;
+  draft: Found["drafts"][number];
   due: string;
   todos: Todos;
   picked: boolean;
