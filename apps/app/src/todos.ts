@@ -37,11 +37,16 @@ export const dueText = (due: string, today: string, t: TFunction, language: Lang
   return t(days < 0 ? "todos.wasDue" : "todos.dueOn", { date: shortDate(due, language) });
 };
 
-type Words = { words: string; draftId: string | undefined };
+type Words = {
+  words: string;
+  draftId: string | undefined;
+  /** When the reminder comes so far, as HH:MM. */
+  time: string;
+};
 
-const writeTodo = async ({ words, draftId, language }: Words & { language: Language }) => {
+const writeTodo = async ({ words, draftId, time, language }: Words & { language: Language }) => {
   const response = draftId
-    ? await api.todos[":id"].change.$post({ param: { id: draftId }, json: { words, language } }, SLOW)
+    ? await api.todos[":id"].change.$post({ param: { id: draftId }, json: { words, language, time } }, SLOW)
     : await api.todos.drafts.$post({ json: { words, language } }, SLOW);
   if (response.status === 200) {
     return response.json();

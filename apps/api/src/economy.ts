@@ -105,6 +105,15 @@ const indiaDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
 /** The date in India, as YYYY-MM-DD. */
 export const dayOf = (date: Date) => indiaDay.format(date);
 
+const indiaTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Kolkata",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+/** The time in India, as HH:MM on the 24 hour clock. */
+export const timeOf = (date: Date) => indiaTime.format(date);
+
 /** Midnight in India, at the start of that day. */
 export const dayStartOf = (date: Date) => new Date(`${dayOf(date)}T00:00:00+05:30`);
 

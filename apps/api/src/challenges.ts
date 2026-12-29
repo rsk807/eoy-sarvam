@@ -3,7 +3,14 @@ import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
 import { getRewardMultiplier } from "./agent";
 import type { Database } from "./db";
 import { friendChallenges, friends, ledger, unlocks, users } from "./db/schema";
-import { CHALLENGES_DAILY, CHALLENGES_PAID_DAILY, CHALLENGE_REWARD, LAST_SECONDS, dayOf } from "./economy";
+import {
+  CHALLENGES_DAILY,
+  CHALLENGES_PAID_DAILY,
+  CHALLENGE_REWARD,
+  LAST_SECONDS,
+  dayOf,
+  timeOf,
+} from "./economy";
 import type { TODO_CURRENCIES } from "./economy";
 import { ENGLISH } from "./languages";
 import type { Live } from "./live";
@@ -114,7 +121,7 @@ export const createChallenges = (db: Database, ai: Ai | undefined, live: Live) =
 
   const writeTask = async (userId: string, words: string, now: Date) => {
     const written = await withinLimit(db, userId, "todo", now, () =>
-      requireAi().writeTodo({ words, today: dayOf(now), others: [], language: ENGLISH }),
+      requireAi().writeTodo({ words, today: dayOf(now), clock: timeOf(now), others: [], language: ENGLISH }),
     );
     if (written === "limit") {
       return failed({ error: "ai_limit" } as const);

@@ -1,6 +1,17 @@
 import { expect, test } from "bun:test";
 
-import { ALL_ON, NIGHT, NO_TIMER, isQuiet, isQuietNow, planReminders, streakTime } from "@/reminders";
+import {
+  ALL_ON,
+  NIGHT,
+  NO_TIMER,
+  clockOf,
+  isQuiet,
+  isQuietNow,
+  minutesFrom,
+  newTodoTime,
+  planReminders,
+  streakTime,
+} from "@/reminders";
 
 const HOUR = 60;
 const TODAY = "2026-12-26";
@@ -221,4 +232,24 @@ test.each([
 
 test("switching water off also stops the water timer", () => {
   expect(times("water", { timer: timer(30, "07:00"), switches: { ...ALL_ON, water: false } })).toEqual([]);
+});
+
+test.each([
+  ["12-26", "10:00", "17:00"],
+  ["12-26", "17:00", "18:00"],
+  ["12-26", "18:10", "19:30"],
+  // An hour before quiet hours it is too late.
+  ["12-26", "21:30", "17:00"],
+  ["12-26", "23:30", "17:00"],
+  ["12-27", "20:00", "17:00"],
+])("a new to-do due on %s, written at %s, reminds at %s", (due, written, time) => {
+  expect(clockOf(newTodoTime(`2026-${due}`, at(written), NIGHT))).toBe(time);
+});
+
+test("a time of day survives the way to the API and back", () => {
+  expect(["00:00", "07:05", "23:59"].map((time) => clockOf(minutesFrom(time)))).toEqual([
+    "00:00",
+    "07:05",
+    "23:59",
+  ]);
 });

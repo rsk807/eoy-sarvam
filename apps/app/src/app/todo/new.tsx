@@ -9,6 +9,7 @@ import { CoinPill } from "@/coins";
 import { Composer } from "@/composer";
 import { TYPE, useGoBack } from "@/design";
 import { messageOf, useReward } from "@/me";
+import { TODOS_AT, clockOf, minutesFrom, newTodoTime } from "@/reminders";
 import { useLanguage, useSettings } from "@/settings";
 import { SheetScreen } from "@/sheet";
 import { TodoReminder } from "@/todo-reminder";
@@ -36,8 +37,7 @@ function DraftCard({
   draft: Draft;
   due: string;
   todos: Todos;
-  /** Undefined until they pick a time. */
-  remindAt: number | undefined;
+  remindAt: number;
   onDue: (due: string) => void;
   onRemindAt: (minutes: number) => void;
 }) {
@@ -84,8 +84,11 @@ export default function NewTodoScreen() {
   const save = useSaveTodo();
   const [draft, setDraft] = useState<Draft>();
   const [due, setDue] = useState("");
-  const [remindAt, setRemindAt] = useState<number>();
-  const setTodoTime = useSettings((settings) => settings.setTodoTime);
+  /** The time they said or picked. */
+  const [picked, setPicked] = useState<number>();
+  const [openedAt] = useState(Date.now);
+  const { quietHours, setTodoTime } = useSettings();
+  const remindAt = picked ?? newTodoTime(due, openedAt, quietHours);
   const [text, setText] = useState("");
   const problem = write.error ?? save.error;
   const changing = !write.isPending && text.trim() !== "";
@@ -106,7 +109,7 @@ export default function NewTodoScreen() {
           todos={todos}
           remindAt={remindAt}
           onDue={setDue}
-          onRemindAt={setRemindAt}
+          onRemindAt={setPicked}
         />
       ) : null}
       <Composer
@@ -117,11 +120,14 @@ export default function NewTodoScreen() {
         onSend={(words) => {
           save.reset();
           write.mutate(
-            { words, draftId: draft?.id },
+            { words, draftId: draft?.id, time: clockOf(remindAt) },
             {
               onSuccess: (written) => {
                 // A date they picked stays, unless the AI was asked for another one.
-                setDue((picked) => (draft && written.due === draft.due ? picked : written.due));
+                setDue((chosen) => (draft && written.due === draft.due ? chosen : written.due));
+                if (written.time) {
+                  setPicked(minutesFrom(written.time));
+                }
                 setDraft(written);
                 setText("");
               },
@@ -141,7 +147,7 @@ export default function NewTodoScreen() {
               { id: draft.id, due },
               {
                 onSuccess: () => {
-                  if (remindAt !== undefined) {
+                  if (remindAt !== TODOS_AT) {
                     setTodoTime(draft.id, remindAt);
                   }
                   router.dismissTo("/tasks");
