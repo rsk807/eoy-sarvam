@@ -47,6 +47,15 @@ export function SpeechBubble({
           </Rise>
         ))}
       </View>
+      {/* The row of words is rounded down at times, and then its last word would wrap out of the bubble. */}
+      <Text
+        aria-hidden
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.3}
+        className={`h-0 pr-1 font-headline opacity-0 ${words}`}
+      >
+        {`${text} `}
+      </Text>
       {footer}
     </View>
   );
