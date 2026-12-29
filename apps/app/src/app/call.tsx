@@ -63,8 +63,8 @@ function Page({ onBack, children, footer }: { onBack: () => void; children: Reac
 
 function Avatar({ name }: { name: string }) {
   return (
-    <View className="h-16 w-16 items-center justify-center rounded-full bg-charisma-soft">
-      <Text allowFontScaling={false} className={`text-charisma ${TYPE.headline}`}>
+    <View className="h-16 w-16 items-center justify-center rounded-full bg-sand">
+      <Text allowFontScaling={false} className={`text-ink ${TYPE.headline}`}>
         {initialOf(name)}
       </Text>
     </View>
@@ -86,7 +86,7 @@ function PersonCard({
     <View className={`flex-1 items-center gap-3 p-3 pt-4 ${CARD}`}>
       <Avatar name={person.name} />
       <View className="items-center">
-        <Text numberOfLines={1} className={`text-ink ${TYPE.title}`}>
+        <Text numberOfLines={2} className={`text-center text-ink ${TYPE.title}`}>
           {person.name}
         </Text>
         {longest ? (
@@ -104,10 +104,10 @@ function PersonCard({
         accessibilityRole="button"
         accessibilityLabel={t("calls.callNamed", { name: person.name })}
         onPress={onCall}
-        className="mt-auto min-h-[48px] w-full flex-row items-center justify-center gap-2 rounded-full bg-charisma-soft px-3 active:opacity-70"
+        className="mt-auto min-h-[48px] w-full flex-row items-center justify-center gap-2 rounded-full bg-ink px-3 active:opacity-80"
       >
-        <Icon name="call" size={18} />
-        <Text className={`text-charisma ${TYPE.labelLarge}`}>{t("calls.call")}</Text>
+        <Icon name="phone" size={16} color="on-ink" />
+        <Text className={`text-on-ink ${TYPE.labelLarge}`}>{t("calls.call")}</Text>
       </Pressable>
     </View>
   );
@@ -132,7 +132,7 @@ function ChangeCard({ onPress }: { onPress: () => void }) {
 function Note({ icon, title, text }: { icon: IconName; title: string; text: string }) {
   return (
     <>
-      <Icon name={icon} color="charisma" />
+      <Icon name={icon} color="ink-soft" />
       <View className="flex-1">
         <Text className={`text-ink ${TYPE.title}`}>{title}</Text>
         <Text className={`text-ink-soft ${TYPE.note}`}>{text}</Text>
@@ -195,7 +195,7 @@ function People({
             </Pressable>
           )}
           <View className={`flex-row items-center gap-4 px-5 py-3 ${CARD}`}>
-            <Note icon="call" title={t("calls.normalCall")} text={t("calls.noWhatsApp")} />
+            <Note icon="phone" title={t("calls.normalCall")} text={t("calls.noWhatsApp")} />
           </View>
         </>
       }
@@ -239,8 +239,8 @@ function People({
 function Reason({ icon, title, text }: { icon: IconName; title: string; text: string }) {
   return (
     <View className="flex-row items-center gap-4 border-t border-line py-4">
-      <View className="h-12 w-12 items-center justify-center rounded-2xl bg-charisma-soft">
-        <Icon name={icon} color="charisma" />
+      <View className="h-12 w-12 items-center justify-center rounded-2xl bg-sand">
+        <Icon name={icon} color="ink" />
       </View>
       <View className="flex-1">
         <Text className={`text-ink ${TYPE.title}`}>{title}</Text>
@@ -307,7 +307,7 @@ function Allow({
     >
       <View className="flex-1 justify-center gap-8">
         <View className="items-center gap-3">
-          <View className="mb-3 h-24 w-24 items-center justify-center rounded-[28px] bg-charisma-soft">
+          <View className="mb-3 h-24 w-24 items-center justify-center rounded-[28px] bg-sand">
             <Icon name="call" size={44} />
           </View>
           <Text

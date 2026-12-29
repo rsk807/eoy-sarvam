@@ -20,8 +20,8 @@ function Picked({ person }: { person: FamilyMember }) {
   const tag = tagOf(person);
   return (
     <Pop className="w-16 items-center gap-1">
-      <View className="h-14 w-14 items-center justify-center rounded-full bg-charisma-soft">
-        <Text allowFontScaling={false} className="font-headline text-[22px] leading-7 text-charisma">
+      <View className="h-14 w-14 items-center justify-center rounded-full bg-sand">
+        <Text allowFontScaling={false} className="font-headline text-[22px] leading-7 text-ink">
           {initialOf(name)}
         </Text>
       </View>
