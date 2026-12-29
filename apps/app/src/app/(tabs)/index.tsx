@@ -65,7 +65,6 @@ function Header({ me }: { me: Me }) {
         <CatFace size={44} />
       </Pressable>
       <Pressable
-        ref={useStop("agent")}
         accessibilityRole="button"
         accessibilityHint={t("home.agentHint")}
         disabled={me.recap === null}
@@ -108,7 +107,7 @@ function Clock({ me, onTooSmall }: { me: Me; onTooSmall: () => void }) {
   const { width } = useWindowDimensions();
   const [size, setSize] = useState(0);
   return (
-    <View ref={useStop("clock")} className="shrink items-center">
+    <View className="shrink items-center">
       <Text accessibilityRole="header" className="font-note text-[16px] leading-6 text-ink">
         {weekdayText(me.today, language)} {Number(me.today.slice(8))}
       </Text>
@@ -156,7 +155,7 @@ function Week({ today, activeDays }: Pick<Me, "today" | "activeDays">) {
     new Date(start + index * DAY_MS).toISOString().slice(0, 10),
   );
   return (
-    <View ref={useStop("streak")} className="flex-row justify-center gap-1.5">
+    <View className="flex-row justify-center gap-1.5">
       {days.map((day, index) => {
         const active = activeDays.includes(day);
         const { circle, number } = dayLook(day, today, active);
@@ -391,7 +390,6 @@ function TodosCard() {
   const empty = todos.data?.todos.every(({ doneOn }) => doneOn) ?? false;
   return (
     <Pressable
-      ref={useStop("todos")}
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${note}`}
       onPress={() => router.navigate(empty ? "/todo/new" : "/tasks")}

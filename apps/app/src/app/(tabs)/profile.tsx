@@ -31,7 +31,6 @@ import type { Appearance } from "@/settings";
 import { SwitchRow } from "@/switch-row";
 import { TabPage } from "@/tab-bar";
 import { DAY_MS, clockText, useEverySecond } from "@/time";
-import { TourStop, useStop } from "@/tour-stops";
 import { useTries } from "@/tries";
 import { Button, COINS, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
@@ -229,7 +228,7 @@ function BlockedApps() {
           </Pressable>
         </View>
       ) : null}
-      <View ref={useStop("apps")} className={CARD}>
+      <View className={CARD}>
         <View className="flex-row px-4 pt-3.5">
           {missing ? (
             <RowText title={t("profile.appsToBlock")} />
@@ -592,30 +591,16 @@ export default function ProfileScreen() {
       <MeGate>
         {(me) => (
           <>
-            <TourStop stop="flame">
-              <Streak me={me} />
-            </TourStop>
-            <TourStop stop="coins">
-              <Coins balances={me.balances} />
-            </TourStop>
+            <Streak me={me} />
+            <Coins balances={me.balances} />
             <WeekRow />
             <BlockedApps />
-            <TourStop stop="body">
-              <BodyRow />
-            </TourStop>
-            <TourStop stop="bedtime">
-              <Bedtime />
-            </TourStop>
-            <TourStop stop="reminders">
-              <NotificationsRow />
-            </TourStop>
-            <TourStop stop="laptops">
-              <Laptops me={me} />
-            </TourStop>
+            <BodyRow />
+            <Bedtime />
+            <NotificationsRow />
+            <Laptops me={me} />
             <HowItWorksRow />
-            <TourStop stop="look">
-              <LanguageRow />
-            </TourStop>
+            <LanguageRow />
             <Look />
             <Backgrounds />
             <Button title={t("profile.signOut")} kind="quiet" onPress={confirmSignOut} />
