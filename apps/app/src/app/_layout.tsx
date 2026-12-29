@@ -26,6 +26,7 @@ import { Ask } from "@/ask";
 import { syncBlocker, syncWords } from "@/blocker";
 import { sendCalls } from "@/claims";
 import { useColor } from "@/colors";
+import { Cover } from "@/cover";
 import { Live } from "@/live";
 import { syncApps } from "@/locked-apps";
 import { recoverUnlock } from "@/me";
@@ -162,6 +163,7 @@ export default function RootLayout() {
                 <Stack.Screen name="setup/pair" />
               </Stack.Protected>
             </Stack>
+            {signedIn && onboarded ? <Cover /> : null}
             {signedIn && onboarded ? <Live /> : null}
             <Reminders active={signedIn && onboarded} />
             <Widget active={signedIn} />
