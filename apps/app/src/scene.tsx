@@ -129,7 +129,12 @@ export function SceneArt({
     return null;
   }
   return (
-    <Canvas opaque style={{ ...size, transform: [{ scale: 1 / DETAIL }], transformOrigin: "top left" }}>
+    // Android draws an opaque canvas on a layer of its own. That is faster for a whole screen, but a small one
+    // would ignore the round corners around it and stay visible on other screens.
+    <Canvas
+      opaque={!still}
+      style={{ ...size, transform: [{ scale: 1 / DETAIL }], transformOrigin: "top left" }}
+    >
       <Fill>
         <Shader source={effectOf(name)} uniforms={uniforms}>
           {picture ? (
