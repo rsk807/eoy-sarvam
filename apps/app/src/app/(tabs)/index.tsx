@@ -108,7 +108,7 @@ function Clock({ me, onTooSmall }: { me: Me; onTooSmall: () => void }) {
   const { width } = useWindowDimensions();
   const [size, setSize] = useState(0);
   return (
-    <View ref={useStop("clock")} className="shrink items-center">
+    <View className="shrink items-center">
       <Text accessibilityRole="header" className="font-note text-[16px] leading-6 text-ink">
         {weekdayText(me.today, language)} {Number(me.today.slice(8))}
       </Text>
@@ -156,7 +156,7 @@ function Week({ today, activeDays }: Pick<Me, "today" | "activeDays">) {
     new Date(start + index * DAY_MS).toISOString().slice(0, 10),
   );
   return (
-    <View ref={useStop("streak")} className="flex-row justify-center gap-1.5">
+    <View className="flex-row justify-center gap-1.5">
       {days.map((day, index) => {
         const active = activeDays.includes(day);
         const { circle, number } = dayLook(day, today, active);
@@ -269,19 +269,16 @@ function Pager({ suggestions, start }: { suggestions: Array<Suggestion>; start: 
 function NextUp() {
   const { suggestion: week, isWaiting } = useWeekSuggestion();
   const book = useSuggestion();
-  const stop = useStop("next");
   if (!book || isWaiting) {
     return <View style={{ height: ART.height }} />;
   }
   return (
     <Rise order={3}>
-      <View ref={stop}>
-        {week ? (
-          <Pager suggestions={[book, week]} start={week.isNew ? 1 : 0} />
-        ) : (
-          <SuggestionRow suggestion={book} />
-        )}
-      </View>
+      {week ? (
+        <Pager suggestions={[book, week]} start={week.isNew ? 1 : 0} />
+      ) : (
+        <SuggestionRow suggestion={book} />
+      )}
     </Rise>
   );
 }
@@ -326,7 +323,6 @@ function WaterCard({ glasses }: { glasses: number }) {
     );
   return (
     <Pressable
-      ref={useStop("water")}
       accessible={false}
       onPress={open}
       className={`flex-1 gap-2 overflow-hidden p-3 active:opacity-70 ${CARD}`}
@@ -391,7 +387,6 @@ function TodosCard() {
   const empty = todos.data?.todos.every(({ doneOn }) => doneOn) ?? false;
   return (
     <Pressable
-      ref={useStop("todos")}
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${note}`}
       onPress={() => router.navigate(empty ? "/todo/new" : "/tasks")}

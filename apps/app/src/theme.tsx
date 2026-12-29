@@ -16,23 +16,43 @@ useSettings.subscribe(({ appearance }, before) => {
   }
 });
 
+/** Enough for the first frame of a new window, and over before the app has finished opening. */
+const REPAINT_MS = 200;
+
 /** Before the screens, so a screen that needs other icons can ask for them and win. */
 export function SystemBars() {
   const icons = useUniwind().theme === "dark" ? "light" : "dark";
-  // Android can recreate the window while the app is away, and its icons then go back to dark.
+  // Android draws a new window with dark icons, and with white behind the three navigation buttons. It makes one when
+  // the app starts, and sometimes when it comes back.
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    // The bar is painted again only when its style is not the one of the last frame.
+    const paintBar = () => {
+      NavigationBar.setStyle(Uniwind.currentTheme === "dark" ? "dark" : "light");
+      timer = setTimeout(
+        () => NavigationBar.setStyle(Uniwind.currentTheme === "dark" ? "light" : "dark"),
+        REPAINT_MS,
+      );
+    };
+    // After the bar below has set its own style.
+    timer = setTimeout(paintBar, REPAINT_MS);
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") {
         // Changing the stack applies the icons again, whichever screen decides them.
         NativeStatusBar.popStackEntry(NativeStatusBar.pushStackEntry({}));
+        clearTimeout(timer);
+        paintBar();
       }
     });
-    return () => subscription.remove();
+    return () => {
+      subscription.remove();
+      clearTimeout(timer);
+    };
   }, []);
   return (
     <>
       <StatusBar style={icons} />
-      <NavigationBar style="auto" />
+      <NavigationBar style={icons} />
     </>
   );
 }

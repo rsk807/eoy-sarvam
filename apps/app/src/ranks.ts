@@ -11,7 +11,7 @@ const fetchRanks = async (by: "score" | "streak" | "week") => {
   return response.json();
 };
 export type Board = Parameters<typeof fetchRanks>[0];
-export type Ranks = Awaited<ReturnType<typeof fetchRanks>>;
+type Ranks = Awaited<ReturnType<typeof fetchRanks>>;
 export type Player = Ranks["players"][number];
 export type You = NonNullable<Ranks["you"]>;
 
