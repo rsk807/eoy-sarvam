@@ -12,6 +12,7 @@ import {
 
 import { useAppLock } from "@/app-lock";
 import { PHASE_MS, phaseAt, useBreathing } from "@/breath";
+import { useCover } from "@/cover";
 import { TYPE } from "@/design";
 import { timeText } from "@/i18n/format";
 import { MotionView } from "@/motion";
@@ -83,6 +84,7 @@ export const useBreath = (counts: boolean) => {
   const bedtimeMode = useSettings((settings) => settings.bedtimeMode);
   const splash = useSplash((state) => state.shown);
   const locked = useAppLock((state) => !state.open);
+  const cover = useCover(({ state }) => state !== "off");
   const screenReader = useScreenReader();
   const phase = usePhase();
   const away = useAway();
@@ -102,7 +104,7 @@ export const useBreath = (counts: boolean) => {
     }
   }, [unseen, newest]);
 
-  const covered = splash || locked;
+  const covered = splash || locked || cover;
   useEffect(() => {
     if (waiting && !covered) {
       useBreathing.getState().begin(bedtimeMode);
