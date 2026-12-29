@@ -22,6 +22,7 @@ import { useEffect } from "react";
 import { AppState } from "react-native";
 import { z } from "zod";
 
+import { EASY_MINUTES } from "@/easy-minutes";
 import { REMINDER_KINDS, isQuiet, minutesOf } from "@/reminders";
 import type { QuietHours, Reminder, ReminderPlan } from "@/reminders";
 import { useSession } from "@/session";
@@ -85,6 +86,12 @@ const contentOf = (reminder: Reminder, t: TFunction) => {
       };
     case "todos": {
       const [first, ...others] = reminder.todos;
+      if (first && reminder.again) {
+        return {
+          title: t("reminders.againTitle", { title: first.title }),
+          body: t("reminders.againText", { minutes: EASY_MINUTES }),
+        };
+      }
       return first && others.length === 0
         ? { title: t("reminders.todoTitle", { title: first.title }), body: t("reminders.todoText") }
         : {

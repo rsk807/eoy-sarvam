@@ -42,6 +42,7 @@ const ai: Ai = {
   writeQuiz: unused,
   listen: unused,
   writeTodo: unused,
+  unstick: unused,
   nameWorkout: async (request) => {
     asked.push(request);
     return orThrow(written);

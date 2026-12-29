@@ -71,6 +71,13 @@
       "when": 1798436231583,
       "tag": "0009_kind_dazzler",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798516743321,
+      "tag": "0010_stiff_praxagora",
+      "breakpoints": true
     }
   ]
 }

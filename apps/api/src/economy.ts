@@ -44,6 +44,10 @@ export const TODO_CURRENCIES = ["mind", "health", "strength"] as const;
 /** More can be finished in a day, for no coins. */
 export const TODOS_PAID_DAILY = 4;
 export const TODO_MAX_DAYS = 30;
+/** Why someone does not start a to-do, when AI can help, and how many minutes it asks them to try. */
+export const STUCK_MINUTES = { too_big: 5, confusing: 3 } as const;
+export const STUCK_REASONS = ["too_big", "confusing"] as const satisfies Array<keyof typeof STUCK_MINUTES>;
+export type StuckReason = (typeof STUCK_REASONS)[number];
 /** What a gym session pays, once a day. */
 export const GYM_REWARD = 4;
 /** From the start until the photo arrives. */

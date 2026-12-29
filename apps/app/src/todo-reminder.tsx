@@ -13,6 +13,7 @@ export function TodoReminder({
   due,
   minutes = TODOS_AT,
   isNew = false,
+  label,
   onPick,
 }: {
   /** The day it is due, as YYYY-MM-DD. */
@@ -20,6 +21,8 @@ export function TodoReminder({
   minutes: number | undefined;
   /** For a to-do that is not saved yet. */
   isNew?: boolean;
+  /** Instead of "Remind me at". */
+  label?: string;
   onPick: (minutes: number) => void;
 }) {
   const { t } = useTranslation();
@@ -28,6 +31,7 @@ export function TodoReminder({
   const [now] = useState(Date.now);
   // The reminder of a saved one has most likely come already.
   const [saved] = useState(isNew ? undefined : minutes);
+  const title = label ?? t("todos.remindAt");
   const time = minutesText(minutes, language);
   const problem = !reminders.todos
     ? t("todos.remindOff")
@@ -40,12 +44,12 @@ export function TodoReminder({
     <View className="gap-1">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${t("todos.remindAt")}, ${time}`}
+        accessibilityLabel={`${title}, ${time}`}
         onPress={() => pickTime(minutes, onPick)}
         className="min-h-12 flex-row items-center gap-2 active:opacity-70"
       >
         <Icon name="bell" size={18} />
-        <Text className={`flex-1 text-ink-soft ${TYPE.note}`}>{t("todos.remindAt")}</Text>
+        <Text className={`flex-1 text-ink-soft ${TYPE.note}`}>{title}</Text>
         <Text className={`text-mind ${TYPE.label}`}>{time}</Text>
       </Pressable>
       {problem ? <Text className={`text-strength ${TYPE.note}`}>{problem}</Text> : null}

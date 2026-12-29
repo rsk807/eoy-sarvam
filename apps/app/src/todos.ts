@@ -8,7 +8,7 @@ import { api } from "@/api";
 import { shortDate } from "@/i18n/format";
 import type { Language } from "@/languages";
 import { FriendlyError } from "@/me";
-import { useLanguage } from "@/settings";
+import { useLanguage, useSettings } from "@/settings";
 
 /** The server may ask a second AI model when the first one fails. */
 const SLOW: { init: RequestInit & { timeout: number } } = { init: { timeout: 30_000 } };
@@ -18,7 +18,9 @@ const fetchTodos = async () => {
   if (response.status !== 200) {
     throw new Error(`/todos: ${response.status}`);
   }
-  return response.json();
+  const list = await response.json();
+  useSettings.getState().keepTodos(list.todos.filter(({ doneOn }) => doneOn === null).map(({ id }) => id));
+  return list;
 };
 export type Todos = Awaited<ReturnType<typeof fetchTodos>>;
 export type Todo = Todos["todos"][number];
@@ -107,6 +109,75 @@ export const useDeleteTodo = () => {
       if (!response.ok && response.status !== 404) {
         throw new Error(`/todos/delete: ${response.status}`);
       }
+    },
+    onSettled: refresh,
+  });
+};
+
+/** What AI can help with. */
+export type StuckReason = "too_big" | "confusing";
+
+/** One small step into a to-do. It asks only once there is a reason, and the answer stays the same. */
+export const useHint = (id: string, reason: StuckReason | undefined) => {
+  const language = useLanguage();
+  const refresh = useRefreshTodos();
+  return useQuery({
+    queryKey: ["unstick", id, reason, language],
+    enabled: reason !== undefined,
+    // Whoever is stuck can start without it, so nothing asks again behind their back.
+    staleTime: Infinity,
+    retry: false,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      if (!reason) {
+        throw new Error("There is nothing to help with");
+      }
+      const response = await api.todos[":id"].unstick.$post(
+        { param: { id }, json: { reason, language } },
+        SLOW,
+      );
+      if (response.status === 200) {
+        return response.json();
+      }
+      if (response.status === 429) {
+        throw new FriendlyError((t) => t("errors.todoLimit"));
+      }
+      if (response.status === 503) {
+        throw new FriendlyError((t) => t("errors.aiDown"));
+      }
+      if (response.status === 404 || response.status === 409) {
+        // Deleted or finished somewhere else.
+        refresh();
+        throw new FriendlyError((t) => t("errors.todoGone"));
+      }
+      throw new Error(`/todos/unstick: ${response.status}`);
+    },
+  });
+};
+
+/** From then on the photo only has to show the small step. */
+export const useShrinkTodo = (id: string) => {
+  const client = useQueryClient();
+  const refresh = useRefreshTodos();
+  const language = useLanguage();
+  return useMutation({
+    mutationFn: async () => {
+      const response = await api.todos[":id"].shrink.$post({ param: { id }, json: { language } });
+      if (response.status === 200) {
+        return response.json();
+      }
+      if (response.status === 404) {
+        throw new FriendlyError((t) => t("errors.todoGone"));
+      }
+      throw new Error(`/todos/shrink: ${response.status}`);
+    },
+    onSuccess: ({ proof }) => {
+      client.setQueryData<Todos>(
+        ["todos"],
+        (list) =>
+          list && { ...list, todos: list.todos.map((todo) => (todo.id === id ? { ...todo, proof } : todo)) },
+      );
     },
     onSettled: refresh,
   });

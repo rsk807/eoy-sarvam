@@ -36,7 +36,12 @@ export const TIMER_LIMITS = { min: 15, max: 240 };
 export type Reminder = { id: string; at: number } & (
   | { kind: "streak"; streak: number }
   | { kind: "water"; glasses: number; left: number; timed: boolean }
-  | { kind: "todos"; todos: Array<Pick<Todo, "id" | "title">> }
+  | {
+      kind: "todos";
+      todos: Array<Pick<Todo, "id" | "title">>;
+      /** They asked for it when they could not start. */
+      again?: true;
+    }
 );
 
 const wrap = (minutes: number) => ((minutes % DAY) + DAY) % DAY;
@@ -66,6 +71,10 @@ const timeOn = (now: number, days: number, minutes: number) => {
   const today = new Date(now);
   return new Date(today.getFullYear(), today.getMonth(), today.getDate() + days, 0, minutes).getTime();
 };
+
+/** The next time that the clock shows this time of day. */
+export const nextTime = (now: number, minutes: number) =>
+  timeOn(now, minutes > minutesOf(new Date(now)) ? 0 : 1, minutes);
 
 const fixedWaterTimes = (now: number, lastGlassAt: number) =>
   Array.from({ length: WATER_DAYS }, (_day, day) =>
@@ -112,6 +121,8 @@ type Known = {
   switches: ReminderSwitches;
   timer: WaterTimer;
   todoTimes: TodoTimes;
+  /** One more reminder for a to-do, by its id and in milliseconds. */
+  todoNudges: Record<string, number>;
   quiet: QuietHours;
 };
 
@@ -127,6 +138,7 @@ export const planReminders = ({
   lastGlassAt = 0,
   switches,
   todoTimes,
+  todoNudges,
   timer,
   quiet,
 }: Known) => {
@@ -164,6 +176,16 @@ export const planReminders = ({
       if (!doneOn && planned && soon(at) && !isQuiet(minutes, quiet)) {
         const key = `todos-${date}-${minutes}`;
         due.set(key, { at, todos: [...(due.get(key)?.todos ?? []), { id, title }] });
+      }
+      const again = todoNudges[id];
+      if (!doneOn && again !== undefined && soon(again) && !isQuiet(minutesOf(new Date(again)), quiet)) {
+        reminders.push({
+          id: `todo-again-${id}`,
+          kind: "todos",
+          at: again,
+          todos: [{ id, title }],
+          again: true,
+        });
       }
     }
     reminders.push(...[...due].map(([id, together]) => ({ id, kind: "todos" as const, ...together })));

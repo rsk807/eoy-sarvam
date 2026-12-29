@@ -1,6 +1,15 @@
 import { expect, test } from "bun:test";
 
-import { ALL_ON, NIGHT, NO_TIMER, isQuiet, isQuietNow, planReminders, streakTime } from "@/reminders";
+import {
+  ALL_ON,
+  NIGHT,
+  NO_TIMER,
+  isQuiet,
+  isQuietNow,
+  nextTime,
+  planReminders,
+  streakTime,
+} from "@/reminders";
 
 const HOUR = 60;
 const TODAY = "2026-12-26";
@@ -28,6 +37,7 @@ const plan = (known: Partial<Known> = {}) =>
     switches: ALL_ON,
     timer: NO_TIMER,
     todoTimes: {},
+    todoNudges: {},
     quiet: NIGHT,
     ...known,
   });
@@ -221,4 +231,29 @@ test.each([
 
 test("switching water off also stops the water timer", () => {
   expect(times("water", { timer: timer(30, "07:00"), switches: { ...ALL_ON, water: false } })).toEqual([]);
+});
+
+test("one more reminder comes when they asked for it, also for a late to-do", () => {
+  const late = todo("late", "2026-12-20");
+  const nudge = (time: string, known: Partial<Known> = {}) =>
+    only("todos", { todos: [late], todoNudges: { late: at(time) }, ...known });
+  expect(nudge("15:00")).toEqual([
+    {
+      id: "todo-again-late",
+      kind: "todos",
+      at: at("15:00"),
+      todos: [{ id: "late", title: "late" }],
+      again: true,
+    },
+  ]);
+  expect(nudge("06:30")).toEqual([]);
+  expect(nudge("23:30")).toEqual([]);
+  expect(nudge("15:00", { todos: [todo("late", "2026-12-20", TODAY)] })).toEqual([]);
+  expect(nudge("15:00", { switches: { ...ALL_ON, todos: false } })).toEqual([]);
+});
+
+test("a time that has passed today means tomorrow", () => {
+  expect(nextTime(at("16:20"), 17 * HOUR)).toBe(at("17:00"));
+  expect(nextTime(at("16:20"), 16 * HOUR + 20)).toBe(at("16:20", "2026-12-27"));
+  expect(nextTime(at("16:20"), 9 * HOUR)).toBe(at("09:00", "2026-12-27"));
 });

@@ -8,6 +8,7 @@ import { useBlockedApp, useFocusClock } from "@/blocked-app";
 import { BreakOver } from "@/break-over";
 import { BreathCircle, useBreath } from "@/breath-circle";
 import { ChaiStall } from "@/chai-stall";
+import { CheckInView, useCheckIn } from "@/check-in-view";
 import { TYPE } from "@/design";
 import { nthText } from "@/i18n/format";
 import { messageOf, useEmergencyPass, useMe } from "@/me";
@@ -104,7 +105,8 @@ export default function BlockedScreen() {
   const expired = reason === "expired";
   const heldBreak = useSettings((settings) => settings.heldBreak);
   // A friend's challenge has its own screen, and a break that ran out is not a try.
-  const { breathing, phase, hidden, breathed } = useBreath(!expired && !heldBreak);
+  const { breathing, phase, hidden, breathed, screenReader } = useBreath(!expired && !heldBreak);
+  const checkIn = useCheckIn();
   const { target } = useBlockedApp();
 
   useEffect(() => {
@@ -132,9 +134,18 @@ export default function BlockedScreen() {
     );
   }
 
+  // Only after a breath. On a screen that just opened, a fade keeps the layout from before the insets are known.
+  const entering = breathed ? APPEAR : undefined;
+  if (checkIn) {
+    return (
+      <MotionView key="check-in" entering={entering} className="flex-1">
+        <CheckInView checkIn={checkIn} canBreathe={screenReader === false} onLeave={leave} />
+      </MotionView>
+    );
+  }
+
   return (
-    // Only after a breath. On a screen that just opened, a fade keeps the layout from before the insets are known.
-    <MotionView entering={breathed ? APPEAR : undefined} className="flex-1">
+    <MotionView key="chai" entering={entering} className="flex-1">
       <ChaiStall
         onLeave={leave}
         closed={{

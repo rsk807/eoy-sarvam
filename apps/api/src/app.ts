@@ -26,6 +26,7 @@ import {
   CURRENCIES,
   MATHS_LEVELS,
   MATHS_PROBLEMS,
+  STUCK_REASONS,
   WATER_DAILY_CAP,
   WATER_WAIT_SECONDS,
   WORKING_MULTIPLIER,
@@ -98,6 +99,8 @@ const inLanguage = z.object({ language: z.enum(LANGUAGES).default(ENGLISH) });
 const todoId = z.object({ id: z.uuid() });
 const todoWords = inLanguage.extend({ words: z.string().trim().min(1).max(500) });
 
+const stuckOn = inLanguage.extend({ reason: z.enum(STUCK_REASONS) });
+
 const sessionId = z.object({ id: z.uuid() });
 
 const bookId = z.object({ id: z.coerce.number().int().positive().max(99_999_999) });
@@ -107,6 +110,7 @@ const TODO_STATUS = {
   not_saved: 409,
   already_saved: 409,
   already_done: 409,
+  no_step: 409,
   bad_due: 422,
   refused: 422,
   daily_limit: 429,
@@ -542,6 +546,41 @@ export const createApp = (
             clock(),
           );
           return error ? c.json({ error }, TODO_STATUS[error]) : c.json({ ok: true } as const, 200);
+        },
+      )
+
+      .post(
+        "/todos/:id/unstick",
+        phone,
+        zValidator("param", todoId),
+        zValidator("json", stuckOn),
+        async (c) => {
+          const result = await todos
+            .unstick(c.get("user").id, c.req.valid("param").id, c.req.valid("json"), clock())
+            .catch(reportAiError);
+          if (!result) {
+            return c.json({ error: "ai_unavailable" } as const, 503);
+          }
+          return result.ok
+            ? c.json(result.hint, 200)
+            : c.json(result.problem, TODO_STATUS[result.problem.error]);
+        },
+      )
+
+      .post(
+        "/todos/:id/shrink",
+        phone,
+        zValidator("param", todoId),
+        zValidator("json", inLanguage),
+        async (c) => {
+          const result = await todos.shrink(
+            c.get("user").id,
+            c.req.valid("param").id,
+            c.req.valid("json").language,
+          );
+          return result.ok
+            ? c.json({ proof: result.proof }, 200)
+            : c.json(result.problem, TODO_STATUS[result.problem.error]);
         },
       )
 
