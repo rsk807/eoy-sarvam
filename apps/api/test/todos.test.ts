@@ -10,11 +10,18 @@ import type { AppType } from "../src/app";
 import { createApp } from "../src/app";
 import { BilledError } from "../src/billed-error";
 import { createBookshelf } from "../src/bookshelf";
-import { dailyUsage, ledger, sessions, todos, users } from "../src/db/schema";
+import { dailyUsage, ledger, sessions, todoHints, todos, users } from "../src/db/schema";
 import type { Document } from "../src/documents";
 import { DAILY_LIMITS, DOCUMENT_BYTES, DOCUMENT_PAGES, TODOS_PAID_DAILY, addDays } from "../src/economy";
 import type { Ai } from "../src/sarvam";
-import type { DocumentRequest, DocumentTodo, TodoRequest, TodoText } from "../src/todo-ai";
+import type {
+  DocumentRequest,
+  DocumentTodo,
+  Hint,
+  StuckRequest,
+  TodoRequest,
+  TodoText,
+} from "../src/todo-ai";
 import { readTodos } from "../src/todo-ai";
 import { hashToken } from "../src/tokens";
 import { createBookSource } from "./book-source";
@@ -35,6 +42,8 @@ let found: { todos: Array<DocumentTodo> } | { refusal: string } | Error;
 let verdict: { done: boolean; reason: string } | Error;
 let photosChecked: number;
 let reasonIn: string | undefined;
+let stuckOn: Array<StuckRequest>;
+let hint: Hint | Error;
 
 const orThrow = <Value>(value: Value | Error) => {
   if (value instanceof Error) {
@@ -59,6 +68,11 @@ const ai: Ai = {
   writeTodo: async (request) => {
     asked.push(request);
     return orThrow(answer);
+  },
+  unstick: async (request) => {
+    stuckOn.push(request);
+    await Bun.sleep(5);
+    return orThrow(hint);
   },
   checkPhoto: async (_todo, _jpeg, language) => {
     reasonIn = language;
@@ -96,6 +110,8 @@ beforeEach(async () => {
   verdict = { done: true, reason: "The room looks tidy." };
   photosChecked = 0;
   reasonIn = undefined;
+  stuckOn = [];
+  hint = { step: "Clear one chair and photograph it.", note: "One chair is enough for now." };
   app = createApp(db, {
     passkeyDomain: "localhost",
     bookshelf: createBookshelf(db, createBookSource()),
@@ -476,6 +492,164 @@ test("the AI answers in the language of the app, and in English to apps that sen
     body: JSON.stringify({ words: "clean the room", language: "fr-FR" }),
   });
   expect(unknown.status).toBe(400);
+});
+
+const usedToday = async () => (await db.select().from(dailyUsage)).map(({ used }) => used);
+const proofOf = async (phone: Phone, id: string) =>
+  (await list(phone)).todos.find((todo) => todo.id === id)?.proof;
+
+describe("stuck", () => {
+  type Reason = StuckRequest["reason"];
+  type InLanguage = StuckRequest["language"];
+  const unstick = (phone: Phone, id: string, reason: Reason = "too_big", language: InLanguage = "en-IN") =>
+    api()[":id"].unstick.$post({ param: { id }, json: { reason, language } }, phone);
+  const shrink = (phone: Phone, id: string, language: InLanguage = "en-IN") =>
+    api()[":id"].shrink.$post({ param: { id }, json: { language } }, phone);
+
+  test("AI gets the to-do and gives one step, and nothing about the to-do changes", async () => {
+    const phone = await signIn();
+    const id = await add(phone);
+    const before = await db.select().from(todos);
+    const tooBig = await unstick(phone, id);
+    expect(tooBig.status).toBe(200);
+    expect(await tooBig.json()).toEqual({
+      step: "Clear one chair and photograph it.",
+      note: "One chair is enough for now.",
+      minutes: 5,
+      canShrink: true,
+    });
+    expect(await (await unstick(phone, id, "confusing")).json()).toMatchObject({
+      minutes: 3,
+      canShrink: false,
+    });
+    expect(stuckOn[0]).toEqual({
+      title: "Clean the room",
+      proof: "Clean the room and take a photo of the tidy space.",
+      reason: "too_big",
+      language: "en-IN",
+    });
+    expect(await db.select().from(todos)).toEqual(before);
+    expect(await coins(phone)).toEqual([]);
+  });
+
+  test("the same question is only paid for once, and each reason and language has its own answer", async () => {
+    const phone = await signIn();
+    const id = await add(phone);
+    await db.delete(dailyUsage);
+    const first = await (await unstick(phone, id)).json();
+    hint = { step: "Something else.", note: "Another one." };
+    expect(await (await unstick(phone, id)).json()).toEqual(first);
+    expect(stuckOn).toHaveLength(1);
+    await unstick(phone, id, "too_big", "hi-IN");
+    await unstick(phone, id, "confusing");
+    expect(stuckOn.map(({ reason, language }) => `${reason} ${language}`)).toEqual([
+      "too_big en-IN",
+      "too_big hi-IN",
+      "confusing en-IN",
+    ]);
+    expect(await usedToday()).toEqual([3]);
+  });
+
+  test("two taps at the same moment ask AI once", async () => {
+    const phone = await signIn();
+    const id = await add(phone);
+    await db.delete(dailyUsage);
+    const [first, second] = await Promise.all([unstick(phone, id), unstick(phone, id)]);
+    expect([first.status, second.status]).toEqual([200, 200]);
+    expect(await first.json()).toEqual(await second.json());
+    expect(stuckOn).toHaveLength(1);
+    expect(await usedToday()).toEqual([1]);
+  });
+
+  test("it stops at the daily limit, but a saved answer still comes", async () => {
+    const phone = await signIn();
+    const id = await add(phone);
+    await unstick(phone, id);
+    await db.delete(dailyUsage);
+    await use(phone, "todo");
+    expect((await unstick(phone, id)).status).toBe(200);
+    expect((await unstick(phone, id, "confusing")).status).toBe(429);
+    expect(stuckOn).toHaveLength(1);
+  });
+
+  test("a failed answer is not saved, and only counts when it was billed", async () => {
+    const phone = await signIn();
+    const id = await add(phone);
+    await db.delete(dailyUsage);
+    hint = new Error("down");
+    expect((await unstick(phone, id)).status).toBe(503);
+    expect(await usedToday()).toEqual([0]);
+    hint = new BilledError("No usable answer");
+    expect((await unstick(phone, id)).status).toBe(503);
+    expect(await usedToday()).toEqual([1]);
+    expect(await db.select().from(todoHints)).toEqual([]);
+    hint = { step: "Clear one chair.", note: "Easy." };
+    expect((await unstick(phone, id)).status).toBe(200);
+  });
+
+  test("a to-do that is deleted while AI writes is gone", async () => {
+    const phone = await signIn();
+    const id = await add(phone);
+    const waiting = unstick(phone, id);
+    while (stuckOn.length === 0) {
+      await Bun.sleep(1);
+    }
+    await api()[":id"].$delete({ param: { id } }, phone);
+    expect((await waiting).status).toBe(404);
+  });
+
+  test("only the owner gets help, and only with a saved to-do that is not done", async () => {
+    const [owner, other] = [await signIn(), await signIn("someone_else")];
+    const done = await add(owner);
+    await prove(owner, done);
+    const open = await add(owner);
+    await unstick(owner, open);
+    const { id: unsaved } = await draft(owner);
+    for (const ask of [unstick, shrink]) {
+      const foreign = await ask(other, open);
+      expect(foreign.status).toBe(404);
+      const early = await ask(owner, unsaved);
+      expect(early.status).toBe(409);
+      expect(await early.json()).toEqual({ error: "not_saved" });
+      const late = await ask(owner, done);
+      expect(late.status).toBe(409);
+      expect(await late.json()).toEqual({ error: "already_done" });
+    }
+    expect(stuckOn).toHaveLength(1);
+    expect(await proofOf(owner, open)).toBe("Clean the room and take a photo of the tidy space.");
+  });
+
+  test("shrinking changes only what the photo shows, and a late to-do stays late", async () => {
+    const phone = await signIn();
+    const id = await add(phone);
+    now = new Date("2026-12-27T06:00:00Z");
+    expect((await shrink(phone, id)).status).toBe(409);
+    await unstick(phone, id);
+    const [before] = await db.select().from(todos);
+    expect(await (await shrink(phone, id)).json()).toEqual({ proof: "Clear one chair and photograph it." });
+    const [after] = await db.select().from(todos);
+    expect(String(after?.proof)).toBe("Clear one chair and photograph it.");
+    const others = (todo: typeof before) => ({ ...todo, proof: "" });
+    expect(others(after)).toEqual(others(before));
+    expect(await coins(phone)).toEqual([]);
+    expect(await (await prove(phone, id)).json()).toEqual({ done: true, earned: 1 });
+    expect(photosChecked).toBe(1);
+  });
+
+  test("it gets smaller only once, also in another language", async () => {
+    const phone = await signIn();
+    const id = await add(phone);
+    await unstick(phone, id);
+    hint = { step: "एक कपड़ा उठाओ और फोटो लो।", note: "बस इतना।" };
+    await unstick(phone, id, "too_big", "hi-IN");
+    const answers = await Promise.all([shrink(phone, id), shrink(phone, id, "hi-IN"), shrink(phone, id)]);
+    expect(answers.map(({ status }) => status)).toEqual([200, 200, 200]);
+    const proof = await proofOf(phone, id);
+    for (const answered of answers) {
+      expect(await answered.json()).toEqual({ proof: String(proof) });
+    }
+    expect(await (await unstick(phone, id)).json()).toMatchObject({ canShrink: false });
+  });
 });
 
 const pdfOf = async (pages: number) => {

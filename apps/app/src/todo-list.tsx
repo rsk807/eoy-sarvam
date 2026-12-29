@@ -8,9 +8,11 @@ import { minutesText } from "@/clock-time";
 import { CoinPill } from "@/coins";
 import { useColor } from "@/colors";
 import { CARD, TYPE } from "@/design";
+import { EASY_MINUTES } from "@/easy-minutes";
 import { Emoji } from "@/emoji";
 import { messageOf, useReward } from "@/me";
 import { QueryGate } from "@/me-gate";
+import { isStuck } from "@/put-off";
 import { SectionTitle } from "@/section-title";
 import { Segmented } from "@/segmented";
 import { useLanguage, useSettings } from "@/settings";
@@ -37,6 +39,11 @@ function TodoCard({ todo, today }: { todo: Todo; today: string }) {
   const ring = useColor(COINS[currency].color);
   const late = !doneOn && due < today;
   const remindAt = useSettings((settings) => settings.todoTimes[id]);
+  const stuck = isStuck(
+    todo,
+    today,
+    useSettings((settings) => settings.todoDeferrals[id]),
+  );
   const note = doneOn
     ? t(doneOn === today ? "todos.doneToday" : "todos.done")
     : dueText(due, today, t, language);
@@ -62,6 +69,14 @@ function TodoCard({ todo, today }: { todo: Todo; today: string }) {
           {late ? t("todos.late", { due: note }) : note}
           {!doneOn && !late && remindAt !== undefined ? ` · ${minutesText(remindAt, language)}` : null}
         </Text>
+        {stuck ? (
+          <View className="flex-row items-center gap-1.5 pt-1">
+            <Icon name="hourglass" size={14} color="ink-soft" />
+            <Text className={`flex-1 text-ink-soft ${TYPE.note}`}>
+              {t("pause.startShort", { minutes: EASY_MINUTES })}
+            </Text>
+          </View>
+        ) : null}
       </View>
     </Pressable>
   );

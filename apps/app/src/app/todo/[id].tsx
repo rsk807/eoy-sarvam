@@ -1,19 +1,24 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
 import { ask } from "@/ask";
+import { useBackTo } from "@/back";
 import { CoinPill } from "@/coins";
 import { BackButton, RoundButton, TYPE, useGoBack } from "@/design";
-import { useReward } from "@/me";
+import { messageOf, useReward } from "@/me";
 import { QueryGate } from "@/me-gate";
 import { AcceptedPill, PhotoCheck } from "@/photo-check";
+import { isStuck } from "@/put-off";
 import { ScenePage } from "@/scene";
 import { useLanguage, useSettings } from "@/settings";
+import { StuckView } from "@/stuck-view";
+import type { Stuck } from "@/stuck-view";
 import { TodoReminder } from "@/todo-reminder";
 import { dueText, useCheckPhoto, useDeleteTodo, useTodos } from "@/todos";
 import type { Todo } from "@/todos";
-import { Button, COINS, Icon, SafeArea } from "@/ui";
+import { Button, COINS, ErrorText, Icon, SafeArea, SmallButton } from "@/ui";
 
 function Finished({ todo, earned }: { todo: Todo; earned: number }) {
   const { t } = useTranslation();
@@ -39,14 +44,20 @@ function Finished({ todo, earned }: { todo: Todo; earned: number }) {
   );
 }
 
-function Prove({ todo, today }: { todo: Todo; today: string }) {
+function Prove({ todo, today, asksWhy }: { todo: Todo; today: string; asksWhy: boolean }) {
   const { t } = useTranslation();
   const reward = useReward();
   const goBack = useGoBack();
   const language = useLanguage();
   const check = useCheckPhoto(todo.id);
   const remove = useDeleteTodo();
-  const { todoTimes, setTodoTime } = useSettings();
+  const { todoTimes, setTodoTime, todoDeferrals, putOffTodo } = useSettings();
+  // Undefined while the camera shows.
+  const [stuck, setStuck] = useState<Stuck | undefined>(() =>
+    todo.doneOn === null && (asksWhy || isStuck(todo, today, todoDeferrals[todo.id])) ? {} : undefined,
+  );
+  const toReasons = stuck?.reason ? () => setStuck(stuck.timer ? { reason: stuck.reason } : {}) : undefined;
+  useBackTo(toReasons);
   const confirmDelete = () =>
     ask({
       title: t("todos.deleteTitle"),
@@ -65,7 +76,7 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
     <SafeArea className="flex-1 bg-canvas">
       <View className="flex-row items-center justify-between px-5 py-3">
         <View className="w-12">
-          <BackButton onPress={goBack} />
+          <BackButton onPress={toReasons ?? goBack} />
         </View>
         <Text accessibilityRole="header" className={`text-ink ${TYPE.title}`}>
           {t("todos.prove")}
@@ -81,15 +92,50 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
         <Text className={`${late ? "text-strength" : "text-ink-soft"} ${TYPE.note}`}>
           {late ? t("todos.late", { due }) : due}
         </Text>
-        {late || todo.doneOn ? null : (
+        {late || todo.doneOn || stuck ? null : (
           <TodoReminder
             due={todo.due}
             minutes={todoTimes[todo.id]}
             onPick={(minutes) => setTodoTime(todo.id, minutes)}
           />
         )}
+        {todo.doneOn || stuck?.reason ? null : (
+          <View className="flex-row flex-wrap gap-2 pt-1">
+            {stuck ? null : (
+              <SmallButton
+                title={t("pause.stuck")}
+                outline
+                busy={check.isPending}
+                onPress={() => {
+                  check.reset();
+                  setStuck({});
+                }}
+              />
+            )}
+            <SmallButton
+              title={t("calls.notNow")}
+              outline
+              busy={check.isPending}
+              onPress={() => {
+                putOffTodo(todo.id);
+                goBack();
+              }}
+            />
+          </View>
+        )}
       </View>
-      <PhotoCheck check={check} problem={remove.error} />
+      {stuck ? (
+        <>
+          <StuckView todo={todo} stuck={stuck} onChange={setStuck} onPhoto={() => setStuck(undefined)} />
+          {remove.error ? (
+            <View className="px-5 pb-4">
+              <ErrorText>{messageOf(remove.error, t)}</ErrorText>
+            </View>
+          ) : null}
+        </>
+      ) : (
+        <PhotoCheck check={check} problem={remove.error} />
+      )}
     </SafeArea>
   );
 }
@@ -97,7 +143,7 @@ function Prove({ todo, today }: { todo: Todo; today: string }) {
 export default function ProveTodoScreen() {
   const { t } = useTranslation();
   const goBack = useGoBack();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, stuck } = useLocalSearchParams<{ id: string; stuck?: string }>();
   const todos = useTodos();
   return (
     <View className="flex-1 bg-canvas">
@@ -105,7 +151,7 @@ export default function ProveTodoScreen() {
         {(data) => {
           const todo = data.todos.find((item) => item.id === id);
           return todo ? (
-            <Prove todo={todo} today={data.today} />
+            <Prove todo={todo} today={data.today} asksWhy={stuck !== undefined} />
           ) : (
             <View className="flex-1 items-center justify-center gap-4 px-6">
               <Text className={`text-center text-ink ${TYPE.body}`}>{t("errors.todoGone")}</Text>
