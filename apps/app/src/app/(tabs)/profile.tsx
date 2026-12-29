@@ -12,6 +12,7 @@ import { AppIcon } from "@/app-logos";
 import { ask } from "@/ask";
 import { getSecondsLeft, readPermissions, requestPermission, stopBlocker } from "@/blocker";
 import { BEDTIME } from "@/breath";
+import { CatHead } from "@/cat";
 import { CARD, TYPE } from "@/design";
 import { hourText, weekdayLetter, weekdayText } from "@/i18n/format";
 import { AppLanguageSheet } from "@/language-sheet";
@@ -488,6 +489,24 @@ function HowItWorksRow() {
   );
 }
 
+function AboutRow() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.navigate("/about")}
+      className={`active:opacity-70 ${CARD}`}
+    >
+      <Row first>
+        <CatHead size={28} />
+        <RowText title={t("about.title")} note={t("about.rowNote")} />
+        <Icon name="arrow-right" color="ink-soft" />
+      </Row>
+    </Pressable>
+  );
+}
+
 function LanguageRow() {
   const { t } = useTranslation();
   const language = useLanguage();
@@ -600,6 +619,7 @@ export default function ProfileScreen() {
             <NotificationsRow />
             <Laptops me={me} />
             <HowItWorksRow />
+            <AboutRow />
             <LanguageRow />
             <Look />
             <Backgrounds />
