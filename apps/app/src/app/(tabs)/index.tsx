@@ -65,6 +65,7 @@ function Header({ me }: { me: Me }) {
         <CatFace size={44} />
       </Pressable>
       <Pressable
+        ref={useStop("agent")}
         accessibilityRole="button"
         accessibilityHint={t("home.agentHint")}
         disabled={me.recap === null}
@@ -268,19 +269,16 @@ function Pager({ suggestions, start }: { suggestions: Array<Suggestion>; start: 
 function NextUp() {
   const { suggestion: week, isWaiting } = useWeekSuggestion();
   const book = useSuggestion();
-  const stop = useStop("next");
   if (!book || isWaiting) {
     return <View style={{ height: ART.height }} />;
   }
   return (
     <Rise order={3}>
-      <View ref={stop}>
-        {week ? (
-          <Pager suggestions={[book, week]} start={week.isNew ? 1 : 0} />
-        ) : (
-          <SuggestionRow suggestion={book} />
-        )}
-      </View>
+      {week ? (
+        <Pager suggestions={[book, week]} start={week.isNew ? 1 : 0} />
+      ) : (
+        <SuggestionRow suggestion={book} />
+      )}
     </Rise>
   );
 }
@@ -325,7 +323,6 @@ function WaterCard({ glasses }: { glasses: number }) {
     );
   return (
     <Pressable
-      ref={useStop("water")}
       accessible={false}
       onPress={open}
       className={`flex-1 gap-2 overflow-hidden p-3 active:opacity-70 ${CARD}`}

@@ -157,13 +157,11 @@ export const en = {
     around: "Show me around",
   },
   tour: {
-    home: "This is Home. The numbers are mine, not yours.",
-    water: "Every glass lifts the water, and pays {{points}} {{coin}}.",
-    next: "This is always the next easy way to earn.",
-    plus: "Gym, maths, family, to-dos. Everything that pays is in here.",
+    plus: "Earn coins here: gym, maths, family, to-dos.",
+    chai: "Spend them here. A chai opens your apps for a few minutes.",
+    agent: "While your AI agent works, everything pays double.",
     friends: "Friends can dare you to end a break, if you let them.",
-    done: "That's it. Yours starts at zero.",
-    hint: "Tap to go on",
+    next: "Next",
     todo: "Water the plants",
   },
   setup: {
@@ -244,7 +242,6 @@ export const en = {
     waterADay: "{{liters}} L of water a day",
     drinkWater: "Drink water to earn {{coin}}",
     noLaptop: "No laptop yet. Pair one in Profile",
-    openDashboard: "Go to dashboard",
   },
   home: {
     agentIdle: "Your agent is idle",
