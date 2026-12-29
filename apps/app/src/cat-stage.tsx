@@ -9,7 +9,7 @@ import { SpeechBubble } from "@/speech-bubble";
 import { Icon } from "@/ui";
 import type { IconName } from "@/ui";
 
-/** On a small screen the cat makes room for the answers. */
+/** On a small screen the cat makes room for the answers, and leaves when it would be smaller than this. */
 const SMALLEST = 72;
 const LARGEST_PART = 0.2;
 
@@ -32,12 +32,12 @@ export function CatStage({
   children: ReactNode;
 }) {
   const { height } = useWindowDimensions();
-  const tall = Math.max(SMALLEST, Math.min(height * LARGEST_PART, height - room));
+  const tall = Math.min(height * LARGEST_PART, height - room);
   return (
     <View>
-      <View className="items-center gap-4">
+      <View className={`items-center gap-4 ${tall < SMALLEST ? "pb-4" : ""}`}>
         <SpeechBubble>{words}</SpeechBubble>
-        <Cat width={tall / CAT_RATIO} hops={hops} {...pose} />
+        {tall < SMALLEST ? null : <Cat width={tall / CAT_RATIO} hops={hops} {...pose} />}
       </View>
       <View className={`overflow-hidden ${CARD}`}>
         <Pop key={view}>{children}</Pop>
