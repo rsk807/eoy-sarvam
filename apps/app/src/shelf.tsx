@@ -7,8 +7,6 @@ import { TYPE } from "@/design";
 import { EASE, MotionView } from "@/motion";
 import { Sticker } from "@/sticker";
 import type { StickerName } from "@/sticker-art";
-import type { Stop } from "@/tour-steps";
-import { useStop } from "@/tour-stops";
 
 const THING = 72;
 /** From the top of a row to the board that its things stand on. */
@@ -62,20 +60,16 @@ export function Thing({
   name,
   title,
   pay,
-  stop,
   onPress,
 }: {
   order: number;
   name: StickerName;
   title: string;
   pay?: ReactNode;
-  /** What the tour calls it. */
-  stop: Stop;
   onPress: () => void;
 }) {
   return (
     <Pressable
-      ref={useStop(stop)}
       accessibilityRole="button"
       onPress={onPress}
       className="flex-1 items-center px-1 active:opacity-70"

@@ -24,6 +24,8 @@ import {
   CALL_REWARD,
   CHALLENGE_REWARD,
   CURRENCIES,
+  DOCUMENT_BYTES,
+  DOCUMENT_TODOS,
   MATHS_LEVELS,
   MATHS_PROBLEMS,
   WATER_DAILY_CAP,
@@ -79,10 +81,17 @@ import {
 } from "./wallet";
 import { getWeek } from "./week";
 
-/** A photo is the only large thing a phone sends. */
+/** Photos and documents are the only large things a phone sends. */
 const PHOTO_PATH = /^\/(todos|challenges|gym)\/[^/]+\/photo$/;
 const limitText = bodyLimit({ maxSize: 64 * 1024 });
 const limitPhoto = bodyLimit({ maxSize: 2 * 1024 * 1024 });
+const limitDocument = bodyLimit({ maxSize: DOCUMENT_BYTES });
+const limitBody = (path: string) => {
+  if (path === "/todos/document") {
+    return limitDocument;
+  }
+  return PHOTO_PATH.test(path) ? limitPhoto : limitText;
+};
 
 const PAIRING_CODE_MS = 10 * 60_000;
 
@@ -97,6 +106,12 @@ const pairingCode = z.string().regex(/^\d{6}$/);
 const inLanguage = z.object({ language: z.enum(LANGUAGES).default(ENGLISH) });
 
 const todoId = z.object({ id: z.uuid() });
+const todoPicks = z.object({
+  todos: z
+    .array(todoId.extend({ due: z.iso.date() }))
+    .min(1)
+    .max(DOCUMENT_TODOS),
+});
 const todoWords = inLanguage.extend({ words: z.string().trim().min(1).max(500) });
 
 const sessionId = z.object({ id: z.uuid() });
@@ -110,6 +125,9 @@ const TODO_STATUS = {
   already_done: 409,
   bad_due: 422,
   refused: 422,
+  not_a_document: 422,
+  unreadable: 422,
+  locked: 422,
   daily_limit: 429,
 } as const;
 
@@ -215,7 +233,7 @@ export const createApp = (
   // Keep routes chained: the mobile app gets its types from this value.
   return (
     new Hono()
-      .use((c, next) => (PHOTO_PATH.test(c.req.path) ? limitPhoto : limitText)(c, next))
+      .use((c, next) => limitBody(c.req.path)(c, next))
 
       .get("/health", (c) => c.json({ ok: true }))
 
@@ -512,6 +530,25 @@ export const createApp = (
           : c.json(result.problem, TODO_STATUS[result.problem.error]);
       })
 
+      .post("/todos/document", phone, zValidator("query", inLanguage), async (c) => {
+        const receivedAt = clock();
+        const file = Buffer.from(await c.req.arrayBuffer());
+        const result = await todos
+          .readDocument(c.get("user").id, file, c.req.valid("query").language, receivedAt)
+          .catch(reportAiError);
+        if (!result) {
+          return c.json({ error: "ai_unavailable" } as const, 503);
+        }
+        return result.ok
+          ? c.json(result.found, 200)
+          : c.json(result.problem, TODO_STATUS[result.problem.error]);
+      })
+
+      .post("/todos/save", phone, zValidator("json", todoPicks), async (c) => {
+        const error = await todos.save(c.get("user").id, c.req.valid("json").todos, clock());
+        return error ? c.json({ error }, TODO_STATUS[error]) : c.json({ ok: true } as const, 200);
+      })
+
       .post(
         "/todos/:id/change",
         phone,
@@ -536,12 +573,8 @@ export const createApp = (
         zValidator("param", todoId),
         zValidator("json", z.object({ due: z.iso.date() })),
         async (c) => {
-          const error = await todos.save(
-            c.get("user").id,
-            c.req.valid("param").id,
-            c.req.valid("json").due,
-            clock(),
-          );
+          const picked = [{ id: c.req.valid("param").id, due: c.req.valid("json").due }];
+          const error = await todos.save(c.get("user").id, picked, clock());
           return error ? c.json({ error }, TODO_STATUS[error]) : c.json({ ok: true } as const, 200);
         },
       )

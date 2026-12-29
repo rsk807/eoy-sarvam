@@ -7,7 +7,6 @@ import { TYPE } from "@/design";
 import { TabPage } from "@/tab-bar";
 import { TodoList } from "@/todo-list";
 import { useTodos } from "@/todos";
-import { TourStop } from "@/tour-stops";
 
 export default function TasksScreen() {
   const { t } = useTranslation();
@@ -21,9 +20,7 @@ export default function TasksScreen() {
       <Text accessibilityRole="header" className={`text-ink ${TYPE.headlineLarge}`}>
         {t("tabs.tasks")}
       </Text>
-      <TourStop stop="daily">
-        <DailyTasks query={daily} />
-      </TourStop>
+      <DailyTasks query={daily} />
       <TodoList query={todos} />
     </TabPage>
   );

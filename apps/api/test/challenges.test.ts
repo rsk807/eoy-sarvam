@@ -56,6 +56,8 @@ const ai: Ai = {
   writeQuiz: unused,
   listen: unused,
   nameWorkout: unused,
+  writeTodos: unused,
+  readDocument: unused,
   writeTodo: async () => {
     whileWriting();
     return written;

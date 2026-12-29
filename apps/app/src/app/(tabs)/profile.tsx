@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useIsFocused, useRouter } from "expo-router";
 import type { TFunction } from "i18next";
-import LottieView from "lottie-react-native";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,6 +11,7 @@ import { AppIcon } from "@/app-logos";
 import { ask } from "@/ask";
 import { getSecondsLeft, readPermissions, requestPermission, stopBlocker } from "@/blocker";
 import { BEDTIME } from "@/breath";
+import { CatHead } from "@/cat";
 import { CARD, TYPE } from "@/design";
 import { hourText, weekdayLetter, weekdayText } from "@/i18n/format";
 import { AppLanguageSheet } from "@/language-sheet";
@@ -28,16 +28,14 @@ import { SceneArt } from "@/scene";
 import { Segmented } from "@/segmented";
 import { BACKGROUNDS, useLanguage, useSettings } from "@/settings";
 import type { Appearance } from "@/settings";
+import { StreakFire } from "@/streak-fire";
 import { SwitchRow } from "@/switch-row";
 import { TabPage } from "@/tab-bar";
 import { DAY_MS, clockText, useEverySecond } from "@/time";
-import { TourStop, useStop } from "@/tour-stops";
 import { useTries } from "@/tries";
 import { Button, COINS, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
 import { useWeek } from "@/week";
-
-import streakFire from "../../../assets/streak-fire.json";
 
 const FLAME_SIZE = 236;
 /** Wide enough for a name such as Instagram. */
@@ -134,7 +132,7 @@ function Streak({ me }: { me: Me }) {
       <View className="h-[196px] justify-center">
         <View className="absolute -right-9 top-[-24px]" pointerEvents="none">
           {lit ? (
-            <LottieView source={streakFire} autoPlay loop style={{ width: FLAME_SIZE, height: FLAME_SIZE }} />
+            <StreakFire style={{ width: FLAME_SIZE, height: FLAME_SIZE }} />
           ) : (
             <View className="items-center justify-center" style={{ width: FLAME_SIZE, height: FLAME_SIZE }}>
               <Icon name="flame" size={132} color="line-deep" />
@@ -229,7 +227,7 @@ function BlockedApps() {
           </Pressable>
         </View>
       ) : null}
-      <View ref={useStop("apps")} className={CARD}>
+      <View className={CARD}>
         <View className="flex-row px-4 pt-3.5">
           {missing ? (
             <RowText title={t("profile.appsToBlock")} />
@@ -489,6 +487,24 @@ function HowItWorksRow() {
   );
 }
 
+function AboutRow() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.navigate("/about")}
+      className={`active:opacity-70 ${CARD}`}
+    >
+      <Row first>
+        <CatHead size={28} />
+        <RowText title={t("about.title")} note={t("about.rowNote")} />
+        <Icon name="arrow-right" color="ink-soft" />
+      </Row>
+    </Pressable>
+  );
+}
+
 function LanguageRow() {
   const { t } = useTranslation();
   const language = useLanguage();
@@ -592,30 +608,17 @@ export default function ProfileScreen() {
       <MeGate>
         {(me) => (
           <>
-            <TourStop stop="flame">
-              <Streak me={me} />
-            </TourStop>
-            <TourStop stop="coins">
-              <Coins balances={me.balances} />
-            </TourStop>
+            <Streak me={me} />
+            <Coins balances={me.balances} />
             <WeekRow />
             <BlockedApps />
-            <TourStop stop="body">
-              <BodyRow />
-            </TourStop>
-            <TourStop stop="bedtime">
-              <Bedtime />
-            </TourStop>
-            <TourStop stop="reminders">
-              <NotificationsRow />
-            </TourStop>
-            <TourStop stop="laptops">
-              <Laptops me={me} />
-            </TourStop>
+            <BodyRow />
+            <Bedtime />
+            <NotificationsRow />
+            <Laptops me={me} />
             <HowItWorksRow />
-            <TourStop stop="look">
-              <LanguageRow />
-            </TourStop>
+            <AboutRow />
+            <LanguageRow />
             <Look />
             <Backgrounds />
             <Button title={t("profile.signOut")} kind="quiet" onPress={confirmSignOut} />

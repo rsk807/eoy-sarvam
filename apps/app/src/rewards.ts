@@ -10,17 +10,6 @@ export const TODO_REWARD = 2;
 /** Everything pays this many times as much while the agent works. */
 export const WORKING_MULTIPLIER = 2;
 export const BREAK_EXAMPLE = { minutes: 5, health: 2, mind: 2 };
-/** For a to-do that is finished after its day. */
-export const TODO_LATE_REWARD = 1;
-/** How many of each pay in a day. */
-export const TODOS_DAILY = 4;
-export const CALLS_DAILY = 2;
-export const MATHS_ROUNDS = 5;
-export const WATER_CAP = 6;
-/** Between two glasses. */
-export const WATER_WAIT_MINUTES = 10;
-/** The shortest gym session that pays. */
-export const GYM_MINUTES = 20;
 /** Right answers out of four. */
 export const QUIZ_PASS = 3;
 /** A call has to last this long to count. */
