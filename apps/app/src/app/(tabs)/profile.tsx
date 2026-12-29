@@ -35,6 +35,7 @@ import { DAY_MS, clockText, useEverySecond } from "@/time";
 import { useTries } from "@/tries";
 import { Button, COINS, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
+import { waterGoal } from "@/water-goal";
 import { useWeek } from "@/week";
 
 const FLAME_SIZE = 236;
@@ -446,7 +447,8 @@ function EmojiCredit() {
 function BodyRow() {
   const { t } = useTranslation();
   const router = useRouter();
-  const gym = useSettings((settings) => settings.gym);
+  const { gym, glassMl, waterLiters } = useSettings();
+  const { liters } = waterGoal(gym?.weight, glassMl, waterLiters);
   return (
     <View className={`overflow-hidden ${CARD}`}>
       <Pressable
@@ -459,7 +461,9 @@ function BodyRow() {
           <RowText
             title={t("profile.body")}
             note={
-              gym ? `${gym.weight} ${t("units.kg")}, ${gym.height} ${t("units.cm")}` : t("profile.bodyEmpty")
+              gym
+                ? `${gym.weight} ${t("units.kg")}, ${gym.height} ${t("units.cm")}, ${t("units.liters", { liters })}`
+                : t("profile.bodyEmpty")
             }
           />
           <Icon name="arrow-right" color="ink-soft" />

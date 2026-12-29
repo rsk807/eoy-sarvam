@@ -427,7 +427,7 @@ export const en = {
     pairFirst: "Pair a laptop",
     pairAnother: "Pair another laptop",
     pairNote: "Earn double coins while AI works",
-    body: "Weight and height",
+    body: "Weight, height and water",
     bodyEmpty: "Add them for a plan that fits you",
     bodyNote: "They set your water goal and your gym plan, and stay on this phone.",
     saveBody: "Save",
