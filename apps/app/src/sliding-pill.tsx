@@ -21,12 +21,15 @@ const GAP = 4;
 // Reanimated jumps straight to the end when the phone asks for less motion.
 const SPRING = { duration: 280, dampingRatio: 0.82 };
 
+export const slideTo = (position: SharedValue<number>, slot: number) => {
+  "worklet";
+  position.set(withSpring(slot, SPRING));
+};
+
 /** Follows the selected slot. Halfway between the first two it is 0.5. */
 export const useSlide = (selected: number) => {
   const position = useSharedValue(selected);
-  useEffect(() => {
-    position.set(withSpring(selected, SPRING));
-  }, [position, selected]);
+  useEffect(() => slideTo(position, selected), [position, selected]);
   return position;
 };
 

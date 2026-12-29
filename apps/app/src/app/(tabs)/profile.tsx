@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useIsFocused, useRouter } from "expo-router";
 import type { TFunction } from "i18next";
-import LottieView from "lottie-react-native";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,6 +27,7 @@ import { SceneArt } from "@/scene";
 import { Segmented } from "@/segmented";
 import { BACKGROUNDS, useLanguage, useSettings } from "@/settings";
 import type { Appearance } from "@/settings";
+import { StreakFire } from "@/streak-fire";
 import { SwitchRow } from "@/switch-row";
 import { TabPage } from "@/tab-bar";
 import { DAY_MS, clockText, useEverySecond } from "@/time";
@@ -35,8 +35,6 @@ import { useTries } from "@/tries";
 import { Button, COINS, ErrorText, Icon } from "@/ui";
 import type { IconName } from "@/ui";
 import { useWeek } from "@/week";
-
-import streakFire from "../../../assets/streak-fire.json";
 
 const FLAME_SIZE = 236;
 /** Wide enough for a name such as Instagram. */
@@ -133,7 +131,7 @@ function Streak({ me }: { me: Me }) {
       <View className="h-[196px] justify-center">
         <View className="absolute -right-9 top-[-24px]" pointerEvents="none">
           {lit ? (
-            <LottieView source={streakFire} autoPlay loop style={{ width: FLAME_SIZE, height: FLAME_SIZE }} />
+            <StreakFire style={{ width: FLAME_SIZE, height: FLAME_SIZE }} />
           ) : (
             <View className="items-center justify-center" style={{ width: FLAME_SIZE, height: FLAME_SIZE }}>
               <Icon name="flame" size={132} color="line-deep" />
