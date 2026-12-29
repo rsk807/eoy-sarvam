@@ -7,9 +7,10 @@
 }
 :root {
   --go: #6eda1a;
-  --page: #b4e68a;
   --ink: #0e141b;
   --soft: #c3cbd6;
+  --quiet: #5b6676;
+  --yellow: #ffd23f;
   --mind: #5b7bf5;
   --health: #17b3a1;
   --strength: #ffb31f;
@@ -26,7 +27,7 @@ html {
 }
 body {
   overflow-x: clip;
-  background: var(--page);
+  background: var(--ink);
   color: var(--ink);
   font:
     500 20px/1.4 Bricolage,
@@ -179,8 +180,8 @@ p {
 .nav .download {
   padding: 0 20px 1px;
   border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
+  background: #fff;
+  color: var(--ink);
   font-size: 17px;
 }
 .nav .download,
@@ -188,9 +189,14 @@ p {
 .down a {
   transition: background-color 0.15s;
 }
-.nav .download:hover,
-.button:hover,
-.down a:hover {
+.nav .download:hover {
+  background: #dce2ea;
+}
+.button:hover {
+  background: #ffe07a;
+}
+.down a:hover,
+.open .nav .download:hover {
   background: #26303c;
 }
 .lock {
@@ -198,7 +204,9 @@ p {
   height: 100svh;
   min-height: 560px;
   overflow: hidden;
-  background: var(--page);
+  background: var(--ink);
+  color: #fff;
+  transition: background-color 0.5s;
 }
 .big {
   position: absolute;
@@ -251,18 +259,18 @@ p {
   width: min(372px, 29vw);
   padding: 22px 22px 12px;
   border-radius: 26px;
-  background: var(--ink);
-  color: #fff;
+  background: #fff;
+  color: var(--ink);
 }
 .sum .top {
   display: flex;
   justify-content: space-between;
-  color: var(--soft);
+  color: var(--quiet);
   font-size: 17px;
   line-height: 1.3;
 }
 .sum .top b {
-  color: #fff;
+  color: var(--ink);
   font-weight: 600;
 }
 .question {
@@ -278,8 +286,8 @@ p {
 .answers button {
   height: 68px;
   border-radius: 16px;
-  background: #fff;
-  color: var(--ink);
+  background: var(--ink);
+  color: #fff;
   font-size: 36px;
   font-weight: 700;
   font-stretch: 80%;
@@ -289,6 +297,7 @@ p {
 }
 .answers button:hover {
   background: var(--go);
+  color: var(--ink);
 }
 .answers button:active {
   transform: scale(0.96);
@@ -300,13 +309,13 @@ p {
   display: block;
   min-height: 48px;
   margin: 4px auto 0;
-  color: var(--soft);
+  color: var(--quiet);
   font-size: 16px;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .skip:hover {
-  color: #fff;
+  color: var(--ink);
 }
 .foot {
   display: contents;
@@ -343,6 +352,21 @@ p {
   background: var(--ink);
   color: #fff;
   font-weight: 600;
+}
+.big,
+.end .giant {
+  color: var(--go);
+}
+.lock.open {
+  background: var(--go);
+  color: var(--ink);
+}
+.open .big {
+  color: inherit;
+}
+.open .nav .download {
+  background: var(--ink);
+  color: #fff;
 }
 .open .sum,
 .open .why {
@@ -592,7 +616,8 @@ p {
   min-height: 100svh;
   padding-top: 64px;
   overflow: hidden;
-  background: var(--page);
+  background: var(--ink);
+  color: #fff;
 }
 .end .giant {
   font-size: min(28vw, 62svh);
@@ -622,8 +647,8 @@ p {
   display: block;
   padding: 21px 24px 23px;
   border-radius: 20px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--yellow);
+  color: var(--ink);
   font-weight: 700;
   font-size: 22px;
   text-align: center;
@@ -700,8 +725,8 @@ footer a {
     left: 10px;
     padding: 14px 16px 4px;
     border-radius: 24px;
-    background: var(--ink);
-    color: #fff;
+    background: #fff;
+    color: var(--ink);
     transition:
       opacity 0.3s,
       transform 0.3s,
@@ -727,7 +752,7 @@ footer a {
   }
   .why {
     margin-bottom: 8px;
-    color: var(--soft);
+    color: var(--quiet);
   }
   .why h1 {
     font-size: 16px;
@@ -849,7 +874,6 @@ footer a {
     left: 10px;
     width: auto;
     padding: 10px 10px 6px;
-    background: var(--page);
   }
   .time {
     display: none;
