@@ -61,6 +61,7 @@ import {
   withinLimit,
 } from "./reading";
 import type { Ai } from "./sarvam";
+import { clockTime } from "./todo-ai";
 import { createTodos } from "./todos";
 import { bearerToken, createPairingCode, createToken, hashToken } from "./tokens";
 import {
@@ -552,7 +553,7 @@ export const createApp = (
         "/todos/:id/change",
         phone,
         zValidator("param", todoId),
-        zValidator("json", todoWords),
+        zValidator("json", todoWords.extend({ time: clockTime.optional() })),
         async (c) => {
           const result = await todos
             .change(c.get("user").id, c.req.valid("param").id, c.req.valid("json"), clock())
