@@ -26,7 +26,7 @@ import { Button } from "@/ui";
 import { useGlassWait } from "@/water";
 
 /** For the cat's words, the answers and everything around them. */
-const ROOM = 550;
+const ROOM = 580;
 const ANSWERS = [
   { id: "bored", icon: "hourglass" },
   { id: "stressed", icon: "compass" },
