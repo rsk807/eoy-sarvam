@@ -241,7 +241,7 @@ export function HomeTour({ onDone }: { onDone: () => void }) {
         <StopsContext value={stops}>
           <QueryClientProvider client={client}>
             <HomeScreen />
-            <TabBar state={HOME_TAB} navigateToTab={() => undefined} />
+            <TabBar state={HOME_TAB} onOpen={() => undefined} />
           </QueryClientProvider>
         </StopsContext>
       </View>

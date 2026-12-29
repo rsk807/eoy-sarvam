@@ -16,7 +16,7 @@ export type Friends = Awaited<ReturnType<typeof fetchFriends>>;
 export type Friend = Friends["friends"][number];
 
 /** Keeps asking while the screen is open, so a request or an answer shows up by itself. */
-export const useFriends = (refetchInterval = 15_000) =>
+export const useFriends = (refetchInterval: number | false = 15_000) =>
   useQuery({
     queryKey: ["friends"],
     queryFn: fetchFriends,

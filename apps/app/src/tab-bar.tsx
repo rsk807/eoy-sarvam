@@ -4,15 +4,18 @@ import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { GestureDetector, useTapGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import type { SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { scheduleOnRN } from "react-native-worklets";
 
 import { useColor } from "@/colors";
 import { useFriends } from "@/friends";
-import { SlotFade, useSlide } from "@/sliding-pill";
+import { SlotFade, slideTo, useSlide } from "@/sliding-pill";
 import { useStop } from "@/tour-stops";
 import { Icon, SafeArea } from "@/ui";
+import type { IconName } from "@/ui";
 
 /** Space to leave at the end of a tab's content, so the floating bar covers nothing. */
 const TAB_BAR_SPACE = 102;
@@ -156,7 +159,69 @@ function PlusButton() {
   );
 }
 
-export function TabBar({ state, navigateToTab }: { state: TabState; navigateToTab: (key: string) => void }) {
+/** Opens as soon as a finger touches it. The pill leaves right then, also when the app is busy drawing the page. */
+function TabButton({
+  position,
+  slot,
+  icon,
+  label,
+  selected,
+  waiting,
+  stop,
+  onOpen,
+}: {
+  position: SharedValue<number>;
+  slot: number;
+  icon: IconName;
+  label: string;
+  selected: boolean;
+  /** Shows a red dot. */
+  waiting: boolean;
+  /** Where the tour points at it. */
+  stop: ReturnType<typeof useStop>;
+  onOpen: () => void;
+}) {
+  const open = () => {
+    if (!selected) {
+      onOpen();
+    }
+  };
+  const touch = useTapGesture({
+    hitSlop: TOUCH_SLOP,
+    onBegin: () => {
+      slideTo(position, slot);
+      scheduleOnRN(open);
+    },
+  });
+  return (
+    <GestureDetector gesture={touch}>
+      <Pressable
+        accessibilityRole="tab"
+        accessibilityLabel={label}
+        accessibilityState={{ selected }}
+        // Only a screen reader gets here without a touch.
+        onPress={open}
+        className="h-11 flex-1 items-center justify-center"
+      >
+        <View ref={stop} className="p-2">
+          <View>
+            <Icon name={icon} size={22} strokeWidth={1.75} color="ink-soft" />
+            <SlotFade position={position} slot={slot}>
+              <Icon name={icon} size={22} strokeWidth={2.25} />
+            </SlotFade>
+            {waiting ? (
+              <View
+                className={`absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 bg-bad ${selected ? "border-bar-on" : "border-bar"}`}
+              />
+            ) : null}
+          </View>
+        </View>
+      </Pressable>
+    </GestureDetector>
+  );
+}
+
+export function TabBar({ state, onOpen }: { state: TabState; onOpen: (name: string) => void }) {
   const { bottom } = useSafeAreaInsets();
   const { t } = useTranslation();
   const position = useSlide(slotOf(state.index));
@@ -171,36 +236,20 @@ export function TabBar({ state, navigateToTab }: { state: TabState; navigateToTa
       <OpenTile position={position} />
       {state.routes.map(({ key, name }, index) => {
         const tab = TABS.find((known) => known.name === name);
-        const slot = slotOf(index);
-        const selected = state.index === index;
-        const waiting = tab?.name === "friends" ? requests : 0;
+        const waiting = tab?.name === "friends" && requests > 0;
         return tab ? (
           <Fragment key={key}>
             {index === PLUS_SLOT ? <PlusButton /> : null}
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityLabel={
-                waiting > 0 ? t("friends.withRequests", { count: waiting }) : t(`tabs.${tab.name}`)
-              }
-              accessibilityState={{ selected }}
-              hitSlop={TOUCH_SLOP}
-              onPress={() => navigateToTab(key)}
-              className="h-11 flex-1 items-center justify-center active:opacity-60"
-            >
-              <View ref={tab.name === "friends" ? friends : null} className="p-2">
-                <View>
-                  <Icon name={tab.icon} size={22} strokeWidth={1.75} color="ink-soft" />
-                  <SlotFade position={position} slot={slot}>
-                    <Icon name={tab.icon} size={22} strokeWidth={2.25} />
-                  </SlotFade>
-                  {waiting > 0 ? (
-                    <View
-                      className={`absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 bg-bad ${selected ? "border-bar-on" : "border-bar"}`}
-                    />
-                  ) : null}
-                </View>
-              </View>
-            </Pressable>
+            <TabButton
+              position={position}
+              slot={slotOf(index)}
+              icon={tab.icon}
+              label={waiting ? t("friends.withRequests", { count: requests }) : t(`tabs.${tab.name}`)}
+              selected={state.index === index}
+              waiting={waiting}
+              stop={tab.name === "friends" ? friends : null}
+              onOpen={() => onOpen(name)}
+            />
           </Fragment>
         ) : null;
       })}
