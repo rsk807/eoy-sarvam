@@ -10,8 +10,8 @@ import { captureRef } from "react-native-view-shot";
 
 import { api } from "@/api";
 import { FriendlyError } from "@/me";
+import type { Shape } from "@/week-art";
 import { heightOf } from "@/week-card";
-import type { Shape } from "@/week-card";
 
 const fetchWeek = async () => {
   const response = await api.week.$get();

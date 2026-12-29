@@ -1,8 +1,9 @@
+import { Fragment } from "react";
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Image, Text, View } from "react-native";
 import type { HostInstance, TextProps } from "react-native";
-import Svg, { Circle, G, Path, Rect } from "react-native-svg";
+import Svg, { Defs, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
 import { useUniwind } from "uniwind";
 
 import { useColor } from "@/colors";
@@ -13,139 +14,62 @@ import { APP_NAME, useLanguage } from "@/settings";
 import { DAY_MS, dayInIndia } from "@/time";
 import { countTriesBetween, useTries } from "@/tries";
 import { COINS, Icon } from "@/ui";
+import { LAYOUTS, artOf } from "@/week-art";
+import type { Shape } from "@/week-art";
+import { designOf } from "@/week-designs";
 import { boundsOf, cardOf } from "@/week-numbers";
 import type { Week } from "@/week-numbers";
+import { WIDTH } from "@/week-paths";
+import type { Mark } from "@/week-paths";
 
 import morning from "../assets/alpine-morning.jpg";
 import twilight from "../assets/alpine-twilight.jpg";
 
-const WIDTH = 360;
-const COLUMN = WIDTH / 7;
-/** Where the mountains stand in the drawing. */
-const BASE = 477;
-/** The highest mountain in the drawing. Its flag stays below three lines of text. */
-const HIGHEST = 122;
-
-export const SHAPES = ["story", "post"] as const;
-/** A post is square, because Instagram's feed cuts everything else to a square at first. */
-export type Shape = (typeof SHAPES)[number];
-
-/** Where things are, from the top. The shared picture is three times as large. */
-const LAYOUTS = {
-  story: {
-    height: 640,
-    base: BASE,
-    highest: HIGHEST,
-    heading: 68,
-    big: { top: 82, fontSize: 130, lineHeight: 142 },
-    bigLong: { top: 100, fontSize: 84, lineHeight: 110 },
-    text: { top: 218, fontSize: 28, lineHeight: 33 },
-    textWide: { top: 218, fontSize: 21, lineHeight: 28 },
-    flat: { top: 98, fontSize: 54, lineHeight: 57 },
-    flatWide: { top: 98, fontSize: 38, lineHeight: 50 },
-    orb: 104,
-    flatOrb: 316,
-    small: 514,
-    logo: { top: 590, left: 28 },
-  },
-  post: {
-    height: 360,
-    base: 266,
-    highest: 48,
-    heading: 18,
-    big: { top: 36, fontSize: 84, lineHeight: 92 },
-    bigLong: { top: 40, fontSize: 64, lineHeight: 84 },
-    text: { top: 128, fontSize: 22, lineHeight: 25 },
-    textWide: { top: 122, fontSize: 16, lineHeight: 21 },
-    flat: { top: 46, fontSize: 40, lineHeight: 44 },
-    flatWide: { top: 44, fontSize: 28, lineHeight: 38 },
-    orb: 58,
-    flatOrb: 120,
-    small: 292,
-    logo: { top: 16, right: 28 },
-  },
-};
-
 export const heightOf = (shape: Shape, width: number) => (width * LAYOUTS[shape].height) / WIDTH;
-/** The highest one in a flat week. */
-const HILL = 20;
 const CYCLIST = 70;
 
-type Peak = { x: number; height: number };
-
-const outlineOf = ({ x, height }: Peak) => {
-  const half = 22 + height * 0.3;
-  return `M${x - half} ${BASE}L${x} ${BASE - height}L${x + half} ${BASE}Z`;
-};
-
-/** The side away from the light. */
-const shadeOf = ({ x, height }: Peak) => {
-  const at = (part: number) => BASE - height * part;
-  return `M${x} ${at(1)}L${x + 22 + height * 0.3} ${BASE}H${x + 4}L${x + height * 0.1} ${at(0.42)}L${x - height * 0.05} ${at(0.62)}Z`;
-};
-
-function Mountains({
-  days,
-  best,
-  flat,
-  color,
-  shape,
-}: Pick<Week, "days"> & { best?: number; flat: boolean; color: string; shape: Shape }) {
-  const { height, base, highest: top } = LAYOUTS[shape];
-  const ink = useColor("ink");
-  const most = Math.max(1, ...days);
-  const [lowest, highest] = flat ? [4, HILL] : [12, top];
-  const peaks = days.map((coins, index) => ({
-    x: COLUMN * (index + 0.5),
-    height: lowest + (highest - lowest) * (coins / most),
-  }));
-  const flag = best === undefined ? undefined : peaks[best];
+/** All of it is paths, so it is as sharp in the shared picture as on the phone, and there is nothing to load. */
+function Drawing({ marks, height }: { marks: Array<Mark>; height: number }) {
   return (
-    <Svg
-      width={WIDTH}
-      height={height}
-      viewBox={`0 ${BASE - base} ${WIDTH} ${height}`}
-      style={{ position: "absolute" }}
-    >
-      {flat ? null : (
-        <Path
-          transform={`translate(0 ${BASE * (1 - top / HIGHEST)}) scale(1 ${top / HIGHEST})`}
-          d={`M0 420L32 393L85 440L132 378L185 430L240 385L300 440L334 392L360 410V${BASE}H0Z`}
-          fill={color}
-          opacity={0.45}
-        />
-      )}
-      {flag ? (
-        <Path
-          d={`M${flag.x} ${BASE - flag.height + 2}v-32l20 8l-20 8`}
-          stroke={ink}
-          strokeWidth={2.5}
-          strokeLinejoin="round"
-          fill={ink}
-        />
-      ) : null}
-      {/* The low ones stand in front, or the high ones would hide them. The phone has no toSorted. */}
-      {[...peaks]
-        .sort((one, other) => other.height - one.height)
-        .map((peak) => (
-          <G key={peak.x}>
-            <Path d={outlineOf(peak)} fill={color} />
-            {flat ? null : <Path d={shadeOf(peak)} fill="#000000" opacity={0.2} />}
-          </G>
-        ))}
-      <Rect y={BASE - 1} width={WIDTH} height={height - base + 1} fill={color} />
-    </Svg>
-  );
-}
-
-function Orb({ dark, top }: { dark: boolean; top: number }) {
-  return (
-    <Svg width={38} height={38} style={{ position: "absolute", right: 38, top }}>
-      {dark ? (
-        <Path d="M21 1A18 18 0 1 1 2 28A20 20 0 0 0 21 1Z" fill="#DFE6F5" />
-      ) : (
-        <Circle cx={19} cy={19} r={19} fill="#FFB74D" />
-      )}
+    <Svg width={WIDTH} height={height} viewBox={`0 0 ${WIDTH} ${height}`} style={{ position: "absolute" }}>
+      {marks.map(({ d, fill = "none", ...look }, index) => {
+        const id = `fade${index}`;
+        if (typeof fill === "string") {
+          return <Path key={id} d={d} fill={fill} strokeLinejoin="round" strokeLinecap="round" {...look} />;
+        }
+        const stops = fill.stops.map(([at, color, opacity = 1]) => (
+          <Stop key={at} offset={at} stopColor={color} stopOpacity={opacity} />
+        ));
+        return (
+          <Fragment key={id}>
+            <Defs>
+              {fill.kind === "down" ? (
+                <LinearGradient
+                  id={id}
+                  gradientUnits="userSpaceOnUse"
+                  x1={0}
+                  y1={fill.from}
+                  x2={0}
+                  y2={fill.to}
+                >
+                  {stops}
+                </LinearGradient>
+              ) : (
+                <RadialGradient
+                  id={id}
+                  gradientUnits="userSpaceOnUse"
+                  cx={fill.x}
+                  cy={fill.y}
+                  r={fill.radius}
+                >
+                  {stops}
+                </RadialGradient>
+              )}
+            </Defs>
+            <Path d={d} fill={`url(#${id})`} {...look} />
+          </Fragment>
+        );
+      })}
     </Svg>
   );
 }
@@ -162,6 +86,7 @@ type CardProps = {
   shape?: Shape;
   /** Only this view goes into the picture, so its corners are square. */
   ref?: Ref<HostInstance>;
+  /** Only comes for the design with a photo. */
   onLoad?: () => void;
 };
 
@@ -175,7 +100,12 @@ function FullCard({ week, username, shape = "story", ref, onLoad }: CardProps) {
     countTriesBetween(tries, ...boundsOf(week)),
   );
   const flat = joke.kind === "flat";
-  const color = useColor(COINS[topCoin ?? "mind"].color);
+  const accent = useColor(COINS[topCoin ?? "mind"].color);
+  const ink = useColor("ink");
+  const design = designOf(week.userId, week.from);
+  const { sky, land } = artOf(design, { days: week.days, best, flat }, shape, dark, { accent, ink });
+  // The ground of the drawn ones is dark in both themes.
+  const onGround = design.photo ? "text-on-ink" : "text-night-text";
   const range = rangeText(week.from, week.to, language, t);
   const heading = username ? `@${username}, ${range}` : range;
   // The other languages need more room for the same words.
@@ -211,15 +141,16 @@ function FullCard({ week, username, shape = "story", ref, onLoad }: CardProps) {
       className="bg-canvas"
       style={size}
     >
-      <Image
-        source={dark ? twilight : morning}
-        // Otherwise the picture can catch it half faded in.
-        fadeDuration={0}
-        onLoad={onLoad}
-        style={[size, { position: "absolute" }]}
-      />
-      <Orb dark={dark} top={flat ? layout.flatOrb : layout.orb} />
-      <Mountains days={week.days} best={best} flat={flat} color={color} shape={shape} />
+      {design.photo ? (
+        <Image
+          source={dark ? twilight : morning}
+          // Otherwise the picture can catch it half faded in.
+          fadeDuration={0}
+          onLoad={onLoad}
+          style={[size, { position: "absolute" }]}
+        />
+      ) : null}
+      <Drawing marks={[...sky, ...land]} height={layout.height} />
       {flat ? (
         <View
           className="absolute"
@@ -260,7 +191,7 @@ function FullCard({ week, username, shape = "story", ref, onLoad }: CardProps) {
         {days.map(({ day }) => (
           <CardText
             key={day}
-            className="flex-1 text-center font-label text-[13px] leading-[18px] text-on-ink opacity-80"
+            className={`flex-1 text-center font-label text-[13px] leading-[18px] opacity-80 ${onGround}`}
           >
             {weekdayLetter(day, language)}
           </CardText>
@@ -272,13 +203,13 @@ function FullCard({ week, username, shape = "story", ref, onLoad }: CardProps) {
             <CardText
               numberOfLines={1}
               adjustsFontSizeToFit
-              className={`font-headline text-on-ink ${wide ? "text-[19px] leading-[32px]" : "text-[25px] leading-[32px]"}`}
+              className={`font-headline ${onGround} ${wide ? "text-[19px] leading-[32px]" : "text-[25px] leading-[32px]"}`}
             >
               {value}
             </CardText>
             <CardText
               numberOfLines={1}
-              className="font-strong text-[13px] leading-[18px] text-on-ink opacity-80"
+              className={`font-strong text-[13px] leading-[18px] opacity-80 ${onGround}`}
             >
               {label}
             </CardText>
@@ -287,9 +218,7 @@ function FullCard({ week, username, shape = "story", ref, onLoad }: CardProps) {
       </View>
       <View className="absolute flex-row items-center gap-2" style={layout.logo}>
         <LogoTile size={26} radius={7} />
-        <CardText
-          className={`font-strong text-[15px] leading-5 ${shape === "post" ? "text-ink" : "text-on-ink"}`}
-        >
+        <CardText className={`font-strong text-[15px] leading-5 ${shape === "post" ? "text-ink" : onGround}`}>
           {APP_NAME}
         </CardText>
       </View>
